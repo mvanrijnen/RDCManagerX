@@ -52,6 +52,7 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 5. "Open in Windows Terminal".
 6. PuTTY import.
 7. PowerShell remoting.
+8. Elevated shells (user request 2026-12-02), see below.
 
 ### Approach (to decide)
 
@@ -60,6 +61,21 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
   - Rejected for now: reparenting a conhost/Windows Terminal window with `SetParent`. Windows Terminal does not support it and it is fragile.
 - **SSH:** start with `ssh.exe` (OpenSSH, System32) inside ConPTY. Own SSH library (libssh2 or similar) only if needed. That would make it a pinned DLL, like tsbridge.
 - **Routes:** remote shells use the same routes as RDP. A Tailscale/tunnel provider forwards port 22/5985/5986 instead of 3389. This depends on the tunnel providers above.
+
+### Elevated shells (administrator)
+
+A non-elevated process cannot start an elevated child in its own pseudo console: UAC elevation only goes through `ShellExecute` "runas", and that process always gets its own console window. Options:
+
+1. Start RDCManagerX itself as administrator: every shell is elevated. Works today; downside: everything runs elevated (RDP, tsbridge).
+2. **Windows `sudo`** (Windows 11 24H2+, mode "inline"): the tab starts `sudo.exe <shell>`, the UAC prompt appears and the elevated shell runs in the same tab. Little work. Requires an admin to enable sudo (Settings > System > For developers) with mode inline; not on Windows 10.
+3. **Own elevated helper** (like gsudo): RDCManagerX starts itself with "runas" in a helper mode that creates the ConPTY and the shell and talks to the tab over a named pipe (ACL only the user's SID, verify the client process). Works everywhere; most work and most sensitive.
+
+Risk for 2 and 3: the non-elevated tab feeds keystrokes into an elevated shell, so malware running as the user can type into it through RDCManagerX without its own UAC prompt (Microsoft names this risk for sudo inline). Rules:
+- every elevated shell asks a new UAC prompt;
+- the tab is clearly marked (red edge or shield, "Administrator" in the caption);
+- elevated is never the default and never comes from the file alone: a shared `.rdg`/`.rdcx` may not start an elevated shell without approval on this PC (like `adApprovals`, kept in `settings.json`).
+
+Advice: start with option 2 as the choice "As administrator (via sudo)" on the Type tab; when sudo is missing or not in inline mode, the tab says so with an explanation. Option 3 only if needed on Windows 10 or without sudo.
 
 ### Open points after step 3
 
