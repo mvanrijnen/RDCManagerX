@@ -554,8 +554,8 @@ begin
   lPage.Sheet.PageIndex := 0;
   FProtocolCombo := lPage.AddChoice('protocol', _('Soort verbinding'), [cRdcProtocolRdp, cRdcProtocolSsh, cRdcProtocolShell], [_('Extern bureaublad (RDP)'), 'SSH', _('Lokale shell in een terminaltabblad')]);
   lPage.AddChoice('shell', _('Shell'), [cRdcShellPowerShell, cRdcShellPwsh, cRdcShellCmd], ['Windows PowerShell', 'PowerShell 7 (pwsh)', _('Opdrachtprompt (cmd)')]);
-  lPage.AddText('startFolder', _('Starten in map (optioneel)'), 300);
   lPage.AddText('startCommand', _('Opdracht bij starten (optioneel)'), 300);
+  lPage.AddText('startFolder', _('Starten in map (optioneel)'), 300);
   lPage.AddHint(_('Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows; een lokale shell draait op deze pc. Beide openen in een terminaltabblad naast de RDP-sessies.'));
   lPage.FieldApplies :=
     function(const aElement: string): Boolean
@@ -630,15 +630,23 @@ end;
 
 function TfrmProperties.ValidateShellStart: Boolean;
 var
+  lCommand: string;
   lValue: string;
 begin
   Result := False;
   if not SameText(SelectedProtocol, cRdcProtocolShell) then
     Exit(True);
   lValue := Trim(FProtocolPage.FieldValue('startFolder'));
+  lCommand := Trim(FProtocolPage.FieldValue('startCommand'));
   if (lValue <> '') and not RdcShellIsValidFolder(lValue) then
   begin
-    ShowInvalid(FProtocolPage.Sheet, nil, _('Ongeldige startmap: alleen een lokaal pad (bijv. C:\Projecten of ~\Documents), geen netwerkpad.'));
+    // Most likely the two fields were filled the other way round.
+    if (lCommand <> '') and RdcShellIsValidFolder(lCommand) then
+      ShowInvalid(FProtocolPage.Sheet, nil, Format(_('"%s" is geen map, maar "%s" wel. Zijn de velden omgewisseld? De opdracht (bijv. claude) hoort bij "Opdracht bij starten", de map bij "Starten in map".'), [lValue, lCommand]))
+    else if (Copy(lValue, 1, 2) = '\\') or (Copy(lValue, 1, 2) = '//') then
+      ShowInvalid(FProtocolPage.Sheet, nil, _('Ongeldige startmap: een netwerkpad (\\server\share) is niet toegestaan. Gebruik een lokaal pad of een verbonden netwerkstation (bijv. W:\Projecten).'))
+    else
+      ShowInvalid(FProtocolPage.Sheet, nil, Format(_('Ongeldige startmap: "%s". Geef een volledig pad op, bijv. C:\Projecten\MijnApp of ~\Documents.'), [lValue]));
     Exit;
   end;
   if (lValue <> '') and not DirectoryExists(RdcShellExpandFolder(lValue)) then

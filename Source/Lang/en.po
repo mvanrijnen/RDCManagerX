@@ -1953,26 +1953,7 @@ msgid ""
 "Map: %s\r\n"
 "\r\n"
 "De opdracht komt uit het bestand en draait met jouw Windows-account. Kies alleen Ja als je hem herkent; het antwoord wordt op deze pc onthouden."
-msgstr ""
-"Run this command on this PC?
-"
-"
-"
-"%s
-"
-"
-"
-"Item: %s
-"
-"File: %s
-"
-"Shell: %s
-"
-"Folder: %s
-"
-"
-"
-"The command comes from the file and runs with your Windows account. Only choose Yes if you recognise it; the answer is remembered on this PC."
+msgstr "Run this command on this PC%Item: %File: %Shell: %Folder: %The command comes from the file and runs with your Windows account. Only choose Yes if you recognise it; the answer is remembered on this PC."
 
 #: Source/RdcmX.UI.Main.pas
 msgid "%s: ophalen uit Active Directory..."
@@ -2620,12 +2601,12 @@ msgid "Shell"
 msgstr "Shell"
 
 #: Source/RdcmX.UI.Properties.pas
-msgid "Starten in map (optioneel)"
-msgstr "Start in folder (optional)"
-
-#: Source/RdcmX.UI.Properties.pas
 msgid "Opdracht bij starten (optioneel)"
 msgstr "Start command (optional)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Starten in map (optioneel)"
+msgstr "Start in folder (optional)"
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows; een lokale shell draait op deze pc. Beide openen in een terminaltabblad naast de RDP-sessies."
@@ -2644,8 +2625,16 @@ msgid "Sleutels uit ssh-agent en ~\\.ssh werken vanzelf. Een wachtwoord typ je i
 msgstr "Keys from ssh-agent and ~\\.ssh work automatically. You type a password in the tab; it is not stored anywhere. ssh asks you to confirm an unknown host key in the tab and refuses a changed one."
 
 #: Source/RdcmX.UI.Properties.pas
-msgid "Ongeldige startmap: alleen een lokaal pad (bijv. C:\\Projecten of ~\\Documents), geen netwerkpad."
-msgstr "Invalid start folder: only a local path (e.g. C:\\Projects or ~\\Documents), no network path."
+msgid "\"%s\" is geen map, maar \"%s\" wel. Zijn de velden omgewisseld? De opdracht (bijv. claude) hoort bij \"Opdracht bij starten\", de map bij \"Starten in map\"."
+msgstr "\"%s\" is not a folder, but \"%s\" is. Are the fields swapped? The command (e.g. claude) belongs in \"Start command\", the folder in \"Start in folder\"."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Ongeldige startmap: een netwerkpad (\\\\server\\share) is niet toegestaan. Gebruik een lokaal pad of een verbonden netwerkstation (bijv. W:\\Projecten)."
+msgstr "Invalid start folder: a network path (\\\\server\\share) is not allowed. Use a local path or a mapped network drive (e.g. W:\\Projects)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Ongeldige startmap: \"%s\". Geef een volledig pad op, bijv. C:\\Projecten\\MijnApp of ~\\Documents."
+msgstr "Invalid start folder: \"%s\". Enter a full path, e.g. C:\\Projects\\MyApp or ~\\Documents."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Ongeldige gebruikersnaam: alleen letters, cijfers en . _ - @ \\ (geen spaties)."
