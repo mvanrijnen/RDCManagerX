@@ -48,7 +48,7 @@ Where data is stored:
   - The password is asked at every connect (`RdcmX.UI.CredentialPrompt`), handed to the control and cleared. `AllowCredentialSaving` is False.
   - User name and domain may be stored. The logon prompt has "Gebruikersnaam en domein onthouden" (user request, separate from the password, unchecked by default): `TfrmMain.RememberUserName` writes them into the server's (group connect: the group's) own logon section as custom credentials.
 - Open sessions are shown as **tabs**. Double-click or Enter connects the server, or activates its tab if it is already open.
-  - Selecting a server in the tree that has an open tab shows that tab (`ShowTabOfSelectedServer`, user decision 2026-11-24, replaces "the tree does not switch the session"). Keyboard focus stays in the tree and a detached window is not brought forward (`FSelectingFromTree`).
+  - Selecting a server in the tree that has an open tab shows that tab (`ShowTabOfSelectedServer`, user decision 2026-11-24, replaces "the tree does not switch the session"). Keyboard focus stays in the tree and a detached window is not brought forward (`FSelectingFromTree`). Not the other way round: activating a tab leaves the tree selection alone (user decision 2026-12-02; following the tab made the tree jump).
   - A session that ends normally closes its tab: user disconnect, or the server ending it (`TRdcSessionManager.EndedNormally`, queued via `CloseTabAfterDisconnect`). After an error the tab stays open with the message. A fallback reconnect (`ReconnectPending`) does not count as an end.
   - Logging off a session ("Afmelden") was removed at the user's request (2026-11-25): it was "not the right way". Do not reintroduce it without asking.
 
@@ -105,7 +105,7 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
   - `TRdpSession.CreateControl` probes each CLSID with `CoCreateInstance` (12 → 9) before it constructs the `TOleControl`. The typelib lists classes that the DLL may not be able to create.
 - **`RdcmX.Rdp.Host`**: `TRdpHost` is the fixed window that holds one session's control and paints the status text.
 - **`RdcmX.Rdp.Session`**: `TRdpSession` owns the control.
-  - State machine and the resize debounce, starting only after `OnLoginComplete`.
+  - State machine and the resize debounce, starting only after `OnLoginComplete`. While the top-level window (main form or session window) is minimized nothing is sent (`IsWindowMinimized`, the timer polls until restore); `ApplyDisplayUpdate` then sends only a size that differs from the last one sent, so minimize/restore no longer resizes the remote desktop.
   - DPI scale factors, verification through `OnRemoteDesktopSizeChange`, and the reconnect fallback.
   - The unit header lists the known uncertainties about ActiveX behaviour.
   - It hooks `WindowProc` so that `CN_KEY*` messages only reach the control's `TranslateAccelerator`. Otherwise VCL shortcuts, dialog keys and Alt would steal keys from the remote session. For the same reason the main form actions have no `ShortCut`; keys are handled in `tvServersKeyDown`.

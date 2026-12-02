@@ -138,7 +138,8 @@ Add to favorites</em>).</p>
   <tr><td><span class="dot orange"></span>Orange</td><td>Reachable, but a different computer answers at that address: the DNS record is probably stale</td></tr>
   <tr><td>Icon with dot</td><td>Session: <span class="dot amber"></span>orange dot = connecting, green dot = connected, red dot = error</td></tr>
 </table>
-<p>Selecting a server that has an open tab shows that tab. Move servers and groups by dragging them.</p>
+<p>Selecting a server that has an open tab shows that tab. The other way round the tree stays put: choosing a tab does
+not change the selection in the tree. Move servers and groups by dragging them.</p>
 
 <h2 id="search">5. Search</h2>
 <p>Press <kbd>Ctrl</kbd>+<kbd>F</kbd> (or click the search box above the tree) and type part of the name. The tree then
@@ -291,8 +292,11 @@ downloaded or installed automatically; GitHub only sees the IP address of the PC
 
 <h2 id="troubleshooting">15. Troubleshooting</h2>
 <h3>Debug log</h3>
-<p>Start with <code>RDCManagerX.exe /debuglog</code> and look at <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. Passwords
-never go into the log.</p>
+<p>Start with <code>RDCManagerX.exe /debuglog</code> (for example in the target of a shortcut) and look at
+<code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. The log shows per server the connect, logon and disconnect (with the
+reason code), changes of resolution and scale, keep-alive pulses and reconnects. Unexpected errors go into it too, with
+the place in the program where they happened; include the log when you report a problem. Passwords never go into the
+log, but server and user names do: check it before you share it.</p>
 <h3>Server orange in the tree (wrong computer)</h3>
 <p>Check with:</p>
 <pre><code>nslookup &lt;name&gt;          (which address does DNS return?)

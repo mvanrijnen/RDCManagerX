@@ -138,7 +138,8 @@ Aan favorieten toevoegen</em>).</p>
   <tr><td><span class="dot orange"></span>Oranje</td><td>Bereikbaar, maar op dat adres antwoordt een andere computer: het DNS-record is waarschijnlijk verouderd</td></tr>
   <tr><td>Icoon met stip</td><td>Sessie: <span class="dot amber"></span>oranje stip = verbinden, groene stip = verbonden, rode stip = fout</td></tr>
 </table>
-<p>Selecteer een server die een open tab heeft, dan wordt die tab getoond. Servers en groepen verplaats je door ze te slepen.</p>
+<p>Selecteer een server die een open tab heeft, dan wordt die tab getoond. Andersom blijft de boom staan: een tab kiezen
+verandert de selectie in de boom niet. Servers en groepen verplaats je door ze te slepen.</p>
 
 <h2 id="zoeken">5. Zoeken</h2>
 <p>Druk op <kbd>Ctrl</kbd>+<kbd>F</kbd> (of klik in het zoekvak boven de boom) en typ een deel van de naam. De boom toont
@@ -291,8 +292,11 @@ nooit iets automatisch gedownload of geïnstalleerd; GitHub ziet alleen het IP-a
 
 <h2 id="problemen">15. Problemen oplossen</h2>
 <h3>Debuglog</h3>
-<p>Start met <code>RDCManagerX.exe /debuglog</code> en bekijk <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. Wachtwoorden
-komen nooit in het log.</p>
+<p>Start met <code>RDCManagerX.exe /debuglog</code> (bijvoorbeeld in het doel van een snelkoppeling) en bekijk
+<code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. Het log toont per server het verbinden, aanmelden en verbreken (met de
+redencode), wijzigingen van resolutie en schaal, keep-alive-pulsen en herverbindingen. Ook onverwachte fouten komen
+erin, met de plek in het programma waar ze optraden; voeg het log toe als je een probleem meldt. Wachtwoorden komen
+nooit in het log, server- en gebruikersnamen wel: kijk het na voordat je het deelt.</p>
 <h3>Server oranje in de boom (verkeerde computer)</h3>
 <p>Controleer met:</p>
 <pre><code>nslookup &lt;naam&gt;          (welk adres geeft de DNS?)
