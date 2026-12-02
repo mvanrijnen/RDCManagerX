@@ -19,7 +19,7 @@ uses
   Winapi.Messages, Winapi.Windows,
   System.Classes, System.Generics.Collections, System.SysUtils, System.UITypes,
   Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.StdCtrls,
-  RdcmX.Model, RdcmX.UI.SectionPage;
+  RdcmX.Model, RdcmX.Routes, RdcmX.UI.SectionPage;
 
 type
   TRdcLogonChoice = record
@@ -81,6 +81,8 @@ type
     FLoading: Boolean;
     FServerFollowsName: Boolean;
     FSyncingServer: Boolean;
+    /// <summary>Route tab: element name -> id of the route provider that owns the field.</summary>
+    FRouteFieldOwners: TDictionary<string, string>;
     procedure FocusFirstField;
     procedure SyncServerWithName;
     procedure ServerEditedByUser;
@@ -126,6 +128,102 @@ implementation
 uses
   RdcmX.AdSync, RdcmX.Lang, RdcmX.WakeOnLan;
 
+type
+  /// <summary>IRdcRouteFields on the route tab: adds a provider's fields to the page and records which route owns
+  /// them (for FieldApplies). Sections other than rdcmxRoute are added to the tab on first use, under its one
+  /// inherit box.</summary>
+  TRdcRouteFieldsAdapter = class(TInterfacedObject, IRdcRouteFields)
+  private
+    FPage: TRdcSectionPage;
+    FWork: TRdcNodeSettings;
+    FInheritedGroup: TFunc<TRdcSettingsGroupClass, TRdcSettingsGroup>;
+    FOwners: TDictionary<string, string>;
+    FAdded: TList<TRdcSettingsGroup>;
+    FRouteId: string;
+    procedure Own(const aElement: string);
+  public
+    constructor Create(aPage: TRdcSectionPage; aWork: TRdcNodeSettings; const aInheritedGroup: TFunc<TRdcSettingsGroupClass, TRdcSettingsGroup>; aOwners: TDictionary<string, string>);
+    destructor Destroy; override;
+    /// <summary>Following fields belong to route aRouteId, in the rdcmxRoute section.</summary>
+    procedure BeginRoute(const aRouteId: string);
+    procedure UseSection(aClass: TRdcSettingsGroupClass);
+    procedure AddCheck(const aElement, aCaption, aHint: string);
+    procedure AddText(const aElement, aCaption, aHint: string);
+    procedure AddChoice(const aElement, aCaption: string; const aValues, aCaptions: array of string; const aHint: string);
+    procedure AddHint(const aText: string);
+  end;
+
+constructor TRdcRouteFieldsAdapter.Create(aPage: TRdcSectionPage; aWork: TRdcNodeSettings; const aInheritedGroup: TFunc<TRdcSettingsGroupClass, TRdcSettingsGroup>; aOwners: TDictionary<string, string>);
+begin
+  inherited Create;
+  FPage := aPage;
+  FWork := aWork;
+  FInheritedGroup := aInheritedGroup;
+  FOwners := aOwners;
+  FAdded := TList<TRdcSettingsGroup>.Create;
+  FAdded.Add(FWork.Route);
+end;
+
+destructor TRdcRouteFieldsAdapter.Destroy;
+begin
+  FAdded.Free;
+  inherited Destroy;
+end;
+
+procedure TRdcRouteFieldsAdapter.BeginRoute(const aRouteId: string);
+begin
+  FRouteId := aRouteId;
+  FPage.UseSection(FWork.Route);
+end;
+
+procedure TRdcRouteFieldsAdapter.UseSection(aClass: TRdcSettingsGroupClass);
+var
+  lWork: TRdcSettingsGroup;
+begin
+  lWork := FWork.Find(aClass);
+  if FAdded.Contains(lWork) then
+    FPage.UseSection(lWork)
+  else
+  begin
+    FPage.AddSection(lWork, FInheritedGroup(aClass));
+    FAdded.Add(lWork);
+  end;
+end;
+
+procedure TRdcRouteFieldsAdapter.Own(const aElement: string);
+begin
+  // Element names are unique on the tab: a second route cannot take over a field of another.
+  if FOwners.ContainsKey(aElement) or SameText(aElement, 'route') or SameText(aElement, 'ping') then
+    raise EArgumentException.CreateFmt('Route field "%s" is already in use', [aElement]);
+  FOwners.Add(aElement, FRouteId);
+end;
+
+procedure TRdcRouteFieldsAdapter.AddCheck(const aElement, aCaption, aHint: string);
+begin
+  Own(aElement);
+  FPage.AddCheck(aElement, aCaption);
+  FPage.SetHint(aElement, aHint);
+end;
+
+procedure TRdcRouteFieldsAdapter.AddText(const aElement, aCaption, aHint: string);
+begin
+  Own(aElement);
+  FPage.AddText(aElement, aCaption);
+  FPage.SetHint(aElement, aHint);
+end;
+
+procedure TRdcRouteFieldsAdapter.AddChoice(const aElement, aCaption: string; const aValues, aCaptions: array of string; const aHint: string);
+begin
+  Own(aElement);
+  FPage.AddChoice(aElement, aCaption, aValues, aCaptions);
+  FPage.SetHint(aElement, aHint);
+end;
+
+procedure TRdcRouteFieldsAdapter.AddHint(const aText: string);
+begin
+  FPage.AddHint(aText);
+end;
+
 {$R *.dfm}
 
 function TryParseDesktopSize(const aText: string; out aWidth, aHeight: Integer): Boolean;
@@ -165,12 +263,14 @@ procedure TfrmProperties.FormCreate(Sender: TObject);
 begin
   FWork := TRdcNodeSettings.Create(True);
   FPages := TObjectList<TRdcSectionPage>.Create(True);
+  FRouteFieldOwners := TDictionary<string, string>.Create;
   pcPages.ActivePage := tsGeneral;
 end;
 
 procedure TfrmProperties.FormDestroy(Sender: TObject);
 begin
   FPages.Free;
+  FRouteFieldOwners.Free;
   FWork.Free;
 end;
 
@@ -351,18 +451,8 @@ begin
     lPage.SetHint('startProgram', _('Programma dat na het aanmelden start in plaats van het bureaublad (alleen als de server dat toestaat).'));
     lPage.SetHint('workingDir', _('Map waarin het startprogramma begint.'));
     lPage.SetHint('loadBalanceInfo', _('Routeringsinformatie voor een RD Connection Broker (load balancing). Meestal leeg laten.'));
-    lPage.SetHint('route', _('Hoe de server bereikt wordt: rechtstreeks (eventueel via de RDCMan-gateway hieronder), via een Tailscale-netwerk, of via een RDP-gateway uit de lijst.'));
-    lPage.SetHint('tailnetId', _('Het Tailscale-netwerk waarlangs verbonden wordt (beheer via Bestand > Tailscale-netwerken).'));
-    lPage.SetHint('tailnetHost', _('Naam of adres van de server in het tailnet: de machinenaam uit de Tailscale-console of het 100.x-adres. Leeg = de servernaam.'));
-    lPage.SetHint('gatewayId', _('De RDP-gateway waarlangs verbonden wordt (beheer via Bestand > RDP-gateways).'));
+    lPage.SetHint('route', _('Hoe de server bereikt wordt: rechtstreeks (eventueel via de RDCMan-gateway), via een Tailscale-netwerk, of via een RDP-gateway uit de lijst. Alleen de velden van de gekozen route zijn actief.'));
     lPage.SetHint('ping', _('Op de achtergrond controleren of de server bereikbaar is (ping, anders de RDP-poort). In de boom: groen = bereikbaar, rood = niet bereikbaar, oranje = andere computer op dat adres. Interval: Bestand > Opties.'));
-    lPage.SetHint('enabled', _('RDCMan-gatewayinstelling (staat in de .rdg): bij route Direct via deze gateway verbinden.'));
-    lPage.SetHint('hostName', _('Naam van de RD Gateway-server, bijv. rdg.voorbeeld.nl.'));
-    lPage.SetHint('logonMethod', _('Hoe je je bij de gateway aanmeldt: wachtwoord (NTLM), smartcard, of later kiezen.'));
-    lPage.SetHint('localBypass', _('Servers in het lokale netwerk rechtstreeks benaderen, niet via de gateway.'));
-    lPage.SetHint('credSharing', _('Voor de gateway dezelfde gebruikersnaam en hetzelfde wachtwoord gebruiken als voor de server.'));
-    lPage.SetHint('userName', _('Gebruikersnaam voor de gateway (als de aanmeldgegevens niet gedeeld worden).'));
-    lPage.SetHint('domain', _('Domein van de gateway-gebruiker.'));
     lPage.SetHint('displayMode', _('Dynamisch: de resolutie volgt het vak of venster. Venstergrootte: vast op de grootte bij verbinden. Vaste grootte: de afmeting hieronder. Of volledig scherm.'));
     lPage.SetHint('desktopScale', _('Schaal (DPI) in de sessie. Automatisch volgt de monitor waarop RDCManagerX staat. In dynamische modus meteen toegepast.'));
     lPage.SetHint('size', _('Afmeting bij "Vaste grootte", als breedte x hoogte (bijv. 1920 x 1080).'));
@@ -465,68 +555,48 @@ end;
 procedure TfrmProperties.BuildRoutePage;
 var
   lCaptions: TArray<string>;
-  lFile: TRdcFile;
-  lGateway: TRdcGatewayDef;
+  lFields: TRdcRouteFieldsAdapter;
+  lFieldsIntf: IRdcRouteFields;
   lIds: TArray<string>;
+  lOwners: TDictionary<string, string>;
   lPage: TRdcSectionPage;
-  lTailnet: TRdcTailnetDef;
+  lProvider: TRdcRouteProvider;
 begin
-  // Route en de RDCMan-gateway op één tabblad (één vinkje): samen bepalen ze hoe de server bereikt wordt. De
-  // keuzelijsten komen uit de definities van het bestand (Bestand > Tailscale-netwerken / RDP-gateways). Bij een
-  // nieuwe server/groep hangt die nog niet in het bestand: dan het bestand van de toekomstige parent.
-  lFile := ProfilesFile;
+  // Route plus the fields of every route provider (RdcmX.Routes) on one tab with one inherit box: together they
+  // decide how the server is reached. Only the fields of the chosen route are enabled. Choice lists come from the
+  // file's definitions; a new server/group is not in the file yet: then the file of its future parent.
   lPage := AddPage(_('Route'), TRdcxRouteSettings);
-  lPage.AddSection(FWork.Gateway, InheritedGroup(TRdcGatewaySettings));
-  lPage.UseSection(FWork.Route);
-  lPage.AddChoice('route', _('Verbindingsroute'), cRdcRouteKindNames, [_('Direct (eventueel via de gateway hieronder)'), _('Via Tailscale-netwerk'), _('Via RDP-gateway uit de lijst')]);
-  lIds := [''];
-  lCaptions := [_('(geen)')];
-  if lFile <> nil then
-    for lTailnet in lFile.Tailnets do
-    begin
-      lIds := lIds + [lTailnet.Id];
-      lCaptions := lCaptions + [lTailnet.Name];
-    end;
-  lPage.AddChoice('tailnetId', _('Tailscale-netwerk'), lIds, lCaptions);
-  lPage.AddText('tailnetHost', _('Adres in het tailnet'));
-  lIds := [''];
-  lCaptions := [_('(geen)')];
-  if lFile <> nil then
-    for lGateway in lFile.Gateways do
-    begin
-      lIds := lIds + [lGateway.Id];
-      lCaptions := lCaptions + [lGateway.Name];
-    end;
-  lPage.AddChoice('gatewayId', _('RDP-gateway'), lIds, lCaptions);
+  lIds := [];
+  lCaptions := [];
+  for lProvider in TRdcRouteRegistry.Providers do
+  begin
+    lIds := lIds + [lProvider.Id];
+    lCaptions := lCaptions + [lProvider.Caption];
+  end;
+  lPage.AddChoice('route', _('Verbindingsroute'), lIds, lCaptions);
   lPage.AddCheck('ping', _('Bereikbaarheid tonen in de boom (ping op de achtergrond, alleen bij Direct)'));
-  lPage.AddHint(_('Adres in het tailnet: de machinenaam (MagicDNS) of het 100.x-adres van de server; leeg = de servernaam. Netwerken en gateways beheer je via Bestand > Tailscale-netwerken en Bestand > RDP-gateways.'));
 
-  // RDCMan-gateway (gatewaySettings in de .rdg): alleen bij route Direct.
-  lPage.UseSection(FWork.Gateway);
-  lPage.AddCheck('enabled', _('Gateway gebruiken (RDCMan-instelling, bij Direct)'));
-  lPage.AddText('hostName', _('Gatewayserver'));
-  lPage.AddChoice('logonMethod', _('Aanmeldmethode'), cRdcGatewayLogonMethodNames, [_('Wachtwoord vragen (NTLM)'), _('Smartcard'), _('Later kiezen')]);
-  lPage.AddCheck('localBypass', _('Gateway overslaan voor lokale adressen'));
-  lPage.AddCheck('credSharing', _('Zelfde aanmeldgegevens gebruiken als voor de server'));
-  lPage.AddText('userName', _('Gebruikersnaam gateway'));
-  lPage.AddText('domain', _('Domein gateway'));
-  lPage.AddHint(_('Deze gateway staat in de .rdg (RDCMan kan hem ook gebruiken); het wachtwoord wordt niet opgeslagen. Een gateway uit de lijst (route "Via RDP-gateway") kan dat wel, in de wachtwoordkluis.'));
+  lOwners := FRouteFieldOwners;
+  lFields := TRdcRouteFieldsAdapter.Create(lPage, FWork, InheritedGroup, lOwners);
+  lFieldsIntf := lFields;
+  for lProvider in TRdcRouteRegistry.Providers do
+  begin
+    lFields.BeginRoute(lProvider.Id);
+    lProvider.DescribeFields(ProfilesFile, lFieldsIntf);
+  end;
 
-  // Alleen de velden van de gekozen route zijn actief.
   lPage.FieldApplies :=
     function(const aElement: string): Boolean
     var
-      lKind: TRdcRouteKind;
+      lOwner: string;
+      lRoute: string;
     begin
-      lKind := TRdcRouteKind(RdcTextToEnum(lPage.FieldValue('route'), cRdcRouteKindNames, Ord(rkDirect)));
-      if (aElement = 'tailnetId') or (aElement = 'tailnetHost') then
-        Result := lKind = rkTailscale
-      else if aElement = 'gatewayId' then
-        Result := lKind = rkGateway
-      else if (aElement = 'route') or (aElement = 'ping') then
-        Result := True
-      else
-        Result := lKind = rkDirect; // de RDCMan-gatewayvelden
+      if not lOwners.TryGetValue(aElement, lOwner) then
+        Exit(True); // route and ping
+      lRoute := Trim(lPage.FieldValue('route'));
+      if lRoute = '' then
+        lRoute := cRdcRouteDirect;
+      Result := SameText(lOwner, lRoute);
     end;
 end;
 

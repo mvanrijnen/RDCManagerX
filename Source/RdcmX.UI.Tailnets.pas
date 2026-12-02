@@ -125,7 +125,7 @@ type
 implementation
 
 uses
-  RdcmX.Lang;
+  RdcmX.Lang, RdcmX.NetSafety;
 
 {$R *.dfm}
 

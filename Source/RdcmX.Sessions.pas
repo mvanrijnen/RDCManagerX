@@ -28,71 +28,50 @@ uses
   Winapi.Messages, Winapi.Windows,
   System.Classes, System.Generics.Collections, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.ExtCtrls,
-  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Tailscale;
+  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
 
 type
   TRdcSessionEvent = procedure(aSender: TObject; aServer: TRdcServer) of object;
-  /// <summary>Where the password of a connection goes: the hosts for the vault's host approval, and the real host
-  /// name (not the caption from the file) for prompts.</summary>
-  TRdcCredentialContext = record
-    Hosts: TArray<TRdcHostRef>;
-    HostText: string;
-  end;
-
   /// <summary>aFromVault: the password came from the vault (then AuthenticationLevel is never 0).</summary>
   TRdcCredentialRequest = function(aServer: TRdcServer; const aContext: TRdcCredentialContext; var aUserName, aDomain: string; out aPassword: string; out aFromVault: Boolean): Boolean of object;
   TRdcPlaceHostEvent = procedure(aServer: TRdcServer; aHost: TControl) of object;
-  /// <summary>The client-side opt-ins of a tailnet (see TRdcTailnetConfig.MatchHostName/AllowShared).</summary>
-  TRdcTailnetOptionsEvent = procedure(aDef: TRdcTailnetDef; out aMatchHostName, aAllowShared: Boolean) of object;
-
-  /// <summary>Tailscale-route van één sessie: het netwerk (refcount in TRdcTailnetManager) en de lokale forward.
-  /// Blijft bestaan zolang de sessie bestaat (ook na verbreken: "Opnieuw verbinden" en automatisch opnieuw verbinden
-  /// gebruiken dezelfde forward); wordt opgeruimd als de sessie wordt vrijgegeven (tab dicht).</summary>
-  TRdcTunnel = class
+  /// <summary>Route of one session with a local endpoint (UsesLocalEndpoint): lives as long as the session (also
+  /// after a disconnect: "Opnieuw verbinden" and auto-reconnect reuse the endpoint); freed when the session is
+  /// released (tab closed).</summary>
+  TRdcSessionRoute = class
   public
-    TailnetId: string;
-    TailnetName: string;
-    /// <summary>Control URL of the tailnet (part of the vault approval key).</summary>
-    ControlUrl: string;
-    LocalAddress: string;
-    Target: string;
-    /// <summary>0 zolang het netwerk nog start.</summary>
-    Port: Integer;
-    Guard: IRdcCallbackGuard;
-    AuthUrlOpened: string;
-    /// <summary>Credentials are asked once the target is resolved (vault key = tailnet suffix + device FQDN).</summary>
+    Endpoint: TRdcRouteEndpoint;
+    /// <summary>Credentials are asked once the endpoint is ready (DefersCredentials).</summary>
     AskCredentials: Boolean;
+    destructor Destroy; override;
   end;
 
   TRdcSessionManager = class
   private
     FContainer: TWinControl;
     FSessions: TDictionary<TRdcServer, TRdpSession>;
-    FTunnels: TObjectDictionary<TRdpSession, TRdcTunnel>;
-    FTunnelTimer: TTimer;
+    FRoutes: TObjectDictionary<TRdpSession, TRdcSessionRoute>;
+    FLoginTimer: TTimer;
     FKeepAliveTimer: TTimer;
-    FTailnets: TRdcTailnetManager;
     FSecrets: IRdcSecretAccess;
     FPendingFree: TList<TRdpSession>;
     FDetached: TList<TRdcServer>;
     FMsgWnd: HWND;
     FOnActivated: TRdcSessionEvent;
     FOnCredentialRequest: TRdcCredentialRequest;
-    FOnTailnetOptions: TRdcTailnetOptionsEvent;
-    FDeferTailnetCredentials: Boolean;
+    FDeferRouteCredentials: Boolean;
     FOnPlaceHost: TRdcPlaceHostEvent;
     FOnDisplayChanged: TRdcSessionEvent;
     FOnStateChanged: TRdcSessionEvent;
     function BuildSettings(aServer: TRdcServer; out aSettings: TRdpConnectionSettings; out aError: string): Boolean;
-    function ApplyGatewayRoute(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; out aError: string): Boolean;
-    procedure ConnectViaTailnet(aServer: TRdcServer; aSession: TRdpSession; aAskCredentials: Boolean);
-    procedure FinishTailnetConnect(aSession: TRdpSession; aTunnel: TRdcTunnel; const aResolved: TRdcResolvedTarget);
-    procedure TunnelReady(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
-    function TailnetDisplayName(aSession: TRdpSession; const aResolved: TRdcResolvedTarget): string;
+    procedure ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdpSession; aProvider: TRdcRouteProvider; aAskCredentials: Boolean);
+    procedure EndpointOpened(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
+    procedure FinishEndpointConnect(aSession: TRdpSession; aRoute: TRdcSessionRoute);
     procedure KeepAliveTimerFired(aSender: TObject);
     procedure PulseIdleSessions;
-    procedure ReleaseTunnel(aSession: TRdpSession);
-    procedure TunnelTimerFired(aSender: TObject);
+    procedure ReleaseEndpoint(aSession: TRdpSession);
+    procedure LoginTimerFired(aSender: TObject);
+    procedure OpenPendingLogins;
     procedure FreePendingSessions;
     procedure HostActivated(aSender: TObject);
     procedure MsgWndProc(var aMessage: TMessage);
@@ -105,8 +84,9 @@ type
     destructor Destroy; override;
     /// <summary>Vraagt (via OnCredentialRequest) het wachtwoord en verbindt. False als de gebruiker annuleert.</summary>
     function Connect(aServer: TRdcServer): Boolean;
-    /// <summary>The hosts the server's password goes to on its effective route (RDP server or tailnet device, plus a
-    /// gateway that shares the session credentials). From the model only: no vault access, no prompts.</summary>
+    /// <summary>The hosts the server's password goes to on its effective route (RDP server, plus a gateway in the
+    /// path; empty for a route that resolves its target later, such as Tailscale). From the model only: no vault
+    /// access, no prompts.</summary>
     function CredentialContextFor(aServer: TRdcServer): TRdcCredentialContext;
     procedure Disconnect(aServer: TRdcServer);
     procedure DisconnectAll;
@@ -147,15 +127,12 @@ type
     property OnActivated: TRdcSessionEvent read FOnActivated write FOnActivated;
     property OnPlaceHost: TRdcPlaceHostEvent read FOnPlaceHost write FOnPlaceHost;
     property OnCredentialRequest: TRdcCredentialRequest read FOnCredentialRequest write FOnCredentialRequest;
-    property OnTailnetOptions: TRdcTailnetOptionsEvent read FOnTailnetOptions write FOnTailnetOptions;
-    /// <summary>Route Tailscale: ask the credentials after the tunnel is ready (default True). Off during a group
-    /// connect with one typed password, which has to be handed over at once.</summary>
-    property DeferTailnetCredentials: Boolean read FDeferTailnetCredentials write FDeferTailnetCredentials;
+    /// <summary>Routes with DefersCredentials (Tailscale): ask the credentials after the endpoint is ready (default
+    /// True). Off during a group connect with one typed password, which has to be handed over at once.</summary>
+    property DeferRouteCredentials: Boolean read FDeferRouteCredentials write FDeferRouteCredentials;
     property OnDisplayChanged: TRdcSessionEvent read FOnDisplayChanged write FOnDisplayChanged;
     property OnStateChanged: TRdcSessionEvent read FOnStateChanged write FOnStateChanged;
-    /// <summary>Voor de route via Tailscale (van het hoofdvenster; moet langer leven dan deze manager).</summary>
-    property TailnetManager: TRdcTailnetManager read FTailnets write FTailnets;
-    /// <summary>Kluis voor de auth key / state-sleutel van een netwerk en het wachtwoord van een gateway.</summary>
+    /// <summary>Vault for the routes' secrets (auth key / state key of a tailnet, password of a gateway).</summary>
     property Secrets: IRdcSecretAccess read FSecrets write FSecrets;
   end;
 
@@ -164,10 +141,19 @@ implementation
 uses
   System.StrUtils,
   RdcmX.Lang,
-  RdcmX.Log;
+  RdcmX.Log,
+  RdcmX.NetSafety;
 
 const
   WM_RDCX_FREE_PENDING = WM_USER + 10;
+
+{ TRdcSessionRoute }
+
+destructor TRdcSessionRoute.Destroy;
+begin
+  Endpoint.Free;
+  inherited Destroy;
+end;
 
 { TRdcSessionManager }
 
@@ -178,17 +164,17 @@ begin
   FSessions := TDictionary<TRdcServer, TRdpSession>.Create;
   FPendingFree := TList<TRdpSession>.Create;
   FDetached := TList<TRdcServer>.Create;
-  FTunnels := TObjectDictionary<TRdpSession, TRdcTunnel>.Create([doOwnsValues]);
-  FTunnelTimer := TTimer.Create(nil);
-  FTunnelTimer.Enabled := False;
-  FTunnelTimer.Interval := 1000;
-  FTunnelTimer.OnTimer := TunnelTimerFired;
+  FRoutes := TObjectDictionary<TRdpSession, TRdcSessionRoute>.Create([doOwnsValues]);
+  FLoginTimer := TTimer.Create(nil);
+  FLoginTimer.Enabled := False;
+  FLoginTimer.Interval := 1000;
+  FLoginTimer.OnTimer := LoginTimerFired;
   // "Keep session active": every 2 minutes, well within the usual screen saver/lock times (5 minutes and up).
   FKeepAliveTimer := TTimer.Create(nil);
   FKeepAliveTimer.Interval := 2 * 60 * 1000;
   FKeepAliveTimer.OnTimer := KeepAliveTimerFired;
   FMsgWnd := System.Classes.AllocateHWnd(MsgWndProc);
-  FDeferTailnetCredentials := True;
+  FDeferRouteCredentials := True;
 end;
 
 destructor TRdcSessionManager.Destroy;
@@ -197,11 +183,11 @@ var
 begin
   FOnStateChanged := nil;
   FOnDisplayChanged := nil;
-  FreeAndNil(FTunnelTimer);
+  FreeAndNil(FLoginTimer);
   FreeAndNil(FKeepAliveTimer);
-  for lSession in FTunnels.Keys.ToArray do
-    ReleaseTunnel(lSession);
-  FTunnels.Free;
+  for lSession in FRoutes.Keys.ToArray do
+    ReleaseEndpoint(lSession);
+  FRoutes.Free;
   for lSession in FSessions.Values do
   begin
     lSession.OnStateChanged := nil;
@@ -224,15 +210,13 @@ end;
 function TRdcSessionManager.BuildSettings(aServer: TRdcServer; out aSettings: TRdpConnectionSettings; out aError: string): Boolean;
 const
   cSizeModes: array[TRdcDisplayMode] of TRdpSizeMode = (rsmDynamic, rsmClientArea, rsmFixed, rsmFullScreen);
-  // GatewayCredsSource van de control: 0 = wachtwoord (NTLM), 1 = smartcard, 4 = later kiezen.
-  cGatewayCredsSource: array[TRdcGatewayLogonMethod] of Cardinal = (0, 1, 4);
 var
   lConnection: TRdcConnectionSettings;
   lDomain: string;
   lExperience: TRdcxExperienceSettings;
   lExtras: TRdcxSettings;
-  lGateway: TRdcGatewaySettings;
   lLocal: TRdcLocalResources;
+  lProvider: TRdcRouteProvider;
   lRemoteDesktop: TRdcRemoteDesktopSettings;
   lUserName: string;
 begin
@@ -247,15 +231,6 @@ begin
   aSettings.WorkingDir := lConnection.WorkingDir;
   aSettings.LoadBalanceInfo := lConnection.LoadBalanceInfo;
 
-  // Route Direct: de gatewaySettings uit de .rdg (RDCMan-compatibel), zoals altijd.
-  lGateway := aServer.EffectiveGateway;
-  aSettings.GatewayEnabled := lGateway.Enabled and (Trim(lGateway.HostName) <> '');
-  aSettings.GatewayHostName := Trim(lGateway.HostName);
-  aSettings.GatewayBypassLocal := lGateway.LocalBypass;
-  aSettings.GatewayCredSharing := lGateway.CredSharing;
-  aSettings.GatewayCredsSource := cGatewayCredsSource[lGateway.LogonMethod];
-  aSettings.GatewayUserName := lGateway.UserName;
-  aSettings.GatewayDomain := lGateway.Domain;
   // Extern RDCMan-profiel (buiten het bestand) is niet beschikbaar: dan vraagt de prompt de gebruikersnaam.
   if aServer.ResolveLogon(lDomain, lUserName) then
   begin
@@ -296,151 +271,64 @@ begin
   aSettings.ReconnectOnResizeFallback := lExtras.ReconnectOnResizeFallback;
   aSettings.DesktopScale := Cardinal(lExtras.DesktopScale);
 
-  Result := True;
-  case aServer.EffectiveRoute.Kind of
-    rkGateway:
-      Result := ApplyGatewayRoute(aServer, aSettings, aError);
-    rkTailscale:
-      // De gatewaySettings uit de .rdg gelden niet via Tailscale ("gateway via tailnet" komt later).
-      aSettings.GatewayEnabled := False;
-  end;
-end;
-
-function TRdcSessionManager.ApplyGatewayRoute(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; out aError: string): Boolean;
-const
-  // GatewayCredsSource van de control: 0 = wachtwoord (NTLM), 1 = smartcard, 4 = later kiezen.
-  cCredsSource: array[TRdcGatewayLogonMethod] of Cardinal = (0, 1, 4);
-var
-  lGateway: TRdcGatewayDef;
-  lPassword: string;
-begin
-  aError := '';
-  lGateway := nil;
-  if aServer.RdcFile <> nil then
-    lGateway := aServer.RdcFile.FindGateway(aServer.EffectiveRoute.GatewayId);
-  if (lGateway = nil) or (Trim(lGateway.HostName) = '') then
-  begin
-    aError := _('De route "Via RDP-gateway" verwijst naar een gateway die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een gateway.');
+  // The route sets the gateway (Direct: the .rdg gatewaySettings; Gateway: one from the file's list).
+  lProvider := RdcRouteProviderOf(aServer, aError);
+  if lProvider = nil then
     Exit(False);
-  end;
-  aSettings.GatewayEnabled := True;
-  aSettings.GatewayHostName := lGateway.Address;
-  aSettings.GatewayAutoDetect := lGateway.Usage = guAutoDetect;
-  aSettings.GatewayBypassLocal := lGateway.Usage = guBypassLocal;
-  aSettings.GatewayCredsSource := cCredsSource[lGateway.AuthMethod];
-  aSettings.GatewayUserName := '';
-  aSettings.GatewayDomain := '';
-  case lGateway.CredsMode of
-    gcmSession:
-      aSettings.GatewayCredSharing := True;
-    gcmSeparate:
-      begin
-        aSettings.GatewayCredSharing := False;
-        aSettings.GatewayUserName := lGateway.UserName;
-        aSettings.GatewayDomain := lGateway.Domain;
-        // Zonder opgeslagen wachtwoord (of als de kluis dicht blijft) vraagt Windows er zelf om.
-        // Het wachtwoord is gebonden aan id én host:poort: een bestand dat de host heeft veranderd krijgt het niet.
-        if (FSecrets <> nil) and FSecrets.HasSecret(TRdcPasswordVault.GatewayTarget(lGateway.Id, lGateway.Address)) and FSecrets.LoadSecret(TRdcPasswordVault.GatewayTarget(lGateway.Id, lGateway.Address), Format(_('Gateway "%s" gebruikt een wachtwoord uit de wachtwoordkluis.'), [lGateway.Name]), lPassword) then
-        begin
-          aSettings.GatewayPassword := lPassword;
-          WipeString(lPassword);
-        end;
-      end;
-    gcmAsk:
-      aSettings.GatewayCredSharing := False;
-    gcmSmartCard:
-      begin
-        aSettings.GatewayCredSharing := False;
-        aSettings.GatewayCredsSource := cCredsSource[glmSmartCard];
-      end;
-  end;
-  TRdcLog.Write(Format('%s: route via gateway "%s" (%s)', [aServer.Caption, lGateway.Name, lGateway.Address]));
-  Result := True;
+  Result := lProvider.ApplyRdpSettings(aServer, aSettings, FSecrets, aError);
 end;
 
-procedure TRdcSessionManager.ConnectViaTailnet(aServer: TRdcServer; aSession: TRdpSession; aAskCredentials: Boolean);
+procedure TRdcSessionManager.ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdpSession; aProvider: TRdcRouteProvider; aAskCredentials: Boolean);
 var
-  lConfig: TRdcTailnetConfig;
-  lDef: TRdcTailnetDef;
+  lEndpoint: TRdcRouteEndpoint;
   lError: string;
-  lGuard: IRdcCallbackGuard;
-  lHost: string;
-  lResolved: TRdcResolvedTarget;
-  lRoute: TRdcxRouteSettings;
-  lTarget: string;
-  lTunnel: TRdcTunnel;
+  lKey: string;
+  lRoute: TRdcSessionRoute;
+  lSession: TRdpSession;
 begin
-  lRoute := aServer.EffectiveRoute;
-  lDef := nil;
-  if aServer.RdcFile <> nil then
-    lDef := aServer.RdcFile.FindTailnet(lRoute.TailnetId);
-  aSession.BeginPrepare(_('Verbinden via Tailscale...'));
-  if lDef = nil then
+  aSession.BeginPrepare(_('Route voorbereiden...'));
+  if not aProvider.EndpointKey(aServer, aSession.Settings.Port, lKey, lError) then
   begin
-    aSession.PrepareFailed(_('De route "Via Tailscale-netwerk" verwijst naar een netwerk dat niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een netwerk.'));
+    aSession.PrepareFailed(lError);
     Exit;
   end;
-  if (FTailnets = nil) or not TRdcTsBridge.Available then
-  begin
-    aSession.PrepareFailed(Format(_('Verbinden via Tailscale is niet beschikbaar: %s'), [TRdcTsBridge.LoadError]));
-    Exit;
-  end;
-  lHost := Trim(lRoute.TailnetHost);
-  if lHost = '' then
-    lHost := aServer.Name;
-  if Pos('@', lHost) > 0 then
-  begin
-    aSession.PrepareFailed(Format(_('"%s" is een e-mailadres (het Tailscale-account), geen apparaat. Vul in Eigenschappen > Route bij "Adres in het tailnet" de machinenaam in (adminconsole > Machines, bijv. thuis-pc) of het 100.x-adres.'), [lHost]));
-    Exit;
-  end;
-  lTarget := RdcTailnetTarget(lHost, aSession.Settings.Port);
 
-  // Bestaande forward van deze sessie (opnieuw verbinden): hergebruiken als netwerk en doel gelijk zijn.
-  if FTunnels.TryGetValue(aSession, lTunnel) then
+  // Existing endpoint of this session (reconnect): reuse it when it leads to the same target and still runs.
+  if FRoutes.TryGetValue(aSession, lRoute) then
   begin
-    if SameText(lTunnel.TailnetId, lDef.Id) and SameText(lTunnel.Target, lTarget) and (lTunnel.Port > 0) and FTailnets.IsRunning(lDef.Id) then
+    if SameText(lRoute.Endpoint.Key, lKey) and (lRoute.Endpoint.Port > 0) and lRoute.Endpoint.IsAlive then
     begin
-      if not FTailnets.CheckTarget(lDef.Id, lTarget, lError, lResolved) then
+      if not lRoute.Endpoint.Revalidate(lError) then
       begin
         aSession.PrepareFailed(lError);
         Exit;
       end;
-      TRdcLog.Write(Format('%s: via Tailscale "%s", bestaande forward %s:%d -> %s = %s', [aServer.Caption, lDef.Name, lTunnel.LocalAddress, lTunnel.Port, lTarget, lResolved.Text]));
-      lTunnel.AskCredentials := aAskCredentials;
-      FinishTailnetConnect(aSession, lTunnel, lResolved);
+      lRoute.AskCredentials := aAskCredentials;
+      FinishEndpointConnect(aSession, lRoute);
       Exit;
     end;
-    ReleaseTunnel(aSession);
+    ReleaseEndpoint(aSession);
   end;
 
-  if not RdcBuildTailnetConfig(lDef, FSecrets, '', lConfig, lError) then
+  lEndpoint := aProvider.CreateEndpoint(aServer, aSession.Settings.Port, FSecrets, lError);
+  if lEndpoint = nil then
   begin
-    aSession.PrepareFailed(Format(_('Tailscale-netwerk "%s": %s'), [lDef.Name, lError]));
+    aSession.PrepareFailed(lError);
     Exit;
   end;
-  // Opt-ins from the app settings (not from the file); they apply when the network starts.
-  if Assigned(FOnTailnetOptions) then
-    FOnTailnetOptions(lDef, lConfig.MatchHostName, lConfig.AllowShared);
-  lTunnel := TRdcTunnel.Create;
-  lTunnel.TailnetId := lDef.Id;
-  lTunnel.TailnetName := lDef.Name;
-  lTunnel.ControlUrl := lDef.ControlUrl;
-  lTunnel.LocalAddress := RdcTailnetLocalAddress(lDef);
-  lTunnel.Target := lTarget;
-  lTunnel.Guard := RdcNewCallbackGuard;
-  lTunnel.AskCredentials := aAskCredentials;
-  FTunnels.Add(aSession, lTunnel);
-  lGuard := lTunnel.Guard;
-  aSession.BeginPrepare(Format(_('Verbinden met Tailscale-netwerk "%s"...'), [lDef.Name]));
-  TRdcLog.Write(Format('%s: via Tailscale "%s" naar %s', [aServer.Caption, lDef.Name, lTarget]));
-  // Acquire wist lConfig (geheimen); het resultaat komt via de message queue.
-  FTailnets.Acquire(lConfig,
-    procedure(aSuccess: Boolean; const aStartError: string)
+  lRoute := TRdcSessionRoute.Create;
+  lRoute.Endpoint := lEndpoint;
+  lRoute.AskCredentials := aAskCredentials;
+  FRoutes.Add(aSession, lRoute);
+  aSession.BeginPrepare(lEndpoint.OpeningText);
+  lSession := aSession;
+  // The endpoint calls back on the main thread, and never after it was freed (ReleaseEndpoint).
+  lEndpoint.Open(
+    procedure(aSuccess: Boolean; const aOpenError: string)
     begin
-      if lGuard.IsValid then
-        TunnelReady(aSession, aSuccess, aStartError);
+      EndpointOpened(lSession, aSuccess, aOpenError);
     end);
-  FTunnelTimer.Enabled := True;
+  FLoginTimer.Enabled := True;
 end;
 
 procedure TRdcSessionManager.KeepAliveTimerFired(aSender: TObject);
@@ -468,42 +356,35 @@ begin
         lSession.KeepAlivePulse;
 end;
 
-function TRdcSessionManager.TailnetDisplayName(aSession: TRdpSession; const aResolved: TRdcResolvedTarget): string;
-begin
-  // The status shows which device the tailnet picked: "Verbinden met srv01 via Tailscale: srv01.tail1234.ts.net
-  // (100.64.0.10)...".
-  if aResolved.Text = '' then
-    Result := ''
-  else
-    Result := Format(_('%s via Tailscale: %s'), [aSession.Settings.DisplayName, aResolved.Text]);
-end;
-
-procedure TRdcSessionManager.FinishTailnetConnect(aSession: TRdpSession; aTunnel: TRdcTunnel; const aResolved: TRdcResolvedTarget);
+procedure TRdcSessionManager.FinishEndpointConnect(aSession: TRdpSession; aRoute: TRdcSessionRoute);
 var
   lContext: TRdcCredentialContext;
-  lDevice: string;
   lDomain: string;
+  lEndpoint: TRdcRouteEndpoint;
   lFromVault: Boolean;
   lLevel: Cardinal;
   lPassword: string;
   lServer: TRdcServer;
   lUserName: string;
 begin
-  lServer := TRdcServer(aSession.Data);
-  if aTunnel.AskCredentials and Assigned(FOnCredentialRequest) and (lServer <> nil) then
+  lEndpoint := aRoute.Endpoint;
+  // Whatever the route says: the session only connects to a loopback forward on this PC.
+  if not RdcIsValidLoopbackAddress(lEndpoint.LocalAddress) or (lEndpoint.Port <= 0) or (lEndpoint.Port > 65535) then
   begin
-    // Now the device is known: the vault approval is bound to the tailnet (MagicDNS suffix) and the device's MagicDNS
-    // name, not to the host string from the file (second security review).
-    aTunnel.AskCredentials := False;
-    lDevice := aResolved.Name;
-    lContext.HostText := aResolved.Text;
-    // Without MagicDNS suffix or device name there is nothing stable to bind to (a 100.x address alone also exists in
-    // other tailnets): no vault host, so a remembered password is not released and the user types it.
-    if (aResolved.TailnetSuffix <> '') and (lDevice <> '') then
-      lContext.Hosts := [TRdcHostRef.Create(TRdcPasswordVault.TailnetHostKey(aTunnel.ControlUrl, aResolved.TailnetSuffix, lDevice),
-        Format(_('%s (via Tailscale-netwerk "%s")'), [aResolved.Text, aTunnel.TailnetName]))]
-    else
-      lContext.Hosts := [];
+    TRdcLog.Write(Format('Route-eindpunt geweigerd: %s:%d is geen loopback-adres', [lEndpoint.LocalAddress, lEndpoint.Port]));
+    aSession.PrepareFailed(Format(_('De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan.'), [lEndpoint.LocalAddress, lEndpoint.Port]));
+    ReleaseEndpoint(aSession);
+    Exit;
+  end;
+  lServer := TRdcServer(aSession.Data);
+  if aRoute.AskCredentials and Assigned(FOnCredentialRequest) and (lServer <> nil) then
+  begin
+    // Now the route resolved the target: the vault approval is bound to what it resolved (for Tailscale the tailnet
+    // and the device's MagicDNS name), not to the host string from the file (second security review).
+    aRoute.AskCredentials := False;
+    lContext := lEndpoint.CredentialContext;
+    if lContext.HostText = '' then
+      lContext.HostText := lServer.Name;
     lUserName := aSession.Settings.UserName;
     lDomain := aSession.Settings.Domain;
     lPassword := '';
@@ -513,145 +394,79 @@ begin
       aSession.PrepareFailed(_('Verbinden geannuleerd.'));
       Exit;
     end;
-    lLevel := TRdcPasswordVault.AuthenticationLevelFor(aSession.Settings.AuthenticationLevel, lFromVault, rkTailscale);
+    lLevel := TRdcPasswordVault.AuthenticationLevelFor(aSession.Settings.AuthenticationLevel, lFromVault, True);
     aSession.SetCredentials(lUserName, lDomain, lPassword, lLevel);
     WipeString(lPassword);
   end;
-  // De control verbindt met de lokale forward; tab en boom houden de echte servernaam, the status adds what the
-  // tailnet resolved.
-  aSession.SetEndpoint(aTunnel.LocalAddress, aTunnel.Port, TailnetDisplayName(aSession, aResolved));
+  // The control connects to the local forward; tab and tree keep the real server name, the status adds what the
+  // route resolved.
+  aSession.SetEndpoint(lEndpoint.LocalAddress, lEndpoint.Port, lEndpoint.StatusName(aSession.Settings.DisplayName));
   aSession.Connect;
 end;
 
-procedure TRdcSessionManager.TunnelReady(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
+procedure TRdcSessionManager.EndpointOpened(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
 var
-  lError: string;
-  lResolved: TRdcResolvedTarget;
-  lTunnel: TRdcTunnel;
+  lRoute: TRdcSessionRoute;
 begin
-  if not FTunnels.TryGetValue(aSession, lTunnel) then
+  if not FRoutes.TryGetValue(aSession, lRoute) then
     Exit;
   if not aSuccess then
   begin
-    ReleaseTunnel(aSession);
-    aSession.PrepareFailed(Format(_('Het Tailscale-netwerk "%s" kon niet worden gestart: %s'), [lTunnel.TailnetName, aError]));
+    // aError may live in the endpoint: show it before the endpoint is freed.
+    aSession.PrepareFailed(aError);
+    ReleaseEndpoint(aSession);
     Exit;
   end;
-  // Doel offline of niet in het tailnet: nu een duidelijke melding, in plaats van straks een algemene RDP-fout.
-  if not FTailnets.CheckTarget(lTunnel.TailnetId, lTunnel.Target, lError, lResolved) then
-  begin
-    ReleaseTunnel(aSession);
-    aSession.PrepareFailed(lError);
-    Exit;
-  end;
-  try
-    // Poort 0: het besturingssysteem kiest een vrije poort; de bridge geeft die terug.
-    lTunnel.Port := FTailnets.AddForward(lTunnel.TailnetId, lTunnel.LocalAddress + ':0', lTunnel.Target);
-  except
-    on E: Exception do
-    begin
-      ReleaseTunnel(aSession);
-      aSession.PrepareFailed(E.Message);
-      Exit;
-    end;
-  end;
-  TRdcLog.Write(Format('Tailscale-forward %s:%d -> %s = %s', [lTunnel.LocalAddress, lTunnel.Port, lTunnel.Target, lResolved.Text]));
-  FinishTailnetConnect(aSession, lTunnel, lResolved);
+  FinishEndpointConnect(aSession, lRoute);
 end;
 
-procedure TRdcSessionManager.ReleaseTunnel(aSession: TRdpSession);
-var
-  lTunnel: TRdcTunnel;
+procedure TRdcSessionManager.ReleaseEndpoint(aSession: TRdpSession);
 begin
-  if not FTunnels.TryGetValue(aSession, lTunnel) then
-    Exit;
-  lTunnel.Guard.Invalidate;
-  if FTailnets <> nil then
-  begin
-    if lTunnel.Port > 0 then
-      FTailnets.RemoveForward(lTunnel.TailnetId, lTunnel.Port);
-    // Laatste gebruiker: het netwerk sluit (een lopende start wordt afgebroken).
-    FTailnets.Release(lTunnel.TailnetId);
-  end;
-  FTunnels.Remove(aSession);
+  // Frees the endpoint: it removes its forward and releases what the route started.
+  FRoutes.Remove(aSession);
 end;
 
-procedure TRdcSessionManager.TunnelTimerFired(aSender: TObject);
+procedure TRdcSessionManager.LoginTimerFired(aSender: TObject);
+begin
+  OpenPendingLogins;
+end;
+
+procedure TRdcSessionManager.OpenPendingLogins;
 var
-  lPair: TPair<TRdpSession, TRdcTunnel>;
+  lPair: TPair<TRdpSession, TRdcSessionRoute>;
   lPending: Boolean;
-  lStatus: TRdcTailnetStatus;
+  lUrl: string;
 begin
-  // Netwerken die nog starten: bij interactief inloggen de login-pagina één keer in de browser openen.
+  // Routes that are still opening: for an interactive login open the login page in the browser, once per URL.
   lPending := False;
-  for lPair in FTunnels do
-    if (lPair.Value.Port = 0) and (FTailnets <> nil) then
+  for lPair in FRoutes do
+    if lPair.Value.Endpoint.Port = 0 then
     begin
       lPending := True;
-      if FTailnets.TryStatus(lPair.Value.TailnetId, lStatus) and (lStatus.AuthUrl <> '') and (lStatus.AuthUrl <> lPair.Value.AuthUrlOpened) then
-      begin
-        lPair.Value.AuthUrlOpened := lStatus.AuthUrl;
-        if not RdcOpenAuthUrl(lStatus.AuthUrl) then
-          Continue;
-        lPair.Key.Host.StatusText := Format(_('Inloggen bij Tailscale-netwerk "%s": de login-pagina is in de browser geopend.'#13#10#13#10'%s'), [lPair.Value.TailnetName, lStatus.AuthUrl]);
-      end;
+      lUrl := lPair.Value.Endpoint.PendingLoginUrl;
+      if (lUrl = '') or (lUrl = lPair.Value.Endpoint.LoginUrlOpened) then
+        Continue;
+      lPair.Value.Endpoint.LoginUrlOpened := lUrl;
+      if RdcOpenAuthUrl(lUrl) then
+        lPair.Key.Host.StatusText := lPair.Value.Endpoint.LoginStatusText(lUrl);
     end;
   if not lPending then
-    FTunnelTimer.Enabled := False;
+    FLoginTimer.Enabled := False;
 end;
 
 function TRdcSessionManager.CredentialContextFor(aServer: TRdcServer): TRdcCredentialContext;
 var
-  lDef: TRdcTailnetDef;
-  lGateway: TRdcGatewaySettings;
-  lGatewayDef: TRdcGatewayDef;
-  lHost: string;
-  lNetworkName: string;
-  lRoute: TRdcxRouteSettings;
-
-  procedure AddGateway(const aAddress: string);
-  begin
-    // Every gateway in the path counts, also without credSharing: the connection to the server runs through it.
-    Result.Hosts := Result.Hosts + [TRdcHostRef.Create(TRdcPasswordVault.ViaGatewayHostKey(aAddress, aServer.Name), Format(_('%s via gateway %s'), [aServer.Name, aAddress]))];
-  end;
-
+  lError: string;
+  lProvider: TRdcRouteProvider;
 begin
-  Result.Hosts := [];
-  lRoute := aServer.EffectiveRoute;
-  case lRoute.Kind of
-    rkTailscale:
-      begin
-        // Same target as ConnectViaTailnet (for the prompt text only).
-        lHost := Trim(lRoute.TailnetHost);
-        if lHost = '' then
-          lHost := aServer.Name;
-        lDef := nil;
-        if aServer.RdcFile <> nil then
-          lDef := aServer.RdcFile.FindTailnet(lRoute.TailnetId);
-        lNetworkName := lRoute.TailnetId;
-        if lDef <> nil then
-          lNetworkName := lDef.Name;
-        // The device (and so the vault key) is only known once the network runs and resolved the target:
-        // FinishTailnetConnect asks then. Nothing to approve in advance (group connect).
-        Result.HostText := Format(_('%s (via Tailscale-netwerk "%s")'), [lHost, lNetworkName]);
-      end;
-    rkGateway:
-      begin
-        Result.HostText := aServer.Name;
-        Result.Hosts := [TRdcHostRef.Create(TRdcPasswordVault.DirectHostKey(aServer.Name), aServer.Name)];
-        lGatewayDef := nil;
-        if aServer.RdcFile <> nil then
-          lGatewayDef := aServer.RdcFile.FindGateway(lRoute.GatewayId);
-        if (lGatewayDef <> nil) and (Trim(lGatewayDef.HostName) <> '') then
-          AddGateway(lGatewayDef.Address);
-      end;
+  lProvider := RdcRouteProviderOf(aServer, lError);
+  if lProvider <> nil then
+    Result := lProvider.CredentialContext(aServer)
   else
+  begin
+    // Unknown route: the connect fails anyway; nothing to approve.
     Result.HostText := aServer.Name;
-    Result.Hosts := [TRdcHostRef.Create(TRdcPasswordVault.DirectHostKey(aServer.Name), aServer.Name)];
-    // gatewaySettings from the .rdg (as in BuildSettings): an enabled gateway is in the path.
-    lGateway := aServer.EffectiveGateway;
-    if lGateway.Enabled and (Trim(lGateway.HostName) <> '') then
-      AddGateway(Trim(lGateway.HostName));
+    Result.Hosts := [];
   end;
 end;
 
@@ -674,6 +489,7 @@ var
   lLevel: Cardinal;
   lRouteError: string;
   lPassword: string;
+  lProvider: TRdcRouteProvider;
   lSession: TRdpSession;
   lSettings: TRdpConnectionSettings;
   lUserName: string;
@@ -683,23 +499,24 @@ begin
   if (lSession <> nil) and (lSession.State <> rssDisconnected) then
     Exit(True);
 
-  // Route niet bruikbaar (gateway niet gevonden): geen wachtwoord vragen; de fout komt in de tab (hieronder).
+  // Route not usable (unknown route, gateway not found): do not ask a password; the error goes into the tab (below).
   if BuildSettings(aServer, lSettings, lError) then
     lRouteError := ''
   else
     lRouteError := lError;
+  lProvider := RdcRouteProviderOf(aServer, lError);
   lUserName := lSettings.UserName;
   lDomain := lSettings.Domain;
   lPassword := '';
   lFromVault := False;
-  lAskLater := (lRouteError = '') and (aServer.EffectiveRoute.Kind = rkTailscale) and FDeferTailnetCredentials;
+  lAskLater := (lRouteError = '') and lProvider.UsesLocalEndpoint and lProvider.DefersCredentials and FDeferRouteCredentials;
   if (lRouteError = '') and not lAskLater and Assigned(FOnCredentialRequest) and not FOnCredentialRequest(aServer, CredentialContextFor(aServer), lUserName, lDomain, lPassword, lFromVault) then
   begin
     WipeString(lSettings.GatewayPassword);
     Exit;
   end;
   // A password from the vault never goes to a server that is not authenticated without a warning.
-  lLevel := TRdcPasswordVault.AuthenticationLevelFor(lSettings.AuthenticationLevel, lFromVault, aServer.EffectiveRoute.Kind);
+  lLevel := TRdcPasswordVault.AuthenticationLevelFor(lSettings.AuthenticationLevel, lFromVault, (lProvider <> nil) and lProvider.UsesLocalEndpoint);
   if lLevel <> lSettings.AuthenticationLevel then
   begin
     TRdcLog.Write(Format('%s: AuthenticationLevel %d -> %d (wachtwoord uit de kluis)', [aServer.Caption, lSettings.AuthenticationLevel, lLevel]));
@@ -733,12 +550,12 @@ begin
     lSession.BeginPrepare('');
     lSession.PrepareFailed(lRouteError);
   end
-  else if aServer.EffectiveRoute.Kind = rkTailscale then
-    ConnectViaTailnet(aServer, lSession, lAskLater)
+  else if lProvider.UsesLocalEndpoint then
+    ConnectViaEndpoint(aServer, lSession, lProvider, lAskLater)
   else
   begin
-    // Geen (andere) Tailscale-route meer: een oude forward van deze sessie opruimen.
-    ReleaseTunnel(lSession);
+    // No route with a local endpoint (any more): clean up an old forward of this session.
+    ReleaseEndpoint(lSession);
     lSession.Connect;
   end;
   Result := True;
@@ -827,7 +644,7 @@ begin
   if lSession = nil then
     Exit;
   FSessions.Remove(aServer);
-  ReleaseTunnel(lSession);
+  ReleaseEndpoint(lSession);
   lSession.Data := nil;
   lSession.OnDisplayChanged := nil;
   lSession.Host.OnActivated := nil;

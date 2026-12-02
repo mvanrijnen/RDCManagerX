@@ -728,7 +728,7 @@ begin
     FFile.CollectServers(lNodes);
     Assert.IsTrue(lNodes.Count > 0);
     for lNode in lNodes do
-      Assert.AreEqual(Ord(rkDirect), Ord(lNode.EffectiveRoute.Kind), lNode.Caption);
+      Assert.AreEqual(cRdcRouteDirect, lNode.EffectiveRoute.RouteId, lNode.Caption);
   finally
     lNodes.Free;
   end;
@@ -779,12 +779,12 @@ begin
   // Groep via Tailscale; één server daarbinnen via de gateway.
   lGroup := FindNode('100 - Servers');
   lGroup.Settings.Route.Inherit := False;
-  lGroup.Settings.Route.Kind := rkTailscale;
+  lGroup.Settings.Route.RouteId := cRdcRouteTailscale;
   lGroup.Settings.Route.TailnetId := lTailnet.Id;
   lServer := FFile.FindByPath('CONTOSO\100 - Servers\700 - dc01');
   Assert.IsNotNull(lServer);
   lServer.Settings.Route.Inherit := False;
-  lServer.Settings.Route.Kind := rkGateway;
+  lServer.Settings.Route.RouteId := cRdcRouteGateway;
   lServer.Settings.Route.GatewayId := lGateway.Id;
   Assert.AreEqual(1, FFile.TailnetUsageCount(lTailnet.Id));
   Assert.AreEqual(1, FFile.GatewayUsageCount(lGateway.Id));
@@ -816,9 +816,9 @@ begin
     Assert.AreEqual('gwuser', lGateway.UserName);
 
     lServer := lReloaded.FindByPath('CONTOSO\100 - Servers\700 - dc01');
-    Assert.AreEqual(Ord(rkGateway), Ord(lServer.EffectiveRoute.Kind));
+    Assert.AreEqual(cRdcRouteGateway, lServer.EffectiveRoute.RouteId);
     lServer := lServer.Parent;
-    Assert.AreEqual(Ord(rkTailscale), Ord(lServer.EffectiveRoute.Kind));
+    Assert.AreEqual(cRdcRouteTailscale, lServer.EffectiveRoute.RouteId);
     Assert.AreEqual('{11111111-2222-3333-4444-555555555555}', lServer.EffectiveRoute.TailnetId);
   finally
     lReloaded.Free;

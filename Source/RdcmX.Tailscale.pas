@@ -218,19 +218,13 @@ function RdcTailnetTarget(const aHost: string; aPort: Integer): string;
 
 /// <summary>Geldige naam in het tailnet: 1-63 tekens a-z, 0-9 en '-', niet beginnend of eindigend met '-'.</summary>
 function RdcIsValidNodeHostName(const aName: string): Boolean;
-/// <summary>Lokaal forward-adres: IPv4 in 127.0.0.0/8 (nooit 0.0.0.0 of een LAN-adres).</summary>
-function RdcIsValidLoopbackAddress(const aAddress: string): Boolean;
 /// <summary>Control URL: leeg (Tailscale), https://host..., of http:// alleen naar localhost/127.x (anders kan de
 /// auth key onderweg worden onderschept).</summary>
 function RdcIsValidControlUrl(const aUrl: string): Boolean;
-/// <summary>Opent een login-URL van Tailscale in de browser, maar alleen een https-adres zonder vreemde tekens
-/// (een kwaadaardige control server kan anders via ShellExecute een programma laten starten). False als geweigerd.</summary>
-function RdcOpenAuthUrl(const aUrl: string): Boolean;
 
 implementation
 
 uses
-  Winapi.ShellAPI,
   System.Hash,
   System.IOUtils,
   System.JSON,
@@ -239,7 +233,8 @@ uses
   System.ZLib,
   RdcmX.Crypto,
   RdcmX.Lang,
-  RdcmX.Log;
+  RdcmX.Log,
+  RdcmX.NetSafety;
 
 // cTsBridgeSha256: controlesom van de tsbridge.dll die bij deze build hoort (Tools\build-tsbridge.cmd schrijft dit).
 {$I 'RdcmX.TsBridgeHash.inc'}
@@ -255,42 +250,6 @@ begin
         Exit(False);
 end;
 
-function RdcIsValidLoopbackAddress(const aAddress: string): Boolean;
-var
-  lPart: string;
-  lParts: TArray<string>;
-  lValue: Integer;
-begin
-  lParts := aAddress.Split(['.']);
-  Result := (Length(lParts) = 4) and (lParts[0] = '127');
-  if Result then
-    for lPart in lParts do
-      if not TryStrToInt(lPart, lValue) or (lValue < 0) or (lValue > 255) or (lPart <> IntToStr(lValue)) then
-        Exit(False);
-end;
-
-function UrlHost(const aRest: string): string;
-var
-  lEnd: Integer;
-begin
-  // aRest = alles na "scheme://"; host tot de eerste / ? # of : (geen IPv6-notatie nodig hier).
-  lEnd := Length(aRest) + 1;
-  for var lChar in ['/', '?', '#', ':', '@'] do
-    if (Pos(lChar, aRest) > 0) and (Pos(lChar, aRest) < lEnd) then
-      lEnd := Pos(lChar, aRest);
-  Result := LowerCase(Copy(aRest, 1, lEnd - 1));
-end;
-
-function HasUnsafeChars(const aText: string): Boolean;
-var
-  lChar: Char;
-begin
-  for lChar in aText do
-    if (Ord(lChar) <= 32) or CharInSet(lChar, ['"', '<', '>', '^', '`', '{', '|', '}', '\']) then
-      Exit(True);
-  Result := False;
-end;
-
 function RdcIsValidControlUrl(const aUrl: string): Boolean;
 var
   lHost: string;
@@ -299,25 +258,16 @@ begin
   lUrl := Trim(aUrl);
   if lUrl = '' then
     Exit(True);
-  if HasUnsafeChars(lUrl) or (Pos('@', lUrl) > 0) then
+  if RdcHasUnsafeUrlChars(lUrl) or (Pos('@', lUrl) > 0) then
     Exit(False);
   if lUrl.StartsWith('https://', True) then
-    Exit(UrlHost(Copy(lUrl, 9, MaxInt)) <> '');
+    Exit(RdcUrlHost(Copy(lUrl, 9, MaxInt)) <> '');
   if lUrl.StartsWith('http://', True) then
   begin
-    lHost := UrlHost(Copy(lUrl, 8, MaxInt));
+    lHost := RdcUrlHost(Copy(lUrl, 8, MaxInt));
     Exit((lHost = 'localhost') or RdcIsValidLoopbackAddress(lHost));
   end;
   Result := False;
-end;
-
-function RdcOpenAuthUrl(const aUrl: string): Boolean;
-begin
-  Result := aUrl.StartsWith('https://', True) and (UrlHost(Copy(aUrl, 9, MaxInt)) <> '') and not HasUnsafeChars(aUrl);
-  if Result then
-    ShellExecute(0, 'open', PChar(aUrl), nil, nil, SW_SHOWNORMAL)
-  else
-    TRdcLog.Write('Login-URL van Tailscale geweigerd (geen https-adres).');
 end;
 
 type

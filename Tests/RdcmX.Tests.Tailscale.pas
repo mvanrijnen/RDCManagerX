@@ -14,6 +14,7 @@ uses
   DUnitX.TestFramework,
   RdcmX.Credentials,
   RdcmX.Model,
+  RdcmX.NetSafety,
   RdcmX.Tailscale;
 
 type

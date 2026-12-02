@@ -604,18 +604,16 @@ end;
 procedure TVaultTests.AuthenticationLevelIsForcedForVaultPasswords;
 begin
   // 0 = connect without warning: never with a vault password; 1 (required) and 2 (warn) stay.
-  // Direct and Gateway with a vault password: always 1 (required), whatever the file says.
-  Assert.AreEqual(Cardinal(1), TRdcPasswordVault.AuthenticationLevelFor(0, True, rkDirect));
-  Assert.AreEqual(Cardinal(1), TRdcPasswordVault.AuthenticationLevelFor(2, True, rkDirect));
-  Assert.AreEqual(Cardinal(1), TRdcPasswordVault.AuthenticationLevelFor(0, True, rkGateway));
-  Assert.AreEqual(Cardinal(1), TRdcPasswordVault.AuthenticationLevelFor(2, True, rkGateway));
-  // Tailscale (127.0.0.2, name never matches): at least 2.
-  Assert.AreEqual(Cardinal(2), TRdcPasswordVault.AuthenticationLevelFor(0, True, rkTailscale));
-  Assert.AreEqual(Cardinal(1), TRdcPasswordVault.AuthenticationLevelFor(1, True, rkTailscale));
-  Assert.AreEqual(Cardinal(2), TRdcPasswordVault.AuthenticationLevelFor(2, True, rkTailscale));
+  // Routes to the server itself (Direct, Gateway) with a vault password: always 1 (required), whatever the file says.
+  Assert.AreEqual(Cardinal(1), TRdcPasswordVault.AuthenticationLevelFor(0, True, False));
+  Assert.AreEqual(Cardinal(1), TRdcPasswordVault.AuthenticationLevelFor(2, True, False));
+  // Routes to a local forward (Tailscale: 127.0.0.2, name never matches): at least 2.
+  Assert.AreEqual(Cardinal(2), TRdcPasswordVault.AuthenticationLevelFor(0, True, True));
+  Assert.AreEqual(Cardinal(1), TRdcPasswordVault.AuthenticationLevelFor(1, True, True));
+  Assert.AreEqual(Cardinal(2), TRdcPasswordVault.AuthenticationLevelFor(2, True, True));
   // Typed password: as in the file, for every route.
-  Assert.AreEqual(Cardinal(0), TRdcPasswordVault.AuthenticationLevelFor(0, False, rkDirect));
-  Assert.AreEqual(Cardinal(0), TRdcPasswordVault.AuthenticationLevelFor(0, False, rkTailscale));
+  Assert.AreEqual(Cardinal(0), TRdcPasswordVault.AuthenticationLevelFor(0, False, False));
+  Assert.AreEqual(Cardinal(0), TRdcPasswordVault.AuthenticationLevelFor(0, False, True));
 end;
 
 procedure TVaultTests.ReadErrorAbortsChange;

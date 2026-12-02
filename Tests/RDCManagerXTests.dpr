@@ -16,6 +16,7 @@ uses
   RdcmX.Crypto in '..\Source\RdcmX.Crypto.pas',
   RdcmX.Lang in '..\Source\RdcmX.Lang.pas',
   RdcmX.Log in '..\Source\RdcmX.Log.pas',
+  RdcmX.NetSafety in '..\Source\RdcmX.NetSafety.pas',
   RdcmX.Ping in '..\Source\RdcmX.Ping.pas',
   RdcmX.Redirections in '..\Source\RdcmX.Redirections.pas',
   RdcmX.Shortcuts in '..\Source\RdcmX.Shortcuts.pas',

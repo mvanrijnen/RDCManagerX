@@ -89,7 +89,7 @@ msgstr "Name"
 msgid "Naam van de RD Gateway-server, zonder poort (bijv. rdg.voorbeeld.nl)."
 msgstr "Name of the RD Gateway server, without port (e.g. rdg.example.com)."
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Properties.pas
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.Route.Direct.pas
 msgid "Gatewayserver"
 msgstr "Gateway server"
 
@@ -121,7 +121,7 @@ msgstr "Credentials"
 msgid "Aanmeldmethode bij de gateway: wachtwoord (NTLM), smartcard of automatisch."
 msgstr "Logon method at the gateway: password (NTLM), smart card or automatic."
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Properties.pas
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.Route.Direct.pas
 msgid "Aanmeldmethode"
 msgstr "Logon method"
 
@@ -129,7 +129,7 @@ msgstr "Logon method"
 msgid "Gebruikersnaam voor de gateway (bij eigen aanmeldgegevens)."
 msgstr "User name for the gateway (with own credentials)."
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Properties.pas
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.Route.Direct.pas
 msgid "Domein van de gateway-gebruiker."
 msgstr "Domain of the gateway user."
 
@@ -189,7 +189,7 @@ msgstr "Own credentials for the gateway"
 msgid "Vragen bij verbinden"
 msgstr "Ask when connecting"
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Gateways.pas Source/RdcmX.UI.Properties.pas
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.Route.Direct.pas Source/RdcmX.UI.Gateways.pas
 msgid "Smartcard"
 msgstr "Smart card"
 
@@ -1129,55 +1129,111 @@ msgstr ""
 "\r\n"
 "This lets a server reach your local files or devices, or start a program. If you do not trust the author of this file, turn it off in Properties (tabs Local resources and Connection). This message only comes back when these settings change."
 
-#: Source/RdcmX.Sessions.pas
+#: Source/RdcmX.Route.Direct.pas
+msgid "Direct (eventueel via de gateway hieronder)"
+msgstr "Direct (optionally via the gateway below)"
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Gateway gebruiken (RDCMan-instelling, bij Direct)"
+msgstr "Use gateway (RDCMan setting, with Direct)"
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "RDCMan-gatewayinstelling (staat in de .rdg): bij route Direct via deze gateway verbinden."
+msgstr "RDCMan gateway setting (stored in the .rdg): connect through this gateway with route Direct."
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Naam van de RD Gateway-server, bijv. rdg.voorbeeld.nl."
+msgstr "Name of the RD Gateway server, e.g. rdg.example.com."
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Wachtwoord vragen (NTLM)"
+msgstr "Ask for password (NTLM)"
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Later kiezen"
+msgstr "Choose later"
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Hoe je je bij de gateway aanmeldt: wachtwoord (NTLM), smartcard, of later kiezen."
+msgstr "How you log on to the gateway: password (NTLM), smart card, or choose later."
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Gateway overslaan voor lokale adressen"
+msgstr "Bypass gateway for local addresses"
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Servers in het lokale netwerk rechtstreeks benaderen, niet via de gateway."
+msgstr "Reach servers on the local network directly, not through the gateway."
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Zelfde aanmeldgegevens gebruiken als voor de server"
+msgstr "Use the same credentials as for the server"
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Voor de gateway dezelfde gebruikersnaam en hetzelfde wachtwoord gebruiken als voor de server."
+msgstr "Use the same user name and password for the gateway as for the server."
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Gebruikersnaam gateway"
+msgstr "Gateway user name"
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Gebruikersnaam voor de gateway (als de aanmeldgegevens niet gedeeld worden)."
+msgstr "User name for the gateway (if the credentials are not shared)."
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Domein gateway"
+msgstr "Gateway domain"
+
+#: Source/RdcmX.Route.Direct.pas
+msgid "Deze gateway staat in de .rdg (RDCMan kan hem ook gebruiken); het wachtwoord wordt niet opgeslagen. Een gateway uit de lijst (route \"Via RDP-gateway\") kan dat wel, in de wachtwoordkluis."
+msgstr "This gateway is stored in the .rdg (RDCMan can use it too); the password is not stored. A gateway from the list (route \"Via RDP gateway\") can store it, in the password vault."
+
+#: Source/RdcmX.Route.Gateway.pas
+msgid "Via RDP-gateway uit de lijst"
+msgstr "Via RDP gateway from the list"
+
+#: Source/RdcmX.Route.Gateway.pas Source/RdcmX.Route.Tailscale.pas
+msgid "(geen)"
+msgstr "(none)"
+
+#: Source/RdcmX.Route.Gateway.pas
+msgid "RDP-gateway"
+msgstr "RDP gateway"
+
+#: Source/RdcmX.Route.Gateway.pas
+msgid "De RDP-gateway waarlangs verbonden wordt (beheer via Bestand > RDP-gateways)."
+msgstr "The RDP gateway used to connect (manage via File > RDP gateways)."
+
+#: Source/RdcmX.Route.Gateway.pas
+msgid "Gateways beheer je via Bestand > RDP-gateways."
+msgstr "Manage gateways via File > RDP gateways."
+
+#: Source/RdcmX.Route.Gateway.pas
 msgid "De route \"Via RDP-gateway\" verwijst naar een gateway die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een gateway."
 msgstr "The route \"Via RDP gateway\" refers to a gateway that is not (or no longer) in this file. Choose a gateway in Properties > Route."
 
-#: Source/RdcmX.Sessions.pas
+#: Source/RdcmX.Route.Gateway.pas
 msgid "Gateway \"%s\" gebruikt een wachtwoord uit de wachtwoordkluis."
 msgstr "Gateway \"%s\" uses a password from the password vault."
 
-#: Source/RdcmX.Sessions.pas
-msgid "Verbinden via Tailscale..."
-msgstr "Connecting via Tailscale..."
-
-#: Source/RdcmX.Sessions.pas
-msgid "De route \"Via Tailscale-netwerk\" verwijst naar een netwerk dat niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een netwerk."
-msgstr "The route \"Via Tailscale network\" refers to a network that is not (or no longer) in this file. Choose a network in Properties > Route."
-
-#: Source/RdcmX.Sessions.pas
-msgid "Verbinden via Tailscale is niet beschikbaar: %s"
-msgstr "Connecting via Tailscale is not available: %s"
-
-#: Source/RdcmX.Sessions.pas
-msgid "\"%s\" is een e-mailadres (het Tailscale-account), geen apparaat. Vul in Eigenschappen > Route bij \"Adres in het tailnet\" de machinenaam in (adminconsole > Machines, bijv. thuis-pc) of het 100.x-adres."
-msgstr "\"%s\" is an e-mail address (the Tailscale account), not a device. In Properties > Route, enter the machine name (admin console > Machines, e.g. home-pc) or the 100.x address in \"Address in the tailnet\"."
-
-#: Source/RdcmX.Sessions.pas
-msgid "Tailscale-netwerk \"%s\": %s"
-msgstr "Tailscale network \"%s\": %s"
-
-#: Source/RdcmX.Sessions.pas
-msgid "Verbinden met Tailscale-netwerk \"%s\"..."
-msgstr "Connecting to Tailscale network \"%s\"..."
-
-#: Source/RdcmX.Sessions.pas
-msgid "%s via Tailscale: %s"
-msgstr "%s via Tailscale: %s"
-
-#: Source/RdcmX.Sessions.pas
-msgid "%s (via Tailscale-netwerk \"%s\")"
-msgstr "%s (via Tailscale network \"%s\")"
-
-#: Source/RdcmX.Sessions.pas
-msgid "Verbinden geannuleerd."
-msgstr "Connecting cancelled."
-
-#: Source/RdcmX.Sessions.pas
+#: Source/RdcmX.Route.Tailscale.pas
 msgid "Het Tailscale-netwerk \"%s\" kon niet worden gestart: %s"
 msgstr "The Tailscale network \"%s\" could not be started: %s"
 
-#: Source/RdcmX.Sessions.pas
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "%s (via Tailscale-netwerk \"%s\")"
+msgstr "%s (via Tailscale network \"%s\")"
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Verbinden met Tailscale-netwerk \"%s\"..."
+msgstr "Connecting to Tailscale network \"%s\"..."
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "%s via Tailscale: %s"
+msgstr "%s via Tailscale: %s"
+
+#: Source/RdcmX.Route.Tailscale.pas
 msgid ""
 "Inloggen bij Tailscale-netwerk \"%s\": de login-pagina is in de browser geopend.\r\n"
 "\r\n"
@@ -1187,9 +1243,83 @@ msgstr ""
 "\r\n"
 "%s"
 
-#: Source/RdcmX.Sessions.pas
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Via Tailscale-netwerk"
+msgstr "Via Tailscale network"
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Tailscale-netwerk"
+msgstr "Tailscale network"
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Het Tailscale-netwerk waarlangs verbonden wordt (beheer via Bestand > Tailscale-netwerken)."
+msgstr "The Tailscale network used to connect (manage via File > Tailscale networks)."
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Adres in het tailnet"
+msgstr "Address in the tailnet"
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Naam of adres van de server in het tailnet: de machinenaam uit de Tailscale-console of het 100.x-adres. Leeg = de servernaam."
+msgstr "Name or address of the server in the tailnet: the machine name from the Tailscale console or the 100.x address. Empty = the server name."
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Adres in het tailnet: de machinenaam (MagicDNS) of het 100.x-adres van de server; leeg = de servernaam. Netwerken beheer je via Bestand > Tailscale-netwerken."
+msgstr "Address in the tailnet: the machine name (MagicDNS) or the 100.x address of the server; empty = the server name. Manage networks via File > Tailscale networks."
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "De route \"Via Tailscale-netwerk\" verwijst naar een netwerk dat niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een netwerk."
+msgstr "The route \"Via Tailscale network\" refers to a network that is not (or no longer) in this file. Choose a network in Properties > Route."
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Verbinden via Tailscale is niet beschikbaar: %s"
+msgstr "Connecting via Tailscale is not available: %s"
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "\"%s\" is een e-mailadres (het Tailscale-account), geen apparaat. Vul in Eigenschappen > Route bij \"Adres in het tailnet\" de machinenaam in (adminconsole > Machines, bijv. thuis-pc) of het 100.x-adres."
+msgstr "\"%s\" is an e-mail address (the Tailscale account), not a device. In Properties > Route, enter the machine name (admin console > Machines, e.g. home-pc) or the 100.x address in \"Address in the tailnet\"."
+
+#: Source/RdcmX.Route.Tailscale.pas
+msgid "Tailscale-netwerk \"%s\": %s"
+msgstr "Tailscale network \"%s\": %s"
+
+#: Source/RdcmX.Routes.pas
+msgid "Route openen..."
+msgstr "Opening route..."
+
+#: Source/RdcmX.Routes.pas
+msgid ""
+"Inloggen: de login-pagina is in de browser geopend.\r\n"
+"\r\n"
+"%s"
+msgstr ""
+"Sign in: the login page has been opened in the browser.\r\n"
+"\r\n"
+"%s"
+
+#: Source/RdcmX.Routes.pas
+msgid "De route \"%s\" heeft geen lokaal eindpunt."
+msgstr "The route \"%s\" has no local endpoint."
+
+#: Source/RdcmX.Routes.pas
+msgid "De route \"%s\" is onbekend in deze versie van RDCManagerX. Kies in Eigenschappen > Route een andere route."
+msgstr "The route \"%s\" is unknown in this version of RDCManagerX. Choose another route in Properties > Route."
+
+#: Source/RdcmX.Routes.pas
 msgid "%s via gateway %s"
 msgstr "%s via gateway %s"
+
+#: Source/RdcmX.Sessions.pas
+msgid "Route voorbereiden..."
+msgstr "Preparing route..."
+
+#: Source/RdcmX.Sessions.pas
+msgid "De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan."
+msgstr "The route did not return a valid local address (%s:%d); only a loopback address (127.x) is allowed."
+
+#: Source/RdcmX.Sessions.pas
+msgid "Verbinden geannuleerd."
+msgstr "Connecting cancelled."
 
 #: Source/RdcmX.Storage.Json.pas
 msgid "Onbekende instellingsgroep \"%s\" bij \"%s\" genegeerd."
@@ -1542,8 +1672,8 @@ msgid "Sessie: fout bij de laatste verbinding"
 msgstr "Session: error at the last connection"
 
 #: Source/RdcmX.UI.Main.pas
-msgid "Bereikbaarheid: niet gecontroleerd (route via Tailscale of gateway)"
-msgstr "Reachability: not checked (route via Tailscale or gateway)"
+msgid "Bereikbaarheid: niet gecontroleerd (de route gaat niet rechtstreeks naar de server)"
+msgstr "Reachability: not checked (the route does not go straight to the server)"
 
 #: Source/RdcmX.UI.Main.pas
 msgid "Bereikbaarheid: niet gecontroleerd (zet aan via Eigenschappen > Route)"
@@ -2105,48 +2235,12 @@ msgid "Routeringsinformatie voor een RD Connection Broker (load balancing). Mees
 msgstr "Routing information for an RD Connection Broker (load balancing). Usually left empty."
 
 #: Source/RdcmX.UI.Properties.pas
-msgid "Hoe de server bereikt wordt: rechtstreeks (eventueel via de RDCMan-gateway hieronder), via een Tailscale-netwerk, of via een RDP-gateway uit de lijst."
-msgstr "How the server is reached: directly (optionally via the RDCMan gateway below), via a Tailscale network, or via an RDP gateway from the list."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Het Tailscale-netwerk waarlangs verbonden wordt (beheer via Bestand > Tailscale-netwerken)."
-msgstr "The Tailscale network used to connect (manage via File > Tailscale networks)."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Naam of adres van de server in het tailnet: de machinenaam uit de Tailscale-console of het 100.x-adres. Leeg = de servernaam."
-msgstr "Name or address of the server in the tailnet: the machine name from the Tailscale console or the 100.x address. Empty = the server name."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "De RDP-gateway waarlangs verbonden wordt (beheer via Bestand > RDP-gateways)."
-msgstr "The RDP gateway used to connect (manage via File > RDP gateways)."
+msgid "Hoe de server bereikt wordt: rechtstreeks (eventueel via de RDCMan-gateway), via een Tailscale-netwerk, of via een RDP-gateway uit de lijst. Alleen de velden van de gekozen route zijn actief."
+msgstr "How the server is reached: directly (optionally through the RDCMan gateway), through a Tailscale network, or through an RDP gateway from the list. Only the fields of the chosen route are enabled."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Op de achtergrond controleren of de server bereikbaar is (ping, anders de RDP-poort). In de boom: groen = bereikbaar, rood = niet bereikbaar, oranje = andere computer op dat adres. Interval: Bestand > Opties."
 msgstr "Check in the background whether the server is reachable (ping, otherwise the RDP port). In the tree: green = reachable, red = not reachable, orange = a different computer at that address. Interval: File > Options."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "RDCMan-gatewayinstelling (staat in de .rdg): bij route Direct via deze gateway verbinden."
-msgstr "RDCMan gateway setting (stored in the .rdg): connect through this gateway with route Direct."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Naam van de RD Gateway-server, bijv. rdg.voorbeeld.nl."
-msgstr "Name of the RD Gateway server, e.g. rdg.example.com."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Hoe je je bij de gateway aanmeldt: wachtwoord (NTLM), smartcard, of later kiezen."
-msgstr "How you log on to the gateway: password (NTLM), smart card, or choose later."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Servers in het lokale netwerk rechtstreeks benaderen, niet via de gateway."
-msgstr "Reach servers on the local network directly, not through the gateway."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Voor de gateway dezelfde gebruikersnaam en hetzelfde wachtwoord gebruiken als voor de server."
-msgstr "Use the same user name and password for the gateway as for the server."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Gebruikersnaam voor de gateway (als de aanmeldgegevens niet gedeeld worden)."
-msgstr "User name for the gateway (if the credentials are not shared)."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Dynamisch: de resolutie volgt het vak of venster. Venstergrootte: vast op de grootte bij verbinden. Vaste grootte: de afmeting hieronder. Of volledig scherm."
@@ -2405,72 +2499,8 @@ msgid "Verbindingsroute"
 msgstr "Connection route"
 
 #: Source/RdcmX.UI.Properties.pas
-msgid "Direct (eventueel via de gateway hieronder)"
-msgstr "Direct (optionally via the gateway below)"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Via Tailscale-netwerk"
-msgstr "Via Tailscale network"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Via RDP-gateway uit de lijst"
-msgstr "Via RDP gateway from the list"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "(geen)"
-msgstr "(none)"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Tailscale-netwerk"
-msgstr "Tailscale network"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Adres in het tailnet"
-msgstr "Address in the tailnet"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "RDP-gateway"
-msgstr "RDP gateway"
-
-#: Source/RdcmX.UI.Properties.pas
 msgid "Bereikbaarheid tonen in de boom (ping op de achtergrond, alleen bij Direct)"
 msgstr "Show reachability in the tree (background ping, Direct only)"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Adres in het tailnet: de machinenaam (MagicDNS) of het 100.x-adres van de server; leeg = de servernaam. Netwerken en gateways beheer je via Bestand > Tailscale-netwerken en Bestand > RDP-gateways."
-msgstr "Address in the tailnet: the machine name (MagicDNS) or the 100.x address of the server; empty = the server name. Manage networks and gateways via File > Tailscale networks and File > RDP gateways."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Gateway gebruiken (RDCMan-instelling, bij Direct)"
-msgstr "Use gateway (RDCMan setting, with Direct)"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Wachtwoord vragen (NTLM)"
-msgstr "Ask for password (NTLM)"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Later kiezen"
-msgstr "Choose later"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Gateway overslaan voor lokale adressen"
-msgstr "Bypass gateway for local addresses"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Zelfde aanmeldgegevens gebruiken als voor de server"
-msgstr "Use the same credentials as for the server"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Gebruikersnaam gateway"
-msgstr "Gateway user name"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Domein gateway"
-msgstr "Gateway domain"
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Deze gateway staat in de .rdg (RDCMan kan hem ook gebruiken); het wachtwoord wordt niet opgeslagen. Een gateway uit de lijst (route \"Via RDP-gateway\") kan dat wel, in de wachtwoordkluis."
-msgstr "This gateway is stored in the .rdg (RDCMan can use it too); the password is not stored. A gateway from the list (route \"Via RDP gateway\") can store it, in the password vault."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Verbinding"

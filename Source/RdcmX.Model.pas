@@ -48,7 +48,6 @@ type
   TRdcProfileScope = (psLocal, psFile);
   TRdcDisplayMode = (dmDynamic, dmClientArea, dmFixed, dmFullScreen);     // RDCManX-extra
   /// <summary>Verbindingsroute (RDCManX-extra). Direct = het bestaande gedrag, inclusief gatewaySettings uit de .rdg.</summary>
-  TRdcRouteKind = (rkDirect, rkTailscale, rkGateway);
   /// <summary>Connection speed as in mstsc (Experience tab); order = NetworkConnectionType 1..6, csAuto = 7.</summary>
   TRdcConnectionSpeed = (csAuto, csModem, csLowBroadband, csSatellite, csHighBroadband, csWan, csLan);
   /// <summary>The "allow" check boxes of the mstsc Experience tab.</summary>
@@ -70,7 +69,10 @@ const
   cRdcEncryptionMethodNames: array[TRdcEncryptionMethod] of string = ('LogonCredentials', 'Certificate');
   cRdcProfileScopeNames: array[TRdcProfileScope] of string = ('Local', 'File');
   cRdcDisplayModeNames: array[TRdcDisplayMode] of string = ('Dynamic', 'ClientArea', 'Fixed', 'FullScreen');
-  cRdcRouteKindNames: array[TRdcRouteKind] of string = ('Direct', 'Tailscale', 'Gateway');
+  // Ids of the built-in routes (rdcmxRoute/route). A route provider (RdcmX.Routes) is registered under its id.
+  cRdcRouteDirect = 'Direct';
+  cRdcRouteTailscale = 'Tailscale';
+  cRdcRouteGateway = 'Gateway';
   cRdcConnectionSpeedNames: array[TRdcConnectionSpeed] of string = ('Auto', 'Modem', 'LowBroadband', 'Satellite', 'HighBroadband', 'WAN', 'LAN');
   cRdcExperienceElements: array[TRdcExperienceOption] of string = ('desktopBackground', 'fontSmoothing', 'desktopComposition', 'showWindowContents', 'menuAnimations', 'visualStyles');
   cRdcGatewayUsageNames: array[TRdcGatewayUsage] of string = ('Always', 'AutoDetect', 'BypassLocal');
@@ -306,13 +308,13 @@ type
   TRdcxRouteSettings = class(TRdcSettingsGroup)
   private
     function GetGatewayId: string;
-    function GetKind: TRdcRouteKind;
+    function GetRouteId: string;
     function GetTailnetHost: string;
     function GetTailnetId: string;
     function GetPingEnabled: Boolean;
     procedure SetPingEnabled(aValue: Boolean);
     procedure SetGatewayId(const aValue: string);
-    procedure SetKind(aValue: TRdcRouteKind);
+    procedure SetRouteId(const aValue: string);
     procedure SetTailnetHost(const aValue: string);
     procedure SetTailnetId(const aValue: string);
   public
@@ -320,7 +322,9 @@ type
     class function ElementOrder: TArray<string>; override;
     class function ElementDefaults: TArray<string>; override;
     class function InRdg: Boolean; override;
-    property Kind: TRdcRouteKind read GetKind write SetKind;
+    /// <summary>Id of the route provider (cRdcRouteDirect etc.; empty = Direct). Provider-specific values are own
+    /// elements of this section (tailnetId, gatewayId; new providers prefix theirs with their id).</summary>
+    property RouteId: string read GetRouteId write SetRouteId;
     property TailnetId: string read GetTailnetId write SetTailnetId;
     /// <summary>Adres van de server in het tailnet (MagicDNS-naam of 100.x); leeg = de hostnaam van de server.</summary>
     property TailnetHost: string read GetTailnetHost write SetTailnetHost;
@@ -1708,14 +1712,16 @@ begin
   Result := False;
 end;
 
-function TRdcxRouteSettings.GetKind: TRdcRouteKind;
+function TRdcxRouteSettings.GetRouteId: string;
 begin
-  Result := TRdcRouteKind(RdcTextToEnum(GetValue('route'), cRdcRouteKindNames, Ord(rkDirect)));
+  Result := Trim(GetValue('route'));
+  if Result = '' then
+    Result := cRdcRouteDirect;
 end;
 
-procedure TRdcxRouteSettings.SetKind(aValue: TRdcRouteKind);
+procedure TRdcxRouteSettings.SetRouteId(const aValue: string);
 begin
-  SetValue('route', cRdcRouteKindNames[aValue]);
+  SetValue('route', aValue);
 end;
 
 function TRdcxRouteSettings.GetTailnetId: string;
@@ -2477,7 +2483,7 @@ begin
     lNodes.Add(Self);
     CollectNodes(lNodes);
     for lNode in lNodes do
-      if not lNode.Settings.Route.Inherit and (lNode.Settings.Route.Kind = rkTailscale) and SameText(lNode.Settings.Route.TailnetId, aId) then
+      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteTailscale) and SameText(lNode.Settings.Route.TailnetId, aId) then
         Inc(Result);
   finally
     lNodes.Free;
@@ -2495,7 +2501,7 @@ begin
     lNodes.Add(Self);
     CollectNodes(lNodes);
     for lNode in lNodes do
-      if not lNode.Settings.Route.Inherit and (lNode.Settings.Route.Kind = rkGateway) and SameText(lNode.Settings.Route.GatewayId, aId) then
+      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteGateway) and SameText(lNode.Settings.Route.GatewayId, aId) then
         Inc(Result);
   finally
     lNodes.Free;

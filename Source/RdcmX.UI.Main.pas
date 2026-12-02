@@ -28,7 +28,7 @@ uses
   Winapi.CommCtrl, Winapi.Messages, Winapi.MultiMon, Winapi.Windows,
   System.Actions, System.Classes, System.DateUtils, System.Generics.Collections, System.ImageList, System.Math, System.StrUtils, System.SysUtils, System.Types, System.UITypes,
   Vcl.ActnList, Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.ImgList, Vcl.Menus, Vcl.StdCtrls, Vcl.WinXCtrls,
-  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UpdateCheck;
+  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UpdateCheck;
 
 type
   TRdcTreeShortcutKind = (tskFavoritesHeader, tskRecentHeader, tskFavorite, tskRecent, tskConnectedHeader, tskConnected);
@@ -343,6 +343,8 @@ type
     procedure UpdatePingTargets;
     procedure PingResultsArrived(const aResults: TArray<TRdcPingResult>);
     function PingKeyOf(aServer: TRdcServer; out aKey: string): Boolean;
+    /// <summary>The server's effective route reaches it by its own name (ping and name check make sense).</summary>
+    function RouteReachesTargetDirectly(aServer: TRdcServer): Boolean;
     function PingStateOf(aServer: TRdcServer): TRdcPingState;
     procedure ShowPingStatusOfSelected;
     procedure UpdateTreeHint(X, Y: Integer);
@@ -553,7 +555,7 @@ implementation
 uses
   Winapi.ActiveX, Winapi.KnownFolders, Winapi.ShellAPI, Winapi.ShlObj,
   System.Generics.Defaults, System.IOUtils,
-  RdcmX.Log, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
+  RdcmX.Log, RdcmX.Route.Tailscale, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
@@ -952,7 +954,6 @@ begin
   FSessions.OnStateChanged := SessionsStateChanged;
   FSessions.OnDisplayChanged := SessionsDisplayChanged;
   FSessions.OnCredentialRequest := CredentialRequest;
-  FSessions.OnTailnetOptions := TailnetOptions;
   FSessions.OnPlaceHost := PlaceNewHost;
   FSessionWindows := TDictionary<TRdcServer, TfrmSessionWindow>.Create;
   FStoredPasswordUsed := TDictionary<TRdcServer, string>.Create;
@@ -969,7 +970,8 @@ begin
   Application.HintHidePause := 10000; // tooltips met meerdere regels: tijd om te lezen
   FPinger := TRdcPinger.Create(PingResultsArrived);
   FPinger.SetInterval(FAppSettings.PingIntervalSec * 1000);
-  FSessions.TailnetManager := FTailnetManager;
+  RdcTailscaleRoute.Manager := FTailnetManager;
+  RdcTailscaleRoute.OnOptions := TailnetOptions;
   FSessions.Secrets := Self;
   FVaultTimer := TTimer.Create(Self);
   FVaultTimer.Interval := 30000;
@@ -1039,6 +1041,8 @@ begin
   FreeAndNil(FShortcutData);
   FreeAndNil(FCollapsedFiles);
   FreeAndNil(FSessions);
+  RdcTailscaleRoute.Manager := nil;
+  RdcTailscaleRoute.OnOptions := nil;
   FreeAndNil(FTailnetManager); // na de sessies: sluit alle Tailscale-netwerken (ephemeral nodes melden zich af)
   FreeAndNil(FTreeNodes);
   FreeAndNil(FFiles);
@@ -1108,15 +1112,22 @@ begin
 end;
 
 function TfrmMain.PingKeyOf(aServer: TRdcServer; out aKey: string): Boolean;
-var
-  lRoute: TRdcxRouteSettings;
 begin
-  // Alleen bij route Direct: via Tailscale of een gateway is de server vanaf deze pc niet rechtstreeks bereikbaar.
+  // Only for a route that reaches the server by its own name (Direct): through Tailscale or a gateway the server is
+  // not directly reachable from this PC.
   aKey := '';
-  lRoute := aServer.EffectiveRoute;
-  Result := lRoute.PingEnabled and (lRoute.Kind = rkDirect) and (Trim(aServer.Name) <> '');
+  Result := aServer.EffectiveRoute.PingEnabled and RouteReachesTargetDirectly(aServer) and (Trim(aServer.Name) <> '');
   if Result then
     aKey := TRdcPingTarget.Create(aServer.Name, aServer.EffectiveConnection.Port).Key;
+end;
+
+function TfrmMain.RouteReachesTargetDirectly(aServer: TRdcServer): Boolean;
+var
+  lError: string;
+  lProvider: TRdcRouteProvider;
+begin
+  lProvider := RdcRouteProviderOf(aServer, lError);
+  Result := (lProvider <> nil) and lProvider.ReachesTargetDirectly;
 end;
 
 function TfrmMain.PingStateOf(aServer: TRdcServer): TRdcPingState;
@@ -1305,8 +1316,8 @@ begin
     // Bereikbaarheid
     if not PingKeyOf(aServer, lKey) then
     begin
-      if aServer.EffectiveRoute.Kind <> rkDirect then
-        lLines.Add(_('Bereikbaarheid: niet gecontroleerd (route via Tailscale of gateway)'))
+      if not RouteReachesTargetDirectly(aServer) then
+        lLines.Add(_('Bereikbaarheid: niet gecontroleerd (de route gaat niet rechtstreeks naar de server)'))
       else
         lLines.Add(_('Bereikbaarheid: niet gecontroleerd (zet aan via Eigenschappen > Route)'));
     end
@@ -4071,7 +4082,7 @@ begin
   FBatchActive := True;
   // The typed group password is only kept during this loop: Tailscale servers must take it now, not when their
   // tunnel is ready.
-  FSessions.DeferTailnetCredentials := False;
+  FSessions.DeferRouteCredentials := False;
   try
     // Verdelen over de vakken, te beginnen bij het actieve vak; open sessies alleen tonen.
     lPane := FPanes.ActivePane;
@@ -4086,7 +4097,7 @@ begin
     end;
   finally
     FBatchActive := False;
-    FSessions.DeferTailnetCredentials := True;
+    FSessions.DeferRouteCredentials := True;
     FBatchRemember := False;
     WipeString(FBatchPassword);
   end;

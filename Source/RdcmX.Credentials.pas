@@ -155,10 +155,11 @@ type
     class function TailnetHostKey(const aControlUrl, aTailnetSuffix, aDeviceFqdn: string): string; static;
     class function ViaGatewayHostKey(const aGatewayAddress, aHost: string): string; static;
     /// <summary>AuthenticationLevel to use (0 = connect without warning, 1 = do not connect when server
-    /// authentication fails, 2 = warn). With a password from the vault: route Direct or Gateway always 1, whatever the
-    /// file says; route Tailscale at least 2 (the connection goes to 127.0.0.2, so the certificate name never
-    /// matches; the target is already restricted to the tailnet device). A typed password keeps the file's level.</summary>
-    class function AuthenticationLevelFor(aLevel: Cardinal; aFromVault: Boolean; aRoute: TRdcRouteKind): Cardinal; static;
+    /// authentication fails, 2 = warn). With a password from the vault: a route that connects to the server itself
+    /// (Direct, Gateway) always 1, whatever the file says; a route that connects to a local forward (aLocalEndpoint:
+    /// Tailscale and other tunnel routes) at least 2 (the connection goes to 127.0.0.x, so the certificate name never
+    /// matches; the route restricts the target itself). A typed password keeps the file's level.</summary>
+    class function AuthenticationLevelFor(aLevel: Cardinal; aFromVault, aLocalEndpoint: Boolean): Cardinal; static;
     /// <summary>Control URL zoals die voor de binding telt (kleine letters, zonder / aan het eind; leeg = Tailscale).</summary>
     class function NormalizeControlUrl(const aControlUrl: string): string; static;
     /// <summary>Heeft het hoofdwachtwoord voldoende lengte?</summary>
@@ -609,12 +610,12 @@ begin
   Result := 'via:' + LowerCase(Trim(aGatewayAddress)) + '|' + LowerCase(Trim(aHost));
 end;
 
-class function TRdcPasswordVault.AuthenticationLevelFor(aLevel: Cardinal; aFromVault: Boolean; aRoute: TRdcRouteKind): Cardinal;
+class function TRdcPasswordVault.AuthenticationLevelFor(aLevel: Cardinal; aFromVault, aLocalEndpoint: Boolean): Cardinal;
 begin
   Result := aLevel;
   if not aFromVault then
     Exit;
-  if aRoute = rkTailscale then
+  if aLocalEndpoint then
   begin
     if Result = 0 then
       Result := 2;

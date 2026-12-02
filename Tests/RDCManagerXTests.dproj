@@ -75,6 +75,7 @@
         <DCCReference Include="..\Source\RdcmX.Credentials.pas"/>
         <DCCReference Include="..\Source\RdcmX.Lang.pas"/>
         <DCCReference Include="..\Source\RdcmX.Log.pas"/>
+        <DCCReference Include="..\Source\RdcmX.NetSafety.pas"/>
         <DCCReference Include="..\Source\RdcmX.Ping.pas"/>
         <DCCReference Include="..\Source\RdcmX.Redirections.pas"/>
         <DCCReference Include="..\Source\RdcmX.Tailscale.pas"/>
