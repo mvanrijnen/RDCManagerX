@@ -173,7 +173,7 @@ type
     procedure ControlWndProc(var aMessage: TMessage);
     procedure SetError(const aText: string);
     procedure ApplyDisplayUpdate;
-    procedure ApplyScaleFactors(aDesktopScale, aDeviceScale: Cardinal);
+    function ApplyScaleFactors(aDesktopScale, aDeviceScale: Cardinal): Boolean;
     procedure BindEvents;
     function ComputeConnectSize: TSize;
     procedure CreateControl;
@@ -184,6 +184,7 @@ type
     function HostClientSize: TSize;
     procedure HostDpiChanged(aSender: TObject);
     procedure HostResized(aSender: TObject);
+    function IsWindowMinimized: Boolean;
     procedure Log(const aMessage: string);
     procedure MsgWndProc(var aMessage: TMessage);
     procedure ResizeTimerFired(aSender: TObject);
@@ -276,6 +277,7 @@ const
   cMaxUpdateAttempts = 8;
   cUpdateRetryMs = 1000;
   cMaxUpdateRetryMs = 5000;
+  cMinimizedPollMs = 500;
   cVerifyTimeoutMs = 5000;
   cMaxVerifyMisses = 2;
   cDefaultDebounceMs = 400;
@@ -654,22 +656,32 @@ end;
 
 { Verbinden }
 
-procedure TRdpSession.ApplyScaleFactors(aDesktopScale, aDeviceScale: Cardinal);
+function TRdpSession.ApplyScaleFactors(aDesktopScale, aDeviceScale: Cardinal): Boolean;
 var
   lExt: IMsRdpExtendedSettings;
   lHr: HResult;
 begin
+  // Returns False when a factor could not be set. ONZEKER: the control seems to refuse these (E_FAIL) once it
+  // has been connected before, i.e. on a reconnect in the same tab; it then keeps the factors of the first connect.
+  Result := False;
   if not Supports(FControl.DefaultDispatch, IMsRdpExtendedSettings, lExt) then
   begin
     Log('IMsRdpExtendedSettings niet beschikbaar; schaalfactor niet ingesteld.');
     Exit;
   end;
+  Result := True;
   lHr := lExt.Set_Property_('DesktopScaleFactor', OleVariant(aDesktopScale));
   if Failed(lHr) then
-    Log(Format('DesktopScaleFactor instellen mislukt (0x%.8x)', [lHr]));
+  begin
+    Log(Format('DesktopScaleFactor instellen mislukt (0x%.8x); schaal volgt na het aanmelden.', [lHr]));
+    Result := False;
+  end;
   lHr := lExt.Set_Property_('DeviceScaleFactor', OleVariant(aDeviceScale));
   if Failed(lHr) then
-    Log(Format('DeviceScaleFactor instellen mislukt (0x%.8x)', [lHr]));
+  begin
+    Log(Format('DeviceScaleFactor instellen mislukt (0x%.8x); schaal volgt na het aanmelden.', [lHr]));
+    Result := False;
+  end;
 end;
 
 procedure TRdpSession.ApplyGatewaySettings;
@@ -836,12 +848,16 @@ begin
 
   lDesktopScale := EffectiveDesktopScale;
   lDeviceScale := DeviceScaleFromDesktopScale(lDesktopScale);
-  ApplyScaleFactors(lDesktopScale, lDeviceScale);
-
   FSentWidth := Cardinal(aWidth);
   FSentHeight := Cardinal(aHeight);
   FSentDesktopScale := lDesktopScale;
   FSentDeviceScale := lDeviceScale;
+  // Not applied: forget it, so ApplyDisplayUpdate sends the scale after OnLoginComplete (dynamic mode).
+  if not ApplyScaleFactors(lDesktopScale, lDeviceScale) then
+  begin
+    FSentDesktopScale := 0;
+    FSentDeviceScale := 0;
+  end;
   FRemoteWidth := aWidth;
   FRemoteHeight := aHeight;
 end;
@@ -1075,7 +1091,20 @@ begin
   FResizeTimer.Enabled := False;
   if FDestroying or (FState <> rssLoggedIn) or (FSettings.SizeMode <> rsmDynamic) then
     Exit;
+  // Minimizing shrinks the layout; sending that size would resize the remote desktop twice (down, then back on
+  // restore). Wait until the window is back: ApplyDisplayUpdate then sends only a size that really changed.
+  if IsWindowMinimized then
+  begin
+    RestartResizeTimer(cMinimizedPollMs);
+    Exit;
+  end;
   ApplyDisplayUpdate;
+end;
+
+function TRdpSession.IsWindowMinimized: Boolean;
+begin
+  // The top-level window that holds the host: the main form, or the session window of a detached session.
+  Result := FHost.HandleAllocated and IsIconic(GetAncestor(FHost.Handle, GA_ROOT));
 end;
 
 procedure TRdpSession.ApplyDisplayUpdate;
