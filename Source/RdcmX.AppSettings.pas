@@ -70,6 +70,7 @@ type
     FTailnetAllowShared: TStringList;
     FAcceptedRedirections: TStringList;
     FAdApprovals: TStringList;
+    FShellCommandApprovals: TStringList;
     FSnapshot: TDictionary<string, string>; // sleutel -> JSON zoals bij laden/laatste opslaan
     procedure MigrateSplitMode(const aSplitMode: string; aSplitRatio: Double);
     function BuildJson: TJSONObject;
@@ -129,6 +130,10 @@ type
     property AcceptedRedirections: TStringList read FAcceptedRedirections;
     /// <summary>Domain controller + OU combinations the user allowed to be queried (RdcAdApprovalKey).</summary>
     property AdApprovals: TStringList read FAdApprovals;
+    /// <summary>Start commands of local shells the user approved on this PC (RdcShellApprovalKey), newest last.</summary>
+    property ShellCommandApprovals: TStringList read FShellCommandApprovals;
+    /// <summary>Adds an approval key (keeps the newest cMaxAcceptedRedirections).</summary>
+    procedure ApproveShellCommand(const aKey: string);
     /// <summary>Adds a fingerprint (keeps the newest cMaxAcceptedRedirections).</summary>
     procedure AcceptRedirections(const aFingerprint: string);
   end;
@@ -159,6 +164,8 @@ begin
   FAcceptedRedirections.CaseSensitive := False;
   FAdApprovals := TStringList.Create;
   FAdApprovals.CaseSensitive := False;
+  FShellCommandApprovals := TStringList.Create;
+  FShellCommandApprovals.CaseSensitive := False;
   FLayouts := TDictionary<string, TRdcWindowLayout>.Create;
   FSnapshot := TDictionary<string, string>.Create;
   FGridColumns := 1;
@@ -182,6 +189,7 @@ begin
   FTailnetAllowShared.Free;
   FAcceptedRedirections.Free;
   FAdApprovals.Free;
+  FShellCommandApprovals.Free;
   inherited Destroy;
 end;
 
@@ -288,6 +296,7 @@ begin
         ReadList(TJSONObject(lRoot), 'tailnetAllowShared', FTailnetAllowShared);
         ReadList(TJSONObject(lRoot), 'acceptedRedirections', FAcceptedRedirections);
         ReadList(TJSONObject(lRoot), 'adApprovals', FAdApprovals);
+        ReadList(TJSONObject(lRoot), 'shellCommandApprovals', FShellCommandApprovals);
         FLastLayoutKey := TJSONObject(lRoot).GetValue<string>('lastLayout', '');
         if TJSONObject(lRoot).GetValue('gridColumns') <> nil then
         begin
@@ -460,6 +469,7 @@ begin
     lRoot.AddPair('tailnetAllowShared', WriteList(FTailnetAllowShared));
     lRoot.AddPair('acceptedRedirections', WriteList(FAcceptedRedirections));
     lRoot.AddPair('adApprovals', WriteList(FAdApprovals));
+    lRoot.AddPair('shellCommandApprovals', WriteList(FShellCommandApprovals));
     lRoot.AddPair('lastLayout', FLastLayoutKey);
     lRoot.AddPair('gridColumns', TJSONNumber.Create(FGridColumns));
     lRoot.AddPair('gridRows', TJSONNumber.Create(FGridRows));
@@ -524,6 +534,15 @@ begin
     FGridColumns := 4;
     FGridRows := 2;
   end;
+end;
+
+procedure TRdcAppSettings.ApproveShellCommand(const aKey: string);
+begin
+  if (aKey = '') or (FShellCommandApprovals.IndexOf(aKey) >= 0) then
+    Exit;
+  FShellCommandApprovals.Add(aKey);
+  while FShellCommandApprovals.Count > cMaxAcceptedRedirections do
+    FShellCommandApprovals.Delete(0);
 end;
 
 procedure TRdcAppSettings.AcceptRedirections(const aFingerprint: string);

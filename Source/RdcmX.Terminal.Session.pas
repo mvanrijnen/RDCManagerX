@@ -275,13 +275,18 @@ end;
 
 procedure TRdcTerminalSession.StartShell;
 var
+  lDirectory: string;
   lError: string;
 begin
   FreeAndNil(FPty);
   FPty := TRdcPseudoConsole.Create;
   FPty.OnOutput := PtyOutput;
   FPty.OnExit := PtyExit;
-  if not FPty.Start(FLaunch.Application, FLaunch.CommandLine, GetEnvironmentVariable('USERPROFILE'), FCols, FRows, lError) then
+  if FLaunch.Directory <> '' then
+    lDirectory := FLaunch.Directory
+  else
+    lDirectory := GetEnvironmentVariable('USERPROFILE');
+  if not FPty.Start(FLaunch.Application, FLaunch.CommandLine, lDirectory, FCols, FRows, lError) then
   begin
     Fail(Format(_('%s kon niet worden gestart: %s'), [FLaunch.Caption, lError]));
     Exit;

@@ -81,6 +81,10 @@ Advice: start with option 2 as the choice "As administrator (via sudo)" on the T
 
 The Type tab is the first tab and the dialog opens on it (servers). Only the tabs that matter are shown (`ApplyProtocolLayout`): RDP = everything except SSH; SSH = General, Type, SSH, Route; Shell = General and Type, host name and Wake-on-LAN disabled. Fields that do not apply are disabled (the shell choice only for Shell). Groups show every tab. Not yet seen on screen by the user.
 
+### Start command and folder for local shells (user request 2026-12-02, built)
+
+Type tab fields "Starten in map" and "Opdracht bij starten" (e.g. one item per project with `claude`). A command from the file asks once per PC (shell + command + folder). Not yet tested by the user in the app.
+
 ### Open points after step 3
 
 - Not tested yet: detach/fullscreen of a terminal tab (WebView2 after `SetParent` of the host; may need `NotifyParentWindowPositionChanged`), split panes, DPI change, the dark/light theme (the terminal is always dark), group connect with shells in it.

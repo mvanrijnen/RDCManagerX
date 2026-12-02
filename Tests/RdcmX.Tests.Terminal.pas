@@ -38,12 +38,18 @@ type
     procedure SshRejectsUnsafeValues;
     [Test]
     procedure SshSettingsInherit;
+    [Test]
+    procedure ShellStartCommandLine;
+    [Test]
+    procedure ShellStartFolderAndApproval;
+    [Test]
+    procedure ShellStartCommandRuns;
   end;
 
 implementation
 
 uses
-  System.Classes, System.DateUtils, System.IOUtils,
+  System.Classes, System.DateUtils, System.IOUtils, System.NetEncoding,
   RdcmX.ConPty, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
 
 procedure TTerminalTests.ProtocolDefaultsToRdp;
@@ -277,6 +283,76 @@ begin
   finally
     lFile.Free;
   end;
+end;
+
+procedure TTerminalTests.ShellStartCommandLine;
+var
+  lEncoded: string;
+  lLine: string;
+begin
+  Assert.AreEqual('"C:\cmd.exe"', RdcShellCommandLine(cRdcShellCmd, 'C:\cmd.exe', ''));
+  Assert.AreEqual('"C:\cmd.exe" /s /k "dir "C:\A B""', RdcShellCommandLine(cRdcShellCmd, 'C:\cmd.exe', 'dir "C:\A B"'));
+  Assert.AreEqual('"C:\pwsh.exe" -NoLogo', RdcShellCommandLine(cRdcShellPwsh, 'C:\pwsh.exe', ''));
+  lLine := RdcShellCommandLine(cRdcShellPwsh, 'C:\pwsh.exe', 'claude --continue; echo "done"');
+  Assert.StartsWith('"C:\pwsh.exe" -NoLogo -NoExit -EncodedCommand ', lLine);
+  lEncoded := Copy(lLine, Length('"C:\pwsh.exe" -NoLogo -NoExit -EncodedCommand ') + 1, MaxInt);
+  Assert.DoesNotContain(lEncoded, ' ');
+  Assert.AreEqual('claude --continue; echo "done"', TEncoding.Unicode.GetString(TNetEncoding.Base64String.DecodeStringToBytes(lEncoded)));
+  Assert.IsTrue(RdcShellIsValidCommand('claude'));
+  Assert.IsFalse(RdcShellIsValidCommand('claude'#13#10'del *'));
+end;
+
+procedure TTerminalTests.ShellStartFolderAndApproval;
+begin
+  Assert.IsTrue(RdcShellIsValidFolder('C:\Projects'));
+  Assert.IsTrue(RdcShellIsValidFolder('W:\RDCManagerX'));
+  Assert.IsTrue(RdcShellIsValidFolder('~\Documents'));
+  Assert.IsTrue(RdcShellIsValidFolder('%USERPROFILE%\Documents'));
+  Assert.AreEqual(TPath.Combine(GetEnvironmentVariable('USERPROFILE'), 'Documents'), RdcShellExpandFolder('~\Documents'));
+  Assert.IsFalse(RdcShellIsValidFolder('\\server\share'), 'UNC path');
+  Assert.IsFalse(RdcShellIsValidFolder('//server/share'), 'UNC path with slashes');
+  Assert.IsFalse(RdcShellIsValidFolder('Projects'), 'relative path');
+  Assert.IsFalse(RdcShellIsValidFolder('C:\A"B'), 'quote');
+  // The key covers shell, command and folder: another folder or command needs a new approval.
+  Assert.AreEqual(RdcShellApprovalKey('pwsh', 'claude', 'C:\A'), RdcShellApprovalKey('PWSH', ' claude ', 'C:\A'));
+  Assert.AreNotEqual(RdcShellApprovalKey('pwsh', 'claude', 'C:\A'), RdcShellApprovalKey('pwsh', 'claude', 'C:\B'));
+  Assert.AreNotEqual(RdcShellApprovalKey('pwsh', 'claude', 'C:\A'), RdcShellApprovalKey('cmd', 'claude', 'C:\A'));
+  Assert.AreNotEqual(RdcShellApprovalKey('pwsh', 'claude', 'C:\A'), RdcShellApprovalKey('pwsh', 'claude --x', 'C:\A'));
+end;
+
+procedure TTerminalTests.ShellStartCommandRuns;
+var
+  lError: string;
+  lLaunch: TRdcTerminalLaunch;
+  lPty: TRdcPseudoConsole;
+  lUntil: TDateTime;
+begin
+  if not RdcConPtyAvailable then
+  begin
+    Assert.Pass('ConPTY not available on this Windows version');
+    Exit;
+  end;
+  // Start folder and an encoded command with quotes: PowerShell prints the folder, then exits with our code.
+  Assert.IsTrue(RdcShellLaunch(cRdcShellPowerShell, 'Write-Output "pwd=$((Get-Location).Path)"; exit 4', '%SystemRoot%', lLaunch, lError), lError);
+  Assert.AreEqual(GetEnvironmentVariable('SystemRoot'), lLaunch.Directory);
+  FOutput := nil;
+  FExited := False;
+  lPty := TRdcPseudoConsole.Create;
+  try
+    lPty.OnOutput := PtyOutput;
+    lPty.OnExit := PtyExit;
+    Assert.IsTrue(lPty.Start(lLaunch.Application, lLaunch.CommandLine, lLaunch.Directory, 200, 25, lError), lError);
+    lUntil := IncSecond(Now, 30);
+    while not FExited and (Now < lUntil) do
+      CheckSynchronize(50);
+    Assert.IsTrue(FExited, 'PowerShell did not end');
+    Assert.AreEqual(Cardinal(4), FExitCode);
+    Assert.Contains(TEncoding.UTF8.GetString(FOutput), 'pwd=' + GetEnvironmentVariable('SystemRoot'), True);
+  finally
+    lPty.Free;
+  end;
+  Assert.IsFalse(RdcShellLaunch(cRdcShellCmd, '', 'C:\does-not-exist-rdcmx', lLaunch, lError));
+  Assert.IsFalse(RdcShellLaunch(cRdcShellCmd, 'a'#10'b', '', lLaunch, lError));
 end;
 
 initialization

@@ -35,6 +35,8 @@ type
   /// <summary>aFromVault: the password came from the vault (then AuthenticationLevel is never 0).</summary>
   TRdcCredentialRequest = function(aServer: TRdcServer; const aContext: TRdcCredentialContext; var aUserName, aDomain: string; out aPassword: string; out aFromVault: Boolean): Boolean of object;
   TRdcPlaceHostEvent = procedure(aServer: TRdcServer; aHost: TControl) of object;
+  /// <summary>A local shell with a start command: may it run? False = do not connect.</summary>
+  TRdcApproveStartCommand = function(aServer: TRdcServer): Boolean of object;
   /// <summary>Route of one session with a local endpoint (UsesLocalEndpoint): lives as long as the session (also
   /// after a disconnect: "Opnieuw verbinden" and auto-reconnect reuse the endpoint); freed when the session is
   /// released (tab closed).</summary>
@@ -59,6 +61,7 @@ type
     FMsgWnd: HWND;
     FOnActivated: TRdcSessionEvent;
     FOnCredentialRequest: TRdcCredentialRequest;
+    FOnApproveStartCommand: TRdcApproveStartCommand;
     FDeferRouteCredentials: Boolean;
     FOnPlaceHost: TRdcPlaceHostEvent;
     FOnDisplayChanged: TRdcSessionEvent;
@@ -131,6 +134,8 @@ type
     property OnActivated: TRdcSessionEvent read FOnActivated write FOnActivated;
     property OnPlaceHost: TRdcPlaceHostEvent read FOnPlaceHost write FOnPlaceHost;
     property OnCredentialRequest: TRdcCredentialRequest read FOnCredentialRequest write FOnCredentialRequest;
+    /// <summary>Asked before a local shell with a start command connects (approval per PC).</summary>
+    property OnApproveStartCommand: TRdcApproveStartCommand read FOnApproveStartCommand write FOnApproveStartCommand;
     /// <summary>Routes with DefersCredentials (Tailscale): ask the credentials after the endpoint is ready (default
     /// True). Off during a group connect with one typed password, which has to be handed over at once.</summary>
     property DeferRouteCredentials: Boolean read FDeferRouteCredentials write FDeferRouteCredentials;
@@ -500,7 +505,7 @@ var
   lSsh: TRdcxSshSettings;
 begin
   if aServer.Settings.Protocol.IsShell then
-    Exit(RdcShellLaunch(aServer.Settings.Protocol.Shell, aLaunch, aError));
+    Exit(RdcShellLaunch(aServer.Settings.Protocol.Shell, aServer.Settings.Protocol.StartCommand, aServer.Settings.Protocol.StartFolder, aLaunch, aError));
   lSsh := aServer.EffectiveSsh;
   lOptions := Default(TRdcSshOptions);
   lOptions.Host := aServer.Name;
@@ -533,6 +538,9 @@ begin
   lExisting := Find(aServer);
   if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
     Exit(True);
+  // A start command from the file runs on this PC: only after approval (cancelled = not connected, like a password).
+  if aServer.Settings.Protocol.IsShell and (aServer.Settings.Protocol.StartCommand <> '') and Assigned(FOnApproveStartCommand) and not FOnApproveStartCommand(aServer) then
+    Exit(False);
   lOk := TerminalLaunchFor(aServer, lLaunch, lError);
   if not lOk then
     lLaunch.Caption := aServer.Caption;

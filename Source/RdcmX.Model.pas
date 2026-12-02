@@ -416,8 +416,12 @@ type
   private
     function GetProtocol: string;
     function GetShell: string;
+    function GetStartCommand: string;
+    function GetStartFolder: string;
     procedure SetProtocol(const aValue: string);
     procedure SetShell(const aValue: string);
+    procedure SetStartCommand(const aValue: string);
+    procedure SetStartFolder(const aValue: string);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -429,6 +433,11 @@ type
     property Protocol: string read GetProtocol write SetProtocol;
     /// <summary>cRdcShellCmd, cRdcShellPowerShell or cRdcShellPwsh.</summary>
     property Shell: string read GetShell write SetShell;
+    /// <summary>Local shell: command run at start (e.g. claude); empty = just the prompt. Runs only after approval on
+    /// this PC (the file may come from someone else).</summary>
+    property StartCommand: string read GetStartCommand write SetStartCommand;
+    /// <summary>Local shell: start folder; empty = the profile folder.</summary>
+    property StartFolder: string read GetStartFolder write SetStartFolder;
   end;
 
   /// <summary>RDCManX extra: SSH connection details (inherits, so a group can set the user and port; never in the
@@ -1604,12 +1613,12 @@ end;
 
 class function TRdcxProtocolSettings.ElementOrder: TArray<string>;
 begin
-  Result := ['protocol', 'shell'];
+  Result := ['protocol', 'shell', 'startCommand', 'startFolder'];
 end;
 
 class function TRdcxProtocolSettings.ElementDefaults: TArray<string>;
 begin
-  Result := [cRdcProtocolRdp, cRdcShellPowerShell];
+  Result := [cRdcProtocolRdp, cRdcShellPowerShell, '', ''];
 end;
 
 class function TRdcxProtocolSettings.InRdg: Boolean;
@@ -1643,6 +1652,28 @@ procedure TRdcxProtocolSettings.SetShell(const aValue: string);
 begin
   Inherit := False;
   SetValue('shell', aValue);
+end;
+
+function TRdcxProtocolSettings.GetStartCommand: string;
+begin
+  Result := Trim(GetValue('startCommand'));
+end;
+
+procedure TRdcxProtocolSettings.SetStartCommand(const aValue: string);
+begin
+  Inherit := False;
+  SetValue('startCommand', aValue);
+end;
+
+function TRdcxProtocolSettings.GetStartFolder: string;
+begin
+  Result := Trim(GetValue('startFolder'));
+end;
+
+procedure TRdcxProtocolSettings.SetStartFolder(const aValue: string);
+begin
+  Inherit := False;
+  SetValue('startFolder', aValue);
 end;
 
 function TRdcxProtocolSettings.IsShell: Boolean;

@@ -110,6 +110,7 @@ type
     procedure ApplyProtocolLayout;
     function SelectedProtocol: string;
     function ValidateSshPage: Boolean;
+    function ValidateShellStart: Boolean;
     procedure cbConnectionSpeedChange(Sender: TObject);
     procedure ApplyExperiencePreset;
     procedure ApplyFieldHints;
@@ -489,6 +490,8 @@ begin
     lPage.SetHint('redirectPrinters', _('Printers van deze pc gebruiken in de sessie.'));
     lPage.SetHint('redirectPorts', _('COM- en LPT-poorten van deze pc doorgeven aan de sessie.'));
     lPage.SetHint('redirectSmartCards', _('Smartcards van deze pc gebruiken in de sessie (ook om aan te melden).'));
+    lPage.SetHint('startFolder', _('Map waarin de shell start, bijv. C:\Projecten\MijnApp of ~\Documents. Leeg = je profielmap. Alleen een lokaal pad (een verbonden netwerkstation zoals W: mag).'));
+    lPage.SetHint('startCommand', _('Opdracht die de shell meteen uitvoert, bijv. claude om Claude Code in die map te starten. Daarna blijft de shell open. Een opdracht uit een bestand van iemand anders wordt de eerste keer eerst aan je voorgelegd.'));
     lPage.SetHint('userName', _('Gebruiker op de SSH-server (ssh -l). Leeg = de gebruiker uit je ssh-config of je Windows-gebruikersnaam.'));
     lPage.SetHint('identityFile', _('Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\.ssh\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\.ssh. RDCManagerX leest de sleutel zelf nooit.'));
     lPage.SetHint('jumpHost', _('Via een tussenserver verbinden (ssh -J), als [gebruiker@]host[:poort]. Leeg = rechtstreeks.'));
@@ -551,11 +554,14 @@ begin
   lPage.Sheet.PageIndex := 0;
   FProtocolCombo := lPage.AddChoice('protocol', _('Soort verbinding'), [cRdcProtocolRdp, cRdcProtocolSsh, cRdcProtocolShell], [_('Extern bureaublad (RDP)'), 'SSH', _('Lokale shell in een terminaltabblad')]);
   lPage.AddChoice('shell', _('Shell'), [cRdcShellPowerShell, cRdcShellPwsh, cRdcShellCmd], ['Windows PowerShell', 'PowerShell 7 (pwsh)', _('Opdrachtprompt (cmd)')]);
+  lPage.AddText('startFolder', _('Starten in map (optioneel)'), 300);
+  lPage.AddText('startCommand', _('Opdracht bij starten (optioneel)'), 300);
   lPage.AddHint(_('Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows; een lokale shell draait op deze pc. Beide openen in een terminaltabblad naast de RDP-sessies.'));
   lPage.FieldApplies :=
     function(const aElement: string): Boolean
     begin
-      Result := (aElement <> 'shell') or SameText(lPage.FieldValue('protocol'), cRdcProtocolShell);
+      // Shell, folder and start command only for a local shell.
+      Result := ((aElement <> 'shell') and (aElement <> 'startFolder') and (aElement <> 'startCommand')) or SameText(lPage.FieldValue('protocol'), cRdcProtocolShell);
     end;
   lPage.OnChanged := ProtocolPageChanged;
 end;
@@ -620,6 +626,32 @@ begin
   edtMac.Enabled := not lShell;
   edtWolBroadcast.Enabled := not lShell;
   edtWolPort.Enabled := not lShell;
+end;
+
+function TfrmProperties.ValidateShellStart: Boolean;
+var
+  lValue: string;
+begin
+  Result := False;
+  if not SameText(SelectedProtocol, cRdcProtocolShell) then
+    Exit(True);
+  lValue := Trim(FProtocolPage.FieldValue('startFolder'));
+  if (lValue <> '') and not RdcShellIsValidFolder(lValue) then
+  begin
+    ShowInvalid(FProtocolPage.Sheet, nil, _('Ongeldige startmap: alleen een lokaal pad (bijv. C:\Projecten of ~\Documents), geen netwerkpad.'));
+    Exit;
+  end;
+  if (lValue <> '') and not DirectoryExists(RdcShellExpandFolder(lValue)) then
+  begin
+    ShowInvalid(FProtocolPage.Sheet, nil, Format(_('De startmap bestaat niet: %s'), [RdcShellExpandFolder(lValue)]));
+    Exit;
+  end;
+  if not RdcShellIsValidCommand(Trim(FProtocolPage.FieldValue('startCommand'))) then
+  begin
+    ShowInvalid(FProtocolPage.Sheet, nil, _('De opdracht bij starten mag maar één regel zijn.'));
+    Exit;
+  end;
+  Result := True;
 end;
 
 function TfrmProperties.ValidateSshPage: Boolean;
@@ -1115,6 +1147,8 @@ begin
     Exit;
   end;
   if not ValidateSshPage then
+    Exit;
+  if not ValidateShellStart then
     Exit;
   Result := True;
 end;

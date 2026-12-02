@@ -508,6 +508,11 @@ type
     procedure DisconnectSelectedGroup;
     function SelectedGroupServers: TArray<TRdcServer>;
     function CredentialRequest(aServer: TRdcServer; const aContext: TRdcCredentialContext; var aUserName, aDomain: string; out aPassword: string; out aFromVault: Boolean): Boolean;
+    /// <summary>Asks once per PC whether a local shell's start command may run (it comes from the file).</summary>
+    function ApproveStartCommand(aServer: TRdcServer): Boolean;
+    function StartCommandKeyOf(aNode: TRdcNode): string;
+    /// <summary>The user set or changed the start command in the properties dialog: that counts as approval.</summary>
+    procedure ApproveEditedStartCommand(aNode: TRdcNode; const aKeyBefore: string);
     procedure TailnetOptions(aDef: TRdcTailnetDef; out aMatchHostName, aAllowShared: Boolean);
     procedure DisconnectSelectedServer;
     procedure ShowTabOfSelectedServer;
@@ -557,7 +562,7 @@ implementation
 uses
   Winapi.ActiveX, Winapi.KnownFolders, Winapi.ShellAPI, Winapi.ShlObj,
   System.Generics.Defaults, System.IOUtils,
-  RdcmX.Log, RdcmX.Route.Tailscale, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
+  RdcmX.Log, RdcmX.Route.Tailscale, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
@@ -956,6 +961,7 @@ begin
   FSessions.OnStateChanged := SessionsStateChanged;
   FSessions.OnDisplayChanged := SessionsDisplayChanged;
   FSessions.OnCredentialRequest := CredentialRequest;
+  FSessions.OnApproveStartCommand := ApproveStartCommand;
   FSessions.OnPlaceHost := PlaceNewHost;
   FSessionWindows := TDictionary<TRdcServer, TfrmSessionWindow>.Create;
   FStoredPasswordUsed := TDictionary<TRdcServer, string>.Create;
@@ -2354,7 +2360,10 @@ begin
     Exit;
   lServer := TRdcServer.Create('');
   if TfrmProperties.Execute(lServer, lGroup) then
-    AddNodeToTree(lGroup, lServer)
+  begin
+    ApproveEditedStartCommand(lServer, '');
+    AddNodeToTree(lGroup, lServer);
+  end
   else
     lServer.Free;
 end;
@@ -2582,11 +2591,16 @@ end;
 
 procedure TfrmMain.EditSelectedProperties;
 var
+  lKeyBefore: string;
   lNode: TRdcNode;
 begin
   lNode := SelectedNode;
-  if (lNode = nil) or not TfrmProperties.Execute(lNode, lNode.Parent) then
+  if lNode = nil then
     Exit;
+  lKeyBefore := StartCommandKeyOf(lNode);
+  if not TfrmProperties.Execute(lNode, lNode.Parent) then
+    Exit;
+  ApproveEditedStartCommand(lNode, lKeyBefore);
   MarkModified(lNode);
   UpdateNodeCaption(lNode);
   SortTree;
@@ -2882,6 +2896,53 @@ begin
   Result := MessageDlg(Format(_('Computers ophalen uit Active Directory?'#13#10#13#10'Server: %s'#13#10'OU: %s'#13#10#13#10'%sDit gebruikt uw Windows-account. Kies alleen Ja als u deze server vertrouwt; het antwoord wordt op deze pc onthouden.'), [lServer, aGroup.Settings.Ad.OuDn, lWarning]), mtConfirmation, [mbYes, mbNo], 0, lDefault) = mrYes;
   if Result then
     FAppSettings.AdApprovals.Add(AdApprovalKey(aGroup));
+end;
+
+function TfrmMain.StartCommandKeyOf(aNode: TRdcNode): string;
+var
+  lProtocol: TRdcxProtocolSettings;
+begin
+  Result := '';
+  if not (aNode is TRdcServer) then
+    Exit;
+  lProtocol := aNode.Settings.Protocol;
+  if lProtocol.IsShell and (lProtocol.StartCommand <> '') then
+    Result := RdcShellApprovalKey(lProtocol.Shell, lProtocol.StartCommand, lProtocol.StartFolder);
+end;
+
+procedure TfrmMain.ApproveEditedStartCommand(aNode: TRdcNode; const aKeyBefore: string);
+var
+  lKey: string;
+begin
+  // Only a command the user just entered or changed; an unchanged command from someone else's file still asks.
+  lKey := StartCommandKeyOf(aNode);
+  if (lKey <> '') and (lKey <> aKeyBefore) then
+    FAppSettings.ApproveShellCommand(lKey);
+end;
+
+function TfrmMain.ApproveStartCommand(aServer: TRdcServer): Boolean;
+var
+  lFileName: string;
+  lFolder: string;
+  lKey: string;
+  lProtocol: TRdcxProtocolSettings;
+begin
+  // A start command runs on this PC with this account. The file may come from someone else, so it runs only after the
+  // user saw it once on this PC (or entered it here). The answer is remembered per shell + command + folder.
+  lProtocol := aServer.Settings.Protocol;
+  lKey := StartCommandKeyOf(aServer);
+  if (lKey = '') or (FAppSettings.ShellCommandApprovals.IndexOf(lKey) >= 0) then
+    Exit(True);
+  lFileName := '';
+  if aServer.RdcFile <> nil then
+    lFileName := aServer.RdcFile.FileName;
+  lFolder := lProtocol.StartFolder;
+  if lFolder = '' then
+    lFolder := _('(je profielmap)');
+  Result := MessageDlg(Format(_('Deze opdracht uitvoeren op deze pc?'#13#10#13#10'%s'#13#10#13#10'Item: %s'#13#10'Bestand: %s'#13#10'Shell: %s'#13#10'Map: %s'#13#10#13#10'De opdracht komt uit het bestand en draait met jouw Windows-account. Kies alleen Ja als je hem herkent; het antwoord wordt op deze pc onthouden.'),
+    [lProtocol.StartCommand, aServer.Caption, lFileName, RdcShellCaption(lProtocol.Shell), lFolder]), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes;
+  if Result then
+    FAppSettings.ApproveShellCommand(lKey);
 end;
 
 procedure TfrmMain.RefreshSelectedAdGroup;

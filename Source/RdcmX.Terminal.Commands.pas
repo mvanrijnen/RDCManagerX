@@ -25,6 +25,8 @@ type
     Caption: string;
     Application: string;
     CommandLine: string;
+    /// <summary>Start folder (full path); empty = the profile folder.</summary>
+    Directory: string;
   end;
 
   TRdcSshOptions = record
@@ -37,8 +39,19 @@ type
 
 /// <summary>Display name of a shell (cRdcShell* constant).</summary>
 function RdcShellCaption(const aShell: string): string;
-/// <summary>Local shell; False with aError when it is not installed.</summary>
-function RdcShellLaunch(const aShell: string; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
+/// <summary>Local shell, optionally with a start command and folder; False with aError when the shell is not
+/// installed or a value is invalid.</summary>
+function RdcShellLaunch(const aShell, aCommand, aFolder: string; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
+/// <summary>The command line only (no file checks); for the tests and RdcShellLaunch.</summary>
+function RdcShellCommandLine(const aShell, aApplication, aCommand: string): string;
+/// <summary>Start command: one line, no control characters.</summary>
+function RdcShellIsValidCommand(const aCommand: string): Boolean;
+/// <summary>Start folder: a local absolute path (drive letter, ~\ or environment variables), never a network path.</summary>
+function RdcShellIsValidFolder(const aFolder: string): Boolean;
+/// <summary>Start folder with ~\ and %VARIABLES% expanded.</summary>
+function RdcShellExpandFolder(const aFolder: string): string;
+/// <summary>Key of an approved start command on this PC: shell, command and folder (SHA-256, hex).</summary>
+function RdcShellApprovalKey(const aShell, aCommand, aFolder: string): string;
 /// <summary>SSH to aOptions.Host; False with aError for an invalid value or a missing OpenSSH client.</summary>
 function RdcSshLaunch(const aOptions: TRdcSshOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
 /// <summary>The command line only (no file checks); for the tests and RdcSshLaunch.</summary>
@@ -56,7 +69,8 @@ function RdcSshExpandPath(const aPath: string): string;
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, System.SysUtils,
+  Winapi.Windows,
+  System.Hash, System.IOUtils, System.NetEncoding, System.StrUtils, System.SysUtils,
   RdcmX.Lang, RdcmX.Model;
 
 function RdcShellCaption(const aShell: string): string;
@@ -74,31 +88,105 @@ begin
   Result := TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32');
 end;
 
-function RdcShellLaunch(const aShell: string; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
+function RdcShellIsValidCommand(const aCommand: string): Boolean;
+var
+  lChar: Char;
 begin
-  aError := '';
-  aLaunch := Default(TRdcTerminalLaunch);
-  aLaunch.Caption := RdcShellCaption(aShell);
+  for lChar in aCommand do
+    if lChar < ' ' then
+      Exit(False);
+  Result := Length(aCommand) <= 2000;
+end;
+
+function RdcShellExpandFolder(const aFolder: string): string;
+var
+  lBuffer: array[0..MAX_PATH * 2] of Char;
+  lPath: string;
+begin
+  lPath := Trim(aFolder);
+  if StartsStr('~\', lPath) or StartsStr('~/', lPath) or (lPath = '~') then
+    lPath := TPath.Combine(GetEnvironmentVariable('USERPROFILE'), Copy(lPath, 3, MaxInt));
+  if (Pos('%', lPath) > 0) and (ExpandEnvironmentStrings(PChar(lPath), lBuffer, Length(lBuffer)) > 0) then
+    lPath := lBuffer;
+  Result := lPath;
+end;
+
+function RdcShellIsValidFolder(const aFolder: string): Boolean;
+var
+  lPath: string;
+begin
+  // Never a network path: Windows would connect to it (and send the Windows credentials there) before we can check.
+  lPath := RdcShellExpandFolder(aFolder);
+  Result := (Length(lPath) >= 3) and CharInSet(lPath[1], ['A'..'Z', 'a'..'z']) and (lPath[2] = ':') and CharInSet(lPath[3], ['\', '/'])
+    and (Pos('"', lPath) = 0) and (Pos('\\', Copy(lPath, 3, MaxInt)) = 0) and (Pos('//', lPath) = 0) and RdcShellIsValidCommand(lPath);
+end;
+
+function RdcShellApprovalKey(const aShell, aCommand, aFolder: string): string;
+begin
+  Result := LowerCase(THashSHA2.GetHashString(LowerCase(Trim(aShell)) + #0 + Trim(aCommand) + #0 + Trim(aFolder), THashSHA2.TSHA2Version.SHA256));
+end;
+
+function RdcShellCommandLine(const aShell, aApplication, aCommand: string): string;
+begin
   if SameText(aShell, cRdcShellCmd) then
   begin
-    aLaunch.Application := TPath.Combine(System32, 'cmd.exe');
-    aLaunch.CommandLine := '"' + aLaunch.Application + '"';
-  end
-  else if SameText(aShell, cRdcShellPwsh) then
-  begin
-    // PowerShell 7 installs per machine under Program Files (MSI and winget).
-    aLaunch.Application := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('ProgramFiles'), 'PowerShell'), '7'), 'pwsh.exe');
-    aLaunch.CommandLine := '"' + aLaunch.Application + '" -NoLogo';
+    Result := '"' + aApplication + '"';
+    // /s: cmd removes exactly the outer quotes, so the command itself may contain quotes.
+    if aCommand <> '' then
+      Result := Result + ' /s /k "' + aCommand + '"';
   end
   else
   begin
-    aLaunch.Application := TPath.Combine(TPath.Combine(TPath.Combine(System32, 'WindowsPowerShell'), 'v1.0'), 'powershell.exe');
-    aLaunch.CommandLine := '"' + aLaunch.Application + '" -NoLogo';
+    Result := '"' + aApplication + '" -NoLogo';
+    // -EncodedCommand (UTF-16LE, base64): no quoting problems whatever the command holds; -NoExit keeps the prompt.
+    if aCommand <> '' then
+      Result := Result + ' -NoExit -EncodedCommand ' + TNetEncoding.Base64String.EncodeBytesToString(TEncoding.Unicode.GetBytes(aCommand)).Replace(#13, '').Replace(#10, '');
   end;
-  aLaunch.Key := aLaunch.CommandLine;
-  Result := TFile.Exists(aLaunch.Application);
-  if not Result then
+end;
+
+function RdcShellLaunch(const aShell, aCommand, aFolder: string; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
+var
+  lCommand: string;
+begin
+  Result := False;
+  aError := '';
+  aLaunch := Default(TRdcTerminalLaunch);
+  aLaunch.Caption := RdcShellCaption(aShell);
+  lCommand := Trim(aCommand);
+  if not RdcShellIsValidCommand(lCommand) then
+  begin
+    aError := _('De opdracht bij starten mag maar één regel zijn.');
+    Exit;
+  end;
+  if Trim(aFolder) <> '' then
+  begin
+    if not RdcShellIsValidFolder(aFolder) then
+    begin
+      aError := Format(_('Ongeldige startmap: "%s". Alleen een lokaal pad (bijv. C:\Projecten of ~\Documents), geen netwerkpad.'), [aFolder]);
+      Exit;
+    end;
+    aLaunch.Directory := RdcShellExpandFolder(aFolder);
+  end;
+  if SameText(aShell, cRdcShellCmd) then
+    aLaunch.Application := TPath.Combine(System32, 'cmd.exe')
+  else if SameText(aShell, cRdcShellPwsh) then
+    // PowerShell 7 installs per machine under Program Files (MSI and winget).
+    aLaunch.Application := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('ProgramFiles'), 'PowerShell'), '7'), 'pwsh.exe')
+  else
+    aLaunch.Application := TPath.Combine(TPath.Combine(TPath.Combine(System32, 'WindowsPowerShell'), 'v1.0'), 'powershell.exe');
+  aLaunch.CommandLine := RdcShellCommandLine(aShell, aLaunch.Application, lCommand);
+  aLaunch.Key := aLaunch.CommandLine + #0 + aLaunch.Directory;
+  if not TFile.Exists(aLaunch.Application) then
+  begin
     aError := Format(_('%s is niet gevonden (%s).'), [aLaunch.Caption, aLaunch.Application]);
+    Exit;
+  end;
+  if (aLaunch.Directory <> '') and not TDirectory.Exists(aLaunch.Directory) then
+  begin
+    aError := Format(_('De startmap bestaat niet: %s'), [aLaunch.Directory]);
+    Exit;
+  end;
+  Result := True;
 end;
 
 function OnlyChars(const aText, aAllowed: string): Boolean;
