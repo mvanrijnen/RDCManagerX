@@ -290,7 +290,7 @@ type
     /// <summary>Hosts left unchecked in the group connect list: no second question, the normal prompt.</summary>
     FBatchDeclinedKeys: TStringList;
     FAdRefreshing: TDictionary<string, Boolean>;
-    FSelectingFromTree: Boolean; // tab wordt geactiveerd vanuit de boom: geen focus naar de sessie, boom niet terugzetten
+    FSelectingFromTree: Boolean; // tab is activated from the tree: keep the keyboard focus in the tree
     FVault: TRdcPasswordVault;
     FTailnetManager: TRdcTailnetManager;
     // Bereikbaarheid (ping op de achtergrond): status per doel (host:poort), en de huidige doelen.
@@ -3283,9 +3283,8 @@ procedure TfrmMain.ActiveTabChanged;
 begin
   if (ActiveServer <> nil) and FSessions.IsDetached(ActiveServer) and not FSelectingFromTree then
     FocusDetachedSession(ActiveServer);
+  // The tree keeps its selection: following the active tab made it jump around (user decision 2026-12-02).
   ShowActiveSession;
-  if not FSelectingFromTree then
-    SelectNode(ActiveServer);
 end;
 
 procedure TfrmMain.CloseServerTab(aServer: TRdcServer);
