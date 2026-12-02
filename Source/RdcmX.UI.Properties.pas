@@ -74,6 +74,11 @@ type
     FDisplayPage: TRdcSectionPage;
     FExperiencePage: TRdcSectionPage;
     FAdPage: TRdcSectionPage;
+    /// <summary>Servers only: the Type tab (protocol) and its choice box.</summary>
+    FProtocolPage: TRdcSectionPage;
+    FProtocolCombo: TComboBox;
+    FSshPage: TRdcSectionPage;
+    FRoutePage: TRdcSectionPage;
     FSpeedCombo: TComboBox;
     FSpeedChangedByPage: TNotifyEvent;
     FInitialDisplayMode: string;
@@ -99,6 +104,12 @@ type
     procedure BuildExperiencePage;
     procedure BuildAdPage;
     procedure BuildProtocolPage;
+    procedure BuildSshPage;
+    procedure ProtocolPageChanged(aSender: TObject);
+    /// <summary>Shows only the tabs and fields that matter for the chosen protocol (servers only).</summary>
+    procedure ApplyProtocolLayout;
+    function SelectedProtocol: string;
+    function ValidateSshPage: Boolean;
     procedure cbConnectionSpeedChange(Sender: TObject);
     procedure ApplyExperiencePreset;
     procedure ApplyFieldHints;
@@ -127,7 +138,7 @@ type
 implementation
 
 uses
-  RdcmX.AdSync, RdcmX.Lang, RdcmX.WakeOnLan;
+  RdcmX.AdSync, RdcmX.Lang, RdcmX.Terminal.Commands, RdcmX.WakeOnLan;
 
 type
   /// <summary>IRdcRouteFields on the route tab: adds a provider's fields to the page and records which route owns
@@ -309,9 +320,17 @@ end;
 
 procedure TfrmProperties.FocusFirstField;
 begin
-  // Altijd beginnen op het eerste veld (niet op de tabbladen).
-  pcPages.ActivePage := tsGeneral;
-  ActiveControl := edtName;
+  // Always start on the first field (not on the tabs): for a server the type, otherwise the name.
+  if FProtocolPage <> nil then
+  begin
+    pcPages.ActivePage := FProtocolPage.Sheet;
+    ActiveControl := FProtocolCombo;
+  end
+  else
+  begin
+    pcPages.ActivePage := tsGeneral;
+    ActiveControl := edtName;
+  end;
 end;
 
 procedure TfrmProperties.SyncServerWithName;
@@ -470,7 +489,10 @@ begin
     lPage.SetHint('redirectPrinters', _('Printers van deze pc gebruiken in de sessie.'));
     lPage.SetHint('redirectPorts', _('COM- en LPT-poorten van deze pc doorgeven aan de sessie.'));
     lPage.SetHint('redirectSmartCards', _('Smartcards van deze pc gebruiken in de sessie (ook om aan te melden).'));
-    lPage.SetHint('protocol', _('Extern bureaublad: een RDP-sessie naar de server. Lokale shell: cmd of PowerShell op deze pc, in een terminaltabblad (het hostnaamveld wordt dan niet gebruikt).'));
+    lPage.SetHint('userName', _('Gebruiker op de SSH-server (ssh -l). Leeg = de gebruiker uit je ssh-config of je Windows-gebruikersnaam.'));
+    lPage.SetHint('identityFile', _('Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\.ssh\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\.ssh. RDCManagerX leest de sleutel zelf nooit.'));
+    lPage.SetHint('jumpHost', _('Via een tussenserver verbinden (ssh -J), als [gebruiker@]host[:poort]. Leeg = rechtstreeks.'));
+    lPage.SetHint('protocol', _('Extern bureaublad: een RDP-sessie naar de server. SSH: een terminal op de server via de OpenSSH-client van Windows. Lokale shell: cmd of PowerShell op deze pc (het hostnaamveld wordt dan niet gebruikt).'));
     lPage.SetHint('shell', _('Welke shell start bij een lokale shell. PowerShell 7 moet geïnstalleerd zijn (standaardinstallatie, onder Program Files).'));
     lPage.SetHint('ouDn', _('Distinguished name van de OU, bijv. OU=Computers,DC=contoso,DC=com. Leeg = geen koppeling.'));
     lPage.SetHint('server', _('Domeincontroller of domein om te bevragen; leeg = het domein van deze pc.'));
@@ -519,15 +541,113 @@ procedure TfrmProperties.BuildProtocolPage;
 var
   lPage: TRdcSectionPage;
 begin
-  // What the server is: RDP or a local shell in a terminal tab. Does not inherit (like Wake-on-LAN): no inherit check
-  // box, defaults as the start, saved only when it is not RDP (SaveToNode).
+  // What the server is: RDP, SSH or a local shell. Does not inherit (like Wake-on-LAN): no inherit check box, defaults
+  // as the start, saved only when it is not RDP (SaveToNode). The first tab: it decides which other tabs matter.
   FWork.Protocol.Inherit := False;
   lPage := TRdcSectionPage.Create(pcPages, _('Type'), '', FWork.Protocol, TRdcNode.AppDefaults.Protocol);
   FPages.Add(lPage);
+  FProtocolPage := lPage;
   lPage.HideInherit;
-  lPage.AddChoice('protocol', _('Soort verbinding'), [cRdcProtocolRdp, cRdcProtocolShell], [_('Extern bureaublad (RDP)'), _('Lokale shell in een terminaltabblad')]);
+  lPage.Sheet.PageIndex := 0;
+  FProtocolCombo := lPage.AddChoice('protocol', _('Soort verbinding'), [cRdcProtocolRdp, cRdcProtocolSsh, cRdcProtocolShell], [_('Extern bureaublad (RDP)'), 'SSH', _('Lokale shell in een terminaltabblad')]);
   lPage.AddChoice('shell', _('Shell'), [cRdcShellPowerShell, cRdcShellPwsh, cRdcShellCmd], ['Windows PowerShell', 'PowerShell 7 (pwsh)', _('Opdrachtprompt (cmd)')]);
-  lPage.AddHint(_('Een lokale shell draait op deze pc, in een tabblad naast de RDP-sessies. De RDP-instellingen op de andere tabbladen gelden dan niet. SSH volgt later.'));
+  lPage.AddHint(_('Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows; een lokale shell draait op deze pc. Beide openen in een terminaltabblad naast de RDP-sessies.'));
+  lPage.FieldApplies :=
+    function(const aElement: string): Boolean
+    begin
+      Result := (aElement <> 'shell') or SameText(lPage.FieldValue('protocol'), cRdcProtocolShell);
+    end;
+  lPage.OnChanged := ProtocolPageChanged;
+end;
+
+procedure TfrmProperties.BuildSshPage;
+begin
+  // Inherits, so a group can set the user and port for all its SSH servers.
+  FSshPage := AddPage('SSH', TRdcxSshSettings);
+  FSshPage.AddNumber('port', _('Poort'), 1, 65535);
+  FSshPage.AddText('userName', _('Gebruikersnaam'), 200);
+  FSshPage.AddText('identityFile', _('Sleutelbestand (optioneel)'), 300);
+  FSshPage.AddText('jumpHost', _('Jump host (optioneel)'), 300);
+  FSshPage.AddHint(_('Sleutels uit ssh-agent en ~\.ssh werken vanzelf. Een wachtwoord typ je in het tabblad; het wordt nergens bewaard. Een onbekende hostsleutel vraagt ssh in het tabblad te bevestigen; een gewijzigde sleutel weigert ssh.'));
+end;
+
+function TfrmProperties.SelectedProtocol: string;
+begin
+  if FProtocolPage = nil then
+    Result := ''
+  else
+    Result := FProtocolPage.FieldValue('protocol');
+end;
+
+procedure TfrmProperties.ProtocolPageChanged(aSender: TObject);
+begin
+  ApplyProtocolLayout;
+end;
+
+procedure TfrmProperties.ApplyProtocolLayout;
+var
+  lIndex: Integer;
+  lProtocol: string;
+  lSheet: TTabSheet;
+  lShell: Boolean;
+  lSsh: Boolean;
+begin
+  // Groups show every tab: their servers can be of any type.
+  if FProtocolPage = nil then
+    Exit;
+  lProtocol := SelectedProtocol;
+  lShell := SameText(lProtocol, cRdcProtocolShell);
+  lSsh := SameText(lProtocol, cRdcProtocolSsh);
+  for lIndex := 0 to pcPages.PageCount - 1 do
+  begin
+    lSheet := pcPages.Pages[lIndex];
+    if (lSheet = tsGeneral) or (lSheet = FProtocolPage.Sheet) then
+      lSheet.TabVisible := True
+    else if lShell then
+      lSheet.TabVisible := False
+    else if lSsh then
+      lSheet.TabVisible := (lSheet = FSshPage.Sheet) or (lSheet = FRoutePage.Sheet)
+    else
+      lSheet.TabVisible := lSheet <> FSshPage.Sheet;
+  end;
+  // A local shell has no host and no Wake-on-LAN.
+  lblServer.Enabled := not lShell;
+  edtServer.Enabled := not lShell;
+  gbWakeOnLan.Enabled := not lShell;
+  lblMac.Enabled := not lShell;
+  lblWolBroadcast.Enabled := not lShell;
+  lblWolPort.Enabled := not lShell;
+  edtMac.Enabled := not lShell;
+  edtWolBroadcast.Enabled := not lShell;
+  edtWolPort.Enabled := not lShell;
+end;
+
+function TfrmProperties.ValidateSshPage: Boolean;
+var
+  lValue: string;
+begin
+  Result := False;
+  if (FSshPage = nil) or not FSshPage.IsOwn or not FSshPage.Sheet.TabVisible then
+    Exit(True);
+  lValue := Trim(FSshPage.FieldValue('userName'));
+  if (lValue <> '') and not RdcSshIsValidUser(lValue) then
+  begin
+    ShowInvalid(FSshPage.Sheet, nil, _('Ongeldige gebruikersnaam: alleen letters, cijfers en . _ - @ \ (geen spaties).'));
+    Exit;
+  end;
+  lValue := Trim(FSshPage.FieldValue('identityFile'));
+  if (lValue <> '') and not RdcSshIsValidIdentityPath(lValue) then
+  begin
+    ShowInvalid(FSshPage.Sheet, nil, _('Ongeldig sleutelbestand: alleen een lokaal pad (bijv. C:\... of ~\.ssh\id_ed25519), geen netwerkpad.'));
+    Exit;
+  end;
+  lValue := Trim(FSshPage.FieldValue('jumpHost'));
+  if (lValue <> '') and not RdcSshIsValidJumpHost(lValue) then
+  begin
+    ShowInvalid(FSshPage.Sheet, nil, _('Ongeldige jump host. Gebruik [gebruiker@]host[:poort].'));
+    Exit;
+  end;
+  Result := True;
 end;
 
 procedure TfrmProperties.BuildAdPage;
@@ -591,6 +711,7 @@ begin
     lIds := lIds + [lProvider.Id];
     lCaptions := lCaptions + [lProvider.Caption];
   end;
+  FRoutePage := lPage;
   lPage.AddChoice('route', _('Verbindingsroute'), lIds, lCaptions);
   lPage.AddCheck('ping', _('Bereikbaarheid tonen in de boom (ping op de achtergrond, alleen bij Direct)'));
 
@@ -634,6 +755,7 @@ begin
   lPage.AddHint(_('Een startprogramma werkt alleen als de server dat toestaat (groepsbeleid/RemoteApp).'));
 
   BuildRoutePage;
+  BuildSshPage;
 
   // Weergave: één tabblad en één vinkje voor drie secties (rdcmx, remoteDesktop, displaySettings), zodat er geen
   // tegenstrijdige combinaties ontstaan. Miniatuur-instellingen staan er niet op (geen miniaturen in RDCManX);
@@ -678,6 +800,7 @@ begin
   for lPage in FPages do
     lPage.Refresh;
   ApplyFieldHints;
+  ApplyProtocolLayout;
   FInitialDisplayMode := FDisplayPage.FieldValue('displayMode');
 end;
 
@@ -936,6 +1059,9 @@ begin
   end;
   if FNode is TRdcServer then
   begin
+    // A local shell has no host: the name stands in for it (the tree and the tab show it).
+    if SameText(SelectedProtocol, cRdcProtocolShell) and (Trim(edtServer.Text) = '') then
+      edtServer.Text := Trim(edtName.Text);
     if Trim(edtServer.Text) = '' then
     begin
       ShowInvalid(tsGeneral, edtServer, _('Vul de servernaam of het IP-adres in.'));
@@ -988,6 +1114,8 @@ begin
     ShowInvalid(FAdPage.Sheet, nil, _('Ongeldig naamfilter. Gebruik * en ? als jokertekens (bijv. SRV*); [ ] alleen als paar.'));
     Exit;
   end;
+  if not ValidateSshPage then
+    Exit;
   Result := True;
 end;
 

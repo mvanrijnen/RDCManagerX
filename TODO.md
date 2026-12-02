@@ -48,7 +48,7 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 1. ~~Session abstraction~~ (built, see status).
 2. ~~Server protocol in the model~~ (built; a local shell is a server entry with protocol Shell, no separate "Shells" root).
 3. ~~Terminal view + ConPTY~~ (built: xterm.js in WebView2).
-4. SSH through `ssh.exe` in ConPTY, host key verification, credentials via the vault/agent; routes (Tailscale forward to port 22).
+4. SSH through `ssh.exe` in ConPTY: **built for route Direct** (protocol SSH, inheritable `rdcmxSsh`: port, user, key file, jump host; host keys checked by ssh against the user's known_hosts; keys via ssh-agent; passwords typed in the tab). Still to do: Tailscale (forward to port 22), password from the vault (with host binding), a test against a real SSH server (only tested: command line and validation, and that ssh.exe starts).
 5. "Open in Windows Terminal".
 6. PuTTY import.
 7. PowerShell remoting.
@@ -76,6 +76,10 @@ Risk for 2 and 3: the non-elevated tab feeds keystrokes into an elevated shell, 
 - elevated is never the default and never comes from the file alone: a shared `.rdg`/`.rdcx` may not start an elevated shell without approval on this PC (like `adApprovals`, kept in `settings.json`).
 
 Advice: start with option 2 as the choice "As administrator (via sudo)" on the Type tab; when sudo is missing or not in inline mode, the tab says so with an explanation. Option 3 only if needed on Windows 10 or without sudo.
+
+### Properties dialog per type (user request 2026-12-02, built)
+
+The Type tab is the first tab and the dialog opens on it (servers). Only the tabs that matter are shown (`ApplyProtocolLayout`): RDP = everything except SSH; SSH = General, Type, SSH, Route; Shell = General and Type, host name and Wake-on-LAN disabled. Fields that do not apply are disabled (the shell choice only for Shell). Groups show every tab. Not yet seen on screen by the user.
 
 ### Open points after step 3
 

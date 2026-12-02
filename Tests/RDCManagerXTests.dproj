@@ -97,6 +97,7 @@
         <DCCReference Include="RdcmX.Tests.UpdateCheck.pas"/>
         <DCCReference Include="RdcmX.Tests.Experience.pas"/>
         <DCCReference Include="..\Source\RdcmX.ConPty.pas"/>
+        <DCCReference Include="..\Source\RdcmX.Terminal.Commands.pas"/>
         <DCCReference Include="RdcmX.Tests.Terminal.pas"/>
         <DCCReference Include="..\Source\RdcmX.AdSync.pas"/>
         <DCCReference Include="..\Source\RdcmX.AdLdap.pas"/>

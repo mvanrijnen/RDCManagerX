@@ -35,6 +35,7 @@ uses
   RdcmX.Tests.UpdateCheck in 'RdcmX.Tests.UpdateCheck.pas',
   RdcmX.Tests.Experience in 'RdcmX.Tests.Experience.pas',
   RdcmX.ConPty in '..\Source\RdcmX.ConPty.pas',
+  RdcmX.Terminal.Commands in '..\Source\RdcmX.Terminal.Commands.pas',
   RdcmX.Tests.Terminal in 'RdcmX.Tests.Terminal.pas',
   RdcmX.AdSync in '..\Source\RdcmX.AdSync.pas',
   RdcmX.AdLdap in '..\Source\RdcmX.AdLdap.pas',

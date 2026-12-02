@@ -76,6 +76,7 @@ const
   // Protocols of a server (rdcmxProtocol/protocol) and the local shells (rdcmxProtocol/shell).
   cRdcProtocolRdp = 'RDP';
   cRdcProtocolShell = 'Shell';
+  cRdcProtocolSsh = 'SSH';
   cRdcShellCmd = 'cmd';
   cRdcShellPowerShell = 'powershell';
   cRdcShellPwsh = 'pwsh';
@@ -423,10 +424,27 @@ type
     class function ElementDefaults: TArray<string>; override;
     class function InRdg: Boolean; override;
     function IsShell: Boolean;
-    /// <summary>cRdcProtocolRdp or cRdcProtocolShell; RDP when the section is not own (Inherit).</summary>
+    function IsSsh: Boolean;
+    /// <summary>RDP, Shell or SSH (cRdcProtocol*); RDP when the section is not own (Inherit).</summary>
     property Protocol: string read GetProtocol write SetProtocol;
     /// <summary>cRdcShellCmd, cRdcShellPowerShell or cRdcShellPwsh.</summary>
     property Shell: string read GetShell write SetShell;
+  end;
+
+  /// <summary>RDCManX extra: SSH connection details (inherits, so a group can set the user and port; never in the
+  /// .rdg). Only used for servers with protocol SSH. Values are validated before use (RdcmX.Terminal.Commands).</summary>
+  TRdcxSshSettings = class(TRdcSettingsGroup)
+  public
+    class function XmlName: string; override;
+    class function ElementOrder: TArray<string>; override;
+    class function ElementDefaults: TArray<string>; override;
+    class function InRdg: Boolean; override;
+    function Port: Integer;
+    function UserName: string;
+    /// <summary>Private key file (path only; the key itself is never read by RDCManagerX).</summary>
+    function IdentityFile: string;
+    /// <summary>ProxyJump: [user@]host[:port], empty = none.</summary>
+    function JumpHost: string;
   end;
 
   TRdcNodeSettings = class
@@ -447,6 +465,7 @@ type
     function GetAd: TRdcxAdSettings;
     function GetAdItem: TRdcxAdItemSettings;
     function GetProtocol: TRdcxProtocolSettings;
+    function GetSsh: TRdcxSshSettings;
   public
     constructor Create(aInherit: Boolean);
     destructor Destroy; override;
@@ -474,6 +493,7 @@ type
     property AdItem: TRdcxAdItemSettings read GetAdItem;
     /// <summary>Protocol of a server; does not inherit (see TRdcxProtocolSettings).</summary>
     property Protocol: TRdcxProtocolSettings read GetProtocol;
+    property Ssh: TRdcxSshSettings read GetSsh;
   end;
 
   // --- Nodes -------------------------------------------------------------------------------------------------
@@ -527,6 +547,7 @@ type
     function EffectiveRemoteDesktop: TRdcRemoteDesktopSettings;
     function EffectiveRoute: TRdcxRouteSettings;
     function EffectiveExperience: TRdcxExperienceSettings;
+    function EffectiveSsh: TRdcxSshSettings;
     function EffectiveSecurity: TRdcSecuritySettings;
     /// <summary>Effectieve credentials (inclusief file-profiel) gesplitst voor de RDP-control. False bij een extern profiel of onbekend file-profiel.</summary>
     function ResolveLogon(out aDomain, aUserName: string): Boolean;
@@ -1629,6 +1650,53 @@ begin
   Result := SameText(Protocol, cRdcProtocolShell);
 end;
 
+function TRdcxProtocolSettings.IsSsh: Boolean;
+begin
+  Result := SameText(Protocol, cRdcProtocolSsh);
+end;
+
+{ TRdcxSshSettings }
+
+class function TRdcxSshSettings.XmlName: string;
+begin
+  Result := 'rdcmxSsh';
+end;
+
+class function TRdcxSshSettings.ElementOrder: TArray<string>;
+begin
+  Result := ['port', 'userName', 'identityFile', 'jumpHost'];
+end;
+
+class function TRdcxSshSettings.ElementDefaults: TArray<string>;
+begin
+  Result := ['22', '', '', ''];
+end;
+
+class function TRdcxSshSettings.InRdg: Boolean;
+begin
+  Result := False;
+end;
+
+function TRdcxSshSettings.Port: Integer;
+begin
+  Result := GetInt('port');
+end;
+
+function TRdcxSshSettings.UserName: string;
+begin
+  Result := Trim(GetValue('userName'));
+end;
+
+function TRdcxSshSettings.IdentityFile: string;
+begin
+  Result := Trim(GetValue('identityFile'));
+end;
+
+function TRdcxSshSettings.JumpHost: string;
+begin
+  Result := Trim(GetValue('jumpHost'));
+end;
+
 { TRdcxExperienceSettings }
 
 class function TRdcxExperienceSettings.XmlName: string;
@@ -1862,6 +1930,7 @@ begin
   FGroups.Add(TRdcxAdSettings.Create);
   FGroups.Add(TRdcxAdItemSettings.Create);
   FGroups.Add(TRdcxProtocolSettings.Create);
+  FGroups.Add(TRdcxSshSettings.Create);
   for lGroup in FGroups do
     lGroup.Inherit := aInherit;
 end;
@@ -1943,6 +2012,11 @@ end;
 function TRdcNodeSettings.GetProtocol: TRdcxProtocolSettings;
 begin
   Result := TRdcxProtocolSettings(Find(TRdcxProtocolSettings));
+end;
+
+function TRdcNodeSettings.GetSsh: TRdcxSshSettings;
+begin
+  Result := TRdcxSshSettings(Find(TRdcxSshSettings));
 end;
 
 function TRdcNodeSettings.GetExperience: TRdcxExperienceSettings;
@@ -2101,6 +2175,11 @@ end;
 function TRdcNode.EffectiveExperience: TRdcxExperienceSettings;
 begin
   Result := TRdcxExperienceSettings(Effective(TRdcxExperienceSettings));
+end;
+
+function TRdcNode.EffectiveSsh: TRdcxSshSettings;
+begin
+  Result := TRdcxSshSettings(Effective(TRdcxSshSettings));
 end;
 
 function TRdcNode.EffectiveRoute: TRdcxRouteSettings;

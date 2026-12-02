@@ -28,7 +28,7 @@ uses
   Winapi.Messages, Winapi.Windows,
   System.Classes, System.Generics.Collections, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.ExtCtrls,
-  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Terminal.Session;
+  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Terminal.Commands, RdcmX.Terminal.Session;
 
 type
   TRdcSessionEvent = procedure(aSender: TObject; aServer: TRdcServer) of object;
@@ -66,7 +66,8 @@ type
     function BuildSettings(aServer: TRdcServer; out aSettings: TRdpConnectionSettings; out aError: string): Boolean;
     procedure AddSession(aServer: TRdcServer; aSession: TRdcSession);
     function ConnectRdp(aServer: TRdcServer): Boolean;
-    function ConnectShell(aServer: TRdcServer): Boolean;
+    function ConnectTerminal(aServer: TRdcServer): Boolean;
+    function TerminalLaunchFor(aServer: TRdcServer; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
     procedure ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdpSession; aProvider: TRdcRouteProvider; aAskCredentials: Boolean);
     procedure EndpointOpened(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
     procedure FinishEndpointConnect(aSession: TRdpSession; aRoute: TRdcSessionRoute);
@@ -486,24 +487,57 @@ end;
 function TRdcSessionManager.Connect(aServer: TRdcServer): Boolean;
 begin
   // The server's own protocol section decides the session type (it does not inherit).
-  if aServer.Settings.Protocol.IsShell then
-    Result := ConnectShell(aServer)
+  if aServer.Settings.Protocol.IsShell or aServer.Settings.Protocol.IsSsh then
+    Result := ConnectTerminal(aServer)
   else
     Result := ConnectRdp(aServer);
 end;
 
-function TRdcSessionManager.ConnectShell(aServer: TRdcServer): Boolean;
+function TRdcSessionManager.TerminalLaunchFor(aServer: TRdcServer; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
 var
+  lOptions: TRdcSshOptions;
+  lProvider: TRdcRouteProvider;
+  lSsh: TRdcxSshSettings;
+begin
+  if aServer.Settings.Protocol.IsShell then
+    Exit(RdcShellLaunch(aServer.Settings.Protocol.Shell, aLaunch, aError));
+  lSsh := aServer.EffectiveSsh;
+  lOptions := Default(TRdcSshOptions);
+  lOptions.Host := aServer.Name;
+  lOptions.Port := lSsh.Port;
+  lOptions.UserName := lSsh.UserName;
+  lOptions.IdentityFile := lSsh.IdentityFile;
+  lOptions.JumpHost := lSsh.JumpHost;
+  Result := RdcSshLaunch(lOptions, aLaunch, aError);
+  if not Result then
+    Exit;
+  // SSH goes straight to the host for now; a route with a local forward (Tailscale) follows (TODO.md).
+  lProvider := RdcRouteProviderOf(aServer, aError);
+  if lProvider = nil then
+    Exit(False);
+  if not SameText(lProvider.Id, cRdcRouteDirect) then
+  begin
+    aError := Format(_('SSH via de route "%s" wordt nog niet ondersteund; kies de route Direct.'), [lProvider.Caption]);
+    Exit(False);
+  end;
+end;
+
+function TRdcSessionManager.ConnectTerminal(aServer: TRdcServer): Boolean;
+var
+  lError: string;
   lExisting: TRdcSession;
+  lLaunch: TRdcTerminalLaunch;
+  lOk: Boolean;
   lSession: TRdcTerminalSession;
-  lShell: string;
 begin
   lExisting := Find(aServer);
   if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
     Exit(True);
-  lShell := aServer.Settings.Protocol.Shell;
-  // A disconnected session of another type or shell: release it, a new one follows.
-  if (lExisting <> nil) and not ((lExisting is TRdcTerminalSession) and SameText(TRdcTerminalSession(lExisting).Shell, lShell)) then
+  lOk := TerminalLaunchFor(aServer, lLaunch, lError);
+  if not lOk then
+    lLaunch.Caption := aServer.Caption;
+  // A disconnected session of another type or that starts something else: release it, a new one follows.
+  if (lExisting <> nil) and not ((lExisting is TRdcTerminalSession) and (TRdcTerminalSession(lExisting).LaunchKey = lLaunch.Key)) then
   begin
     Release(aServer);
     lExisting := nil;
@@ -511,11 +545,17 @@ begin
   lSession := TRdcTerminalSession(lExisting);
   if lSession = nil then
   begin
-    lSession := TRdcTerminalSession.Create(FContainer, lShell, aServer.Caption);
+    lSession := TRdcTerminalSession.Create(FContainer, lLaunch);
     AddSession(aServer, lSession);
   end;
-  // A local shell: no route, no credentials.
-  lSession.Connect;
+  if lOk then
+    lSession.Connect
+  else
+  begin
+    // The error goes into the tab, like an RDP route error.
+    lSession.BeginPrepare('');
+    lSession.PrepareFailed(lError);
+  end;
   Result := True;
 end;
 

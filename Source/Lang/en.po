@@ -17,7 +17,7 @@ msgstr "Connect to"
 msgid "Gebruikersnaam voor deze server; mag ook als DOMEIN\\gebruiker of gebruiker@domein."
 msgstr "User name for this server; DOMAIN\\user or user@domain is also allowed."
 
-#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm
+#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Properties.pas
 msgid "Gebruikersnaam"
 msgstr "User name"
 
@@ -1321,6 +1321,10 @@ msgstr "The route did not return a valid local address (%s:%d); only a loopback 
 msgid "Verbinden geannuleerd."
 msgstr "Connecting cancelled."
 
+#: Source/RdcmX.Sessions.pas
+msgid "SSH via de route \"%s\" wordt nog niet ondersteund; kies de route Direct."
+msgstr "SSH through the route \"%s\" is not supported yet; choose the route Direct."
+
 #: Source/RdcmX.Storage.Json.pas
 msgid "Onbekende instellingsgroep \"%s\" bij \"%s\" genegeerd."
 msgstr "Unknown settings group \"%s\" at \"%s\" ignored."
@@ -1493,13 +1497,41 @@ msgstr "Forwarding to %s via Tailscale failed: %s"
 msgid "Tailscale-netwerk is niet verbonden."
 msgstr "Tailscale network is not connected."
 
-#: Source/RdcmX.Terminal.Session.pas Source/RdcmX.UI.Properties.pas
+#: Source/RdcmX.Terminal.Commands.pas Source/RdcmX.UI.Properties.pas
 msgid "Opdrachtprompt (cmd)"
 msgstr "Command Prompt (cmd)"
 
-#: Source/RdcmX.Terminal.Session.pas
+#: Source/RdcmX.Terminal.Commands.pas
 msgid "%s is niet gevonden (%s)."
 msgstr "%s was not found (%s)."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige SSH-host: \"%s\"."
+msgstr "Invalid SSH host: \"%s\"."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige SSH-poort: %d."
+msgstr "Invalid SSH port: %d."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige SSH-gebruikersnaam: \"%s\"."
+msgstr "Invalid SSH user name: \"%s\"."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige jump host: \"%s\". Gebruik [gebruiker@]host[:poort]."
+msgstr "Invalid jump host: \"%s\". Use [user@]host[:port]."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldig sleutelbestand: \"%s\". Alleen een lokaal pad (bijv. C:\\... of ~\\.ssh\\id_ed25519), geen netwerkpad."
+msgstr "Invalid key file: \"%s\". Only a local path (e.g. C:\\... or ~\\.ssh\\id_ed25519), no network path."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "De OpenSSH-client van Windows is niet geïnstalleerd. Installeer hem via Instellingen > Systeem > Optionele onderdelen > \"OpenSSH-client\"."
+msgstr "The Windows OpenSSH client is not installed. Install it through Settings > System > Optional features > \"OpenSSH Client\"."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Sleutelbestand niet gevonden: %s"
+msgstr "Key file not found: %s"
 
 #: Source/RdcmX.Terminal.Session.pas
 msgid "%s wordt gestart..."
@@ -2343,8 +2375,20 @@ msgid "Smartcards van deze pc gebruiken in de sessie (ook om aan te melden)."
 msgstr "Use the smart cards of this PC in the session (also to log on)."
 
 #: Source/RdcmX.UI.Properties.pas
-msgid "Extern bureaublad: een RDP-sessie naar de server. Lokale shell: cmd of PowerShell op deze pc, in een terminaltabblad (het hostnaamveld wordt dan niet gebruikt)."
-msgstr "Remote desktop: an RDP session to the server. Local shell: cmd or PowerShell on this PC, in a terminal tab (the host name field is then not used)."
+msgid "Gebruiker op de SSH-server (ssh -l). Leeg = de gebruiker uit je ssh-config of je Windows-gebruikersnaam."
+msgstr "User on the SSH server (ssh -l). Empty = the user from your ssh config or your Windows user name."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\\.ssh\\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\\.ssh. RDCManagerX leest de sleutel zelf nooit."
+msgstr "Private key for this server (ssh -i), as a local path, e.g. ~\\.ssh\\id_ed25519. Empty = ssh-agent and the default keys in ~\\.ssh. RDCManagerX never reads the key itself."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Via een tussenserver verbinden (ssh -J), als [gebruiker@]host[:poort]. Leeg = rechtstreeks."
+msgstr "Connect through an intermediate server (ssh -J), as [user@]host[:port]. Empty = directly."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Extern bureaublad: een RDP-sessie naar de server. SSH: een terminal op de server via de OpenSSH-client van Windows. Lokale shell: cmd of PowerShell op deze pc (het hostnaamveld wordt dan niet gebruikt)."
+msgstr "Remote desktop: an RDP session to the server. SSH: a terminal on the server through the Windows OpenSSH client. Local shell: cmd or PowerShell on this PC (the host name field is then not used)."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Welke shell start bij een lokale shell. PowerShell 7 moet geïnstalleerd zijn (standaardinstallatie, onder Program Files)."
@@ -2519,8 +2563,32 @@ msgid "Shell"
 msgstr "Shell"
 
 #: Source/RdcmX.UI.Properties.pas
-msgid "Een lokale shell draait op deze pc, in een tabblad naast de RDP-sessies. De RDP-instellingen op de andere tabbladen gelden dan niet. SSH volgt later."
-msgstr "A local shell runs on this PC, in a tab next to the RDP sessions. The RDP settings on the other tabs do not apply to it. SSH follows later."
+msgid "Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows; een lokale shell draait op deze pc. Beide openen in een terminaltabblad naast de RDP-sessies."
+msgstr "Only the tabs that belong to the chosen type are shown. SSH uses the Windows OpenSSH client; a local shell runs on this PC. Both open in a terminal tab next to the RDP sessions."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Sleutelbestand (optioneel)"
+msgstr "Key file (optional)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Jump host (optioneel)"
+msgstr "Jump host (optional)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Sleutels uit ssh-agent en ~\\.ssh werken vanzelf. Een wachtwoord typ je in het tabblad; het wordt nergens bewaard. Een onbekende hostsleutel vraagt ssh in het tabblad te bevestigen; een gewijzigde sleutel weigert ssh."
+msgstr "Keys from ssh-agent and ~\\.ssh work automatically. You type a password in the tab; it is not stored anywhere. ssh asks you to confirm an unknown host key in the tab and refuses a changed one."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Ongeldige gebruikersnaam: alleen letters, cijfers en . _ - @ \\ (geen spaties)."
+msgstr "Invalid user name: only letters, digits and . _ - @ \\ (no spaces)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Ongeldig sleutelbestand: alleen een lokaal pad (bijv. C:\\... of ~\\.ssh\\id_ed25519), geen netwerkpad."
+msgstr "Invalid key file: only a local path (e.g. C:\\... or ~\\.ssh\\id_ed25519), no network path."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Ongeldige jump host. Gebruik [gebruiker@]host[:poort]."
+msgstr "Invalid jump host. Use [user@]host[:port]."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Active Directory"

@@ -32,13 +32,19 @@ type
     procedure PseudoConsoleRunsCmd;
     [Test]
     procedure PseudoConsoleTakesInput;
+    [Test]
+    procedure SshCommandLine;
+    [Test]
+    procedure SshRejectsUnsafeValues;
+    [Test]
+    procedure SshSettingsInherit;
   end;
 
 implementation
 
 uses
   System.Classes, System.DateUtils, System.IOUtils,
-  RdcmX.ConPty, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar;
+  RdcmX.ConPty, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
 
 procedure TTerminalTests.ProtocolDefaultsToRdp;
 var
@@ -199,6 +205,77 @@ begin
     Assert.Contains(TEncoding.UTF8.GetString(FOutput), 'rdcmx>');
   finally
     lPty.Free;
+  end;
+end;
+
+function SshOptions(const aHost: string; aPort: Integer; const aUser, aIdentity, aJump: string): TRdcSshOptions;
+begin
+  Result.Host := aHost;
+  Result.Port := aPort;
+  Result.UserName := aUser;
+  Result.IdentityFile := aIdentity;
+  Result.JumpHost := aJump;
+end;
+
+procedure TTerminalTests.SshCommandLine;
+var
+  lError: string;
+  lLine: string;
+begin
+  Assert.IsTrue(RdcSshCommandLine('C:\ssh.exe', SshOptions('srv01.example.com', 22, '', '', ''), lLine, lError), lError);
+  Assert.AreEqual('"C:\ssh.exe" -p 22 -- srv01.example.com', lLine);
+  Assert.IsTrue(RdcSshCommandLine('C:\ssh.exe', SshOptions(' 10.0.0.5 ', 2222, 'CONTOSO\admin', 'C:\Keys\my key', 'jump@bastion.example.com:2200'), lLine, lError), lError);
+  Assert.AreEqual('"C:\ssh.exe" -p 2222 -l CONTOSO\admin -i "C:\Keys\my key" -J jump@bastion.example.com:2200 -- 10.0.0.5', lLine);
+  Assert.IsTrue(RdcSshCommandLine('C:\ssh.exe', SshOptions('[fe80::1]', 22, 'root', '', ''), lLine, lError), lError);
+  Assert.IsTrue(RdcSshIsValidIdentityPath('~\.ssh\id_ed25519'));
+  Assert.AreEqual(TPath.Combine(GetEnvironmentVariable('USERPROFILE'), '.ssh\id_ed25519'), RdcSshExpandPath('~\.ssh\id_ed25519'));
+end;
+
+procedure TTerminalTests.SshRejectsUnsafeValues;
+var
+  lError: string;
+  lLine: string;
+begin
+  // A shared file must not be able to pass ssh options or reach out over SMB.
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('-oProxyCommand=calc', 22, '', '', ''), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01 -oProxyCommand=calc', 22, '', '', ''), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '-oProxyCommand=calc', '', ''), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, 'a b', '', ''), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, 'user"x', '', ''), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 0, '', '', ''), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 70000, '', '', ''), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '\\evil\share\key', ''), lLine, lError), 'UNC path');
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '//evil/share/key', ''), lLine, lError), 'UNC path with slashes');
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', 'key\id_rsa', ''), lLine, lError), 'relative path');
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', 'C:\key" -oProxyCommand=calc', ''), lLine, lError), 'quote');
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '%TEMP%\key', ''), lLine, lError), 'environment variable');
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '', '-oProxyCommand=calc'), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '', 'bastion:99999'), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '', 'a b@bastion'), lLine, lError));
+  Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('', 22, '', '', ''), lLine, lError));
+end;
+
+procedure TTerminalTests.SshSettingsInherit;
+var
+  lFile: TRdcFile;
+  lGroup: TRdcGroup;
+  lServer: TRdcServer;
+begin
+  lFile := TRdcFile.Create('Test');
+  try
+    lGroup := TRdcGroup(lFile.Add(TRdcGroup.Create('Linux')));
+    lServer := TRdcServer(lGroup.Add(TRdcServer.Create('web01')));
+    Assert.AreEqual(22, lServer.EffectiveSsh.Port);
+    Assert.AreEqual('', lServer.EffectiveSsh.UserName);
+    lGroup.Settings.Ssh.Inherit := False;
+    lGroup.Settings.Ssh.Values['userName'] := 'deploy';
+    lGroup.Settings.Ssh.Values['port'] := '2222';
+    Assert.AreEqual('deploy', lServer.EffectiveSsh.UserName, 'from the group');
+    Assert.AreEqual(2222, lServer.EffectiveSsh.Port);
+    Assert.IsFalse(TRdcxSshSettings.InRdg);
+    Assert.AreEqual('rdcmxSsh', TRdcxSshSettings.XmlName);
+  finally
+    lFile.Free;
   end;
 end;
 

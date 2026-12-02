@@ -18,6 +18,7 @@ uses
   RdcmX.ConPty in 'Source\RdcmX.ConPty.pas',
   RdcmX.PinnedDll in 'Source\RdcmX.PinnedDll.pas',
   RdcmX.WebView2 in 'Source\RdcmX.WebView2.pas',
+  RdcmX.Terminal.Commands in 'Source\RdcmX.Terminal.Commands.pas',
   RdcmX.Terminal.Session in 'Source\RdcmX.Terminal.Session.pas',
   RdcmX.Ping in 'Source\RdcmX.Ping.pas',
   RdcmX.Tailscale in 'Source\RdcmX.Tailscale.pas',

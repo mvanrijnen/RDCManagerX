@@ -1,7 +1,8 @@
 ﻿unit RdcmX.Terminal.Session;
 
 {
-  TRdcTerminalSession: a local shell (cmd, Windows PowerShell, PowerShell 7) in a session tab.
+  TRdcTerminalSession: a console program in a session tab: a local shell (cmd, Windows PowerShell, PowerShell 7) or
+  ssh.exe. What it starts comes from RdcmX.Terminal.Commands (TRdcTerminalLaunch).
   - The program runs in a pseudo console (RdcmX.ConPty); xterm.js in a WebView2 (TEdgeBrowser inside the session host)
     draws it. Messages between the two are JSON web messages (see Source\Terminal\terminal.html).
   - The page is built from resources and loaded with NavigateToString. Every other navigation, new windows, dev tools,
@@ -10,7 +11,7 @@
   - Clipboard: Ctrl+Shift+C/V in the page ask RDCManagerX (the page has no clipboard access).
   - The shell exits with code 0: a normal end (the tab closes). Another code: the terminal stays visible with a
     closing line, and the tab stays open.
-  - The program is started by full path from the Windows folder or Program Files, never through the search path.
+  - The program is started by full path (System32, Program Files), never through the search path.
 }
 
 interface
@@ -19,15 +20,14 @@ uses
   Winapi.Windows,
   System.Classes, System.SysUtils,
   Vcl.Controls, Vcl.Edge,
-  RdcmX.ConPty, RdcmX.SessionBase;
+  RdcmX.ConPty, RdcmX.SessionBase, RdcmX.Terminal.Commands;
 
 type
   TRdcTerminalSession = class(TRdcSession)
   private
     FBrowser: TEdgeBrowser;
     FPty: TRdcPseudoConsole;
-    FShell: string;
-    FCaption: string;
+    FLaunch: TRdcTerminalLaunch;
     FPageLoading: Boolean;
     FPageReady: Boolean;
     FCols: Integer;
@@ -46,74 +46,31 @@ type
     procedure StartShell;
     procedure WriteLine(const aText: string);
   public
-    /// <summary>aShell: cRdcShellCmd, cRdcShellPowerShell or cRdcShellPwsh; aCaption for status texts.</summary>
-    constructor Create(aParent: TWinControl; const aShell, aCaption: string);
+    constructor Create(aParent: TWinControl; const aLaunch: TRdcTerminalLaunch);
     destructor Destroy; override;
     procedure Connect; override;
     procedure Disconnect; override;
     procedure BeginPrepare(const aText: string); override;
     procedure PrepareFailed(const aError: string); override;
     function InputWindow: HWND; override;
-    property Shell: string read FShell;
+    /// <summary>What this tab starts; a connect with another key needs a new session.</summary>
+    property LaunchKey: string read FLaunch.Key;
   end;
-
-/// <summary>Full path and command line of a local shell; False with aError when it is not installed.</summary>
-function RdcShellCommand(const aShell: string; out aApplication, aCommandLine, aError: string): Boolean;
-/// <summary>Display name of a shell (cRdcShell* constant).</summary>
-function RdcShellCaption(const aShell: string): string;
 
 implementation
 
 uses
   Winapi.ActiveX, Winapi.WebView2,
-  System.IOUtils, System.JSON, System.NetEncoding,
+  System.JSON, System.NetEncoding,
   Vcl.Clipbrd,
-  RdcmX.Lang, RdcmX.Log, RdcmX.Model, RdcmX.WebView2;
-
-function RdcShellCaption(const aShell: string): string;
-begin
-  if SameText(aShell, cRdcShellCmd) then
-    Result := _('Opdrachtprompt (cmd)')
-  else if SameText(aShell, cRdcShellPwsh) then
-    Result := 'PowerShell 7 (pwsh)'
-  else
-    Result := 'Windows PowerShell';
-end;
-
-function RdcShellCommand(const aShell: string; out aApplication, aCommandLine, aError: string): Boolean;
-var
-  lSystem: string;
-begin
-  aError := '';
-  lSystem := TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32');
-  if SameText(aShell, cRdcShellCmd) then
-  begin
-    aApplication := TPath.Combine(lSystem, 'cmd.exe');
-    aCommandLine := '"' + aApplication + '"';
-  end
-  else if SameText(aShell, cRdcShellPwsh) then
-  begin
-    // PowerShell 7 installs per machine under Program Files (MSI and winget).
-    aApplication := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('ProgramFiles'), 'PowerShell'), '7'), 'pwsh.exe');
-    aCommandLine := '"' + aApplication + '" -NoLogo';
-  end
-  else
-  begin
-    aApplication := TPath.Combine(TPath.Combine(TPath.Combine(lSystem, 'WindowsPowerShell'), 'v1.0'), 'powershell.exe');
-    aCommandLine := '"' + aApplication + '" -NoLogo';
-  end;
-  Result := TFile.Exists(aApplication);
-  if not Result then
-    aError := Format(_('%s is niet gevonden (%s).'), [RdcShellCaption(aShell), aApplication]);
-end;
+  RdcmX.Lang, RdcmX.WebView2;
 
 { TRdcTerminalSession }
 
-constructor TRdcTerminalSession.Create(aParent: TWinControl; const aShell, aCaption: string);
+constructor TRdcTerminalSession.Create(aParent: TWinControl; const aLaunch: TRdcTerminalLaunch);
 begin
   inherited Create;
-  FShell := aShell;
-  FCaption := aCaption;
+  FLaunch := aLaunch;
   CreateHost(aParent);
 end;
 
@@ -164,7 +121,7 @@ begin
   if FState in [rssConnecting, rssConnected, rssLoggedIn] then
     Exit;
   FLastError := '';
-  FHost.StatusText := Format(_('%s wordt gestart...'), [RdcShellCaption(FShell)]);
+  FHost.StatusText := Format(_('%s wordt gestart...'), [FLaunch.Caption]);
   SetState(rssConnecting);
   if not RdcConPtyAvailable then
   begin
@@ -238,7 +195,7 @@ begin
   else
   begin
     aArgs.ArgsInterface.Set_Cancel(1);
-    TRdcLog.Write(FCaption + ': navigatie in de terminal geweigerd');
+    Log('navigatie in de terminal geweigerd');
   end;
 end;
 
@@ -318,25 +275,19 @@ end;
 
 procedure TRdcTerminalSession.StartShell;
 var
-  lApplication: string;
-  lCommandLine: string;
   lError: string;
 begin
   FreeAndNil(FPty);
-  if not RdcShellCommand(FShell, lApplication, lCommandLine, lError) then
-  begin
-    Fail(lError);
-    Exit;
-  end;
   FPty := TRdcPseudoConsole.Create;
   FPty.OnOutput := PtyOutput;
   FPty.OnExit := PtyExit;
-  if not FPty.Start(lApplication, lCommandLine, GetEnvironmentVariable('USERPROFILE'), FCols, FRows, lError) then
+  if not FPty.Start(FLaunch.Application, FLaunch.CommandLine, GetEnvironmentVariable('USERPROFILE'), FCols, FRows, lError) then
   begin
-    Fail(Format(_('%s kon niet worden gestart: %s'), [RdcShellCaption(FShell), lError]));
+    Fail(Format(_('%s kon niet worden gestart: %s'), [FLaunch.Caption, lError]));
     Exit;
   end;
-  Log('Gestart: ' + lApplication);
+  // The program only: the command line may hold a user name, the log does not need it.
+  Log('Gestart: ' + FLaunch.Application);
   FHost.StatusText := '';
   FBrowser.Visible := True;
   SetState(rssLoggedIn);
@@ -379,10 +330,10 @@ begin
   if aExitCode <> 0 then
   begin
     // Keep the output visible: the tab stays open with the reason.
-    FLastError := Format(_('%s is afgesloten met code %d.'), [RdcShellCaption(FShell), aExitCode]);
+    FLastError := Format(_('%s is afgesloten met code %d.'), [FLaunch.Caption, aExitCode]);
     WriteLine('[' + FLastError + ']');
   end;
-  FHost.StatusText := Format(_('%s is afgesloten.'), [RdcShellCaption(FShell)]);
+  FHost.StatusText := Format(_('%s is afgesloten.'), [FLaunch.Caption]);
   SetState(rssDisconnected);
 end;
 

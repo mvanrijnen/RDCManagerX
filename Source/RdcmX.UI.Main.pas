@@ -345,6 +345,8 @@ type
     function PingKeyOf(aServer: TRdcServer; out aKey: string): Boolean;
     /// <summary>The server's effective route reaches it by its own name (ping and name check make sense).</summary>
     function RouteReachesTargetDirectly(aServer: TRdcServer): Boolean;
+    /// <summary>TCP port for the ping fallback: the SSH port for SSH servers, otherwise the RDP port.</summary>
+    function PingPortOf(aServer: TRdcServer): Integer;
     function PingStateOf(aServer: TRdcServer): TRdcPingState;
     procedure ShowPingStatusOfSelected;
     procedure UpdateTreeHint(X, Y: Integer);
@@ -1118,7 +1120,15 @@ begin
   aKey := '';
   Result := aServer.EffectiveRoute.PingEnabled and RouteReachesTargetDirectly(aServer) and (Trim(aServer.Name) <> '');
   if Result then
-    aKey := TRdcPingTarget.Create(aServer.Name, aServer.EffectiveConnection.Port).Key;
+    aKey := TRdcPingTarget.Create(aServer.Name, PingPortOf(aServer)).Key;
+end;
+
+function TfrmMain.PingPortOf(aServer: TRdcServer): Integer;
+begin
+  if aServer.Settings.Protocol.IsSsh then
+    Result := aServer.EffectiveSsh.Port
+  else
+    Result := aServer.EffectiveConnection.Port;
 end;
 
 function TfrmMain.RouteReachesTargetDirectly(aServer: TRdcServer): Boolean;
@@ -1173,7 +1183,7 @@ begin
         if PingKeyOf(TRdcServer(lNode), lKey) and (lKeys.IndexOf(lKey) < 0) then
         begin
           lKeys.Add(lKey);
-          lTargets := lTargets + [TRdcPingTarget.Create(lNode.Name, TRdcServer(lNode).EffectiveConnection.Port)];
+          lTargets := lTargets + [TRdcPingTarget.Create(lNode.Name, PingPortOf(TRdcServer(lNode)))];
         end;
     end;
     // Alleen doorgeven als de lijst echt veranderd is (anders start elke wijziging een nieuwe ronde).
