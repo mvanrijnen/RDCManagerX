@@ -39,9 +39,11 @@ type
     FLock: TObject;
     FPending: TBytes;
     FLastOutputTick: UInt64;
+    FClosing: Boolean;
     procedure AddOutput(const aData: TBytes; aCount: Integer; out aWasEmpty: Boolean);
     procedure DrainOutput;
     procedure DeliverExit(aExitCode: Cardinal);
+    procedure CloseConsole;
   public
     constructor Create;
     destructor Destroy; override;
@@ -311,6 +313,11 @@ end;
 
 procedure TRdcPseudoConsole.DeliverExit(aExitCode: Cardinal);
 begin
+  // Close waits for the threads while it processes queued calls (TThread.WaitFor on the main thread); the program
+  // ending because Close closed the console lands here then. Close is already freeing the threads: a nested Close
+  // would free them under it (EThread "handle invalid"), and Close promises no events afterwards.
+  if FClosing then
+    Exit;
   // The program ended: close the console (delivers the rest of the output), then report.
   Close;
   if Assigned(FOnExit) then
@@ -350,6 +357,18 @@ begin
 end;
 
 procedure TRdcPseudoConsole.Close;
+begin
+  if FClosing then
+    Exit;
+  FClosing := True;
+  try
+    CloseConsole;
+  finally
+    FClosing := False;
+  end;
+end;
+
+procedure TRdcPseudoConsole.CloseConsole;
 begin
   // Ends the attached programs; the reader keeps draining the output meanwhile.
   if FConsole <> 0 then

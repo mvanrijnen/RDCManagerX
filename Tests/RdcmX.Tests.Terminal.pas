@@ -44,6 +44,8 @@ type
     procedure ShellStartFolderAndApproval;
     [Test]
     procedure ShellStartCommandRuns;
+    [Test]
+    procedure CloseWithExitQueued;
   end;
 
 implementation
@@ -353,6 +355,33 @@ begin
   end;
   Assert.IsFalse(RdcShellLaunch(cRdcShellCmd, '', 'C:\does-not-exist-rdcmx', lLaunch, lError));
   Assert.IsFalse(RdcShellLaunch(cRdcShellCmd, 'a'#10'b', '', lLaunch, lError));
+end;
+
+procedure TTerminalTests.CloseWithExitQueued;
+var
+  lError: string;
+  lPty: TRdcPseudoConsole;
+begin
+  if not RdcConPtyAvailable then
+  begin
+    Assert.Pass('ConPTY not available on this Windows version');
+    Exit;
+  end;
+  // Regression (closing the app with an open tab): the program ended and its exit call is queued; Close processes
+  // queued calls while it waits for the threads. That call must not close a second time (EThread "handle invalid").
+  FExited := False;
+  lPty := TRdcPseudoConsole.Create;
+  try
+    lPty.OnOutput := PtyOutput;
+    lPty.OnExit := PtyExit;
+    Assert.IsTrue(lPty.Start(TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\cmd.exe'), 'cmd.exe /c exit 3', GetEnvironmentVariable('SystemRoot'), 80, 25, lError), lError);
+    Sleep(2000); // no CheckSynchronize: the waiter queues DeliverExit, nothing runs it
+    lPty.Close;
+    Assert.IsFalse(FExited, 'no events after Close');
+    lPty.Close;
+  finally
+    lPty.Free;
+  end;
 end;
 
 initialization
