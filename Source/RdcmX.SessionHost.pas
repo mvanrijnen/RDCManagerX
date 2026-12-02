@@ -1,12 +1,13 @@
-﻿unit RdcmX.Rdp.Host;
+﻿unit RdcmX.SessionHost;
 
 {
-  TRdpHost: de vaste host-window van één RDP-sessie.
+  TRdcSessionHost: the fixed host window of one session (RDP, later also a shell). Written for RDP; the rules
+  below apply to every session type whose content must not lose its window handle.
 
   Waarom een aparte host?
   Het wijzigen van de VCL-Parent van een TOleControl (of van een container waar hij in zit) recreëert de
   window handle van de control en verbreekt daarmee de RDP-sessie. Elke sessie krijgt daarom precies één
-  TRdpHost die de ActiveX-control bevat. De ActiveX-control verhuist nooit; alleen de host wordt
+  TRdcSessionHost die de ActiveX-control bevat. De ActiveX-control verhuist nooit; alleen de host wordt
   (vanaf fase 4) op handle-niveau verplaatst.
 
   Gekozen aanpak voor undock/fullscreen/thumbnails (fase 4):
@@ -31,7 +32,7 @@ uses
   Vcl.Controls, Vcl.Graphics;
 
 type
-  TRdpHost = class(TCustomControl)
+  TRdcSessionHost = class(TCustomControl)
   private
     FStatusText: string;
     FOnActivated: TNotifyEvent;
@@ -58,9 +59,9 @@ type
 
 implementation
 
-{ TRdpHost }
+{ TRdcSessionHost }
 
-constructor TRdpHost.Create(aOwner: TComponent);
+constructor TRdcSessionHost.Create(aOwner: TComponent);
 begin
   inherited Create(aOwner);
   ControlStyle := ControlStyle + [csOpaque] - [csAcceptsControls];
@@ -72,32 +73,32 @@ begin
   StyleElements := [];
 end;
 
-procedure TRdpHost.DoActivated;
+procedure TRdcSessionHost.DoActivated;
 begin
   if Assigned(FOnActivated) then
     FOnActivated(Self);
 end;
 
-procedure TRdpHost.MouseDown(aButton: TMouseButton; aShift: TShiftState; X, Y: Integer);
+procedure TRdcSessionHost.MouseDown(aButton: TMouseButton; aShift: TShiftState; X, Y: Integer);
 begin
   inherited MouseDown(aButton, aShift, X, Y);
   DoActivated;
 end;
 
-procedure TRdpHost.WMParentNotify(var aMessage: TWMParentNotify);
+procedure TRdcSessionHost.WMParentNotify(var aMessage: TWMParentNotify);
 begin
   inherited;
   if (aMessage.Event = WM_LBUTTONDOWN) or (aMessage.Event = WM_RBUTTONDOWN) or (aMessage.Event = WM_MBUTTONDOWN) then
     DoActivated;
 end;
 
-procedure TRdpHost.CreateParams(var aParams: TCreateParams);
+procedure TRdcSessionHost.CreateParams(var aParams: TCreateParams);
 begin
   inherited CreateParams(aParams);
   aParams.Style := aParams.Style or WS_CLIPCHILDREN or WS_CLIPSIBLINGS;
 end;
 
-procedure TRdpHost.Paint;
+procedure TRdcSessionHost.Paint;
 var
   lRect: TRect;
   lTextRect: TRect;
@@ -120,7 +121,7 @@ begin
   Canvas.Brush.Style := bsSolid;
 end;
 
-procedure TRdpHost.Resize;
+procedure TRdcSessionHost.Resize;
 begin
   inherited Resize;
   Invalidate;
@@ -128,7 +129,7 @@ begin
     FOnResized(Self);
 end;
 
-procedure TRdpHost.SetStatusText(const aValue: string);
+procedure TRdcSessionHost.SetStatusText(const aValue: string);
 begin
   if FStatusText = aValue then
     Exit;
@@ -136,14 +137,14 @@ begin
   Invalidate;
 end;
 
-procedure TRdpHost.WMDpiChangedAfterParent(var aMessage: TMessage);
+procedure TRdcSessionHost.WMDpiChangedAfterParent(var aMessage: TMessage);
 begin
   inherited;
   if Assigned(FOnDpiChanged) then
     FOnDpiChanged(Self);
 end;
 
-procedure TRdpHost.WMEraseBkgnd(var aMessage: TWMEraseBkgnd);
+procedure TRdcSessionHost.WMEraseBkgnd(var aMessage: TWMEraseBkgnd);
 begin
   aMessage.Result := 1;
 end;

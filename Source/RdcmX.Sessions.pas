@@ -3,7 +3,7 @@
 {
   TRdcSessionManager: koppelt servers uit het model aan RDP-sessies.
 
-  - Eén TRdpSession per server, aangemaakt bij de eerste Connect. Alle hosts staan permanent in dezelfde
+  - One TRdcSession (RdcmX.SessionBase; now always a TRdpSession) per server, created at the first Connect. Alle hosts staan permanent in dezelfde
     container (het sessiegebied). ShowServers toont per vak de actieve sessie op de opgegeven positie en verbergt
     de rest. Verbergen/tonen/verplaatsen wijzigt geen Parent en recreëert dus geen handles, zodat sessies op de
     achtergrond doorlopen.
@@ -28,7 +28,7 @@ uses
   Winapi.Messages, Winapi.Windows,
   System.Classes, System.Generics.Collections, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.ExtCtrls,
-  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
+  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase;
 
 type
   TRdcSessionEvent = procedure(aSender: TObject; aServer: TRdcServer) of object;
@@ -49,12 +49,12 @@ type
   TRdcSessionManager = class
   private
     FContainer: TWinControl;
-    FSessions: TDictionary<TRdcServer, TRdpSession>;
-    FRoutes: TObjectDictionary<TRdpSession, TRdcSessionRoute>;
+    FSessions: TDictionary<TRdcServer, TRdcSession>;
+    FRoutes: TObjectDictionary<TRdcSession, TRdcSessionRoute>;
     FLoginTimer: TTimer;
     FKeepAliveTimer: TTimer;
     FSecrets: IRdcSecretAccess;
-    FPendingFree: TList<TRdpSession>;
+    FPendingFree: TList<TRdcSession>;
     FDetached: TList<TRdcServer>;
     FMsgWnd: HWND;
     FOnActivated: TRdcSessionEvent;
@@ -64,12 +64,14 @@ type
     FOnDisplayChanged: TRdcSessionEvent;
     FOnStateChanged: TRdcSessionEvent;
     function BuildSettings(aServer: TRdcServer; out aSettings: TRdpConnectionSettings; out aError: string): Boolean;
+    procedure AddSession(aServer: TRdcServer; aSession: TRdcSession);
+    function ConnectRdp(aServer: TRdcServer): Boolean;
     procedure ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdpSession; aProvider: TRdcRouteProvider; aAskCredentials: Boolean);
     procedure EndpointOpened(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
     procedure FinishEndpointConnect(aSession: TRdpSession; aRoute: TRdcSessionRoute);
     procedure KeepAliveTimerFired(aSender: TObject);
     procedure PulseIdleSessions;
-    procedure ReleaseEndpoint(aSession: TRdpSession);
+    procedure ReleaseEndpoint(aSession: TRdcSession);
     procedure LoginTimerFired(aSender: TObject);
     procedure OpenPendingLogins;
     procedure FreePendingSessions;
@@ -90,7 +92,7 @@ type
     function CredentialContextFor(aServer: TRdcServer): TRdcCredentialContext;
     procedure Disconnect(aServer: TRdcServer);
     procedure DisconnectAll;
-    function Find(aServer: TRdcServer): TRdpSession;
+    function Find(aServer: TRdcServer): TRdcSession;
     function HasError(aServer: TRdcServer): Boolean;
     procedure NotifyDpiChanged;
     /// <summary>Server wordt verwijderd: verbreken en de sessie (uitgesteld) vrijgeven.</summary>
@@ -101,7 +103,7 @@ type
     function ActiveCount: Integer;
     /// <summary>Servers met een sessie die niet verbroken is.</summary>
     function ActiveServers: TArray<TRdcServer>;
-    function StateOf(aServer: TRdcServer): TRdpSessionState;
+    function StateOf(aServer: TRdcServer): TRdcSessionState;
     /// <summary>Servers with a session that is connecting or connected (the "Connected" section of the tree).</summary>
     function ConnectedServers: TArray<TRdcServer>;
     /// <summary>Host van aServer naar een ander venster verplaatsen (op Win32-niveau; VCL-Parent blijft gelijk).</summary>
@@ -161,10 +163,10 @@ constructor TRdcSessionManager.Create(aContainer: TWinControl);
 begin
   inherited Create;
   FContainer := aContainer;
-  FSessions := TDictionary<TRdcServer, TRdpSession>.Create;
-  FPendingFree := TList<TRdpSession>.Create;
+  FSessions := TDictionary<TRdcServer, TRdcSession>.Create;
+  FPendingFree := TList<TRdcSession>.Create;
   FDetached := TList<TRdcServer>.Create;
-  FRoutes := TObjectDictionary<TRdpSession, TRdcSessionRoute>.Create([doOwnsValues]);
+  FRoutes := TObjectDictionary<TRdcSession, TRdcSessionRoute>.Create([doOwnsValues]);
   FLoginTimer := TTimer.Create(nil);
   FLoginTimer.Enabled := False;
   FLoginTimer.Interval := 1000;
@@ -179,7 +181,7 @@ end;
 
 destructor TRdcSessionManager.Destroy;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   FOnStateChanged := nil;
   FOnDisplayChanged := nil;
@@ -343,7 +345,7 @@ var
   lFocus: HWND;
   lInfo: TLastInputInfo;
   lLocalIdle: Boolean;
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   // A session the user is working in needs no help (and must not get a stray mouse move): only sessions without
   // the keyboard focus, or all of them when nobody has touched this PC for a minute.
@@ -351,7 +353,7 @@ begin
   lLocalIdle := GetLastInputInfo(lInfo) and (GetTickCount - lInfo.dwTime >= cIdleMs);
   lFocus := GetFocus;
   for lSession in FSessions.Values do
-    if lSession.Settings.KeepAlive and (lSession.State = rssLoggedIn) then
+    if lSession.KeepAliveEnabled and (lSession.State = rssLoggedIn) then
       if lLocalIdle or (lFocus = 0) or not lSession.Host.HandleAllocated or ((lFocus <> lSession.Host.Handle) and not IsChild(lSession.Host.Handle, lFocus)) then
         lSession.KeepAlivePulse;
 end;
@@ -420,7 +422,7 @@ begin
   FinishEndpointConnect(aSession, lRoute);
 end;
 
-procedure TRdcSessionManager.ReleaseEndpoint(aSession: TRdpSession);
+procedure TRdcSessionManager.ReleaseEndpoint(aSession: TRdcSession);
 begin
   // Frees the endpoint: it removes its forward and releases what the route started.
   FRoutes.Remove(aSession);
@@ -433,7 +435,7 @@ end;
 
 procedure TRdcSessionManager.OpenPendingLogins;
 var
-  lPair: TPair<TRdpSession, TRdcSessionRoute>;
+  lPair: TPair<TRdcSession, TRdcSessionRoute>;
   lPending: Boolean;
   lUrl: string;
 begin
@@ -472,7 +474,7 @@ end;
 
 function TRdcSessionManager.ConnectedServers: TArray<TRdcServer>;
 var
-  lPair: TPair<TRdcServer, TRdpSession>;
+  lPair: TPair<TRdcServer, TRdcSession>;
 begin
   Result := [];
   for lPair in FSessions do
@@ -481,6 +483,25 @@ begin
 end;
 
 function TRdcSessionManager.Connect(aServer: TRdcServer): Boolean;
+begin
+  // The server's protocol decides the session type; RDP is the only one yet (shells: see TODO.md).
+  Result := ConnectRdp(aServer);
+end;
+
+procedure TRdcSessionManager.AddSession(aServer: TRdcServer; aSession: TRdcSession);
+begin
+  aSession.Host.Visible := False;
+  aSession.Host.OnActivated := HostActivated;
+  if Assigned(FOnPlaceHost) then
+    FOnPlaceHost(aServer, aSession.Host);
+  aSession.Data := aServer;
+  aSession.OnLog := SessionLog;
+  aSession.OnStateChanged := SessionStateChanged;
+  aSession.OnDisplayChanged := SessionDisplayChanged;
+  FSessions.Add(aServer, aSession);
+end;
+
+function TRdcSessionManager.ConnectRdp(aServer: TRdcServer): Boolean;
 var
   lDomain: string;
   lAskLater: Boolean;
@@ -490,14 +511,22 @@ var
   lRouteError: string;
   lPassword: string;
   lProvider: TRdcRouteProvider;
+  lExisting: TRdcSession;
   lSession: TRdpSession;
   lSettings: TRdpConnectionSettings;
   lUserName: string;
 begin
   Result := False;
-  lSession := Find(aServer);
-  if (lSession <> nil) and (lSession.State <> rssDisconnected) then
+  lExisting := Find(aServer);
+  if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
     Exit(True);
+  // A disconnected session of another type (the protocol changed): release it, a new one follows.
+  if (lExisting <> nil) and not (lExisting is TRdpSession) then
+  begin
+    Release(aServer);
+    lExisting := nil;
+  end;
+  lSession := TRdpSession(lExisting);
 
   // Route not usable (unknown route, gateway not found): do not ask a password; the error goes into the tab (below).
   if BuildSettings(aServer, lSettings, lError) then
@@ -530,15 +559,7 @@ begin
   if lSession = nil then
   begin
     lSession := TRdpSession.Create(FContainer);
-    lSession.Host.Visible := False;
-    lSession.Host.OnActivated := HostActivated;
-    if Assigned(FOnPlaceHost) then
-      FOnPlaceHost(aServer, lSession.Host);
-    lSession.Data := aServer;
-    lSession.OnLog := SessionLog;
-    lSession.OnStateChanged := SessionStateChanged;
-    lSession.OnDisplayChanged := SessionDisplayChanged;
-    FSessions.Add(aServer, lSession);
+    AddSession(aServer, lSession);
     TRdcLog.Write(Format('%s: RDP-control %s', [aServer.Caption, lSession.ControlClassName]));
   end;
 
@@ -563,7 +584,7 @@ end;
 
 procedure TRdcSessionManager.Disconnect(aServer: TRdcServer);
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   if lSession <> nil then
@@ -572,13 +593,13 @@ end;
 
 procedure TRdcSessionManager.DisconnectAll;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   for lSession in FSessions.Values do
     lSession.Disconnect;
 end;
 
-function TRdcSessionManager.Find(aServer: TRdcServer): TRdpSession;
+function TRdcSessionManager.Find(aServer: TRdcServer): TRdcSession;
 begin
   if (aServer = nil) or not FSessions.TryGetValue(aServer, Result) then
     Result := nil;
@@ -586,15 +607,15 @@ end;
 
 function TRdcSessionManager.HasError(aServer: TRdcServer): Boolean;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   Result := (lSession <> nil) and (lSession.State = rssDisconnected) and (lSession.LastError <> '');
 end;
 
-function TRdcSessionManager.StateOf(aServer: TRdcServer): TRdpSessionState;
+function TRdcSessionManager.StateOf(aServer: TRdcServer): TRdcSessionState;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   if lSession <> nil then
@@ -605,7 +626,7 @@ end;
 
 function TRdcSessionManager.ActiveServers: TArray<TRdcServer>;
 var
-  lPair: TPair<TRdcServer, TRdpSession>;
+  lPair: TPair<TRdcServer, TRdcSession>;
 begin
   Result := nil;
   for lPair in FSessions do
@@ -615,7 +636,7 @@ end;
 
 function TRdcSessionManager.ActiveCount: Integer;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   Result := 0;
   for lSession in FSessions.Values do
@@ -628,7 +649,7 @@ end;
 
 procedure TRdcSessionManager.NotifyDpiChanged;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   for lSession in FSessions.Values do
     lSession.NotifyDpiChanged;
@@ -636,7 +657,7 @@ end;
 
 procedure TRdcSessionManager.Release(aServer: TRdcServer);
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   if IsDetached(aServer) then
     Reattach(aServer);
@@ -669,7 +690,7 @@ procedure TRdcSessionManager.ShowServers(const aServers: array of TRdcServer; co
 
 var
   lIndex: Integer;
-  lPair: TPair<TRdcServer, TRdpSession>;
+  lPair: TPair<TRdcServer, TRdcSession>;
 begin
   // Eerst de zichtbare op hun plek zetten en tonen, dan de rest verbergen: voorkomt een flits van het lege paneel.
   for lPair in FSessions do
@@ -688,7 +709,7 @@ end;
 
 procedure TRdcSessionManager.Detach(aServer: TRdcServer; aParentWnd: HWND);
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   if (lSession = nil) or (aParentWnd = 0) then
@@ -701,7 +722,7 @@ end;
 
 procedure TRdcSessionManager.Reattach(aServer: TRdcServer);
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   FDetached.Remove(aServer);
   lSession := Find(aServer);
@@ -718,7 +739,7 @@ end;
 
 procedure TRdcSessionManager.PlaceDetached(aServer: TRdcServer; const aRect: TRect);
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   if (lSession <> nil) and IsDetached(aServer) then
@@ -727,7 +748,7 @@ end;
 
 procedure TRdcSessionManager.SetDesktopScale(aServer: TRdcServer; aPercent: Cardinal);
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   if lSession <> nil then
@@ -738,7 +759,7 @@ end;
 
 function TRdcSessionManager.LastDisconnectTextOf(aServer: TRdcServer): string;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   if lSession <> nil then
@@ -750,7 +771,7 @@ end;
 
 function TRdcSessionManager.EndedNormally(aServer: TRdcServer): Boolean;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   Result := (lSession <> nil) and (lSession.State = rssDisconnected) and not lSession.ReconnectPending and (lSession.LastError = '');
@@ -758,7 +779,7 @@ end;
 
 function TRdcSessionManager.LastDisconnectReasonOf(aServer: TRdcServer): Integer;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   if lSession <> nil then
@@ -769,29 +790,29 @@ end;
 
 function TRdcSessionManager.DesktopScaleOf(aServer: TRdcServer): Integer;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
   if lSession <> nil then
-    Result := Integer(lSession.Settings.DesktopScale)
+    Result := lSession.DesktopScale
   else
     Result := -1;
 end;
 
 function TRdcSessionManager.ControlHandle(aServer: TRdcServer): HWND;
 var
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lSession := Find(aServer);
-  if (lSession <> nil) and lSession.Host.HandleAllocated then
-    Result := GetWindow(lSession.Host.Handle, GW_CHILD)
+  if lSession <> nil then
+    Result := lSession.InputWindow
   else
     Result := 0;
 end;
 
 procedure TRdcSessionManager.HostActivated(aSender: TObject);
 var
-  lPair: TPair<TRdcServer, TRdpSession>;
+  lPair: TPair<TRdcServer, TRdcSession>;
 begin
   for lPair in FSessions do
     if lPair.Value.Host = aSender then
@@ -804,14 +825,14 @@ end;
 
 procedure TRdcSessionManager.PendingSessionStateChanged(aSender: TObject);
 begin
-  if TRdpSession(aSender).State = rssDisconnected then
+  if TRdcSession(aSender).State = rssDisconnected then
     PostMessage(FMsgWnd, WM_RDCX_FREE_PENDING, 0, 0);
 end;
 
 procedure TRdcSessionManager.FreePendingSessions;
 var
   lIndex: Integer;
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   for lIndex := FPendingFree.Count - 1 downto 0 do
   begin
@@ -837,10 +858,10 @@ procedure TRdcSessionManager.SessionStateChanged(aSender: TObject);
 var
   lServer: TRdcServer;
 begin
-  lServer := TRdcServer(TRdpSession(aSender).Data);
+  lServer := TRdcServer(TRdcSession(aSender).Data);
   if lServer = nil then
     Exit;
-  TRdcLog.Write(Format('%s: status %s', [lServer.Caption, cRdpSessionStateNames[TRdpSession(aSender).State]]));
+  TRdcLog.Write(Format('%s: status %s', [lServer.Caption, cRdcSessionStateNames[TRdcSession(aSender).State]]));
   if Assigned(FOnStateChanged) then
     FOnStateChanged(Self, lServer);
 end;
@@ -849,7 +870,7 @@ procedure TRdcSessionManager.SessionDisplayChanged(aSender: TObject);
 var
   lServer: TRdcServer;
 begin
-  lServer := TRdcServer(TRdpSession(aSender).Data);
+  lServer := TRdcServer(TRdcSession(aSender).Data);
   if (lServer <> nil) and Assigned(FOnDisplayChanged) then
     FOnDisplayChanged(Self, lServer);
 end;
@@ -858,7 +879,7 @@ procedure TRdcSessionManager.SessionLog(aSender: TObject; const aMessage: string
 var
   lServer: TRdcServer;
 begin
-  lServer := TRdcServer(TRdpSession(aSender).Data);
+  lServer := TRdcServer(TRdcSession(aSender).Data);
   if lServer <> nil then
     TRdcLog.Write(lServer.Caption + ': ' + aMessage)
   else

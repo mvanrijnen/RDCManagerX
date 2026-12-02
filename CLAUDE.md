@@ -103,8 +103,9 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
 - **`Source\Imports\MSTSCLib_TLB.pas`**: generated with `tlibimp -P -Hr- C:\Windows\System32\mstscax.dll`.
   - Hand patch after regenerating: `property ConnectWithEndpoint: POleVariant1` must become `OleVariant` (a tlibimp bug).
   - `TRdpSession.CreateControl` probes each CLSID with `CoCreateInstance` (12 → 9) before it constructs the `TOleControl`. The typelib lists classes that the DLL may not be able to create.
-- **`RdcmX.Rdp.Host`**: `TRdpHost` is the fixed window that holds one session's control and paints the status text.
-- **`RdcmX.Rdp.Session`**: `TRdpSession` owns the control.
+- **`RdcmX.SessionHost`**: `TRdcSessionHost` is the fixed window that holds one session's control and paints the status text.
+- **`RdcmX.SessionBase`**: `TRdcSession`, the protocol-neutral base of every session (state `TRdcSessionState`, host, last error, events, virtual keep-alive/DPI/scale/input window). `TRdcSessionManager`, panes, tabs and session windows only use this; RDP-only things (settings, `DisplayInfo`) need an `is TRdpSession` check. Basis for the CLI shells (TODO.md).
+- **`RdcmX.Rdp.Session`**: `TRdpSession` (a `TRdcSession`) owns the control.
   - State machine and the resize debounce, starting only after `OnLoginComplete`. While the top-level window (main form or session window) is minimized nothing is sent (`IsWindowMinimized`, the timer polls until restore); `ApplyDisplayUpdate` then sends only a size that differs from the last one sent, so minimize/restore no longer resizes the remote desktop.
   - DPI scale factors, verification through `OnRemoteDesktopSizeChange`, and the reconnect fallback.
   - The unit header lists the known uncertainties about ActiveX behaviour.
@@ -236,7 +237,7 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
 
 ### Critical pitfalls
 
-- **Never change the VCL `Parent`** of the RDP `TOleControl` or its `TRdpHost`, and never recreate a window handle that contains them. Doing so recreates the window handle and kills the session.
+- **Never change the VCL `Parent`** of the RDP `TOleControl` or its `TRdcSessionHost`, and never recreate a window handle that contains them. Doing so recreates the window handle and kills the session.
   - The tab strips (`RdcmX.UI.TabStrip`) deliberately do not contain the hosts.
   - Undock and fullscreen (phase 4) must move the host with `Winapi.Windows.SetParent`.
 - **Never call Connect/Disconnect/Reconnect, or free a session, synchronously inside RDP event handlers.** Use the posted messages instead.
@@ -248,7 +249,7 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
     - The accent line under the selected tab marks the active pane.
   - Every control lives in `pnlSession`: the tab strips, the splitter, the placeholders and all RDP hosts. Hosts use `Align = alNone`. `TRdcSessionManager.ShowServers(servers, rects)` positions them; their VCL Parent never changes.
   - `OnPlaceHost` sets the host's position before Connect, because the initial resolution follows the host size.
-  - A click inside a session activates its pane: `TRdpHost.OnActivated` via `WM_PARENTNOTIFY`.
+  - A click inside a session activates its pane: `TRdcSessionHost.OnActivated` via `WM_PARENTNOTIFY`.
   - Clicking an empty pane makes it active.
   - A tab moves by dragging it to another tab strip or empty pane, or through the tab menu ("volgend vak").
   - Dragging within its own strip reorders it live (`ReorderDraggedTab`; it moves only once the cursor would be on the dragged tab after the move, so tabs of different widths do not flip back and forth). Tab widths fit the caption (`TRdcTabStrip.TabWidths`), and the caption is the host without domain unless a display name is set (`TabCaptionOf`).

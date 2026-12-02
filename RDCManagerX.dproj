@@ -93,7 +93,8 @@
         <DCCReference Include="Source\RdcmX.Lang.pas"/>
         <DCCReference Include="Source\RdcmX.Log.pas"/>
         <DCCReference Include="Source\RdcmX.Model.pas"/>
-        <DCCReference Include="Source\RdcmX.Rdp.Host.pas"/>
+        <DCCReference Include="Source\RdcmX.SessionHost.pas"/>
+        <DCCReference Include="Source\RdcmX.SessionBase.pas"/>
         <DCCReference Include="Source\RdcmX.Ping.pas"/>
         <DCCReference Include="Source\RdcmX.Tailscale.pas"/>
         <DCCReference Include="Source\RdcmX.UI.Tailnets.pas">

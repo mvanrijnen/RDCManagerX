@@ -28,7 +28,7 @@ uses
   Winapi.CommCtrl, Winapi.Messages, Winapi.MultiMon, Winapi.Windows,
   System.Actions, System.Classes, System.DateUtils, System.Generics.Collections, System.ImageList, System.Math, System.StrUtils, System.SysUtils, System.Types, System.UITypes,
   Vcl.ActnList, Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.ImgList, Vcl.Menus, Vcl.StdCtrls, Vcl.WinXCtrls,
-  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UpdateCheck;
+  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UpdateCheck;
 
 type
   TRdcTreeShortcutKind = (tskFavoritesHeader, tskRecentHeader, tskFavorite, tskRecent, tskConnectedHeader, tskConnected);
@@ -1279,7 +1279,7 @@ end;
 
 function TfrmMain.ServerHint(aServer: TRdcServer): string;
 
-  function SessionText(aState: TRdpSessionState): string;
+  function SessionText(aState: TRdcSessionState): string;
   begin
     case aState of
       rssConnecting:
@@ -4299,9 +4299,9 @@ procedure TfrmMain.UpdateActionStates;
 var
   lNode: TRdcNode;
   lServer: TRdcServer;
-  lState: TRdpSessionState;
+  lState: TRdcSessionState;
   lTabServer: TRdcServer;
-  lTabState: TRdpSessionState;
+  lTabState: TRdcSessionState;
 begin
   lNode := SelectedNode;
   lServer := SelectedServer;
@@ -4415,14 +4415,19 @@ var
   lDynamic: string;
   lInfo: TRdpDisplayInfo;
   lServer: TRdcServer;
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   lServer := ActiveServer;
   lSession := FSessions.Find(lServer);
-  if lSession <> nil then
+  if (lSession <> nil) and not (lSession is TRdpSession) then
   begin
-    lInfo := lSession.DisplayInfo;
-    sbStatus.Panels[0].Text := Format('%s: %s', [lServer.Caption, RdpSessionStateText(lSession.State)]);
+    sbStatus.Panels[0].Text := Format('%s: %s', [lServer.Caption, RdcSessionStateText(lSession.State)]);
+    sbStatus.Panels[1].Text := '';
+  end
+  else if lSession <> nil then
+  begin
+    lInfo := TRdpSession(lSession).DisplayInfo;
+    sbStatus.Panels[0].Text := Format('%s: %s', [lServer.Caption, RdcSessionStateText(lSession.State)]);
     // Dynamische resolutie alleen tonen in de modus "dynamisch"; anders de gekozen weergavemodus.
     if lInfo.SizeMode = rsmDynamic then
       lDynamic := Format(_('dynamisch: %s'), [RdpDynamicSupportText(lInfo.DynamicSupport)])

@@ -11,7 +11,7 @@
     IMsRdpClient9.UpdateSessionDisplaySettings. Een DPI-wissel doet hetzelfde met de nieuwe schaalfactor.
   - Fallback als dynamische resolutie niet werkt: optioneel reconnecten met de nieuwe afmeting.
 
-  Geen UI-kennis buiten de eigen TRdpHost. Statusmeldingen gaan naar de host (getekende tekst) en via OnLog /
+  Geen UI-kennis buiten de eigen TRdcSessionHost (from TRdcSession, RdcmX.SessionBase). Statusmeldingen gaan naar de host (getekende tekst) en via OnLog /
   OnStateChanged naar de eigenaar. Nooit modale dialogen vanuit RDP-events.
 
   Onzekerheden over het gedrag van de ActiveX-control en hoe die hier worden opgevangen:
@@ -38,11 +38,9 @@ uses
   System.Classes, System.Math, System.StrUtils, System.SysUtils, System.Types, System.Variants,
   Vcl.Controls, Vcl.ExtCtrls, Vcl.OleCtrls,
   MSTSCLib_TLB,
-  RdcmX.Rdp.Host;
+  RdcmX.SessionBase, RdcmX.SessionHost;
 
 type
-  TRdpSessionState = (rssDisconnected, rssConnecting, rssConnected, rssLoggedIn, rssDisconnecting);
-
   TRdpSizeMode = (
     rsmDynamic,      // meeschalen met het venster (standaard)
     rsmClientArea,   // gelijk aan client-gebied, vast bij verbinden
@@ -50,8 +48,6 @@ type
     rsmFullScreen);  // volledig scherm (wordt in fase 4 uitgewerkt; nu: afmeting van de monitor)
 
   TRdpDynamicSupport = (rdsUnknown, rdsConfirmed, rdsUnsupported);
-
-  TRdpLogEvent = procedure(aSender: TObject; const aMessage: string) of object;
 
   TRdpConnectionSettings = record
     /// <summary>Adres waarmee de control verbindt (via Tailscale: de lokale forward, bijv. 127.0.0.2).</summary>
@@ -131,14 +127,12 @@ type
     SizeMode: TRdpSizeMode;
   end;
 
-  TRdpSession = class
+  TRdpSession = class(TRdcSession)
   private
-    FHost: TRdpHost;
     FControl: TOleControl;
     FControlClassName: string;
     FClient: IMsRdpClient;
     FSettings: TRdpConnectionSettings;
-    FState: TRdpSessionState;
     FDestroying: Boolean;
     FUserDisconnect: Boolean;
     FReconnectPending: Boolean;
@@ -160,12 +154,7 @@ type
     FResizeTimer: TTimer;
     FVerifyTimer: TTimer;
     FMsgWnd: HWND;
-    FLastError: string;
-    FData: TObject;
     FOriginalControlWndProc: TWndMethod;
-    FOnDisplayChanged: TNotifyEvent;
-    FOnLog: TRdpLogEvent;
-    FOnStateChanged: TNotifyEvent;
     procedure ApplyConnectSettings(aWidth, aHeight: Integer);
     procedure ApplyConnectionOptions(aAdvanced: IMsRdpClientAdvancedSettings);
     procedure ApplyExperience(const aAdv: IMsRdpClientAdvancedSettings);
@@ -185,11 +174,10 @@ type
     procedure HostDpiChanged(aSender: TObject);
     procedure HostResized(aSender: TObject);
     function IsWindowMinimized: Boolean;
-    procedure Log(const aMessage: string);
     procedure MsgWndProc(var aMessage: TMessage);
     procedure ResizeTimerFired(aSender: TObject);
     procedure RestartResizeTimer(aIntervalMs: Integer);
-    procedure SetState(aState: TRdpSessionState);
+    procedure SetState(aState: TRdcSessionState);
     procedure SetStatus(const aText: string);
     procedure ShowControl(aVisible: Boolean);
     procedure StopTimers;
@@ -205,60 +193,48 @@ type
     procedure RdpLogonError(aSender: TObject; aError: Integer);
     procedure RdpRemoteDesktopSizeChange(aSender: TObject; aWidth: Integer; aHeight: Integer);
     procedure RdpWarning(aSender: TObject; aWarningCode: Integer);
+  protected
+    function GetLastDisconnectReason: Integer; override;
+    function GetLastDisconnectText: string; override;
+    function GetReconnectPending: Boolean; override;
   public
     constructor Create(aParent: TWinControl);
     destructor Destroy; override;
-    procedure Connect;
+    procedure Connect; override;
     /// <summary>Voorbereiden vóór Connect (bijv. Tailscale-netwerk starten): toont aText en de status "verbinden".
     /// Daarna Connect (na SetEndpoint), of PrepareFailed.</summary>
-    procedure BeginPrepare(const aText: string);
+    procedure BeginPrepare(const aText: string); override;
     /// <summary>Simulated input (a tiny mouse move) so the remote session does not lock or start its screen saver.
     /// Only when logged in; the session manager decides when (setting KeepAlive, user not working in it).</summary>
-    procedure KeepAlivePulse;
-    procedure PrepareFailed(const aError: string);
+    procedure KeepAlivePulse; override;
+    function KeepAliveEnabled: Boolean; override;
+    procedure PrepareFailed(const aError: string); override;
     /// <summary>Adres en poort waarmee de control verbindt (de rest van de instellingen blijft).</summary>
     /// <summary>Credentials asked after the tunnel was ready (Tailscale route); the password is wiped after use.</summary>
     procedure SetCredentials(const aUserName, aDomain, aPassword: string; aAuthenticationLevel: Cardinal);
     /// <summary>aDisplayName (optional): name in the status texts, e.g. the server plus what the tailnet resolved.</summary>
     procedure SetEndpoint(const aServer: string; aPort: Integer; const aDisplayName: string = '');
-    procedure Disconnect;
-    procedure NotifyDpiChanged;
+    procedure Disconnect; override;
+    procedure NotifyDpiChanged; override;
     class function DesktopScaleFromDpi(aDpi: Integer): Cardinal; static;
     /// <summary>Ingestelde schaal, of bij "automatisch" de schaal van de monitor.</summary>
     function EffectiveDesktopScale: Cardinal;
     /// <summary>Schaal wijzigen tijdens de sessie (0 = automatisch). Dynamisch: direct toegepast; anders bij de volgende verbinding.</summary>
-    procedure SetDesktopScale(aPercent: Cardinal);
+    procedure SetDesktopScale(aPercent: Cardinal); override;
+    function DesktopScale: Integer; override;
     class function DeviceScaleFromDesktopScale(aDesktopScale: Cardinal): Cardinal; static;
     class function NormalizeDesktopSize(aWidth, aHeight: Integer): TSize; static;
     property ControlClassName: string read FControlClassName;
-    /// <summary>Vrij te gebruiken koppeling voor de eigenaar (bijv. het TRdcServer-object).</summary>
-    property Data: TObject read FData write FData;
     property DisplayInfo: TRdpDisplayInfo read GetDisplayInfo;
-    property Host: TRdpHost read FHost;
-    /// <summary>Niet leeg als de laatste verbinding met een fout eindigde; wordt bij Connect gewist.</summary>
-    property LastError: string read FLastError;
-    /// <summary>True tussen het verbreken en het opnieuw verbinden van een fallback-reconnect (nieuwe afmeting).</summary>
-    property ReconnectPending: Boolean read FReconnectPending;
-    /// <summary>Reden (discReason) van de laatste verbreking; 0 = nog niet verbroken.</summary>
-    property LastDisconnectReason: Integer read FLastDisconnectReason;
-    /// <summary>Omschrijving van de laatste verbreking (GetErrorDescription), of leeg.</summary>
-    property LastDisconnectText: string read FLastDisconnectText;
     /// <summary>Het wachtwoord in Settings wordt direct na doorgeven aan de control gewist en nooit bewaard.</summary>
     property Settings: TRdpConnectionSettings read FSettings write FSettings;
-    property State: TRdpSessionState read FState;
-    property OnDisplayChanged: TNotifyEvent read FOnDisplayChanged write FOnDisplayChanged;
-    property OnLog: TRdpLogEvent read FOnLog write FOnLog;
-    property OnStateChanged: TNotifyEvent read FOnStateChanged write FOnStateChanged;
   end;
 
 const
-  cRdpSessionStateNames: array[TRdpSessionState] of string = ('Niet verbonden', 'Verbinden', 'Verbonden', 'Ingelogd', 'Verbreken');
   // rdsUnknown: pas na de eerste formaatwijziging na het aanmelden is te zien of de server meegaat.
   cRdpDynamicSupportNames: array[TRdpDynamicSupport] of string = ('nog niet getest (volgt bij de eerste formaatwijziging)', 'werkt', 'niet ondersteund (opnieuw verbinden bij formaatwijziging)');
   cRdpSizeModeNames: array[TRdpSizeMode] of string = ('dynamisch', 'venstergrootte bij verbinden', 'vaste grootte', 'volledig scherm');
 
-/// <summary>Session state as UI text in the active language (the const arrays above stay Dutch for the log).</summary>
-function RdpSessionStateText(aState: TRdpSessionState): string;
 /// <summary>Dynamic-resolution support as UI text in the active language.</summary>
 function RdpDynamicSupportText(aSupport: TRdpDynamicSupport): string;
 /// <summary>Display mode as UI text in the active language.</summary>
@@ -289,18 +265,6 @@ const
   cDiscLocalByUser = 1;
   cDiscRemoteByUser = 2;
   cDiscRemoteByServer = 3;
-
-function RdpSessionStateText(aState: TRdpSessionState): string;
-begin
-  case aState of
-    rssConnecting: Result := _('Bezig met verbinden');
-    rssConnected: Result := _('Verbonden');
-    rssLoggedIn: Result := _('Ingelogd');
-    rssDisconnecting: Result := _('Bezig met verbreken');
-  else
-    Result := _('Niet verbonden');
-  end;
-end;
 
 function RdpDynamicSupportText(aSupport: TRdpDynamicSupport): string;
 begin
@@ -369,15 +333,9 @@ begin
   FVerifyTimer.Interval := cVerifyTimeoutMs;
   FVerifyTimer.OnTimer := VerifyTimerFired;
 
-  FHost := TRdpHost.Create(nil);
-  FHost.Parent := aParent;
-  // Geen alClient: de eigenaar (RdcmX.UI.SessionPanes) zet de positie, zodat een host in elk vak kan staan
-  // zonder dat de VCL-Parent ooit verandert. Tot die tijd het hele sessiegebied.
-  FHost.Align := alNone;
-  FHost.BoundsRect := aParent.ClientRect;
+  CreateHost(aParent);
   FHost.OnResized := HostResized;
   FHost.OnDpiChanged := HostDpiChanged;
-  FHost.StatusText := _('Niet verbonden');
 
   CreateControl;
 end;
@@ -399,7 +357,6 @@ begin
   end;
   FClient := nil;
   FreeAndNil(FControl);
-  FreeAndNil(FHost);
   FreeAndNil(FResizeTimer);
   FreeAndNil(FVerifyTimer);
   if FMsgWnd <> 0 then
@@ -1457,7 +1414,7 @@ begin
     FVerifyTimer.Enabled := False;
 end;
 
-procedure TRdpSession.SetState(aState: TRdpSessionState);
+procedure TRdpSession.SetState(aState: TRdcSessionState);
 begin
   if FState = aState then
     Exit;
@@ -1489,10 +1446,29 @@ begin
     FOnDisplayChanged(Self);
 end;
 
-procedure TRdpSession.Log(const aMessage: string);
+function TRdpSession.GetLastDisconnectReason: Integer;
 begin
-  if Assigned(FOnLog) then
-    FOnLog(Self, aMessage);
+  Result := FLastDisconnectReason;
+end;
+
+function TRdpSession.GetLastDisconnectText: string;
+begin
+  Result := FLastDisconnectText;
+end;
+
+function TRdpSession.GetReconnectPending: Boolean;
+begin
+  Result := FReconnectPending;
+end;
+
+function TRdpSession.KeepAliveEnabled: Boolean;
+begin
+  Result := FSettings.KeepAlive;
+end;
+
+function TRdpSession.DesktopScale: Integer;
+begin
+  Result := Integer(FSettings.DesktopScale);
 end;
 
 end.

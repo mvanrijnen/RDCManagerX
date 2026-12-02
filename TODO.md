@@ -33,9 +33,22 @@ Scope: a route says how a connection reaches its server. Either it adjusts the p
 
 ## CLI shells in tabs (local and remote)
 
-Goal: besides RDP, open shells as tabs in the same session panes:
-- local: cmd.exe, PowerShell (Windows PowerShell 5.1 and pwsh);
-- remote: SSH (PuTTY-like), PowerShell remoting (`Enter-PSSession`, WinRM).
+**Status (2026-12-02, branch `feature/cli-shells`, on top of `feature/route-providers`):** step 1 is built: the session abstraction (`RdcmX.SessionBase`: `TRdcSession`; `TRdpSession` derives from it; `TRdpHost` became `TRdcSessionHost` in `RdcmX.SessionHost`). The manager, panes, tabs and session windows no longer depend on RDP. No shell yet.
+
+Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
+- In tabs: cmd.exe, Windows PowerShell (5.1) and pwsh, SSH (PuTTY-like); later PowerShell remoting (`Enter-PSSession`, WinRM).
+- Windows Terminal cannot be embedded in a tab (no reparenting): offer "Open in Windows Terminal" (`wt.exe`, new tab/window with the shell or the ssh command) as an external option next to the tab.
+- Import PuTTY configuration: saved sessions from `HKCU\Software\SimonTatham\PuTTY\Sessions` (HostName, PortNumber, UserName, Protocol, PublicKeyFile, proxy) become SSH servers in a group; only protocol ssh. Trusted host keys from `...\PuTTY\SshHostKeys` only after explicit confirmation (they decide which servers are trusted). Passwords are not in PuTTY's registry; key files stay where they are (path only).
+
+### Steps
+
+1. ~~Session abstraction~~ (built, see status).
+2. Server protocol in the model (`rdcmx*` section, never in the `.rdg`) and a local "Shells" entry; `TRdcSessionManager.Connect` dispatches on it.
+3. Terminal view (decide: xterm.js in WebView2 vs. own renderer) + ConPTY: local cmd/PowerShell/pwsh as the first non-RDP session.
+4. SSH through `ssh.exe` in ConPTY, host key verification, credentials via the vault/agent; routes (Tailscale forward to port 22).
+5. "Open in Windows Terminal".
+6. PuTTY import.
+7. PowerShell remoting.
 
 ### Approach (to decide)
 

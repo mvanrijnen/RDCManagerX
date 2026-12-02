@@ -5,7 +5,7 @@
   tabbalk (RdcmX.UI.TabStrip) per vak. Tussen alle kolommen en rijen zit een versleepbare splitter; dubbelklik
   op een splitter verdeelt weer gelijk. Bedoeld o.a. voor ultrawide schermen (bijv. 4 kolommen op 5120x1440).
 
-  Ontwerp (zie ook RdcmX.Rdp.Host):
+  Ontwerp (zie ook RdcmX.SessionHost):
   - Alles staat als kind in één container (pnlSession): de tabbalken, de splitters, de placeholder-teksten en alle
     RDP-hosts. Niets overlapt (behalve splitters onderling op kruispunten).
   - De RDP-hosts verhuizen dus nooit van VCL-Parent (dat zou de sessie verbreken); ze krijgen alleen een andere

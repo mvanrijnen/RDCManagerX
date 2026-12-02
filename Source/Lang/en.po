@@ -950,26 +950,6 @@ msgid "Een groep kan niet in zichzelf of een eigen subgroep worden geplaatst."
 msgstr "A group cannot be placed inside itself or one of its own subgroups."
 
 #: Source/RdcmX.Rdp.Session.pas
-msgid "Bezig met verbinden"
-msgstr "Connecting"
-
-#: Source/RdcmX.Rdp.Session.pas Source/RdcmX.UI.Main.pas
-msgid "Verbonden"
-msgstr "Connected"
-
-#: Source/RdcmX.Rdp.Session.pas
-msgid "Ingelogd"
-msgstr "Logged in"
-
-#: Source/RdcmX.Rdp.Session.pas
-msgid "Bezig met verbreken"
-msgstr "Disconnecting"
-
-#: Source/RdcmX.Rdp.Session.pas
-msgid "Niet verbonden"
-msgstr "Not connected"
-
-#: Source/RdcmX.Rdp.Session.pas
 msgid "werkt"
 msgstr "works"
 
@@ -1308,6 +1288,26 @@ msgstr "The route \"%s\" is unknown in this version of RDCManagerX. Choose anoth
 #: Source/RdcmX.Routes.pas
 msgid "%s via gateway %s"
 msgstr "%s via gateway %s"
+
+#: Source/RdcmX.SessionBase.pas
+msgid "Bezig met verbinden"
+msgstr "Connecting"
+
+#: Source/RdcmX.SessionBase.pas Source/RdcmX.UI.Main.pas
+msgid "Verbonden"
+msgstr "Connected"
+
+#: Source/RdcmX.SessionBase.pas
+msgid "Ingelogd"
+msgstr "Logged in"
+
+#: Source/RdcmX.SessionBase.pas
+msgid "Bezig met verbreken"
+msgstr "Disconnecting"
+
+#: Source/RdcmX.SessionBase.pas
+msgid "Niet verbonden"
+msgstr "Not connected"
 
 #: Source/RdcmX.Sessions.pas
 msgid "Route voorbereiden..."
