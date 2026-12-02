@@ -98,6 +98,7 @@ type
     procedure BuildRoutePage;
     procedure BuildExperiencePage;
     procedure BuildAdPage;
+    procedure BuildProtocolPage;
     procedure cbConnectionSpeedChange(Sender: TObject);
     procedure ApplyExperiencePreset;
     procedure ApplyFieldHints;
@@ -469,6 +470,8 @@ begin
     lPage.SetHint('redirectPrinters', _('Printers van deze pc gebruiken in de sessie.'));
     lPage.SetHint('redirectPorts', _('COM- en LPT-poorten van deze pc doorgeven aan de sessie.'));
     lPage.SetHint('redirectSmartCards', _('Smartcards van deze pc gebruiken in de sessie (ook om aan te melden).'));
+    lPage.SetHint('protocol', _('Extern bureaublad: een RDP-sessie naar de server. Lokale shell: cmd of PowerShell op deze pc, in een terminaltabblad (het hostnaamveld wordt dan niet gebruikt).'));
+    lPage.SetHint('shell', _('Welke shell start bij een lokale shell. PowerShell 7 moet geïnstalleerd zijn (standaardinstallatie, onder Program Files).'));
     lPage.SetHint('ouDn', _('Distinguished name van de OU, bijv. OU=Computers,DC=contoso,DC=com. Leeg = geen koppeling.'));
     lPage.SetHint('server', _('Domeincontroller of domein om te bevragen; leeg = het domein van deze pc.'));
     lPage.SetHint('subOus', _('Aan: elke sub-OU wordt een subgroep. Uit: alle computers direct in deze groep.'));
@@ -510,6 +513,21 @@ begin
   FExperiencePage.AddCheck('autoReconnect', _('Opnieuw verbinding maken als de verbinding wordt verbroken'));
   FExperiencePage.AddCheck('keepAlive', _('Sessie actief houden (vergrendelen en schermbeveiliging op de server voorkomen)'));
   FExperiencePage.AddHint(_('Bij "Automatisch detecteren" past de server de weergave aan de verbinding aan. Wijzigingen gelden bij de volgende verbinding.'));
+end;
+
+procedure TfrmProperties.BuildProtocolPage;
+var
+  lPage: TRdcSectionPage;
+begin
+  // What the server is: RDP or a local shell in a terminal tab. Does not inherit (like Wake-on-LAN): no inherit check
+  // box, defaults as the start, saved only when it is not RDP (SaveToNode).
+  FWork.Protocol.Inherit := False;
+  lPage := TRdcSectionPage.Create(pcPages, _('Type'), '', FWork.Protocol, TRdcNode.AppDefaults.Protocol);
+  FPages.Add(lPage);
+  lPage.HideInherit;
+  lPage.AddChoice('protocol', _('Soort verbinding'), [cRdcProtocolRdp, cRdcProtocolShell], [_('Extern bureaublad (RDP)'), _('Lokale shell in een terminaltabblad')]);
+  lPage.AddChoice('shell', _('Shell'), [cRdcShellPowerShell, cRdcShellPwsh, cRdcShellCmd], ['Windows PowerShell', 'PowerShell 7 (pwsh)', _('Opdrachtprompt (cmd)')]);
+  lPage.AddHint(_('Een lokale shell draait op deze pc, in een tabblad naast de RDP-sessies. De RDP-instellingen op de andere tabbladen gelden dan niet. SSH volgt later.'));
 end;
 
 procedure TfrmProperties.BuildAdPage;
@@ -604,6 +622,9 @@ procedure TfrmProperties.BuildSectionPages;
 var
   lPage: TRdcSectionPage;
 begin
+  if FNode is TRdcServer then
+    BuildProtocolPage;
+
   lPage := AddPage(_('Verbinding'), TRdcConnectionSettings);
   lPage.AddNumber('port', _('Poort'), 1, 65535);
   lPage.AddCheck('connectToConsole', _('Verbinden met de beheersessie (console)'));
@@ -883,6 +904,12 @@ begin
   begin
     FWork.Ad.Inherit := True;
     FWork.Ad.Clear;
+  end;
+  // RDP is the default: no own protocol section.
+  if not FWork.Protocol.IsShell then
+  begin
+    FWork.Protocol.Inherit := True;
+    FWork.Protocol.Clear;
   end;
   FNode.Settings.Assign(FWork);
 end;

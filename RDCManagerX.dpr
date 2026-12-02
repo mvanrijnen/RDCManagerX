@@ -15,6 +15,10 @@ uses
   RdcmX.Model in 'Source\RdcmX.Model.pas',
   RdcmX.SessionHost in 'Source\RdcmX.SessionHost.pas',
   RdcmX.SessionBase in 'Source\RdcmX.SessionBase.pas',
+  RdcmX.ConPty in 'Source\RdcmX.ConPty.pas',
+  RdcmX.PinnedDll in 'Source\RdcmX.PinnedDll.pas',
+  RdcmX.WebView2 in 'Source\RdcmX.WebView2.pas',
+  RdcmX.Terminal.Session in 'Source\RdcmX.Terminal.Session.pas',
   RdcmX.Ping in 'Source\RdcmX.Ping.pas',
   RdcmX.Tailscale in 'Source\RdcmX.Tailscale.pas',
   RdcmX.UI.Tailnets in 'Source\RdcmX.UI.Tailnets.pas' {frmTailnets},
@@ -56,6 +60,7 @@ uses
 {$R 'Help.res' 'Source\Help.rc'}
 {$R 'HelpChm.res' 'Source\HelpChm.rc'}
 {$R 'Lang.res' 'Source\Lang.rc'}
+{$R 'Terminal.res' 'Source\Terminal.rc'}
 
 begin
   {$IFDEF DEBUG}

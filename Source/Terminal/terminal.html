@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- No network, no other origins: the page and its scripts come from RDCManagerX itself (NavigateToString). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<style>
+/*XTERM_CSS*/
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1e1e1e; }
+#terminal { position: absolute; left: 4px; top: 4px; right: 0; bottom: 0; }
+</style>
+<script>
+/*XTERM_JS*/
+</script>
+<script>
+/*FIT_JS*/
+</script>
+</head>
+<body>
+<div id="terminal"></div>
+<script>
+(function () {
+  'use strict';
+  // Messages to RDCManagerX: ready/resize (size in cells), in (typed text), copy (selection), paste (request).
+  // Messages from RDCManagerX: out (base64 UTF-8 output), paste (text), reset, focus.
+  var host = window.chrome.webview;
+  var term = new Terminal({
+    fontFamily: '"Cascadia Mono", Consolas, "Courier New", monospace',
+    fontSize: 14,
+    cursorBlink: true,
+    scrollback: 5000,
+    allowProposedApi: false,
+    theme: { background: '#1e1e1e' }
+  });
+  var fit = new FitAddon.FitAddon();
+  term.loadAddon(fit);
+  term.open(document.getElementById('terminal'));
+
+  function size() {
+    try { fit.fit(); } catch (e) { }
+    return { cols: term.cols, rows: term.rows };
+  }
+  function send(msg) { host.postMessage(msg); }
+
+  // Ctrl+Shift+C copies the selection, Ctrl+Shift+V pastes (through RDCManagerX: the page has no clipboard access).
+  term.attachCustomKeyEventHandler(function (ev) {
+    if (ev.type === 'keydown' && ev.ctrlKey && ev.shiftKey && !ev.altKey) {
+      if (ev.code === 'KeyC') { if (term.hasSelection()) { send({ t: 'copy', d: term.getSelection() }); } return false; }
+      if (ev.code === 'KeyV') { send({ t: 'paste' }); return false; }
+    }
+    return true;
+  });
+  term.onData(function (data) { send({ t: 'in', d: data }); });
+  term.onBinary(function (data) { send({ t: 'in', d: data }); });
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { var s = size(); send({ t: 'resize', cols: s.cols, rows: s.rows }); }, 50);
+  });
+  window.addEventListener('focus', function () { term.focus(); });
+
+  host.addEventListener('message', function (ev) {
+    var m = ev.data;
+    if (!m || typeof m.t !== 'string') { return; }
+    if (m.t === 'out') {
+      var raw = atob(m.d), bytes = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
+      term.write(bytes);
+    } else if (m.t === 'paste') {
+      term.paste(String(m.d));
+    } else if (m.t === 'reset') {
+      term.reset();
+    } else if (m.t === 'focus') {
+      term.focus();
+    }
+  });
+
+  var s = size();
+  send({ t: 'ready', cols: s.cols, rows: s.rows });
+  term.focus();
+})();
+</script>
+</body>
+</html>

@@ -73,6 +73,12 @@ const
   cRdcRouteDirect = 'Direct';
   cRdcRouteTailscale = 'Tailscale';
   cRdcRouteGateway = 'Gateway';
+  // Protocols of a server (rdcmxProtocol/protocol) and the local shells (rdcmxProtocol/shell).
+  cRdcProtocolRdp = 'RDP';
+  cRdcProtocolShell = 'Shell';
+  cRdcShellCmd = 'cmd';
+  cRdcShellPowerShell = 'powershell';
+  cRdcShellPwsh = 'pwsh';
   cRdcConnectionSpeedNames: array[TRdcConnectionSpeed] of string = ('Auto', 'Modem', 'LowBroadband', 'Satellite', 'HighBroadband', 'WAN', 'LAN');
   cRdcExperienceElements: array[TRdcExperienceOption] of string = ('desktopBackground', 'fontSmoothing', 'desktopComposition', 'showWindowContents', 'menuAnimations', 'visualStyles');
   cRdcGatewayUsageNames: array[TRdcGatewayUsage] of string = ('Always', 'AutoDetect', 'BypassLocal');
@@ -403,6 +409,26 @@ type
     property Dn: string read GetDn write SetDn;
   end;
 
+  /// <summary>RDCManX extra: what the server is (RDP, or a local shell in a terminal tab; SSH later). Does not
+  /// inherit: read a server's own Settings.Protocol, never through Effective. Without own section: RDP.</summary>
+  TRdcxProtocolSettings = class(TRdcSettingsGroup)
+  private
+    function GetProtocol: string;
+    function GetShell: string;
+    procedure SetProtocol(const aValue: string);
+    procedure SetShell(const aValue: string);
+  public
+    class function XmlName: string; override;
+    class function ElementOrder: TArray<string>; override;
+    class function ElementDefaults: TArray<string>; override;
+    class function InRdg: Boolean; override;
+    function IsShell: Boolean;
+    /// <summary>cRdcProtocolRdp or cRdcProtocolShell; RDP when the section is not own (Inherit).</summary>
+    property Protocol: string read GetProtocol write SetProtocol;
+    /// <summary>cRdcShellCmd, cRdcShellPowerShell or cRdcShellPwsh.</summary>
+    property Shell: string read GetShell write SetShell;
+  end;
+
   TRdcNodeSettings = class
   private
     FGroups: TObjectList<TRdcSettingsGroup>;
@@ -420,6 +446,7 @@ type
     function GetExperience: TRdcxExperienceSettings;
     function GetAd: TRdcxAdSettings;
     function GetAdItem: TRdcxAdItemSettings;
+    function GetProtocol: TRdcxProtocolSettings;
   public
     constructor Create(aInherit: Boolean);
     destructor Destroy; override;
@@ -445,6 +472,8 @@ type
     property Ad: TRdcxAdSettings read GetAd;
     /// <summary>DN of a node created by an AD refresh; does not inherit.</summary>
     property AdItem: TRdcxAdItemSettings read GetAdItem;
+    /// <summary>Protocol of a server; does not inherit (see TRdcxProtocolSettings).</summary>
+    property Protocol: TRdcxProtocolSettings read GetProtocol;
   end;
 
   // --- Nodes -------------------------------------------------------------------------------------------------
@@ -1545,6 +1574,61 @@ begin
     SetValue('dn', aValue);
 end;
 
+{ TRdcxProtocolSettings }
+
+class function TRdcxProtocolSettings.XmlName: string;
+begin
+  Result := 'rdcmxProtocol';
+end;
+
+class function TRdcxProtocolSettings.ElementOrder: TArray<string>;
+begin
+  Result := ['protocol', 'shell'];
+end;
+
+class function TRdcxProtocolSettings.ElementDefaults: TArray<string>;
+begin
+  Result := [cRdcProtocolRdp, cRdcShellPowerShell];
+end;
+
+class function TRdcxProtocolSettings.InRdg: Boolean;
+begin
+  Result := False;
+end;
+
+function TRdcxProtocolSettings.GetProtocol: string;
+begin
+  if Inherit then
+    Exit(cRdcProtocolRdp);
+  Result := Trim(GetValue('protocol'));
+  if Result = '' then
+    Result := cRdcProtocolRdp;
+end;
+
+procedure TRdcxProtocolSettings.SetProtocol(const aValue: string);
+begin
+  Inherit := False;
+  SetValue('protocol', aValue);
+end;
+
+function TRdcxProtocolSettings.GetShell: string;
+begin
+  Result := Trim(GetValue('shell'));
+  if Result = '' then
+    Result := cRdcShellPowerShell;
+end;
+
+procedure TRdcxProtocolSettings.SetShell(const aValue: string);
+begin
+  Inherit := False;
+  SetValue('shell', aValue);
+end;
+
+function TRdcxProtocolSettings.IsShell: Boolean;
+begin
+  Result := SameText(Protocol, cRdcProtocolShell);
+end;
+
 { TRdcxExperienceSettings }
 
 class function TRdcxExperienceSettings.XmlName: string;
@@ -1777,6 +1861,7 @@ begin
   FGroups.Add(TRdcxExperienceSettings.Create);
   FGroups.Add(TRdcxAdSettings.Create);
   FGroups.Add(TRdcxAdItemSettings.Create);
+  FGroups.Add(TRdcxProtocolSettings.Create);
   for lGroup in FGroups do
     lGroup.Inherit := aInherit;
 end;
@@ -1853,6 +1938,11 @@ end;
 function TRdcNodeSettings.GetAdItem: TRdcxAdItemSettings;
 begin
   Result := TRdcxAdItemSettings(Find(TRdcxAdItemSettings));
+end;
+
+function TRdcNodeSettings.GetProtocol: TRdcxProtocolSettings;
+begin
+  Result := TRdcxProtocolSettings(Find(TRdcxProtocolSettings));
 end;
 
 function TRdcNodeSettings.GetExperience: TRdcxExperienceSettings;

@@ -95,6 +95,10 @@
         <DCCReference Include="Source\RdcmX.Model.pas"/>
         <DCCReference Include="Source\RdcmX.SessionHost.pas"/>
         <DCCReference Include="Source\RdcmX.SessionBase.pas"/>
+        <DCCReference Include="Source\RdcmX.ConPty.pas"/>
+        <DCCReference Include="Source\RdcmX.PinnedDll.pas"/>
+        <DCCReference Include="Source\RdcmX.WebView2.pas"/>
+        <DCCReference Include="Source\RdcmX.Terminal.Session.pas"/>
         <DCCReference Include="Source\RdcmX.Ping.pas"/>
         <DCCReference Include="Source\RdcmX.Tailscale.pas"/>
         <DCCReference Include="Source\RdcmX.UI.Tailnets.pas">
@@ -164,6 +168,9 @@
         </RcCompile>
         <RcCompile Include="Source\Lang.rc">
             <Form>Lang.res</Form>
+        </RcCompile>
+        <RcCompile Include="Source\Terminal.rc">
+            <Form>Terminal.res</Form>
         </RcCompile>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>

@@ -28,7 +28,7 @@ uses
   Winapi.Messages, Winapi.Windows,
   System.Classes, System.Generics.Collections, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.ExtCtrls,
-  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase;
+  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Terminal.Session;
 
 type
   TRdcSessionEvent = procedure(aSender: TObject; aServer: TRdcServer) of object;
@@ -66,6 +66,7 @@ type
     function BuildSettings(aServer: TRdcServer; out aSettings: TRdpConnectionSettings; out aError: string): Boolean;
     procedure AddSession(aServer: TRdcServer; aSession: TRdcSession);
     function ConnectRdp(aServer: TRdcServer): Boolean;
+    function ConnectShell(aServer: TRdcServer): Boolean;
     procedure ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdpSession; aProvider: TRdcRouteProvider; aAskCredentials: Boolean);
     procedure EndpointOpened(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
     procedure FinishEndpointConnect(aSession: TRdpSession; aRoute: TRdcSessionRoute);
@@ -484,8 +485,38 @@ end;
 
 function TRdcSessionManager.Connect(aServer: TRdcServer): Boolean;
 begin
-  // The server's protocol decides the session type; RDP is the only one yet (shells: see TODO.md).
-  Result := ConnectRdp(aServer);
+  // The server's own protocol section decides the session type (it does not inherit).
+  if aServer.Settings.Protocol.IsShell then
+    Result := ConnectShell(aServer)
+  else
+    Result := ConnectRdp(aServer);
+end;
+
+function TRdcSessionManager.ConnectShell(aServer: TRdcServer): Boolean;
+var
+  lExisting: TRdcSession;
+  lSession: TRdcTerminalSession;
+  lShell: string;
+begin
+  lExisting := Find(aServer);
+  if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
+    Exit(True);
+  lShell := aServer.Settings.Protocol.Shell;
+  // A disconnected session of another type or shell: release it, a new one follows.
+  if (lExisting <> nil) and not ((lExisting is TRdcTerminalSession) and SameText(TRdcTerminalSession(lExisting).Shell, lShell)) then
+  begin
+    Release(aServer);
+    lExisting := nil;
+  end;
+  lSession := TRdcTerminalSession(lExisting);
+  if lSession = nil then
+  begin
+    lSession := TRdcTerminalSession.Create(FContainer, lShell, aServer.Caption);
+    AddSession(aServer, lSession);
+  end;
+  // A local shell: no route, no credentials.
+  lSession.Connect;
+  Result := True;
 end;
 
 procedure TRdcSessionManager.AddSession(aServer: TRdcServer; aSession: TRdcSession);

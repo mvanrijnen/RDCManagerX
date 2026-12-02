@@ -1305,7 +1305,7 @@ msgstr "Logged in"
 msgid "Bezig met verbreken"
 msgstr "Disconnecting"
 
-#: Source/RdcmX.SessionBase.pas
+#: Source/RdcmX.SessionBase.pas Source/RdcmX.Terminal.Session.pas
 msgid "Niet verbonden"
 msgstr "Not connected"
 
@@ -1492,6 +1492,42 @@ msgstr "Forwarding to %s via Tailscale failed: %s"
 #: Source/RdcmX.Tailscale.pas
 msgid "Tailscale-netwerk is niet verbonden."
 msgstr "Tailscale network is not connected."
+
+#: Source/RdcmX.Terminal.Session.pas Source/RdcmX.UI.Properties.pas
+msgid "Opdrachtprompt (cmd)"
+msgstr "Command Prompt (cmd)"
+
+#: Source/RdcmX.Terminal.Session.pas
+msgid "%s is niet gevonden (%s)."
+msgstr "%s was not found (%s)."
+
+#: Source/RdcmX.Terminal.Session.pas
+msgid "%s wordt gestart..."
+msgstr "Starting %s..."
+
+#: Source/RdcmX.Terminal.Session.pas
+msgid "Terminaltabbladen vragen Windows 10 versie 1809 of nieuwer."
+msgstr "Terminal tabs require Windows 10 version 1809 or later."
+
+#: Source/RdcmX.Terminal.Session.pas
+msgid "WebView2 is niet beschikbaar: %s"
+msgstr "WebView2 is not available: %s"
+
+#: Source/RdcmX.Terminal.Session.pas
+msgid "WebView2 kon niet starten (%s). Is de WebView2 Runtime geïnstalleerd?"
+msgstr "WebView2 could not start (%s). Is the WebView2 Runtime installed?"
+
+#: Source/RdcmX.Terminal.Session.pas
+msgid "%s kon niet worden gestart: %s"
+msgstr "%s could not be started: %s"
+
+#: Source/RdcmX.Terminal.Session.pas
+msgid "%s is afgesloten met code %d."
+msgstr "%s exited with code %d."
+
+#: Source/RdcmX.Terminal.Session.pas
+msgid "%s is afgesloten."
+msgstr "%s has exited."
 
 #: Source/RdcmX.UI.CredentialPrompt.pas
 msgid "Verbinden met %s"
@@ -2307,6 +2343,14 @@ msgid "Smartcards van deze pc gebruiken in de sessie (ook om aan te melden)."
 msgstr "Use the smart cards of this PC in the session (also to log on)."
 
 #: Source/RdcmX.UI.Properties.pas
+msgid "Extern bureaublad: een RDP-sessie naar de server. Lokale shell: cmd of PowerShell op deze pc, in een terminaltabblad (het hostnaamveld wordt dan niet gebruikt)."
+msgstr "Remote desktop: an RDP session to the server. Local shell: cmd or PowerShell on this PC, in a terminal tab (the host name field is then not used)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Welke shell start bij een lokale shell. PowerShell 7 moet geïnstalleerd zijn (standaardinstallatie, onder Program Files)."
+msgstr "Which shell a local shell starts. PowerShell 7 must be installed (standard installation, under Program Files)."
+
+#: Source/RdcmX.UI.Properties.pas
 msgid "Distinguished name van de OU, bijv. OU=Computers,DC=contoso,DC=com. Leeg = geen koppeling."
 msgstr "Distinguished name of the OU, e.g. OU=Computers,DC=contoso,DC=com. Empty = not linked."
 
@@ -2453,6 +2497,30 @@ msgstr "Keep session active (prevent lock and screen saver on the server)"
 #: Source/RdcmX.UI.Properties.pas
 msgid "Bij \"Automatisch detecteren\" past de server de weergave aan de verbinding aan. Wijzigingen gelden bij de volgende verbinding."
 msgstr "With \"Detect automatically\" the server adapts the display to the connection. Changes apply at the next connection."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Type"
+msgstr "Type"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Soort verbinding"
+msgstr "Connection type"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Extern bureaublad (RDP)"
+msgstr "Remote desktop (RDP)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Lokale shell in een terminaltabblad"
+msgstr "Local shell in a terminal tab"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Shell"
+msgstr "Shell"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Een lokale shell draait op deze pc, in een tabblad naast de RDP-sessies. De RDP-instellingen op de andere tabbladen gelden dan niet. SSH volgt later."
+msgstr "A local shell runs on this PC, in a tab next to the RDP sessions. The RDP settings on the other tabs do not apply to it. SSH follows later."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Active Directory"

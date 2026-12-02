@@ -1,0 +1,7 @@
+// Terminal tabs: the page (xterm.js, MIT) and the WebView2 loader (Microsoft, signed), embedded in the exe.
+// Versions, sources and SHA-256 values: Source\Terminal\README.md. The loader's hash is pinned in RdcmX.WebView2.
+TERMINAL_HTML RCDATA "Source\\Terminal\\terminal.html"
+TERMINAL_XTERM_JS RCDATA "Source\\Terminal\\xterm.js"
+TERMINAL_XTERM_CSS RCDATA "Source\\Terminal\\xterm.css"
+TERMINAL_FIT_JS RCDATA "Source\\Terminal\\addon-fit.js"
+WEBVIEW2LOADER RCDATA "Source\\Terminal\\WebView2Loader.dll"

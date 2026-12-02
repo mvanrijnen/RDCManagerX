@@ -1126,6 +1126,9 @@ var
   lError: string;
   lProvider: TRdcRouteProvider;
 begin
+  // A local shell has no target to reach.
+  if aServer.Settings.Protocol.IsShell then
+    Exit(False);
   lProvider := RdcRouteProviderOf(aServer, lError);
   Result := (lProvider <> nil) and lProvider.ReachesTargetDirectly;
 end;

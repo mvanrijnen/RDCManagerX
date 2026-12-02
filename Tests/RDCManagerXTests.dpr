@@ -34,6 +34,8 @@ uses
   RdcmX.Tests.Redirections in 'RdcmX.Tests.Redirections.pas',
   RdcmX.Tests.UpdateCheck in 'RdcmX.Tests.UpdateCheck.pas',
   RdcmX.Tests.Experience in 'RdcmX.Tests.Experience.pas',
+  RdcmX.ConPty in '..\Source\RdcmX.ConPty.pas',
+  RdcmX.Tests.Terminal in 'RdcmX.Tests.Terminal.pas',
   RdcmX.AdSync in '..\Source\RdcmX.AdSync.pas',
   RdcmX.AdLdap in '..\Source\RdcmX.AdLdap.pas',
   RdcmX.Tests.AdSync in 'RdcmX.Tests.AdSync.pas',

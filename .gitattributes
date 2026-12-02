@@ -3,3 +3,8 @@
 Bridge/tsbridge/*.go text eol=lf
 Bridge/tsbridge/go.mod text eol=lf
 Bridge/tsbridge/go.sum text eol=lf
+
+# Vendored terminal assets (xterm.js, WebView2 loader): byte for byte as committed, see Source/Terminal/README.md.
+Source/Terminal/*.js -text
+Source/Terminal/*.css -text
+Source/Terminal/*.dll binary

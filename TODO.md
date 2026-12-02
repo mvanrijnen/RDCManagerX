@@ -33,7 +33,10 @@ Scope: a route says how a connection reaches its server. Either it adjusts the p
 
 ## CLI shells in tabs (local and remote)
 
-**Status (2026-12-02, branch `feature/cli-shells`, on top of `feature/route-providers`):** step 1 is built: the session abstraction (`RdcmX.SessionBase`: `TRdcSession`; `TRdpSession` derives from it; `TRdpHost` became `TRdcSessionHost` in `RdcmX.SessionHost`). The manager, panes, tabs and session windows no longer depend on RDP. No shell yet.
+**Status (2026-12-02, branch `feature/cli-shells`, on top of `feature/route-providers`):** steps 1-3 are built.
+- Step 1: the session abstraction (`RdcmX.SessionBase`: `TRdcSession`; `TRdpSession` derives from it; `TRdpHost` became `TRdcSessionHost` in `RdcmX.SessionHost`). The manager, panes, tabs and session windows no longer depend on RDP.
+- Step 2: `rdcmxProtocol` (`TRdcxProtocolSettings`: `protocol` RDP/Shell, `shell` cmd/powershell/pwsh; does not inherit, never in the `.rdg`). Properties tab "Type" (servers only). `TRdcSessionManager.Connect` → `ConnectShell`/`ConnectRdp`. Shells are never pinged.
+- Step 3: `RdcmX.Terminal.Session` (`TRdcTerminalSession`): ConPTY (`RdcmX.ConPty`) + xterm.js 6.0.0 in a `TEdgeBrowser` inside the session host. `WebView2Loader.dll` is embedded and pinned (`RdcmX.PinnedDll`, `RdcmX.WebView2`). Tested on this PC: PowerShell starts, typing and output work, `exit` closes the tab. Tests: `RdcmX.Tests.Terminal` (protocol section, ConPTY output and input).
 
 Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 - In tabs: cmd.exe, Windows PowerShell (5.1) and pwsh, SSH (PuTTY-like); later PowerShell remoting (`Enter-PSSession`, WinRM).
@@ -43,8 +46,8 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 ### Steps
 
 1. ~~Session abstraction~~ (built, see status).
-2. Server protocol in the model (`rdcmx*` section, never in the `.rdg`) and a local "Shells" entry; `TRdcSessionManager.Connect` dispatches on it.
-3. Terminal view (decide: xterm.js in WebView2 vs. own renderer) + ConPTY: local cmd/PowerShell/pwsh as the first non-RDP session.
+2. ~~Server protocol in the model~~ (built; a local shell is a server entry with protocol Shell, no separate "Shells" root).
+3. ~~Terminal view + ConPTY~~ (built: xterm.js in WebView2).
 4. SSH through `ssh.exe` in ConPTY, host key verification, credentials via the vault/agent; routes (Tailscale forward to port 22).
 5. "Open in Windows Terminal".
 6. PuTTY import.
@@ -58,12 +61,21 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 - **SSH:** start with `ssh.exe` (OpenSSH, System32) inside ConPTY. Own SSH library (libssh2 or similar) only if needed. That would make it a pinned DLL, like tsbridge.
 - **Routes:** remote shells use the same routes as RDP. A Tailscale/tunnel provider forwards port 22/5985/5986 instead of 3389. This depends on the tunnel providers above.
 
+### Open points after step 3
+
+- Not tested yet: detach/fullscreen of a terminal tab (WebView2 after `SetParent` of the host; may need `NotifyParentWindowPositionChanged`), split panes, DPI change, the dark/light theme (the terminal is always dark), group connect with shells in it.
+- Once, on the very first start (new WebView2 profile), PowerShell exited with code 0 after 0.9 s; not reproduced afterwards. Watch for it.
+- A new terminal takes the keyboard focus when its tab is showing (like the RDP control). Clicking the tab of an existing terminal: check that the focus goes into the terminal.
+- `tsbridge.dll` could move to `RdcmX.PinnedDll` (it is gzip-compressed, so the helper needs a decompress option).
+- Font, font size and scrollback are fixed in `Source\Terminal\terminal.html`; settings later.
+- Manual/README: describe local shells once SSH is there (or earlier if the user wants).
+
 ### Points to work out
 
-- **Session abstraction:** `TRdcSessionManager`, `RdcmX.UI.SessionPanes`, tabs, detach/fullscreen and the "Connected" section now assume `TRdpSession`. A common session interface is needed (state, host window, caption, close, detach). Check whether WebView2 survives `SetParent` (detach) and never recreates its handle.
+- **Session abstraction:** done (step 1). Still to check: whether WebView2 survives `SetParent` (detach) and never recreates its handle.
 - **Model:** per server a protocol (RDP/SSH/PowerShell remoting) in an `rdcmx*` section, never in the `.rdg`. RDCMan would still show the server as RDP. Local shells need a node type without a host, or a fixed "Local" entry.
 - **Credentials:** SSH passwords and key passphrases only via the vault, with the same host binding. SSH private keys preferably via ssh-agent / Windows OpenSSH agent, not in the vault.
 - **SSH host key verification:** never skip it. Decide between our own known_hosts (vault/settings) and the user's `~/.ssh/known_hosts`, and show the prompt for an unknown or changed host key in the tab.
 - **WinRM:** HTTPS (5986) by default; HTTP only with Kerberos, warn as for the redirections.
 - **Keys:** the same issue as RDP: VCL shortcuts must not steal keys from the terminal (`CN_KEY*` handling, see `RdcmX.Rdp.Session`).
-- **Logging:** never log terminal input (passwords typed in the shell).
+- **Logging:** never log terminal input (passwords typed in the shell). `RdcmX.Terminal.Session` logs only state changes and the program path.
