@@ -136,6 +136,7 @@ type
     FDestroying: Boolean;
     FUserDisconnect: Boolean;
     FReconnectPending: Boolean;
+    FAutoReconnecting: Boolean; // the control is reconnecting by itself (OnAutoReconnecting2 .. OnAutoReconnected/OnDisconnected)
     FUnsupportedByError: Boolean;   // "niet ondersteund" door mislukte aanroepen (kan ook "te vroeg" zijn)
     FPreparing: Boolean;            // BeginPrepare..Connect/PrepareFailed (bijv. Tailscale-netwerk starten)
     FResizeReconnecting: Boolean;   // IMsRdpClient8.Reconnect(W, H) loopt
@@ -870,7 +871,7 @@ begin
   // ONZEKER (tested by the user): the RDP control's input window (class IHWindowClass) turns mouse messages into
   // remote input, which resets the idle timer of the remote session (screen saver, lock). A move of one pixel
   // and back, at the top-left corner, so it does not get in the way of the remote pointer.
-  if (FState <> rssLoggedIn) or (FControl = nil) or not FControl.HandleAllocated then
+  if (FState <> rssLoggedIn) or FAutoReconnecting or (FControl = nil) or not FControl.HandleAllocated then
     Exit;
   lInput := FindInputWindow(FControl.Handle);
   if lInput = 0 then
@@ -1276,6 +1277,7 @@ begin
   if FDestroying then
     Exit;
   StopTimers;
+  FAutoReconnecting := False;
 
   lExtended := 0;
   try
@@ -1372,6 +1374,8 @@ procedure TRdpSession.RdpAutoReconnecting2(aSender: TObject; aDisconnectReason: 
 begin
   if FDestroying then
     Exit;
+  // The connection dropped: no keep-alive input into the control while it reconnects.
+  FAutoReconnecting := True;
   Log(Format('OnAutoReconnecting2: reden %d, poging %d/%d, netwerk %s', [aDisconnectReason, aAttemptCount, aMaxAttemptCount, BoolToStr(aNetworkAvailable, True)]));
   SetStatus(Format(_('Automatisch opnieuw verbinden (poging %d van %d)...'), [aAttemptCount, aMaxAttemptCount]));
 end;
@@ -1380,6 +1384,7 @@ procedure TRdpSession.RdpAutoReconnected(aSender: TObject);
 begin
   if FDestroying then
     Exit;
+  FAutoReconnecting := False;
   Log('OnAutoReconnected');
   SetStatus('');
 end;
