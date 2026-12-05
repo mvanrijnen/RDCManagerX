@@ -136,6 +136,7 @@ type
     FDestroying: Boolean;
     FUserDisconnect: Boolean;
     FReconnectPending: Boolean;
+    FControlUsed: Boolean; // Connect was called on this control: the next connection gets a fresh one
     FAutoReconnecting: Boolean; // the control is reconnecting by itself (OnAutoReconnecting2 .. OnAutoReconnected/OnDisconnected)
     FUnsupportedByError: Boolean;   // "niet ondersteund" door mislukte aanroepen (kan ook "te vroeg" zijn)
     FPreparing: Boolean;            // BeginPrepare..Connect/PrepareFailed (bijv. Tailscale-netwerk starten)
@@ -161,6 +162,7 @@ type
     procedure ApplyExperience(const aAdv: IMsRdpClientAdvancedSettings);
     procedure ApplyGatewaySettings;
     procedure ControlWndProc(var aMessage: TMessage);
+    procedure RecreateControl;
     procedure SetError(const aText: string);
     procedure ApplyDisplayUpdate;
     function ApplyScaleFactors(aDesktopScale, aDeviceScale: Cardinal): Boolean;
@@ -419,6 +421,16 @@ begin
   FControl.WindowProc := ControlWndProc;
   BindEvents;
   Log('RDP-control: ' + FControlClassName);
+end;
+
+procedure TRdpSession.RecreateControl;
+begin
+  // The host stays where it is (never a new parent or handle for the host itself); only its child is replaced.
+  Log('Nieuwe RDP-control voor deze verbinding');
+  FClient := nil;
+  FreeAndNil(FControl);
+  FControlUsed := False;
+  CreateControl;
 end;
 
 procedure TRdpSession.ControlWndProc(var aMessage: TMessage);
@@ -954,6 +966,21 @@ begin
   FVerifyMisses := 0;
   StopTimers;
 
+  try
+    // A control that already had a connection is not reused: after a takeover by another client or a failed
+    // automatic reconnect mstscax is not always in a usable state, and Connect on it ended in access violations.
+    // The session is disconnected here and Connect never runs inside an RDP event, so freeing it is safe.
+    if FControlUsed or (FControl = nil) then
+      RecreateControl;
+  except
+    on E: Exception do
+    begin
+      TRdcLog.WriteException(E, 'RDP-control vernieuwen');
+      SetError(Format(_('Verbinden mislukt: %s'), [E.Message]));
+      SetState(rssDisconnected);
+      Exit;
+    end;
+  end;
   ShowControl(True);
   lSize := ComputeConnectSize;
   try
@@ -962,6 +989,7 @@ begin
     ApplyConnectSettings(lSize.cx, lSize.cy);
     SetState(rssConnecting);
     Log(Format('Verbinden met %s:%d als %dx%d, schaal %d/%d', [FSettings.Server, FSettings.Port, lSize.cx, lSize.cy, FSentDesktopScale, FSentDeviceScale]));
+    FControlUsed := True;
     FClient.Connect;
   except
     on E: Exception do
@@ -1407,7 +1435,8 @@ end;
 
 procedure TRdpSession.ShowControl(aVisible: Boolean);
 begin
-  FControl.Visible := aVisible;
+  if FControl <> nil then
+    FControl.Visible := aVisible;
   FHost.Invalidate;
 end;
 

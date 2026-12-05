@@ -1,4 +1,4 @@
-# CLAUDE.md
+﻿# CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -108,6 +108,7 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
 - **`RdcmX.Rdp.Session`**: `TRdpSession` (a `TRdcSession`) owns the control.
   - State machine and the resize debounce, starting only after `OnLoginComplete`. While the top-level window (main form or session window) is minimized nothing is sent (`IsWindowMinimized`, the timer polls until restore); `ApplyDisplayUpdate` then sends only a size that differs from the last one sent, so minimize/restore no longer resizes the remote desktop.
   - DPI scale factors, verification through `OnRemoteDesktopSizeChange`, and the reconnect fallback.
+  - Every new connection gets a fresh ActiveX control (`RecreateControl` in `Connect` once the control had a connection): reusing it after a takeover or a failed auto-reconnect ended in access violations. Only the control is replaced, never the host. No keep-alive pulses while the control auto-reconnects (`FAutoReconnecting`).
   - The unit header lists the known uncertainties about ActiveX behaviour.
   - It hooks `WindowProc` so that `CN_KEY*` messages only reach the control's `TranslateAccelerator`. Otherwise VCL shortcuts, dialog keys and Alt would steal keys from the remote session. For the same reason the main form actions have no `ShortCut`; keys are handled in `tvServersKeyDown`.
 - **`RdcmX.Sessions`**: `TRdcSessionManager` maps server to session.
