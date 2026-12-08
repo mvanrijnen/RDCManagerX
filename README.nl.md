@@ -69,6 +69,12 @@ muisbeweging naar de sessie zolang je er niet in werkt, zodat de server niet ver
 
 <img src="Docs/images/settings-experience-nl.png" width="480" alt="Eigenschappen, tabblad Gebruikerservaring">
 
+## Snelkoppeling per omgeving
+
+Start RDCManagerX met bestanden op de opdrachtregel om alleen die te openen, bijvoorbeeld een snelkoppeling per klant:
+`RDCManagerX.exe "D:\Beheer\Klant A.rdcx" /title:"Klant A"`. De bestanden van een gewone start blijven zoals ze zijn,
+en `/title:` zet een achtervoegsel in de titelbalk en op de taakbalk (*RDCManagerX - Klant A*).
+
 ## Terminaltabbladen
 
 Naast RDP kan een server ook een **SSH**-server zijn (OpenSSH-client van Windows), een doel voor **PowerShell

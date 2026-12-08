@@ -111,7 +111,17 @@ sommige DLL's eerst naast de exe. De app waarschuwt als hij vanuit Downloads ges
   <tr><td>Onthouden wachtwoorden en geheimen</td><td>Windows Referentiebeheer, versleuteld met je hoofdwachtwoord</td></tr>
   <tr><td>Debuglog (alleen met <code>/debuglog</code>)</td><td><code>%LOCALAPPDATA%\RDCManagerX\debug.log</code></td></tr>
 </table>
-<p>Een bestand openen vanaf de opdrachtregel kan ook: <code>RDCManagerX.exe pad\naar\bestand.rdg</code>.</p>
+<h3>Snelkoppeling per omgeving</h3>
+<p>Je kunt RDCManagerX starten met een of meer bestanden (<code>.rdg</code> of <code>.rdcx</code>) op de opdrachtregel, bijvoorbeeld in een
+snelkoppeling per klant of omgeving:</p>
+<p><code>RDCManagerX.exe "D:\Beheer\Klant A.rdcx" /title:"Klant A"</code></p>
+<ul>
+  <li>Dan gaan <strong>alleen die bestanden</strong> open, niet de bestanden die bij de vorige gewone start openstonden. Bij het afsluiten
+    blijft de lijst van je gewone start ongemoeid.</li>
+  <li><code>/title:"..."</code> zet een achtervoegsel in de titelbalk en op de taakbalk (<em>RDCManagerX - Klant A</em>), zodat je
+    de vensters uit elkaar houdt. Elke snelkoppeling start een eigen venster.</li>
+  <li>Instellingen, favorieten, recente servers en de wachtwoordkluis zijn voor alle vensters dezelfde.</li>
+</ul>
 
 <h2 id="bestanden">3. Bestanden</h2>
 <table>

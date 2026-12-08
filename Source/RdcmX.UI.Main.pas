@@ -280,6 +280,9 @@ type
     FSessionWindows: TDictionary<TRdcServer, TfrmSessionWindow>;
     FAutoSaveTimer: TTimer;
     FBatchActive: Boolean;
+    /// <summary>Started with files on the command line (e.g. a shortcut per environment): only those files open, and
+    /// the list of files reopened at a normal start is left alone at exit.</summary>
+    FCommandLineFiles: TArray<string>;
     FBatchUserName: string;
     FBatchDomain: string;
     FBatchPassword: string;
@@ -330,6 +333,8 @@ type
     procedure ForceCloseAfterTimeout;
     procedure HideWhileDisconnecting;
     procedure OpenStartupFiles;
+    function CommandLineFiles: TArray<string>;
+    procedure ApplyTitleSuffix;
     procedure CollapseAllFiles;
     procedure ShowOnlineManual;
     /// <summary>At startup, at most once a day and only with the option on (in the background, no question when
@@ -951,6 +956,7 @@ end;
 procedure TfrmMain.InitializeForm;
 begin
   Application.OnException := ApplicationException;
+  ApplyTitleSuffix;
   FFiles := TObjectList<TRdcFile>.Create(True);
   FTreeNodes := TDictionary<TRdcNode, TTreeNode>.Create;
   FAppSettings := TRdcAppSettings.Create;
@@ -1026,11 +1032,15 @@ begin
     FAdGuard.Invalidate;
   if FAppSettings <> nil then
   begin
-    FAppSettings.OpenFiles.Clear;
-    if FFiles <> nil then
-      for lFile in FFiles do
-        if lFile.FileName <> '' then
-          FAppSettings.OpenFiles.Add(lFile.FileName);
+    // A start with files on the command line is its own environment: the normal start keeps its own files.
+    if Length(FCommandLineFiles) = 0 then
+    begin
+      FAppSettings.OpenFiles.Clear;
+      if FFiles <> nil then
+        for lFile in FFiles do
+          if lFile.FileName <> '' then
+            FAppSettings.OpenFiles.Add(lFile.FileName);
+    end;
     StoreGrid;
     StoreShortcuts;
     FAppSettings.Save;
@@ -1097,22 +1107,67 @@ begin
     MessageDlg(_('RDCManagerX draait vanuit de map Downloads. Zet de exe liever in een eigen map (bijv. %LOCALAPPDATA%\Programs\RDCManagerX): in Downloads kunnen andere gedownloade bestanden, zoals een kwaadaardige DLL, worden meegeladen.'), mtWarning, [mbOK], 0);
 end;
 
+procedure TfrmMain.ApplyTitleSuffix;
+const
+  cSwitch = 'title:';
+  cMaxLength = 80;
+var
+  lChar: Char;
+  lIndex: Integer;
+  lParam: string;
+  lSuffix: string;
+begin
+  // /title:"Customer A" (user request: a shortcut per environment shows which one it is in the title bar and on the
+  // taskbar). Display only: control characters dropped, length limited.
+  lSuffix := '';
+  for lIndex := 1 to ParamCount do
+  begin
+    lParam := ParamStr(lIndex);
+    if (Length(lParam) > Length(cSwitch) + 1) and CharInSet(lParam[1], ['/', '-']) and SameText(Copy(lParam, 2, Length(cSwitch)), cSwitch) then
+      lSuffix := Copy(lParam, Length(cSwitch) + 2, MaxInt);
+  end;
+  lParam := '';
+  for lChar in lSuffix do
+    if lChar >= ' ' then
+      lParam := lParam + lChar;
+  lSuffix := Trim(Copy(lParam, 1, cMaxLength));
+  if lSuffix = '' then
+    Exit;
+  Caption := 'RDCManagerX - ' + lSuffix;
+  Application.Title := Caption;
+end;
+
+function TfrmMain.CommandLineFiles: TArray<string>;
+var
+  lIndex: Integer;
+  lParam: string;
+begin
+  // Everything that is not a switch (/debuglog, -x) is a file name.
+  Result := [];
+  for lIndex := 1 to ParamCount do
+  begin
+    lParam := ParamStr(lIndex);
+    if (lParam <> '') and not CharInSet(lParam[1], ['/', '-']) then
+      Result := Result + [ExpandFileName(lParam)];
+  end;
+end;
+
 procedure TfrmMain.OpenStartupFiles;
 var
   lFileName: string;
-  lFileNames: TArray<string>;
-  lIndex: Integer;
 begin
-  lFileNames := FAppSettings.OpenFiles.ToStringArray;
+  FCommandLineFiles := CommandLineFiles;
   // Niet zichtbaar opbouwen: pas tekenen als alles geopend en ingeklapt is.
   tvServers.Items.BeginUpdate;
   try
-    for lFileName in lFileNames do
-      OpenFile(lFileName, True);
-    // Bestanden op de opdrachtregel (bijv. "Openen met" vanuit de Verkenner).
-    for lIndex := 1 to ParamCount do
-      if not CharInSet(ParamStr(lIndex)[1], ['/', '-']) then
-        OpenFile(ExpandFileName(ParamStr(lIndex)));
+    // Files on the command line (a shortcut per environment, or "Open with" in Explorer): only those. Otherwise the
+    // files that were open at the last normal exit.
+    if Length(FCommandLineFiles) > 0 then
+      for lFileName in FCommandLineFiles do
+        OpenFile(lFileName)
+    else
+      for lFileName in FAppSettings.OpenFiles.ToStringArray do
+        OpenFile(lFileName, True);
     // Bij starten: alleen Favorieten en Recent open, de rest ingeklapt (gebruikerswens).
     CollapseAllFiles;
     UpdatePingTargets;

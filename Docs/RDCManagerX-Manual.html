@@ -111,7 +111,17 @@ for some DLLs next to the exe first. The app warns when it is started from Downl
   <tr><td>Remembered passwords and secrets</td><td>Windows Credential Manager, encrypted with your master password</td></tr>
   <tr><td>Debug log (only with <code>/debuglog</code>)</td><td><code>%LOCALAPPDATA%\RDCManagerX\debug.log</code></td></tr>
 </table>
-<p>You can also open a file from the command line: <code>RDCManagerX.exe path\to\file.rdg</code>.</p>
+<h3>A shortcut per environment</h3>
+<p>You can start RDCManagerX with one or more files (<code>.rdg</code> or <code>.rdcx</code>) on the command line, for example in a
+shortcut per customer or environment:</p>
+<p><code>RDCManagerX.exe "D:\Admin\Customer A.rdcx" /title:"Customer A"</code></p>
+<ul>
+  <li>Then <strong>only those files</strong> open, not the files that were open at the last normal start. At exit the list of your
+    normal start is left alone.</li>
+  <li><code>/title:"..."</code> adds a suffix to the title bar and the taskbar (<em>RDCManagerX - Customer A</em>), so you can tell
+    the windows apart. Each shortcut starts a window of its own.</li>
+  <li>Settings, favorites, recent servers and the password vault are the same for all windows.</li>
+</ul>
 
 <h2 id="files">3. Files</h2>
 <table>

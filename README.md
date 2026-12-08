@@ -72,6 +72,12 @@ are not working in it, so the server does not lock or start its screen saver.
 
 <img src="Docs/images/settings-experience-en.png" width="480" alt="Properties, Experience tab">
 
+## A shortcut per environment
+
+Start RDCManagerX with files on the command line to open only those, for example one shortcut per customer:
+`RDCManagerX.exe "D:\Admin\Customer A.rdcx" /title:"Customer A"`. The files that open at a normal start stay as they
+are, and `/title:` adds a suffix to the title bar and taskbar (*RDCManagerX - Customer A*).
+
 ## Terminal tabs
 
 Besides RDP, a server can be an **SSH** server (Windows OpenSSH client), a **PowerShell remoting** target
