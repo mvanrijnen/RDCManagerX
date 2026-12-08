@@ -57,6 +57,8 @@ en.RdcxFile=RDCManagerX file
 nl.RdcxFile=RDCManagerX-bestand
 en.RdgFile=Remote Desktop Connection Manager file
 nl.RdgFile=Remote Desktop Connection Manager-bestand
+en.MsiInstalled=RDCManagerX is already installed with the MSI package. Uninstall that first (Settings > Apps), or keep using the MSI for updates.
+nl.MsiInstalled=RDCManagerX is al geïnstalleerd met het MSI-pakket. Verwijder dat eerst (Instellingen > Apps), of gebruik voor updates de MSI.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -96,3 +98,17 @@ Root: HKA; Subkey: "Software\Classes\Applications\RDCManagerX.exe\SupportedTypes
 
 [Run]
 Filename: "{app}\RDCManagerX.exe"; Description: "{cm:LaunchProgram,RDCManagerX}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// The MSI (Installer\RDCManagerX.wxs) installs into the same Program Files folder; two installers owning the same
+// files break each other's upgrades and uninstall. Its UpgradeCode D4F03411-290E-414E-A2D7-511285569430, packed the
+// way Windows Installer stores it:
+const
+  MsiUpgradeCodeKey = 'SOFTWARE\Classes\Installer\UpgradeCodes\11430F4DE092E4142A7D152158654903';
+
+function InitializeSetup: Boolean;
+begin
+  Result := not RegKeyExists(HKLM64, MsiUpgradeCodeKey);
+  if not Result then
+    SuppressibleMsgBox(CustomMessage('MsiInstalled'), mbError, MB_OK, IDOK);
+end;

@@ -427,6 +427,8 @@ Elke release heeft drie downloads (Windows 10/11, 64-bit):
 
 De geïnstalleerde versies zetten `tsbridge.dll` en `WebView2Loader.dll` naast de exe; de app gebruikt ze alleen als hun SHA-256 bij zijn eigen build hoort. De portable exe heeft ze ingebouwd en pakt ze bij het eerste gebruik uit naar `%LOCALAPPDATA%\RDCManagerX\bin`. Instellingen en de wachtwoordkluis zijn voor beide hetzelfde, en verwijderen laat ze staan.
 
+Installeer óf de setup.exe óf de MSI, niet allebei: ze gebruiken dezelfde map in Program Files, dus elk weigert te installeren zolang de andere er staat. In Windows Instellingen > Apps toont de MSI het versienummer als `26.12.8002` in plaats van `2026.12.08.002`, omdat Windows Installer geen jaartal van vier cijfers toestaat; het is dezelfde build.
+
 Voor de portable versie: pak de release uit in een eigen map, bijvoorbeeld `%LOCALAPPDATA%\Programs\RDCManagerX` of `C:\Program Files\RDCManagerX`, en start hem daar, niet vanuit de map Downloads: Windows zoekt sommige DLL's eerst naast de exe, en in Downloads kunnen bestanden staan die je niet bedoelde te starten. De app waarschuwt als hij vanuit Downloads gestart wordt.
 
 ## Bouwen

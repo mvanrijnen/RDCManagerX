@@ -14,6 +14,13 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
+    <!-- The setup.exe (Inno Setup, Installer\RDCManagerX.iss) for all users installs into the same folder; two
+         installers owning the same files break each other's upgrades and uninstall. Its uninstall key (AppId): -->
+    <Property Id="INNOSETUPINSTALLED">
+      <RegistrySearch Id="InnoSetupUninstallKey" Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{8F1E5398-8E37-44DC-AC38-62A63E5F5ED8}_is1" Name="UninstallString" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR NOT INNOSETUPINSTALLED" Message="RDCManagerX is already installed with setup.exe. Uninstall that first (Settings &gt; Apps), or keep using setup.exe for updates." />
+
     <Icon Id="AppIcon.ico" SourceFile="$(IconFile)" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/mvanrijnen/RDCManagerX" />

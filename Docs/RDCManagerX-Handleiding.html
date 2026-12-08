@@ -100,6 +100,7 @@ Manager (RDCMan). Je beheert servers in groepen, verbindt met een dubbelklik en 
 
 <h2 id="start">2. Starten</h2>
 <p>Elke release heeft drie downloads: <code>RDCManagerX-&lt;versie&gt;-setup.exe</code> installeert hem voor alle gebruikers (beheerdersrechten) of alleen voor jou, met een item in het Startmenu en de bestandstypen <code>.rdcx</code> en optioneel <code>.rdg</code>; <code>RDCManagerX-&lt;versie&gt;-win64.msi</code> is hetzelfde voor uitrol door je beheerder (Intune, GPO); de zip is de portable versie: &eacute;&eacute;n exe zonder installatie, die je beheerder ook op een netwerkshare kan zetten. Zet de portable exe in een eigen map, niet in Downloads.</p>
+<p>Installeer <strong>&oacute;f</strong> de setup.exe <strong>&oacute;f</strong> de MSI, niet allebei: ze gebruiken dezelfde map in Program Files, dus elk weigert te installeren zolang de andere er staat (verwijder die eerst via Instellingen &gt; Apps). De MSI toont in Apps het versienummer als <code>26.12.8002</code> in plaats van <code>2026.12.08.002</code>: Windows Installer staat geen jaartal van vier cijfers toe. Het is dezelfde versie; de statusbalk van RDCManagerX toont het gewone nummer.</p>
 <p>Start RDCManagerX via het Startmenu of start <code>RDCManagerX.exe</code>. Bij het starten worden de bestanden die bij het afsluiten open
 stonden weer geopend. Alles staat dan ingeklapt, behalve <em>Recent</em> en <em>Favorieten</em>.</p>
 <div class="note warn">Start de exe vanuit een eigen map (bijv. <code>%LOCALAPPDATA%\Programs\RDCManagerX</code>), niet vanuit Downloads: Windows zoekt

@@ -100,6 +100,7 @@
 
 <h2 id="start">2. Getting started</h2>
 <p>Each release has three downloads: <code>RDCManagerX-&lt;version&gt;-setup.exe</code> installs it for all users (administrator rights) or only for you, with a Start menu entry and the file types <code>.rdcx</code> and optionally <code>.rdg</code>; <code>RDCManagerX-&lt;version&gt;-win64.msi</code> is the same for deployment by your administrator (Intune, GPO); the zip is the portable version: one exe without installation, which your administrator can also put on a network share. Put the portable exe in a folder of its own, not in Downloads.</p>
+<p>Install <strong>either</strong> the setup.exe <strong>or</strong> the MSI, not both: they use the same folder in Program Files, so each refuses to install while the other is there (uninstall that one first in Settings &gt; Apps). In Apps the MSI shows the version as <code>26.12.8002</code> instead of <code>2026.12.08.002</code>: Windows Installer does not allow a four-digit year. It is the same version; the RDCManagerX status bar shows the normal number.</p>
 <p>Start RDCManagerX from the Start menu or start <code>RDCManagerX.exe</code>. At startup the files that were open
 when you last exited are reopened. Everything is collapsed then, except <em>Recent</em> and <em>Favorites</em>.</p>
 <div class="note warn">Start the exe from a folder of its own (e.g. <code>%LOCALAPPDATA%\Programs\RDCManagerX</code>), not from Downloads: Windows looks
