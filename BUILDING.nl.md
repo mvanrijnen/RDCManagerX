@@ -189,3 +189,20 @@ waarvan de SHA-256 afwijkt van de hashes waarmee de exe gebouwd is, en toont de 
 - De MSI-versie is `jj.mm.(dd*1000+xxx)` (MSI staat voor het eerste deel maximaal 255 toe), dus 2026.12.08.001 wordt
   26.12.8001; de volledige versie staat in de pakketbeschrijving en bij de opmerkingen in "Programma's verwijderen".
 - Wijzig nooit de `AppId` (setup.exe) of de `UpgradeCode` (MSI): die verbinden de upgrades met elkaar.
+
+### Code signing
+
+Beide scripts ondertekenen via `Tools\sign.ps1` als er een certificaat is ingesteld, en doen anders niets extra:
+`make-release-zip.ps1` ondertekent de exe voor het zippen, `make-installers.ps1` ondertekent de exe (als die nog niet
+ondertekend is), de setup.exe met zijn uninstaller (Inno Setup `SignTool`) en de MSI. Elk bestand krijgt een
+SHA-256-handtekening met een RFC 3161-tijdstempel en wordt daarna gecontroleerd; beide scripts tonen of de bestanden
+ondertekend zijn.
+
+- Het certificaat is een Certum "Open Source Code Signing in the Cloud" (SimplySign). Start voor het bouwen SimplySign
+  Desktop en log in met een code uit de telefoon-app; het certificaat staat dan in het Windows-certificaatarchief.
+- Stel de SHA-1-vingerafdruk in via de omgevingsvariabele `RDCMX_SIGN_THUMBPRINT` of in `Tools\signing.local.json`
+  (git-ignored): `{"thumbprint": "<40 hextekens>", "timestampUrl": "http://time.certum.pl"}`. Niets van het certificaat
+  komt in git.
+- `signtool.exe` komt uit de Windows SDK (nieuwste `Windows Kitsin\<versie>d`).
+- `tsbridge.dll` blijft bewust ongetekend: de exe controleert hem op SHA-256 en de tsbridge-workflow controleert een
+  reproduceerbare build, wat een handtekening zou breken. `WebView2Loader.dll` is al door Microsoft ondertekend.

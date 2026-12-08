@@ -48,6 +48,8 @@ installers unless the user says so).
 
 It prints the zip path (`Win64\Release\RDCManagerX-<version>-win64.zip`, exe + LICENSE), the version and the
 SHA-256 of zip and exe. The version (`yyyy.mm.dd.xxx`) comes from the exe; the tag is `v<version>`.
+Signing: when a certificate is configured (`Tools\sign.ps1 -IsConfigured` prints yes), ask the user to log in to
+SimplySign Desktop first; both scripts must then print every file as signed (`True`/`Valid`), otherwise stop.
 It also writes `Win64\Release\version.json`: the asset the update check downloads first (its download count
 is the number of update checks, `.github/workflows/stats.yml` records it per day). Always upload it with the zip.
 
@@ -69,7 +71,7 @@ Write them to the scratchpad (not the repo), in English with a short Dutch parag
 - Changes since the previous tag, grouped (new, improved, fixed), written for users from
   `git log <previous tag>..HEAD`; skip pure tooling/docs-internal commits. First release: highlights instead.
 - Notes that still apply (check README/CLAUDE.md): RD Gateway route not tested yet (until the user says it is),
-  Tailscale needs an ACL, exe not code-signed (SmartScreen).
+  Tailscale needs an ACL, and "not code-signed (SmartScreen)" only when the scripts print the files as not signed.
 - SHA-256 of the zip, the setup.exe, the msi and the exe.
 
 ## 6. Confirm, then publish

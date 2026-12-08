@@ -41,6 +41,11 @@ Compression=lzma2/max
 SolidCompression=yes
 OutputDir={#OutputDir}
 OutputBaseFilename=RDCManagerX-{#AppVersion}-setup
+#ifdef SignToolName
+; Only with a configured certificate (make-installers.ps1 passes the tool): signs the uninstaller and this setup.
+SignTool={#SignToolName}
+SignedUninstaller=yes
+#endif
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"

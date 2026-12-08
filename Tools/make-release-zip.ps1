@@ -4,6 +4,7 @@
 # Also writes Win64\Release\version.json, the small asset the update check downloads first (GitHub counts its
 # downloads: that is the number of update checks). Upload it with the zip.
 # Prints the SHA-256 of the zip and of the exe for the release notes.
+# The exe is signed first when a certificate is configured (Tools\sign.ps1); the hashes are of the signed files.
 param([string]$Root = (Join-Path $PSScriptRoot '..'))
 
 $ErrorActionPreference = 'Stop'
@@ -12,6 +13,11 @@ $exe = Join-Path $Root 'Win64\Release\RDCManagerX.exe'
 if (-not (Test-Path $exe)) { throw "No Release build found: $exe" }
 
 $version = (Get-Item $exe).VersionInfo.FileVersion
+# Sign before packing (no-op without a configured certificate); an exe that already has a valid signature is kept.
+if ((& (Join-Path $PSScriptRoot 'sign.ps1') -IsConfigured) -eq 'yes' -and (Get-AuthenticodeSignature $exe).Status -ne 'Valid') {
+  & (Join-Path $PSScriptRoot 'sign.ps1') $exe
+}
+$signed = (Get-AuthenticodeSignature $exe).Status -eq 'Valid'
 $zip = Join-Path $Root "Win64\Release\RDCManagerX-$version-win64.zip"
 $staging = Join-Path ([IO.Path]::GetTempPath()) "rdcmx-release-$version"
 
@@ -32,5 +38,6 @@ $json = '{"tag_name":"' + $tag + '","html_url":"https://github.com/mvanrijnen/RD
 Write-Output "Zip:     $zip"
 Write-Output "Asset:   $versionJson"
 Write-Output "Version: $version"
+Write-Output "Signed:  $signed"
 Write-Output ("SHA-256 zip: " + (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower())
 Write-Output ("SHA-256 exe: " + (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower())

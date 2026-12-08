@@ -26,6 +26,9 @@ Bridge/bin/**/*.h
 # IDE desktop state
 *.dsk
 
+# Local code-signing settings (certificate thumbprint; Tools\sign.ps1)
+Tools/signing.local.json
+
 # Python bytecode (Tools)
 __pycache__/
 
