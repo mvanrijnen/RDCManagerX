@@ -252,6 +252,9 @@ object frmMain: TfrmMain
       object miNewGroup: TMenuItem
         Action = actNewGroup
       end
+      object miDuplicateServer: TMenuItem
+        Action = actDuplicateServer
+      end
       object miImportPutty: TMenuItem
         Action = actImportPutty
       end
@@ -379,6 +382,11 @@ object frmMain: TfrmMain
     object actNewGroup: TAction
       Caption = 'Nieuwe groep...'#9'Ctrl+G'
       OnExecute = actNewGroupExecute
+    end
+    object actDuplicateServer: TAction
+      Caption = 'Server dupliceren...'#9'Ctrl+Shift+D'
+      Hint = 'Een kopie van de geselecteerde server met al zijn instellingen; pas daarna de hostnaam aan'
+      OnExecute = actDuplicateServerExecute
     end
     object actImportPutty: TAction
       Caption = 'PuTTY-sessies importeren...'
@@ -620,6 +628,9 @@ object frmMain: TfrmMain
     end
     object pmiNewGroup: TMenuItem
       Action = actNewGroup
+    end
+    object pmiDuplicateServer: TMenuItem
+      Action = actDuplicateServer
     end
     object pmiImportPutty: TMenuItem
       Action = actImportPutty

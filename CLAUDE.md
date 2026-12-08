@@ -290,6 +290,7 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
   - Entries are stored as file plus `Path(True)`. While a file is open, an entry points to the server object itself, so renaming or moving a server does not break it; paths are refreshed when saving or closing.
   - In the tree they appear as extra root nodes with `TRdcTreeShortcut` as `Data` instead of a `TRdcNode`. Always go through `NodeOfTreeNode`/`SelectedNode`, which map a shortcut to the real server.
   - Shortcut nodes cannot be renamed or dragged. Delete only removes the entry from its list.
+- **Duplicate server** (user request 2026-12-08, Ctrl+Shift+D; Ctrl+D is Disconnect): `TRdcServer.Duplicate` copies properties, all settings sections and unknown elements but never `rdcmxAdItem` (an AD refresh would take the copy for the original); `DuplicateSelectedServer` opens the copy in the properties dialog (OK adds it to the same group, Cancel frees it) and approves a copied start command only when it was changed there.
 - **Connect a group**: the credentials are asked once and reused for every server in the group, including subgroups (`FBatch*`). The password is kept only during the loop. The sessions are spread over the panes.
 - **Detach / fullscreen** (`RdcmX.UI.SessionWindow`, tab menu):
   - `TRdcSessionManager.Detach` moves the host with `Winapi.Windows.SetParent` into a separate window. The VCL Parent stays `pnlSession`, and `ShowServers` skips detached hosts.

@@ -278,6 +278,14 @@ msgid "Nieuwe groep...\tCtrl+G"
 msgstr "New group...\tCtrl+G"
 
 #: Source/RdcmX.UI.Main.dfm
+msgid "Server dupliceren...\tCtrl+Shift+D"
+msgstr "Duplicate server...\tCtrl+Shift+D"
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Een kopie van de geselecteerde server met al zijn instellingen; pas daarna de hostnaam aan"
+msgstr "A copy of the selected server with all its settings; then change the host name"
+
+#: Source/RdcmX.UI.Main.dfm
 msgid "PuTTY-sessies importeren..."
 msgstr "Import PuTTY sessions..."
 

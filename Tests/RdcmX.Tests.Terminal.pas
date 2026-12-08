@@ -64,6 +64,8 @@ type
     procedure AdminShellApproval;
     [Test]
     procedure CloseEndsRunningProgramAtOnce;
+    [Test]
+    procedure DuplicateServerCopiesSettings;
   end;
 
 implementation
@@ -260,6 +262,44 @@ begin
     Assert.IsFalse(lPty.Running);
   finally
     lPty.Free;
+  end;
+end;
+
+procedure TTerminalTests.DuplicateServerCopiesSettings;
+var
+  lCopy: TRdcServer;
+  lFile: TRdcFile;
+  lServer: TRdcServer;
+begin
+  lFile := TRdcFile.Create('Test');
+  try
+    lServer := TRdcServer(lFile.Add(TRdcServer.Create('web01')));
+    lServer.DisplayName := 'Web';
+    lServer.Comment := 'note';
+    lServer.Settings.Protocol.Protocol := cRdcProtocolSsh;
+    lServer.Settings.Ssh.Inherit := False;
+    lServer.Settings.Ssh.Values['userName'] := 'deploy';
+    lServer.Settings.AdItem.Inherit := False;
+    lServer.Settings.AdItem.Values['dn'] := 'CN=web01,OU=Servers,DC=contoso,DC=com';
+    lCopy := lServer.Duplicate;
+    try
+      Assert.AreEqual('web01', lCopy.Name);
+      Assert.AreEqual('Web', lCopy.DisplayName);
+      Assert.AreEqual('note', lCopy.Comment);
+      Assert.IsTrue(lCopy.Settings.Protocol.IsSsh);
+      Assert.AreEqual('deploy', lCopy.Settings.Ssh.Values['userName']);
+      Assert.IsTrue(lCopy.Settings.AdItem.Inherit, 'never linked to the AD object of the original');
+      Assert.IsNull(lCopy.Parent, 'not in a group yet');
+      // Independent: changing the copy leaves the original alone.
+      lCopy.Name := 'web02';
+      lCopy.Settings.Ssh.Values['userName'] := 'other';
+      Assert.AreEqual('web01', lServer.Name);
+      Assert.AreEqual('deploy', lServer.Settings.Ssh.Values['userName']);
+    finally
+      lCopy.Free;
+    end;
+  finally
+    lFile.Free;
   end;
 end;
 

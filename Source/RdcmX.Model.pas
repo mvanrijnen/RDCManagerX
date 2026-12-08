@@ -654,6 +654,9 @@ type
     function PropertyOrder: TArray<string>; override;
   public
     function Caption: string; override;
+    /// <summary>A copy with all properties and settings (also RDCManX extras and unknown elements), not yet in a group.
+    /// Not copied: the AD link (rdcmxAdItem), so a refresh never takes the copy for the original.</summary>
+    function Duplicate: TRdcServer;
     property DisplayName: string read GetDisplayName write SetDisplayName;
   end;
 
@@ -2605,6 +2608,33 @@ end;
 function TRdcServer.PropertyOrder: TArray<string>;
 begin
   Result := ['displayName', 'name', 'comment']; // ONZEKER: positie van comment
+end;
+
+function TRdcServer.Duplicate: TRdcServer;
+var
+  lCopy: TRdcUnknownElement;
+  lUnknown: TRdcUnknownElement;
+begin
+  Result := TRdcServer.Create('');
+  try
+    Result.FProperties.Free;
+    Result.FProperties := FProperties.Clone;
+    Result.FElementAttributes.Free;
+    Result.FElementAttributes := FElementAttributes.Clone;
+    Result.Settings.Assign(Settings);
+    Result.Settings.AdItem.Clear;
+    Result.Settings.AdItem.Inherit := True;
+    for lUnknown in FUnknown do
+    begin
+      lCopy := TRdcUnknownElement.Create;
+      lCopy.Element := lUnknown.Element.Clone;
+      lCopy.AnchorName := lUnknown.AnchorName;
+      Result.FUnknown.Add(lCopy);
+    end;
+  except
+    Result.Free;
+    raise;
+  end;
 end;
 
 function TRdcServer.Caption: string;

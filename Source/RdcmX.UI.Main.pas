@@ -103,6 +103,9 @@ type
     actNewServer: TAction;
     actNewGroup: TAction;
     actImportPutty: TAction;
+    actDuplicateServer: TAction;
+    miDuplicateServer: TMenuItem;
+    pmiDuplicateServer: TMenuItem;
     miImportPutty: TMenuItem;
     pmiImportPutty: TMenuItem;
     actRename: TAction;
@@ -211,6 +214,7 @@ type
     procedure actNewServerExecute(Sender: TObject);
     procedure actNewGroupExecute(Sender: TObject);
     procedure actImportPuttyExecute(Sender: TObject);
+    procedure actDuplicateServerExecute(Sender: TObject);
     procedure actRenameExecute(Sender: TObject);
     procedure actDeleteExecute(Sender: TObject);
     procedure actPropertiesExecute(Sender: TObject);
@@ -405,6 +409,7 @@ type
     /// <summary>PuTTY's saved SSH sessions as servers in the subgroup PuTTY of the target group.</summary>
     procedure ImportPuttySessions;
     procedure AddNewServer;
+    procedure DuplicateSelectedServer;
     procedure AddNodeToTree(aGroup: TRdcGroup; aNode: TRdcNode);
     function ApplyRename(aTreeNode: TTreeNode; const aText: string): string;
     procedure DeleteSelectedNode;
@@ -663,6 +668,11 @@ end;
 procedure TfrmMain.actImportPuttyExecute(Sender: TObject);
 begin
   ImportPuttySessions;
+end;
+
+procedure TfrmMain.actDuplicateServerExecute(Sender: TObject);
+begin
+  DuplicateSelectedServer;
 end;
 
 procedure TfrmMain.actRenameExecute(Sender: TObject);
@@ -2221,6 +2231,8 @@ begin
     actNewGroup.Execute
   else if (aKey = Ord('D')) and (aShift = [ssCtrl]) then
     actDisconnect.Execute
+  else if (aKey = Ord('D')) and (aShift = [ssCtrl, ssShift]) then
+    actDuplicateServer.Execute
   else if (aKey = Ord('S')) and (aShift = [ssCtrl]) then
     actSave.Execute
   else if (aKey = Ord('O')) and (aShift = [ssCtrl]) then
@@ -2373,6 +2385,31 @@ begin
   end
   else
     lServer.Free;
+end;
+
+procedure TfrmMain.DuplicateSelectedServer;
+var
+  lCopy: TRdcServer;
+  lGroup: TRdcGroup;
+  lKeyBefore: string;
+  lServer: TRdcServer;
+begin
+  // A copy with all settings, opened in the properties dialog to change the host name (user request): OK adds it to
+  // the same group, Cancel leaves nothing behind. Favorites and recent entries are not copied (client settings).
+  lServer := SelectedServer;
+  if (lServer = nil) or (lServer.Parent = nil) then
+    Exit;
+  lGroup := lServer.Parent;
+  lCopy := lServer.Duplicate;
+  // A start command copied from someone else's file stays unapproved unless it is changed in the dialog.
+  lKeyBefore := StartCommandKeyOf(lServer);
+  if TfrmProperties.Execute(lCopy, lGroup) then
+  begin
+    ApproveEditedStartCommand(lCopy, lKeyBefore);
+    AddNodeToTree(lGroup, lCopy);
+  end
+  else
+    lCopy.Free;
 end;
 
 procedure TfrmMain.ImportPuttySessions;
@@ -4519,6 +4556,7 @@ begin
   actNewServer.Enabled := TargetGroup <> nil;
   actNewGroup.Enabled := TargetGroup <> nil;
   actImportPutty.Enabled := TargetGroup <> nil;
+  actDuplicateServer.Enabled := (lServer <> nil) and (lServer.Parent <> nil);
   actRename.Enabled := (lNode <> nil) and (SelectedShortcut = nil);
   actFavorite.Enabled := lServer <> nil;
   actForgetPassword.Visible := FAppSettings.RememberPasswords;
