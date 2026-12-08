@@ -3,7 +3,9 @@
 {
   Loads a DLL that is embedded in the exe (RCDATA, uncompressed) and pinned by SHA-256, the same way tsbridge.dll is
   loaded (RdcmX.Tailscale; not migrated yet, see TODO.md):
-  - extracted to %LOCALAPPDATA%\RDCManagerX\bin\<name>-<hash16>.dll (temp file + MoveFileEx; older versions cleaned up);
+  - installed versions (setup.exe/MSI) put <name>.dll next to the exe (Program Files, admin-only, and allowed by
+    AppLocker/WDAC rules that block DLLs from the profile): used when its hash matches, nothing is extracted;
+  - otherwise (portable zip) extracted to %LOCALAPPDATA%\RDCManagerX\bin\<name>-<hash16>.dll (temp file + MoveFileEx; older versions cleaned up);
   - opened without write/delete sharing, hashed, and loaded by full path while still held open, so it cannot be
     replaced between the check and the load;
   - LOAD_LIBRARY_SEARCH_SYSTEM32: its own imports come only from System32, never from the user-writable folder.
@@ -18,6 +20,8 @@ uses
 /// <summary>aResource: RCDATA name; aBaseName: file name without extension (e.g. WebView2Loader); aSha256: lower-case
 /// hex. Returns the module (0 with aError) and the full path it was loaded from.</summary>
 function RdcLoadPinnedDll(const aResource, aBaseName, aSha256: string; out aPath, aError: string): HMODULE;
+/// <summary>Same, with the folder an installer puts the DLL in (RdcLoadPinnedDll: the exe folder; tests pass their own).</summary>
+function RdcLoadPinnedDllFrom(const aInstallFolder, aResource, aBaseName, aSha256: string; out aPath, aError: string): HMODULE;
 
 implementation
 
@@ -112,6 +116,11 @@ begin
 end;
 
 function RdcLoadPinnedDll(const aResource, aBaseName, aSha256: string; out aPath, aError: string): HMODULE;
+begin
+  Result := RdcLoadPinnedDllFrom(ExtractFilePath(ParamStr(0)), aResource, aBaseName, aSha256, aPath, aError);
+end;
+
+function RdcLoadPinnedDllFrom(const aInstallFolder, aResource, aBaseName, aSha256: string; out aPath, aError: string): HMODULE;
 var
   lFile: THandle;
   lStream: THandleStream;
@@ -119,14 +128,25 @@ var
 begin
   Result := 0;
   aError := '';
-  aPath := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'bin'), Format('%s-%s.dll', [aBaseName, Copy(aSha256, 1, 16)]));
-  if (aSha256 = '') or (FindResource(HInstance, PChar(aResource), RT_RCDATA) = 0) then
+  if aSha256 = '' then
   begin
-    aError := Format('%s is not embedded in this build', [aBaseName]);
+    aError := Format('%s has no pinned hash in this build', [aBaseName]);
     Exit;
   end;
-  if not Extract(aResource, aBaseName, aPath, aSha256, aError) then
-    Exit;
+  // Installed next to the exe (setup.exe/MSI): only the copy of this build. The hash is checked again below, while
+  // the file is held open.
+  aPath := TPath.Combine(aInstallFolder, aBaseName + '.dll');
+  if not FileHasHash(aPath, aSha256) then
+  begin
+    aPath := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'bin'), Format('%s-%s.dll', [aBaseName, Copy(aSha256, 1, 16)]));
+    if FindResource(HInstance, PChar(aResource), RT_RCDATA) = 0 then
+    begin
+      aError := Format('%s is not embedded in this build', [aBaseName]);
+      Exit;
+    end;
+    if not Extract(aResource, aBaseName, aPath, aSha256, aError) then
+      Exit;
+  end;
   lFile := CreateFile(PChar(aPath), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   if lFile = INVALID_HANDLE_VALUE then
   begin

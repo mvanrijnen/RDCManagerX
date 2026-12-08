@@ -399,7 +399,17 @@ Then choose **Properties > Route > Via RDP gateway** for each server or group.
 
 ## Installing
 
-Unzip the release into a folder of its own, for example `%LOCALAPPDATA%\Programs\RDCManagerX` or `C:\Program Files\RDCManagerX`, and start it from there, not from the Downloads folder: Windows looks for some DLLs next to the exe first, and Downloads may contain files you did not mean to run. The app warns when it is started from Downloads.
+Every release has three downloads (Windows 10/11, 64-bit):
+
+| Download | For |
+|---|---|
+| `RDCManagerX-<version>-setup.exe` | Installer: for all users (Program Files, needs admin rights) or only for you (no admin rights). Start menu, optional desktop icon and file types (`.rdcx`, optionally `.rdg`), uninstall through Windows Settings. |
+| `RDCManagerX-<version>-win64.msi` | The same for deployment (Intune, GPO, SCCM): per machine, `msiexec /i RDCManagerX-<version>-win64.msi /qn`. |
+| `RDCManagerX-<version>-win64.zip` | Portable: one exe, no installation. |
+
+The installed versions put `tsbridge.dll` and `WebView2Loader.dll` next to the exe; the app uses them only when their SHA-256 matches its own build. The portable exe carries them inside and extracts them to `%LOCALAPPDATA%\RDCManagerX\bin` at first use. Settings and the password vault are the same for both, and uninstalling leaves them alone.
+
+For the portable version: unzip the release into a folder of its own, for example `%LOCALAPPDATA%\Programs\RDCManagerX` or `C:\Program Files\RDCManagerX`, and start it from there, not from the Downloads folder: Windows looks for some DLLs next to the exe first, and Downloads may contain files you did not mean to run. The app warns when it is started from Downloads.
 
 ## Building
 

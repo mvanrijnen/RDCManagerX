@@ -74,7 +74,7 @@ object frmMain: TfrmMain
       Align = alTop
       TabOrder = 0
       TextHint = 'Zoeken  (Ctrl+F)'
-      Hint = 'Zoeken op weergavenaam of hostnaam: de boom toont alleen wat overeenkomt (Ctrl+F; Esc wist).'
+      Hint = 'Zoeken op weergavenaam of hostnaam: de boom toont alleen wat overeenkomt (Ctrl+F; Esc of het kruisje wist).'
       ShowHint = True
       OnChange = sbSearchChange
       OnKeyDown = sbSearchKeyDown
@@ -252,6 +252,9 @@ object frmMain: TfrmMain
       object miNewGroup: TMenuItem
         Action = actNewGroup
       end
+      object miImportPutty: TMenuItem
+        Action = actImportPutty
+      end
       object miSep2: TMenuItem
         Caption = '-'
       end
@@ -349,9 +352,6 @@ object frmMain: TfrmMain
     end
     object miHelp: TMenuItem
       Caption = '&Help'
-      object miHelpManual: TMenuItem
-        Action = actHelpManual
-      end
       object miHelpOnline: TMenuItem
         Action = actHelpOnline
       end
@@ -379,6 +379,11 @@ object frmMain: TfrmMain
     object actNewGroup: TAction
       Caption = 'Nieuwe groep...'#9'Ctrl+G'
       OnExecute = actNewGroupExecute
+    end
+    object actImportPutty: TAction
+      Caption = 'PuTTY-sessies importeren...'
+      Hint = 'De opgeslagen SSH-sessies van PuTTY als servers toevoegen aan de groep PuTTY'
+      OnExecute = actImportPuttyExecute
     end
     object actRename: TAction
       Caption = 'Naam wijzigen'#9'F2'
@@ -480,13 +485,8 @@ object frmMain: TfrmMain
       Caption = 'Opties...'
       OnExecute = actOptionsExecute
     end
-    object actHelpManual: TAction
-      Caption = 'Handleiding'#9'F1'
-      Hint = 'De handleiding van RDCManagerX openen'
-      OnExecute = actHelpManualExecute
-    end
     object actHelpOnline: TAction
-      Caption = 'Online handleiding'
+      Caption = 'Online handleiding'#9'F1'
       Hint = 'De handleiding op de website openen (altijd de nieuwste versie)'
       OnExecute = actHelpOnlineExecute
     end
@@ -620,6 +620,9 @@ object frmMain: TfrmMain
     end
     object pmiNewGroup: TMenuItem
       Action = actNewGroup
+    end
+    object pmiImportPutty: TMenuItem
+      Action = actImportPutty
     end
     object pmiSep2: TMenuItem
       Caption = '-'

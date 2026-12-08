@@ -77,6 +77,12 @@ const
   cRdcProtocolRdp = 'RDP';
   cRdcProtocolShell = 'Shell';
   cRdcProtocolSsh = 'SSH';
+  cRdcProtocolPsRemoting = 'PSRemoting';
+  cRdcPsTransportHttps = 'https';
+  cRdcPsTransportHttp = 'http';
+  cRdcPsAuthDefault = 'default';
+  cRdcPsAuthKerberos = 'kerberos';
+  cRdcPsAuthNegotiate = 'negotiate';
   cRdcShellCmd = 'cmd';
   cRdcShellPowerShell = 'powershell';
   cRdcShellPwsh = 'pwsh';
@@ -410,7 +416,7 @@ type
     property Dn: string read GetDn write SetDn;
   end;
 
-  /// <summary>RDCManX extra: what the server is (RDP, or a local shell in a terminal tab; SSH later). Does not
+  /// <summary>RDCManX extra: what the server is (RDP, or a terminal tab: local shell, SSH, PowerShell remoting). Does not
   /// inherit: read a server's own Settings.Protocol, never through Effective. Without own section: RDP.</summary>
   TRdcxProtocolSettings = class(TRdcSettingsGroup)
   private
@@ -429,7 +435,10 @@ type
     class function InRdg: Boolean; override;
     function IsShell: Boolean;
     function IsSsh: Boolean;
-    /// <summary>RDP, Shell or SSH (cRdcProtocol*); RDP when the section is not own (Inherit).</summary>
+    function IsPsRemoting: Boolean;
+    /// <summary>A session in a terminal tab (local shell, SSH or PowerShell remoting).</summary>
+    function IsTerminal: Boolean;
+    /// <summary>RDP, Shell, SSH or PSRemoting (cRdcProtocol*); RDP when the section is not own (Inherit).</summary>
     property Protocol: string read GetProtocol write SetProtocol;
     /// <summary>cRdcShellCmd, cRdcShellPowerShell or cRdcShellPwsh.</summary>
     property Shell: string read GetShell write SetShell;
@@ -456,6 +465,28 @@ type
     function JumpHost: string;
   end;
 
+  /// <summary>RDCManX extra: PowerShell remoting (WinRM, Enter-PSSession) connection details. Inherits like SSH, never
+  /// in the .rdg; only used for servers with protocol PSRemoting. Validated before use (RdcmX.Terminal.Commands).</summary>
+  TRdcxPsRemotingSettings = class(TRdcSettingsGroup)
+  public
+    class function XmlName: string; override;
+    class function ElementOrder: TArray<string>; override;
+    class function ElementDefaults: TArray<string>; override;
+    class function InRdg: Boolean; override;
+    /// <summary>HTTPS (5986, default) or HTTP (5985; WinRM still encrypts the messages with Kerberos/NTLM).</summary>
+    function UseSsl: Boolean;
+    /// <summary>The port to use: own value, or 5986/5985 for the transport.</summary>
+    function Port: Integer;
+    /// <summary>cRdcPsAuthDefault, cRdcPsAuthKerberos or cRdcPsAuthNegotiate.</summary>
+    function Authentication: string;
+    /// <summary>Empty = the current Windows account (single sign-on); otherwise the password is asked in the tab.</summary>
+    function UserName: string;
+    /// <summary>Session configuration (e.g. a JEA endpoint); empty = the default.</summary>
+    function ConfigurationName: string;
+    /// <summary>Local PowerShell that runs Enter-PSSession: cRdcShellPowerShell or cRdcShellPwsh.</summary>
+    function Client: string;
+  end;
+
   TRdcNodeSettings = class
   private
     FGroups: TObjectList<TRdcSettingsGroup>;
@@ -475,6 +506,7 @@ type
     function GetAdItem: TRdcxAdItemSettings;
     function GetProtocol: TRdcxProtocolSettings;
     function GetSsh: TRdcxSshSettings;
+    function GetPsRemoting: TRdcxPsRemotingSettings;
   public
     constructor Create(aInherit: Boolean);
     destructor Destroy; override;
@@ -503,6 +535,7 @@ type
     /// <summary>Protocol of a server; does not inherit (see TRdcxProtocolSettings).</summary>
     property Protocol: TRdcxProtocolSettings read GetProtocol;
     property Ssh: TRdcxSshSettings read GetSsh;
+    property PsRemoting: TRdcxPsRemotingSettings read GetPsRemoting;
   end;
 
   // --- Nodes -------------------------------------------------------------------------------------------------
@@ -557,6 +590,7 @@ type
     function EffectiveRoute: TRdcxRouteSettings;
     function EffectiveExperience: TRdcxExperienceSettings;
     function EffectiveSsh: TRdcxSshSettings;
+    function EffectivePsRemoting: TRdcxPsRemotingSettings;
     function EffectiveSecurity: TRdcSecuritySettings;
     /// <summary>Effectieve credentials (inclusief file-profiel) gesplitst voor de RDP-control. False bij een extern profiel of onbekend file-profiel.</summary>
     function ResolveLogon(out aDomain, aUserName: string): Boolean;
@@ -1686,6 +1720,16 @@ begin
   Result := SameText(Protocol, cRdcProtocolSsh);
 end;
 
+function TRdcxProtocolSettings.IsPsRemoting: Boolean;
+begin
+  Result := SameText(Protocol, cRdcProtocolPsRemoting);
+end;
+
+function TRdcxProtocolSettings.IsTerminal: Boolean;
+begin
+  Result := IsShell or IsSsh or IsPsRemoting;
+end;
+
 { TRdcxSshSettings }
 
 class function TRdcxSshSettings.XmlName: string;
@@ -1726,6 +1770,69 @@ end;
 function TRdcxSshSettings.JumpHost: string;
 begin
   Result := Trim(GetValue('jumpHost'));
+end;
+
+{ TRdcxPsRemotingSettings }
+
+class function TRdcxPsRemotingSettings.XmlName: string;
+begin
+  Result := 'rdcmxPsRemoting';
+end;
+
+class function TRdcxPsRemotingSettings.ElementOrder: TArray<string>;
+begin
+  // Element names differ from other sections (remotePort, psAuthentication, remoteUser), so the per-element hints stay unambiguous.
+  Result := ['transport', 'remotePort', 'psAuthentication', 'remoteUser', 'configurationName', 'client'];
+end;
+
+class function TRdcxPsRemotingSettings.ElementDefaults: TArray<string>;
+begin
+  Result := [cRdcPsTransportHttps, '0', cRdcPsAuthDefault, '', '', cRdcShellPowerShell];
+end;
+
+class function TRdcxPsRemotingSettings.InRdg: Boolean;
+begin
+  Result := False;
+end;
+
+function TRdcxPsRemotingSettings.UseSsl: Boolean;
+begin
+  Result := not SameText(Trim(GetValue('transport')), cRdcPsTransportHttp);
+end;
+
+function TRdcxPsRemotingSettings.Port: Integer;
+begin
+  Result := GetInt('remotePort');
+  if Result <= 0 then
+    if UseSsl then
+      Result := 5986
+    else
+      Result := 5985;
+end;
+
+function TRdcxPsRemotingSettings.Authentication: string;
+begin
+  Result := LowerCase(Trim(GetValue('psAuthentication')));
+  if Result = '' then
+    Result := cRdcPsAuthDefault;
+end;
+
+function TRdcxPsRemotingSettings.UserName: string;
+begin
+  Result := Trim(GetValue('remoteUser'));
+end;
+
+function TRdcxPsRemotingSettings.ConfigurationName: string;
+begin
+  Result := Trim(GetValue('configurationName'));
+end;
+
+function TRdcxPsRemotingSettings.Client: string;
+begin
+  if SameText(Trim(GetValue('client')), cRdcShellPwsh) then
+    Result := cRdcShellPwsh
+  else
+    Result := cRdcShellPowerShell;
 end;
 
 { TRdcxExperienceSettings }
@@ -1962,6 +2069,7 @@ begin
   FGroups.Add(TRdcxAdItemSettings.Create);
   FGroups.Add(TRdcxProtocolSettings.Create);
   FGroups.Add(TRdcxSshSettings.Create);
+  FGroups.Add(TRdcxPsRemotingSettings.Create);
   for lGroup in FGroups do
     lGroup.Inherit := aInherit;
 end;
@@ -2048,6 +2156,11 @@ end;
 function TRdcNodeSettings.GetSsh: TRdcxSshSettings;
 begin
   Result := TRdcxSshSettings(Find(TRdcxSshSettings));
+end;
+
+function TRdcNodeSettings.GetPsRemoting: TRdcxPsRemotingSettings;
+begin
+  Result := TRdcxPsRemotingSettings(Find(TRdcxPsRemotingSettings));
 end;
 
 function TRdcNodeSettings.GetExperience: TRdcxExperienceSettings;
@@ -2211,6 +2324,11 @@ end;
 function TRdcNode.EffectiveSsh: TRdcxSshSettings;
 begin
   Result := TRdcxSshSettings(Effective(TRdcxSshSettings));
+end;
+
+function TRdcNode.EffectivePsRemoting: TRdcxPsRemotingSettings;
+begin
+  Result := TRdcxPsRemotingSettings(Effective(TRdcxPsRemotingSettings));
 end;
 
 function TRdcNode.EffectiveRoute: TRdcxRouteSettings;

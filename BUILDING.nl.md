@@ -13,12 +13,10 @@ RDCManagerX is een Delphi VCL-applicatie voor Windows x64. Alles wat hij nodig h
 |---|---|---|
 | Tailscale-bridge (`TSBRIDGE`) | `Bridge\bin\Win64\tsbridge.dll.gz` via `Source\TsBridge.rc` | `Tools\build-tsbridge.cmd` |
 | Engelse teksten (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.py` (vertalen doe je zelf) |
-| Handleiding als CHM (`HELPCHM`, `HELPCHM_EN`) | `Docs\help\*.chm` via `Source\HelpChm.rc` | `Tools\build-help.ps1` |
-| Handleiding als HTML (terugval) | `Docs\*.html` via `Source\Help.rc` | (de bronbestanden zelf) |
 | Licht en donker thema | `Styles\*.vsf` (`Custom_Styles` in de dproj) | (bestanden in de repo) |
 | Versie-informatie | `Source\Version.rc` | `Tools\NextVersion.ps1`, bij elke build |
 
-De gegenereerde bestanden (`tsbridge.dll.gz`, de hash-include, de CHM's, `en.po`) staan in git. **Een verse clone
+De gegenereerde bestanden (`tsbridge.dll.gz`, de hash-include, `en.po`, de PDF's van de handleiding) staan in git. **Een verse clone
 bouwt met alleen Delphi**; de andere tools heb je pas nodig als je het onderdeel wijzigt dat ze bouwen.
 
 ## Benodigdheden
@@ -28,7 +26,7 @@ bouwt met alleen Delphi**; de andere tools heb je pas nodig als je het onderdeel
 | App en tests | Delphi 12 Athens (RAD Studio 23.0), platform Win64; DUnitX zit erbij | altijd |
 | Teksten in de UI | Python 3 | als je zichtbare teksten wijzigt |
 | `tsbridge.dll` | Go `go1.27.4` en WinLibs GCC 16.2.0 (MinGW-w64 14.0.0 UCRT, POSIX threads, r3) | alleen als je `Bridge\tsbridge` wijzigt |
-| Handleiding | HTML Help Workshop (`hhc.exe`) of Free Pascal `chmcmd`; Microsoft Edge voor de PDF's | alleen als je de handleiding wijzigt |
+| PDF's van de handleiding | Microsoft Edge | alleen als je de handleiding wijzigt |
 
 Getest met Delphi 12 Athens. Andere Delphi-versies en -edities zijn niet geprobeerd.
 
@@ -153,15 +151,13 @@ opnieuw.
 ## Handleiding
 
 De bronnen zijn `Docs\RDCManagerX-Handleiding.html` (Nederlands) en `Docs\RDCManagerX-Manual.html` (Engels); houd ze
-gelijk. Bouw de CHM's en PDF's met:
+gelijk. De handleiding zit niet in de exe: Help > Online handleiding (F1) opent de website. Bouw de PDF's met:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools\build-help.ps1
 ```
 
-Bouw daarna de exe opnieuw. `hhc.exe` komt uit Microsofts HTML Help Workshop; die is zonder installatie uit te pakken
-naar `%LOCALAPPDATA%\Programs\HTMLHelpWorkshop`. De melding "Itircl.dll not registered" gaat alleen over de
-zoekindex en kan genegeerd worden. De PDF's worden met Microsoft Edge afgedrukt. De online handleiding wordt door
+De PDF's worden met Microsoft Edge afgedrukt. De online handleiding (HTML en PDF) wordt door
 `.github/workflows/pages.yml` gepubliceerd als `Docs` verandert.
 
 ## Releasepakket
@@ -175,3 +171,21 @@ en de exe voor de release notes. Een release is altijd deze zip, nooit de losse 
 schrijft ook `Win64\Release\version.json`; upload dat samen met de zip. De update check in de app downloadt dat
 bestand eerst, dus het aantal downloads ervan op GitHub is het aantal update checks.
 `.github/workflows/stats.yml` schrijft de tellers per dag naar `downloads.csv` op de branch `stats`.
+
+### Installatieprogramma's
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools\make-installers.ps1
+```
+
+Bouwt `Win64\Release\RDCManagerX-<versie>-setup.exe` (Inno Setup, `Installer\RDCManagerX.iss`) en
+`Win64\Release\RDCManagerX-<versie>-win64.msi` (WiX 5, `Installer\RDCManagerX.wxs`) van dezelfde Release-exe, met
+`tsbridge.dll` (uit `Bridge\bin\Win64\tsbridge.dll.gz`) en `WebView2Loader.dll` ernaast. Het script weigert DLL's
+waarvan de SHA-256 afwijkt van de hashes waarmee de exe gebouwd is, en toont de SHA-256 van beide installatieprogramma's.
+
+- Inno Setup 6: `winget install JRSoftware.InnoSetup` (per gebruiker is goed).
+- WiX 5: `dotnet tool install --global wix --version 5.0.2`, daarna `wix extension add -g WixToolset.UI.wixext/5.0.2`.
+  Blijf op 5: WiX 6 en later vragen een aparte licentie (Open Source Maintenance Fee EULA).
+- De MSI-versie is `jj.mm.(dd*1000+xxx)` (MSI staat voor het eerste deel maximaal 255 toe), dus 2026.12.08.001 wordt
+  26.12.8001; de volledige versie staat in de pakketbeschrijving en bij de opmerkingen in "Programma's verwijderen".
+- Wijzig nooit de `AppId` (setup.exe) of de `UpgradeCode` (MSI): die verbinden de upgrades met elkaar.

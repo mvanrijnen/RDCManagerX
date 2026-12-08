@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WiX 5 source for the RDCManagerX MSI (per machine, for deployment with Intune/GPO/SCCM: msiexec /i <msi> /qn).
+  Built by Tools\make-installers.ps1, which passes -d ProductVersion, StageDir, IconFile, LicenseRtf.
+  ProductVersion: MSI allows major <= 255, so yyyy.mm.dd.xxx becomes yy.mm.(dd*1000+xxx), e.g. 2026.12.08.001 -> 26.12.8001.
+  The DLLs go next to the exe: the app uses them when their SHA-256 matches its build (RdcmX.PinnedDll, RdcmX.Tailscale).
+  .rdcx opens with RDCManagerX; .rdg is only added to "Open with" (RDCMan may still be in use).
+  User data (%APPDATA%\RDCManagerX, %LOCALAPPDATA%\RDCManagerX, the vault) is never touched.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- Never change the UpgradeCode: it ties upgrades together. -->
+  <Package Name="RDCManagerX" Manufacturer="mvanrijnen" Version="$(ProductVersion)" UpgradeCode="D4F03411-290E-414E-A2D7-511285569430" Scope="perMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="RDCManagerX $(FullVersion)" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/mvanrijnen/RDCManagerX" />
+    <Property Id="ARPHELPLINK" Value="https://mvanrijnen.github.io/RDCManagerX/" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/mvanrijnen/RDCManagerX/releases" />
+    <Property Id="ARPCOMMENTS" Value="Version $(FullVersion)" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="RDCManagerX" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="RDCManagerX.exe" Bitness="always64">
+        <File Id="RDCManagerX.exe" Source="$(StageDir)\RDCManagerX.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="RDCManagerX" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="AppIcon.ico" />
+        </File>
+        <ProgId Id="RDCManagerX.rdcx" Description="RDCManagerX file" Icon="RDCManagerX.exe" IconIndex="0">
+          <Extension Id="rdcx">
+            <Verb Id="open" Command="Open" TargetFile="RDCManagerX.exe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <RegistryValue Root="HKLM" Key="Software\Classes\RDCManagerX.rdg" Value="Remote Desktop Connection Manager file" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\RDCManagerX.rdg\DefaultIcon" Value="&quot;[INSTALLFOLDER]RDCManagerX.exe&quot;,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\RDCManagerX.rdg\shell\open\command" Value="&quot;[INSTALLFOLDER]RDCManagerX.exe&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.rdg\OpenWithProgids" Name="RDCManagerX.rdg" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\RDCManagerX.exe\SupportedTypes" Name=".rdcx" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\RDCManagerX.exe\SupportedTypes" Name=".rdg" Value="" Type="string" />
+      </Component>
+      <Component Id="tsbridge.dll" Bitness="always64">
+        <File Id="tsbridge.dll" Source="$(StageDir)\tsbridge.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="WebView2Loader.dll" Bitness="always64">
+        <File Id="WebView2Loader.dll" Source="$(StageDir)\WebView2Loader.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="LICENSE" Bitness="always64">
+        <File Id="LICENSE" Source="$(StageDir)\LICENSE" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="Main" Title="RDCManagerX" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+    </Feature>
+
+    <WixVariable Id="WixUILicenseRtf" Value="$(LicenseRtf)" />
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+  </Package>
+</Wix>

@@ -492,7 +492,7 @@ end;
 function TRdcSessionManager.Connect(aServer: TRdcServer): Boolean;
 begin
   // The server's own protocol section decides the session type (it does not inherit).
-  if aServer.Settings.Protocol.IsShell or aServer.Settings.Protocol.IsSsh then
+  if aServer.Settings.Protocol.IsTerminal then
     Result := ConnectTerminal(aServer)
   else
     Result := ConnectRdp(aServer);
@@ -502,27 +502,49 @@ function TRdcSessionManager.TerminalLaunchFor(aServer: TRdcServer; out aLaunch: 
 var
   lOptions: TRdcSshOptions;
   lProvider: TRdcRouteProvider;
+  lPs: TRdcxPsRemotingSettings;
+  lPsOptions: TRdcPsRemotingOptions;
   lSsh: TRdcxSshSettings;
 begin
   if aServer.Settings.Protocol.IsShell then
     Exit(RdcShellLaunch(aServer.Settings.Protocol.Shell, aServer.Settings.Protocol.StartCommand, aServer.Settings.Protocol.StartFolder, aLaunch, aError));
-  lSsh := aServer.EffectiveSsh;
-  lOptions := Default(TRdcSshOptions);
-  lOptions.Host := aServer.Name;
-  lOptions.Port := lSsh.Port;
-  lOptions.UserName := lSsh.UserName;
-  lOptions.IdentityFile := lSsh.IdentityFile;
-  lOptions.JumpHost := lSsh.JumpHost;
-  Result := RdcSshLaunch(lOptions, aLaunch, aError);
+  if aServer.Settings.Protocol.IsPsRemoting then
+  begin
+    lPs := aServer.EffectivePsRemoting;
+    lPsOptions := Default(TRdcPsRemotingOptions);
+    lPsOptions.Host := aServer.Name;
+    lPsOptions.UseSsl := lPs.UseSsl;
+    lPsOptions.Port := lPs.Port;
+    lPsOptions.Authentication := lPs.Authentication;
+    lPsOptions.UserName := lPs.UserName;
+    lPsOptions.ConfigurationName := lPs.ConfigurationName;
+    lPsOptions.Client := lPs.Client;
+    Result := RdcPsRemotingLaunch(lPsOptions, aLaunch, aError);
+  end
+  else
+  begin
+    lSsh := aServer.EffectiveSsh;
+    lOptions := Default(TRdcSshOptions);
+    lOptions.Host := aServer.Name;
+    lOptions.Port := lSsh.Port;
+    lOptions.UserName := lSsh.UserName;
+    lOptions.IdentityFile := lSsh.IdentityFile;
+    lOptions.JumpHost := lSsh.JumpHost;
+    Result := RdcSshLaunch(lOptions, aLaunch, aError);
+  end;
   if not Result then
     Exit;
-  // SSH goes straight to the host for now; a route with a local forward (Tailscale) follows (TODO.md).
+  // SSH and PowerShell remoting go straight to the host for now; a route with a local forward (Tailscale) follows
+  // (TODO.md).
   lProvider := RdcRouteProviderOf(aServer, aError);
   if lProvider = nil then
     Exit(False);
   if not SameText(lProvider.Id, cRdcRouteDirect) then
   begin
-    aError := Format(_('SSH via de route "%s" wordt nog niet ondersteund; kies de route Direct.'), [lProvider.Caption]);
+    if aServer.Settings.Protocol.IsPsRemoting then
+      aError := Format(_('PowerShell remoting via de route "%s" wordt nog niet ondersteund; kies de route Direct.'), [lProvider.Caption])
+    else
+      aError := Format(_('SSH via de route "%s" wordt nog niet ondersteund; kies de route Direct.'), [lProvider.Caption]);
     Exit(False);
   end;
 end;

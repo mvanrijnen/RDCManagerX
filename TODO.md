@@ -50,8 +50,8 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 3. ~~Terminal view + ConPTY~~ (built: xterm.js in WebView2).
 4. SSH through `ssh.exe` in ConPTY: **built for route Direct** (protocol SSH, inheritable `rdcmxSsh`: port, user, key file, jump host; host keys checked by ssh against the user's known_hosts; keys via ssh-agent; passwords typed in the tab). Still to do: Tailscale (forward to port 22), password from the vault (with host binding), a test against a real SSH server (only tested: command line and validation, and that ssh.exe starts).
 5. "Open in Windows Terminal".
-6. PuTTY import.
-7. PowerShell remoting.
+6. ~~PuTTY import~~ (built 2026-12-08: Server > PuTTY-sessies importeren; SSH sessions only, no host keys, .ppk keys and proxies reported). Possible later: take over the trusted host keys after explicit confirmation (convert PuTTY's `SshHostKeys` format to known_hosts lines).
+7. ~~PowerShell remoting~~ (built 2026-12-08: protocol PSRemoting, `Enter-PSSession` in a terminal tab, HTTPS by default, route Direct only). Still to do: a test against a real WinRM server (only tested: the script, validation and the failing connect), Tailscale route (forward 5985/5986), password from the vault.
 8. Elevated shells (user request 2026-12-02), see below.
 
 ### Approach (to decide)
@@ -74,6 +74,8 @@ Risk for 2 and 3: the non-elevated tab feeds keystrokes into an elevated shell, 
 - every elevated shell asks a new UAC prompt;
 - the tab is clearly marked (red edge or shield, "Administrator" in the caption);
 - elevated is never the default and never comes from the file alone: a shared `.rdg`/`.rdcx` may not start an elevated shell without approval on this PC (like `adApprovals`, kept in `settings.json`).
+
+4. **RDCManagerX elevated, shells lowered** (user pointer 2026-12-08: Raymond Chen, "How can I launch an unelevated process from my elevated process, redux", The Old New Thing 2019-04-25): the user starts RDCManagerX as administrator; a shell marked "As administrator" simply inherits that, every other shell is started unelevated with Explorer as parent (`OpenProcess(PROCESS_CREATE_PROCESS)` on the shell window's process, `PROC_THREAD_ATTRIBUTE_PARENT_PROCESS` next to our `PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE`). Works on Windows 10 too, no helper. Downsides: everything else (RDP, tsbridge, WebView2) then runs elevated; per the article's comments the environment and the token's security descriptor may come from the elevated process, and it fails when RDCManagerX was started with runas as another user; with UAC off Explorer itself is elevated. To verify first: that a child with another parent still attaches to our pseudo console.
 
 Advice: start with option 2 as the choice "As administrator (via sudo)" on the Type tab; when sudo is missing or not in inline mode, the tab says so with an explanation. Option 3 only if needed on Windows 10 or without sudo.
 

@@ -21,6 +21,7 @@ uses
   RdcmX.Terminal.Commands in 'Source\RdcmX.Terminal.Commands.pas',
   RdcmX.Terminal.Session in 'Source\RdcmX.Terminal.Session.pas',
   RdcmX.Ping in 'Source\RdcmX.Ping.pas',
+  RdcmX.PuttyImport in 'Source\RdcmX.PuttyImport.pas',
   RdcmX.Tailscale in 'Source\RdcmX.Tailscale.pas',
   RdcmX.UI.Tailnets in 'Source\RdcmX.UI.Tailnets.pas' {frmTailnets},
   RdcmX.UI.Gateways in 'Source\RdcmX.UI.Gateways.pas' {frmGateways},
@@ -45,6 +46,8 @@ uses
   RdcmX.UI.Options in 'Source\RdcmX.UI.Options.pas' {frmOptions},
   RdcmX.UI.Profiles in 'Source\RdcmX.UI.Profiles.pas' {frmProfiles},
   RdcmX.UI.Properties in 'Source\RdcmX.UI.Properties.pas' {frmProperties},
+  RdcmX.UI.PuttyImport in 'Source\RdcmX.UI.PuttyImport.pas',
+  RdcmX.UI.SearchBox in 'Source\RdcmX.UI.SearchBox.pas',
   RdcmX.UI.SectionPage in 'Source\RdcmX.UI.SectionPage.pas',
   RdcmX.UI.SessionPanes in 'Source\RdcmX.UI.SessionPanes.pas',
   RdcmX.UI.SessionWindow in 'Source\RdcmX.UI.SessionWindow.pas',
@@ -58,8 +61,6 @@ uses
 // Versie yyyy.mm.dd.xxx: Source\Version.rc wordt bij elke build gegenereerd door Tools\NextVersion.ps1 (Tools\Version.targets).
 {$R 'Version.res' 'Source\Version.rc'}
 {$R 'TsBridge.res' 'Source\TsBridge.rc'}
-{$R 'Help.res' 'Source\Help.rc'}
-{$R 'HelpChm.res' 'Source\HelpChm.rc'}
 {$R 'Lang.res' 'Source\Lang.rc'}
 {$R 'Terminal.res' 'Source\Terminal.rc'}
 

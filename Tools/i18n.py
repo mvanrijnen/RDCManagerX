@@ -192,8 +192,14 @@ def extract_dfm(path, texts):
                 if value is not None:
                     if has_letter(value):
                         texts.setdefault(value, []).append(rel)
-                    i = joined.find('\n', end)
-                    i = n if i < 0 else i + 1
+                    # end is past the whitespace after the value, often already on the next line: continue at the
+                    # start of that line (skipping to the next newline would skip e.g. a Hint right after a TextHint).
+                    k = joined.rfind('\n', after, end)
+                    if k >= 0:
+                        i = k + 1
+                    else:
+                        i = joined.find('\n', end)
+                        i = n if i < 0 else i + 1
                     continue
             i = eol
             continue

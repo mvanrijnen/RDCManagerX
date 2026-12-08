@@ -408,7 +408,17 @@ Kies daarna per server of groep **Eigenschappen > Route > Via RDP-gateway**.
 
 ## Installeren
 
-Pak de release uit in een eigen map, bijvoorbeeld `%LOCALAPPDATA%\Programs\RDCManagerX` of `C:\Program Files\RDCManagerX`, en start hem daar, niet vanuit de map Downloads: Windows zoekt sommige DLL's eerst naast de exe, en in Downloads kunnen bestanden staan die je niet bedoelde te starten. De app waarschuwt als hij vanuit Downloads gestart wordt.
+Elke release heeft drie downloads (Windows 10/11, 64-bit):
+
+| Download | Voor |
+|---|---|
+| `RDCManagerX-<versie>-setup.exe` | Installatieprogramma: voor alle gebruikers (Program Files, beheerdersrechten nodig) of alleen voor jou (geen beheerdersrechten). Startmenu, optioneel een bureaubladpictogram en bestandstypen (`.rdcx`, optioneel `.rdg`), verwijderen via Windows-instellingen. |
+| `RDCManagerX-<versie>-win64.msi` | Hetzelfde voor uitrol (Intune, GPO, SCCM): per machine, `msiexec /i RDCManagerX-<versie>-win64.msi /qn`. |
+| `RDCManagerX-<versie>-win64.zip` | Portable: één exe, geen installatie. |
+
+De geïnstalleerde versies zetten `tsbridge.dll` en `WebView2Loader.dll` naast de exe; de app gebruikt ze alleen als hun SHA-256 bij zijn eigen build hoort. De portable exe heeft ze ingebouwd en pakt ze bij het eerste gebruik uit naar `%LOCALAPPDATA%\RDCManagerX\bin`. Instellingen en de wachtwoordkluis zijn voor beide hetzelfde, en verwijderen laat ze staan.
+
+Voor de portable versie: pak de release uit in een eigen map, bijvoorbeeld `%LOCALAPPDATA%\Programs\RDCManagerX` of `C:\Program Files\RDCManagerX`, en start hem daar, niet vanuit de map Downloads: Windows zoekt sommige DLL's eerst naast de exe, en in Downloads kunnen bestanden staan die je niet bedoelde te starten. De app waarschuwt als hij vanuit Downloads gestart wordt.
 
 ## Bouwen
 

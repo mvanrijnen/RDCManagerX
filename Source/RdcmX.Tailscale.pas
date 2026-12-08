@@ -696,7 +696,10 @@ begin
     if FLoaded then
       Exit;
     FLoaded := True;
-    lEmbedded := HasEmbeddedBridge;
+    // Installed next to the exe (setup.exe/MSI, Program Files): that copy when it belongs to this build, so nothing is
+    // extracted to the profile. The hash is checked again below while the file is held open.
+    lPath := ExtractFilePath(ParamStr(0)) + cTsBridgeDll;
+    lEmbedded := not FileHasBridgeHash(lPath) and HasEmbeddedBridge;
     if lEmbedded then
     begin
       // Ingebouwd in de exe: uitpakken naar het profiel (alleen als het daar nog niet goed staat).
@@ -709,8 +712,7 @@ begin
     end
     else
     begin
-      // Zonder resource (testproject): alleen naast de exe zoeken (geen DLL uit de zoekvolgorde laden).
-      lPath := ExtractFilePath(ParamStr(0)) + cTsBridgeDll;
+      // Installed, or without the resource (test project): only next to the exe (never a DLL from the search path).
       if not FileExists(lPath) then
       begin
         FLoadError := Format(_('%s staat niet naast RDCManagerX.exe; verbinden via Tailscale is niet beschikbaar.'), [cTsBridgeDll]);

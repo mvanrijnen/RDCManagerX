@@ -1,7 +1,7 @@
 """Turns a manual (Docs/RDCManagerX-Manual.html or -Handleiding.html) into the page for the GitHub Pages site,
 laid out like a CHM viewer: a fixed contents tree on the left (h2 sections with their h3 subsections, the current
 one highlighted while scrolling), the text on the right, and a top bar with Home, the language switch and the PDF.
-The manual in the app (CHM/HTML) is not changed; this only runs in .github/workflows/pages.yml.
+The source files are not changed; this only runs in .github/workflows/pages.yml.
 
 Usage: python3 Tools/site-layout.py <manual.html> <out.html> <en|nl> <pdf file name>
 """

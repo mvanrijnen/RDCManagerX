@@ -69,7 +69,7 @@ msgstr "Connect"
 msgid "Niet verbinden."
 msgstr "Do not connect."
 
-#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.MasterPassword.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.HostApproval.pas Source/RdcmX.UI.Main.pas
+#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.MasterPassword.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.HostApproval.pas Source/RdcmX.UI.Main.pas Source/RdcmX.UI.PuttyImport.pas
 msgid "Annuleren"
 msgstr "Cancel"
 
@@ -234,6 +234,10 @@ msgid "Zoeken  (Ctrl+F)"
 msgstr "Search  (Ctrl+F)"
 
 #: Source/RdcmX.UI.Main.dfm
+msgid "Zoeken op weergavenaam of hostnaam: de boom toont alleen wat overeenkomt (Ctrl+F; Esc of het kruisje wist)."
+msgstr "Search by display name or host name: the tree shows only what matches (Ctrl+F; Esc or the cross clears it)."
+
+#: Source/RdcmX.UI.Main.dfm
 msgid "&Bestand"
 msgstr "&File"
 
@@ -272,6 +276,14 @@ msgstr "New server...\tCtrl+N"
 #: Source/RdcmX.UI.Main.dfm
 msgid "Nieuwe groep...\tCtrl+G"
 msgstr "New group...\tCtrl+G"
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "PuTTY-sessies importeren..."
+msgstr "Import PuTTY sessions..."
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "De opgeslagen SSH-sessies van PuTTY als servers toevoegen aan de groep PuTTY"
+msgstr "Add PuTTY's saved SSH sessions as servers to the group PuTTY"
 
 #: Source/RdcmX.UI.Main.dfm
 msgid "Naam wijzigen\tF2"
@@ -374,16 +386,20 @@ msgid "Opties..."
 msgstr "Options..."
 
 #: Source/RdcmX.UI.Main.dfm
-msgid "Handleiding\tF1"
-msgstr "Manual\tF1"
+msgid "Online handleiding\tF1"
+msgstr "Online manual\tF1"
 
 #: Source/RdcmX.UI.Main.dfm
-msgid "Online handleiding"
-msgstr "Online manual"
+msgid "De handleiding op de website openen (altijd de nieuwste versie)"
+msgstr "Open the manual on the website (always the latest version)"
 
 #: Source/RdcmX.UI.Main.dfm
 msgid "Controleren op updates..."
 msgstr "Check for updates..."
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Bij GitHub navragen of er een nieuwe versie is (er wordt niets gedownload)"
+msgstr "Ask GitHub whether there is a new version (nothing is downloaded)"
 
 #: Source/RdcmX.UI.Main.dfm
 msgid "1 vak (niet splitsen)"
@@ -949,6 +965,38 @@ msgstr "Node is already in a group; use MoveHere."
 msgid "Een groep kan niet in zichzelf of een eigen subgroep worden geplaatst."
 msgstr "A group cannot be placed inside itself or one of its own subgroups."
 
+#: Source/RdcmX.PuttyImport.pas
+msgid "protocol %s (alleen SSH wordt geïmporteerd)"
+msgstr "protocol %s (only SSH is imported)"
+
+#: Source/RdcmX.PuttyImport.pas
+msgid "geen hostnaam"
+msgstr "no host name"
+
+#: Source/RdcmX.PuttyImport.pas
+msgid "ongeldige hostnaam \"%s\""
+msgstr "invalid host name \"%s\""
+
+#: Source/RdcmX.PuttyImport.pas
+msgid "ongeldige poort %d"
+msgstr "invalid port %d"
+
+#: Source/RdcmX.PuttyImport.pas
+msgid "ongeldige gebruikersnaam \"%s\""
+msgstr "invalid user name \"%s\""
+
+#: Source/RdcmX.PuttyImport.pas
+msgid "Sleutel %s is een PuTTY-sleutel (.ppk) en niet overgenomen: exporteer hem met PuTTYgen (Conversions > Export OpenSSH key) of gebruik ssh-agent."
+msgstr "Key %s is a PuTTY key (.ppk) and was not taken over: export it with PuTTYgen (Conversions > Export OpenSSH key) or use ssh-agent."
+
+#: Source/RdcmX.PuttyImport.pas
+msgid "Sleutelpad %s is niet overgenomen (alleen een lokaal pad)."
+msgstr "Key path %s was not taken over (local paths only)."
+
+#: Source/RdcmX.PuttyImport.pas
+msgid "De proxy-instelling is niet overgenomen."
+msgstr "The proxy setting was not taken over."
+
 #: Source/RdcmX.Rdp.Session.pas
 msgid "werkt"
 msgstr "works"
@@ -1322,6 +1370,10 @@ msgid "Verbinden geannuleerd."
 msgstr "Connecting cancelled."
 
 #: Source/RdcmX.Sessions.pas
+msgid "PowerShell remoting via de route \"%s\" wordt nog niet ondersteund; kies de route Direct."
+msgstr "PowerShell remoting through the route \"%s\" is not supported yet; choose the route Direct."
+
+#: Source/RdcmX.Sessions.pas
 msgid "SSH via de route \"%s\" wordt nog niet ondersteund; kies de route Direct."
 msgstr "SSH through the route \"%s\" is not supported yet; choose the route Direct."
 
@@ -1536,6 +1588,34 @@ msgstr "Invalid jump host: \"%s\". Use [user@]host[:port]."
 #: Source/RdcmX.Terminal.Commands.pas
 msgid "Ongeldig sleutelbestand: \"%s\". Alleen een lokaal pad (bijv. C:\\... of ~\\.ssh\\id_ed25519), geen netwerkpad."
 msgstr "Invalid key file: \"%s\". Only a local path (e.g. C:\\... or ~\\.ssh\\id_ed25519), no network path."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige host: \"%s\"."
+msgstr "Invalid host: \"%s\"."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige poort: %d."
+msgstr "Invalid port: %d."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige authenticatie: \"%s\". Kies Standaard, Kerberos of Negotiate."
+msgstr "Invalid authentication: \"%s\". Choose Default, Kerberos or Negotiate."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige gebruikersnaam: \"%s\"."
+msgstr "Invalid user name: \"%s\"."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Ongeldige sessieconfiguratie: \"%s\"."
+msgstr "Invalid session configuration: \"%s\"."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Wachtwoord voor %s op %s"
+msgstr "Password for %s on %s"
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Verbinden met %s (PowerShell remoting, %s, poort %d)... Typ exit om de sessie te verlaten."
+msgstr "Connecting to %s (PowerShell remoting, %s, port %d)... Type exit to leave the session."
 
 #: Source/RdcmX.Terminal.Commands.pas
 msgid "De OpenSSH-client van Windows is niet geïnstalleerd. Installeer hem via Instellingen > Systeem > Optionele onderdelen > \"OpenSSH-client\"."
@@ -1838,10 +1918,6 @@ msgstr ""
 "Open the download page? Nothing is downloaded or installed automatically."
 
 #: Source/RdcmX.UI.Main.pas
-msgid "De handleiding kon niet worden geopend: %s"
-msgstr "The manual could not be opened: %s"
-
-#: Source/RdcmX.UI.Main.pas
 msgid "  ... en nog %d"
 msgstr "  ... and %d more"
 
@@ -1866,6 +1942,22 @@ msgstr "Recent"
 #: Source/RdcmX.UI.Main.pas
 msgid "De nieuwe taal wordt gebruikt vanaf de volgende start van RDCManagerX."
 msgstr "The new language will be used from the next start of RDCManagerX."
+
+#: Source/RdcmX.UI.Main.pas
+msgid "Er zijn geen opgeslagen PuTTY-sessies gevonden (voor deze Windows-gebruiker)."
+msgstr "No saved PuTTY sessions were found (for this Windows user)."
+
+#: Source/RdcmX.UI.Main.pas Source/RdcmX.UI.PuttyImport.pas
+msgid "%s: %s"
+msgstr "%s: %s"
+
+#: Source/RdcmX.UI.Main.pas
+msgid "Let op:"
+msgstr "Note:"
+
+#: Source/RdcmX.UI.Main.pas
+msgid "%d sessie(s) toegevoegd aan de groep %s, %d stond(en) er al."
+msgstr "%d session(s) added to the group %s, %d were already there."
 
 #: Source/RdcmX.UI.Main.pas
 msgid "Nieuwe groep"
@@ -2425,8 +2517,32 @@ msgid "Via een tussenserver verbinden (ssh -J), als [gebruiker@]host[:poort]. Le
 msgstr "Connect through an intermediate server (ssh -J), as [user@]host[:port]. Empty = directly."
 
 #: Source/RdcmX.UI.Properties.pas
-msgid "Extern bureaublad: een RDP-sessie naar de server. SSH: een terminal op de server via de OpenSSH-client van Windows. Lokale shell: cmd of PowerShell op deze pc (het hostnaamveld wordt dan niet gebruikt)."
-msgstr "Remote desktop: an RDP session to the server. SSH: a terminal on the server through the Windows OpenSSH client. Local shell: cmd or PowerShell on this PC (the host name field is then not used)."
+msgid "Extern bureaublad: een RDP-sessie naar de server. SSH: een terminal op de server via de OpenSSH-client van Windows. PowerShell remoting: een PowerShell-sessie op de server via WinRM (Enter-PSSession). Lokale shell: cmd of PowerShell op deze pc (het hostnaamveld wordt dan niet gebruikt)."
+msgstr "Remote desktop: an RDP session to the server. SSH: a terminal on the server through the Windows OpenSSH client. PowerShell remoting: a PowerShell session on the server through WinRM (Enter-PSSession). Local shell: cmd or PowerShell on this PC (the host name field is not used then)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "HTTPS gebruikt het certificaat van de WinRM-listener op de server. HTTP werkt zonder certificaat; WinRM versleutelt de berichten dan zelf (Kerberos of NTLM)."
+msgstr "HTTPS uses the certificate of the WinRM listener on the server. HTTP works without a certificate; WinRM then encrypts the messages itself (Kerberos or NTLM)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Alleen invullen als de WinRM-listener op een andere poort staat; 0 = 5986 (HTTPS) of 5985 (HTTP)."
+msgstr "Only fill in when the WinRM listener uses another port; 0 = 5986 (HTTPS) or 5985 (HTTP)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Standaard: Windows kiest (Kerberos in een domein, anders NTLM). Kerberos: alleen Kerberos, dus geen terugval op NTLM."
+msgstr "Default: Windows chooses (Kerberos in a domain, NTLM otherwise). Kerberos: Kerberos only, so no fallback to NTLM."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Account op de server, bijv. CONTOSO\\beheerder. Leeg = je eigen Windows-account. Het wachtwoord vraagt het tabblad bij het verbinden."
+msgstr "Account on the server, e.g. CONTOSO\\admin. Empty = your own Windows account. The tab asks for the password when connecting."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Sessieconfiguratie op de server (bijv. een JEA-eindpunt). Leeg = de standaard (microsoft.powershell)."
+msgstr "Session configuration on the server (e.g. a JEA endpoint). Empty = the default (microsoft.powershell)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Met welke PowerShell op deze pc Enter-PSSession draait. PowerShell 7 moet geïnstalleerd zijn."
+msgstr "Which PowerShell on this PC runs Enter-PSSession. PowerShell 7 must be installed."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Welke shell start bij een lokale shell. PowerShell 7 moet geïnstalleerd zijn (standaardinstallatie, onder Program Files)."
@@ -2507,6 +2623,10 @@ msgstr "Pass plug and play devices (e.g. a camera or phone) to the session."
 #: Source/RdcmX.UI.Properties.pas
 msgid "Wat te doen als het certificaat van de server niet geverifieerd kan worden: toch verbinden, niet verbinden, of waarschuwen (aanbevolen)."
 msgstr "What to do when the server certificate cannot be verified: connect anyway, do not connect, or warn (recommended)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "TCP-poort van de SSH-server (standaard 22)."
+msgstr "TCP port of the SSH server (default 22)."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Gebruikerservaring"
@@ -2593,6 +2713,10 @@ msgid "Extern bureaublad (RDP)"
 msgstr "Remote desktop (RDP)"
 
 #: Source/RdcmX.UI.Properties.pas
+msgid "PowerShell remoting (WinRM)"
+msgstr "PowerShell remoting (WinRM)"
+
+#: Source/RdcmX.UI.Properties.pas
 msgid "Lokale shell in een terminaltabblad"
 msgstr "Local shell in a terminal tab"
 
@@ -2609,8 +2733,8 @@ msgid "Starten in map (optioneel)"
 msgstr "Start in folder (optional)"
 
 #: Source/RdcmX.UI.Properties.pas
-msgid "Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows; een lokale shell draait op deze pc. Beide openen in een terminaltabblad naast de RDP-sessies."
-msgstr "Only the tabs that belong to the chosen type are shown. SSH uses the Windows OpenSSH client; a local shell runs on this PC. Both open in a terminal tab next to the RDP sessions."
+msgid "Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows, PowerShell remoting Enter-PSSession; een lokale shell draait op deze pc. Ze openen in een terminaltabblad naast de RDP-sessies."
+msgstr "Only the tabs that belong to the chosen type are visible. SSH uses the Windows OpenSSH client, PowerShell remoting Enter-PSSession; a local shell runs on this PC. They open in a terminal tab next to the RDP sessions."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Sleutelbestand (optioneel)"
@@ -2625,6 +2749,54 @@ msgid "Sleutels uit ssh-agent en ~\\.ssh werken vanzelf. Een wachtwoord typ je i
 msgstr "Keys from ssh-agent and ~\\.ssh work automatically. You type a password in the tab; it is not stored anywhere. ssh asks you to confirm an unknown host key in the tab and refuses a changed one."
 
 #: Source/RdcmX.UI.Properties.pas
+msgid "Transport"
+msgstr "Transport"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "HTTPS (poort 5986)"
+msgstr "HTTPS (port 5986)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "HTTP (poort 5985, versleuteld via Kerberos/NTLM)"
+msgstr "HTTP (port 5985, encrypted through Kerberos/NTLM)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Andere poort (0 = standaard)"
+msgstr "Other port (0 = default)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Authenticatie"
+msgstr "Authentication"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Standaard"
+msgstr "Default"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Gebruikersnaam (optioneel)"
+msgstr "User name (optional)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Sessieconfiguratie (optioneel)"
+msgstr "Session configuration (optional)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Lokale PowerShell"
+msgstr "Local PowerShell"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Zonder gebruikersnaam meld je aan met je eigen Windows-account. Met een gebruikersnaam typ je het wachtwoord in het tabblad; het wordt nergens bewaard. Basic en CredSSP worden niet aangeboden. Een server buiten je domein (of op IP-adres) moet in de TrustedHosts van deze pc staan of HTTPS gebruiken."
+msgstr "Without a user name you sign in with your own Windows account. With a user name you type the password in the tab; it is not stored anywhere. Basic and CredSSP are not offered. A server outside your domain (or by IP address) must be in the TrustedHosts of this PC or use HTTPS."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Ongeldige gebruikersnaam: alleen letters, cijfers en . _ - @ \\ (geen spaties)."
+msgstr "Invalid user name: only letters, digits and . _ - @ \\ (no spaces)."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Ongeldige sessieconfiguratie: alleen letters, cijfers en . _ -"
+msgstr "Invalid session configuration: only letters, digits and . _ -"
+
+#: Source/RdcmX.UI.Properties.pas
 msgid "\"%s\" is geen map, maar \"%s\" wel. Zijn de velden omgewisseld? De opdracht (bijv. claude) hoort bij \"Opdracht bij starten\", de map bij \"Starten in map\"."
 msgstr "\"%s\" is not a folder, but \"%s\" is. Are the fields swapped? The command (e.g. claude) belongs in \"Start command\", the folder in \"Start in folder\"."
 
@@ -2635,10 +2807,6 @@ msgstr "Invalid start folder: a network path (\\\\server\\share) is not allowed.
 #: Source/RdcmX.UI.Properties.pas
 msgid "Ongeldige startmap: \"%s\". Geef een volledig pad op, bijv. C:\\Projecten\\MijnApp of ~\\Documents."
 msgstr "Invalid start folder: \"%s\". Enter a full path, e.g. C:\\Projects\\MyApp or ~\\Documents."
-
-#: Source/RdcmX.UI.Properties.pas
-msgid "Ongeldige gebruikersnaam: alleen letters, cijfers en . _ - @ \\ (geen spaties)."
-msgstr "Invalid user name: only letters, digits and . _ - @ \\ (no spaces)."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Ongeldig sleutelbestand: alleen een lokaal pad (bijv. C:\\... of ~\\.ssh\\id_ed25519), geen netwerkpad."
@@ -2943,6 +3111,26 @@ msgstr "Invalid fixed size. Use width x height, for example 1920 x 1080."
 #: Source/RdcmX.UI.Properties.pas
 msgid "Ongeldig naamfilter. Gebruik * en ? als jokertekens (bijv. SRV*); [ ] alleen als paar."
 msgstr "Invalid name filter. Use * and ? as wildcards (e.g. SRV*); [ ] only as a pair."
+
+#: Source/RdcmX.UI.PuttyImport.pas
+msgid "PuTTY-sessies importeren"
+msgstr "Import PuTTY sessions"
+
+#: Source/RdcmX.UI.PuttyImport.pas
+msgid "De aangevinkte sessies worden SSH-servers in de groep \"PuTTY\". Hostnaam, poort, gebruiker en (OpenSSH-)sleutel worden overgenomen; wachtwoorden en vertrouwde hostsleutels niet: een onbekende hostsleutel vraagt ssh bij de eerste verbinding te bevestigen."
+msgstr "The checked sessions become SSH servers in the group \"PuTTY\". Host name, port, user and (OpenSSH) key are taken over; passwords and trusted host keys are not: ssh asks to confirm an unknown host key at the first connection."
+
+#: Source/RdcmX.UI.PuttyImport.pas
+msgid "Importeren"
+msgstr "Import"
+
+#: Source/RdcmX.UI.PuttyImport.pas
+msgid "Niet te importeren:"
+msgstr "Cannot be imported:"
+
+#: Source/RdcmX.UI.PuttyImport.pas
+msgid "Vink de sessies aan die je als SSH-server wilt toevoegen. Sessies die al in de groep PuTTY staan (zelfde host, poort en gebruiker) worden overgeslagen."
+msgstr "Check the sessions you want to add as SSH servers. Sessions already in the group PuTTY (same host, port and user) are skipped."
 
 #: Source/RdcmX.UI.SectionPage.pas
 msgid "Aan: deze instellingen komen van de bovenliggende groep (of de standaard). Uit: eigen instellingen voor deze server of groep."

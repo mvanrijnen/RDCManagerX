@@ -78,6 +78,7 @@ type
     FProtocolPage: TRdcSectionPage;
     FProtocolCombo: TComboBox;
     FSshPage: TRdcSectionPage;
+    FPsRemotingPage: TRdcSectionPage;
     FRoutePage: TRdcSectionPage;
     FSpeedCombo: TComboBox;
     FSpeedChangedByPage: TNotifyEvent;
@@ -105,11 +106,13 @@ type
     procedure BuildAdPage;
     procedure BuildProtocolPage;
     procedure BuildSshPage;
+    procedure BuildPsRemotingPage;
     procedure ProtocolPageChanged(aSender: TObject);
     /// <summary>Shows only the tabs and fields that matter for the chosen protocol (servers only).</summary>
     procedure ApplyProtocolLayout;
     function SelectedProtocol: string;
     function ValidateSshPage: Boolean;
+    function ValidatePsRemotingPage: Boolean;
     function ValidateShellStart: Boolean;
     procedure cbConnectionSpeedChange(Sender: TObject);
     procedure ApplyExperiencePreset;
@@ -495,7 +498,13 @@ begin
     lPage.SetHint('userName', _('Gebruiker op de SSH-server (ssh -l). Leeg = de gebruiker uit je ssh-config of je Windows-gebruikersnaam.'));
     lPage.SetHint('identityFile', _('Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\.ssh\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\.ssh. RDCManagerX leest de sleutel zelf nooit.'));
     lPage.SetHint('jumpHost', _('Via een tussenserver verbinden (ssh -J), als [gebruiker@]host[:poort]. Leeg = rechtstreeks.'));
-    lPage.SetHint('protocol', _('Extern bureaublad: een RDP-sessie naar de server. SSH: een terminal op de server via de OpenSSH-client van Windows. Lokale shell: cmd of PowerShell op deze pc (het hostnaamveld wordt dan niet gebruikt).'));
+    lPage.SetHint('protocol', _('Extern bureaublad: een RDP-sessie naar de server. SSH: een terminal op de server via de OpenSSH-client van Windows. PowerShell remoting: een PowerShell-sessie op de server via WinRM (Enter-PSSession). Lokale shell: cmd of PowerShell op deze pc (het hostnaamveld wordt dan niet gebruikt).'));
+    lPage.SetHint('transport', _('HTTPS gebruikt het certificaat van de WinRM-listener op de server. HTTP werkt zonder certificaat; WinRM versleutelt de berichten dan zelf (Kerberos of NTLM).'));
+    lPage.SetHint('remotePort', _('Alleen invullen als de WinRM-listener op een andere poort staat; 0 = 5986 (HTTPS) of 5985 (HTTP).'));
+    lPage.SetHint('psAuthentication', _('Standaard: Windows kiest (Kerberos in een domein, anders NTLM). Kerberos: alleen Kerberos, dus geen terugval op NTLM.'));
+    lPage.SetHint('remoteUser', _('Account op de server, bijv. CONTOSO\beheerder. Leeg = je eigen Windows-account. Het wachtwoord vraagt het tabblad bij het verbinden.'));
+    lPage.SetHint('configurationName', _('Sessieconfiguratie op de server (bijv. een JEA-eindpunt). Leeg = de standaard (microsoft.powershell).'));
+    lPage.SetHint('client', _('Met welke PowerShell op deze pc Enter-PSSession draait. PowerShell 7 moet geïnstalleerd zijn.'));
     lPage.SetHint('shell', _('Welke shell start bij een lokale shell. PowerShell 7 moet geïnstalleerd zijn (standaardinstallatie, onder Program Files).'));
     lPage.SetHint('ouDn', _('Distinguished name van de OU, bijv. OU=Computers,DC=contoso,DC=com. Leeg = geen koppeling.'));
     lPage.SetHint('server', _('Domeincontroller of domein om te bevragen; leeg = het domein van deze pc.'));
@@ -517,6 +526,9 @@ begin
     lPage.SetHint('redirectPnpDevices', _('Plug-and-play-apparaten (bijv. camera of telefoon) doorgeven aan de sessie.'));
     lPage.SetHint('authentication', _('Wat te doen als het certificaat van de server niet geverifieerd kan worden: toch verbinden, niet verbinden, of waarschuwen (aanbevolen).'));
   end;
+  // "port" is also an element of the SSH tab: there it is the SSH port, not the RDP port.
+  if FSshPage <> nil then
+    FSshPage.SetHint('port', _('TCP-poort van de SSH-server (standaard 22).'));
 end;
 
 procedure TfrmProperties.BuildExperiencePage;
@@ -552,11 +564,11 @@ begin
   FProtocolPage := lPage;
   lPage.HideInherit;
   lPage.Sheet.PageIndex := 0;
-  FProtocolCombo := lPage.AddChoice('protocol', _('Soort verbinding'), [cRdcProtocolRdp, cRdcProtocolSsh, cRdcProtocolShell], [_('Extern bureaublad (RDP)'), 'SSH', _('Lokale shell in een terminaltabblad')]);
+  FProtocolCombo := lPage.AddChoice('protocol', _('Soort verbinding'), [cRdcProtocolRdp, cRdcProtocolSsh, cRdcProtocolPsRemoting, cRdcProtocolShell], [_('Extern bureaublad (RDP)'), 'SSH', _('PowerShell remoting (WinRM)'), _('Lokale shell in een terminaltabblad')]);
   lPage.AddChoice('shell', _('Shell'), [cRdcShellPowerShell, cRdcShellPwsh, cRdcShellCmd], ['Windows PowerShell', 'PowerShell 7 (pwsh)', _('Opdrachtprompt (cmd)')]);
   lPage.AddText('startCommand', _('Opdracht bij starten (optioneel)'), 300);
   lPage.AddText('startFolder', _('Starten in map (optioneel)'), 300);
-  lPage.AddHint(_('Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows; een lokale shell draait op deze pc. Beide openen in een terminaltabblad naast de RDP-sessies.'));
+  lPage.AddHint(_('Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows, PowerShell remoting Enter-PSSession; een lokale shell draait op deze pc. Ze openen in een terminaltabblad naast de RDP-sessies.'));
   lPage.FieldApplies :=
     function(const aElement: string): Boolean
     begin
@@ -577,6 +589,41 @@ begin
   FSshPage.AddHint(_('Sleutels uit ssh-agent en ~\.ssh werken vanzelf. Een wachtwoord typ je in het tabblad; het wordt nergens bewaard. Een onbekende hostsleutel vraagt ssh in het tabblad te bevestigen; een gewijzigde sleutel weigert ssh.'));
 end;
 
+procedure TfrmProperties.BuildPsRemotingPage;
+begin
+  // Inherits, so a group can set transport, authentication and user for all its servers.
+  FPsRemotingPage := AddPage('PowerShell remoting', TRdcxPsRemotingSettings);
+  FPsRemotingPage.AddChoice('transport', _('Transport'), [cRdcPsTransportHttps, cRdcPsTransportHttp], [_('HTTPS (poort 5986)'), _('HTTP (poort 5985, versleuteld via Kerberos/NTLM)')]);
+  FPsRemotingPage.AddNumber('remotePort', _('Andere poort (0 = standaard)'), 0, 65535);
+  FPsRemotingPage.AddChoice('psAuthentication', _('Authenticatie'), [cRdcPsAuthDefault, cRdcPsAuthKerberos, cRdcPsAuthNegotiate], [_('Standaard'), 'Kerberos', 'Negotiate']);
+  FPsRemotingPage.AddText('remoteUser', _('Gebruikersnaam (optioneel)'), 200);
+  FPsRemotingPage.AddText('configurationName', _('Sessieconfiguratie (optioneel)'), 200);
+  FPsRemotingPage.AddChoice('client', _('Lokale PowerShell'), [cRdcShellPowerShell, cRdcShellPwsh], ['Windows PowerShell', 'PowerShell 7 (pwsh)']);
+  FPsRemotingPage.AddHint(_('Zonder gebruikersnaam meld je aan met je eigen Windows-account. Met een gebruikersnaam typ je het wachtwoord in het tabblad; het wordt nergens bewaard. Basic en CredSSP worden niet aangeboden. Een server buiten je domein (of op IP-adres) moet in de TrustedHosts van deze pc staan of HTTPS gebruiken.'));
+end;
+
+function TfrmProperties.ValidatePsRemotingPage: Boolean;
+var
+  lValue: string;
+begin
+  Result := False;
+  if (FPsRemotingPage = nil) or not FPsRemotingPage.IsOwn or not FPsRemotingPage.Sheet.TabVisible then
+    Exit(True);
+  lValue := Trim(FPsRemotingPage.FieldValue('remoteUser'));
+  if (lValue <> '') and not RdcSshIsValidUser(lValue) then
+  begin
+    ShowInvalid(FPsRemotingPage.Sheet, nil, _('Ongeldige gebruikersnaam: alleen letters, cijfers en . _ - @ \ (geen spaties).'));
+    Exit;
+  end;
+  lValue := Trim(FPsRemotingPage.FieldValue('configurationName'));
+  if (lValue <> '') and not RdcPsIsValidConfigurationName(lValue) then
+  begin
+    ShowInvalid(FPsRemotingPage.Sheet, nil, _('Ongeldige sessieconfiguratie: alleen letters, cijfers en . _ -'));
+    Exit;
+  end;
+  Result := True;
+end;
+
 function TfrmProperties.SelectedProtocol: string;
 begin
   if FProtocolPage = nil then
@@ -595,6 +642,7 @@ var
   lIndex: Integer;
   lProtocol: string;
   lSheet: TTabSheet;
+  lPs: Boolean;
   lShell: Boolean;
   lSsh: Boolean;
 begin
@@ -604,6 +652,7 @@ begin
   lProtocol := SelectedProtocol;
   lShell := SameText(lProtocol, cRdcProtocolShell);
   lSsh := SameText(lProtocol, cRdcProtocolSsh);
+  lPs := SameText(lProtocol, cRdcProtocolPsRemoting);
   for lIndex := 0 to pcPages.PageCount - 1 do
   begin
     lSheet := pcPages.Pages[lIndex];
@@ -613,8 +662,10 @@ begin
       lSheet.TabVisible := False
     else if lSsh then
       lSheet.TabVisible := (lSheet = FSshPage.Sheet) or (lSheet = FRoutePage.Sheet)
+    else if lPs then
+      lSheet.TabVisible := (lSheet = FPsRemotingPage.Sheet) or (lSheet = FRoutePage.Sheet)
     else
-      lSheet.TabVisible := lSheet <> FSshPage.Sheet;
+      lSheet.TabVisible := (lSheet <> FSshPage.Sheet) and (lSheet <> FPsRemotingPage.Sheet);
   end;
   // A local shell has no host and no Wake-on-LAN.
   lblServer.Enabled := not lShell;
@@ -796,6 +847,7 @@ begin
 
   BuildRoutePage;
   BuildSshPage;
+  BuildPsRemotingPage;
 
   // Weergave: één tabblad en één vinkje voor drie secties (rdcmx, remoteDesktop, displaySettings), zodat er geen
   // tegenstrijdige combinaties ontstaan. Miniatuur-instellingen staan er niet op (geen miniaturen in RDCManX);
@@ -1068,8 +1120,8 @@ begin
     FWork.Ad.Inherit := True;
     FWork.Ad.Clear;
   end;
-  // RDP is the default: no own protocol section.
-  if not FWork.Protocol.IsShell then
+  // RDP is the default: no own protocol section (every other type keeps it: SSH used to be dropped here).
+  if not FWork.Protocol.IsTerminal then
   begin
     FWork.Protocol.Inherit := True;
     FWork.Protocol.Clear;
@@ -1155,6 +1207,8 @@ begin
     Exit;
   end;
   if not ValidateSshPage then
+    Exit;
+  if not ValidatePsRemotingPage then
     Exit;
   if not ValidateShellStart then
     Exit;

@@ -101,6 +101,7 @@
         <DCCReference Include="Source\RdcmX.Terminal.Commands.pas"/>
         <DCCReference Include="Source\RdcmX.Terminal.Session.pas"/>
         <DCCReference Include="Source\RdcmX.Ping.pas"/>
+        <DCCReference Include="Source\RdcmX.PuttyImport.pas"/>
         <DCCReference Include="Source\RdcmX.Tailscale.pas"/>
         <DCCReference Include="Source\RdcmX.UI.Tailnets.pas">
             <Form>frmTailnets</Form>
@@ -147,6 +148,8 @@
             <Form>frmProperties</Form>
             <FormType>dfm</FormType>
         </DCCReference>
+        <DCCReference Include="Source\RdcmX.UI.PuttyImport.pas"/>
+        <DCCReference Include="Source\RdcmX.UI.SearchBox.pas"/>
         <DCCReference Include="Source\RdcmX.UI.SectionPage.pas"/>
         <DCCReference Include="Source\RdcmX.UI.SessionPanes.pas"/>
         <DCCReference Include="Source\RdcmX.UI.SessionWindow.pas"/>
@@ -160,12 +163,6 @@
         </RcCompile>
         <RcCompile Include="Source\TsBridge.rc">
             <Form>TsBridge.res</Form>
-        </RcCompile>
-        <RcCompile Include="Source\Help.rc">
-            <Form>Help.res</Form>
-        </RcCompile>
-        <RcCompile Include="Source\HelpChm.rc">
-            <Form>HelpChm.res</Form>
         </RcCompile>
         <RcCompile Include="Source\Lang.rc">
             <Form>Lang.res</Form>

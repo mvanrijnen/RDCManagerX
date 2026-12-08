@@ -10,6 +10,11 @@
     a changed key is refused by ssh. RDCManagerX never passes an option that loosens it.
   - Keys: ssh-agent (the Windows OpenSSH Authentication Agent) and the user's ~\.ssh as usual; optionally one identity
     file. Passwords are typed in the tab; they never go on the command line or into the log.
+  PowerShell remoting runs Enter-PSSession (WinRM) in a local Windows PowerShell or pwsh, as a script passed with
+  -EncodedCommand. Every value is validated and then put in single-quoted PowerShell literals; only Default, Kerberos
+  and Negotiate are offered (never Basic or CredSSP). With a user name the password is read in the tab as a
+  SecureString (Read-Host -AsSecureString); without one the current Windows account is used.
+
   - Every value comes from a file that may be shared, so it is validated: host, user and jump host only from a safe
     character set and never starting with "-" (no option injection; the host also follows "--"); the identity file
     only as a local absolute path (no UNC path: ssh would open it over SMB and send the Windows credentials there).
@@ -37,6 +42,18 @@ type
     JumpHost: string;
   end;
 
+  TRdcPsRemotingOptions = record
+    Host: string;
+    UseSsl: Boolean;
+    Port: Integer;
+    /// <summary>cRdcPsAuth*.</summary>
+    Authentication: string;
+    UserName: string;
+    ConfigurationName: string;
+    /// <summary>cRdcShellPowerShell or cRdcShellPwsh.</summary>
+    Client: string;
+  end;
+
 /// <summary>Display name of a shell (cRdcShell* constant).</summary>
 function RdcShellCaption(const aShell: string): string;
 /// <summary>Local shell, optionally with a start command and folder; False with aError when the shell is not
@@ -56,6 +73,13 @@ function RdcShellApprovalKey(const aShell, aCommand, aFolder: string): string;
 function RdcSshLaunch(const aOptions: TRdcSshOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
 /// <summary>The command line only (no file checks); for the tests and RdcSshLaunch.</summary>
 function RdcSshCommandLine(const aSshExe: string; const aOptions: TRdcSshOptions; out aCommandLine, aError: string): Boolean;
+
+/// <summary>Enter-PSSession to aOptions.Host; False with aError for an invalid value or a missing PowerShell.</summary>
+function RdcPsRemotingLaunch(const aOptions: TRdcPsRemotingOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
+/// <summary>The PowerShell script only (no file checks); for the tests and RdcPsRemotingLaunch.</summary>
+function RdcPsRemotingScript(const aOptions: TRdcPsRemotingOptions; out aScript, aError: string): Boolean;
+/// <summary>Session configuration name (JEA endpoint): letters, digits and . _ -</summary>
+function RdcPsIsValidConfigurationName(const aName: string): Boolean;
 
 function RdcSshIsValidHost(const aHost: string): Boolean;
 function RdcSshIsValidUser(const aUser: string): Boolean;
@@ -86,6 +110,17 @@ end;
 function System32: string;
 begin
   Result := TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32');
+end;
+
+function ShellApplication(const aShell: string): string;
+begin
+  if SameText(aShell, cRdcShellCmd) then
+    Result := TPath.Combine(System32, 'cmd.exe')
+  else if SameText(aShell, cRdcShellPwsh) then
+    // PowerShell 7 installs per machine under Program Files (MSI and winget).
+    Result := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('ProgramFiles'), 'PowerShell'), '7'), 'pwsh.exe')
+  else
+    Result := TPath.Combine(TPath.Combine(TPath.Combine(System32, 'WindowsPowerShell'), 'v1.0'), 'powershell.exe');
 end;
 
 function RdcShellIsValidCommand(const aCommand: string): Boolean;
@@ -167,13 +202,7 @@ begin
     end;
     aLaunch.Directory := RdcShellExpandFolder(aFolder);
   end;
-  if SameText(aShell, cRdcShellCmd) then
-    aLaunch.Application := TPath.Combine(System32, 'cmd.exe')
-  else if SameText(aShell, cRdcShellPwsh) then
-    // PowerShell 7 installs per machine under Program Files (MSI and winget).
-    aLaunch.Application := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('ProgramFiles'), 'PowerShell'), '7'), 'pwsh.exe')
-  else
-    aLaunch.Application := TPath.Combine(TPath.Combine(TPath.Combine(System32, 'WindowsPowerShell'), 'v1.0'), 'powershell.exe');
+  aLaunch.Application := ShellApplication(aShell);
   aLaunch.CommandLine := RdcShellCommandLine(aShell, aLaunch.Application, lCommand);
   aLaunch.Key := aLaunch.CommandLine + #0 + aLaunch.Directory;
   if not TFile.Exists(aLaunch.Application) then
@@ -304,6 +333,105 @@ begin
   aCommandLine := aCommandLine + ' -- ' + lHost;
   aError := '';
   Result := True;
+end;
+
+function RdcPsIsValidConfigurationName(const aName: string): Boolean;
+begin
+  Result := (aName <> '') and (Length(aName) <= 256) and (aName[1] <> '-') and OnlyChars(aName, cAlnum + '.-_');
+end;
+
+function PsQuote(const aText: string): string;
+begin
+  // Single-quoted PowerShell literal: no expansion; a quote (also the typographic ones PowerShell accepts) is doubled.
+  Result := '''' + aText.Replace('''', '''''').Replace(#$2018, #$2018#$2018).Replace(#$2019, #$2019#$2019).Replace(#$201A, #$201A#$201A).Replace(#$201B, #$201B#$201B) + '''';
+end;
+
+function RdcPsRemotingScript(const aOptions: TRdcPsRemotingOptions; out aScript, aError: string): Boolean;
+var
+  lAuth: string;
+  lHost: string;
+  lLines: TStringBuilder;
+begin
+  Result := False;
+  aScript := '';
+  lHost := Trim(aOptions.Host);
+  if not RdcSshIsValidHost(lHost) then
+  begin
+    aError := Format(_('Ongeldige host: "%s".'), [lHost]);
+    Exit;
+  end;
+  if (aOptions.Port < 1) or (aOptions.Port > 65535) then
+  begin
+    aError := Format(_('Ongeldige poort: %d.'), [aOptions.Port]);
+    Exit;
+  end;
+  if SameText(aOptions.Authentication, cRdcPsAuthKerberos) then
+    lAuth := 'Kerberos'
+  else if SameText(aOptions.Authentication, cRdcPsAuthNegotiate) then
+    lAuth := 'Negotiate'
+  else if SameText(aOptions.Authentication, cRdcPsAuthDefault) or (aOptions.Authentication = '') then
+    lAuth := 'Default'
+  else
+  begin
+    aError := Format(_('Ongeldige authenticatie: "%s". Kies Standaard, Kerberos of Negotiate.'), [aOptions.Authentication]);
+    Exit;
+  end;
+  if (aOptions.UserName <> '') and not RdcSshIsValidUser(aOptions.UserName) then
+  begin
+    aError := Format(_('Ongeldige gebruikersnaam: "%s".'), [aOptions.UserName]);
+    Exit;
+  end;
+  if (aOptions.ConfigurationName <> '') and not RdcPsIsValidConfigurationName(aOptions.ConfigurationName) then
+  begin
+    aError := Format(_('Ongeldige sessieconfiguratie: "%s".'), [aOptions.ConfigurationName]);
+    Exit;
+  end;
+  lLines := TStringBuilder.Create;
+  try
+    lLines.Append('$ErrorActionPreference = ''Stop''').Append(#10);
+    lLines.Append('$p = @{ ComputerName = ').Append(PsQuote(lHost)).Append('; Port = ').Append(aOptions.Port).Append('; Authentication = ').Append(PsQuote(lAuth));
+    if aOptions.UseSsl then
+      lLines.Append('; UseSSL = $true');
+    lLines.Append(' }').Append(#10);
+    if aOptions.ConfigurationName <> '' then
+      lLines.Append('$p.ConfigurationName = ').Append(PsQuote(aOptions.ConfigurationName)).Append(#10);
+    lLines.Append('try {').Append(#10);
+    // The password goes straight into a SecureString in this process; it is never on a command line or in a file.
+    if aOptions.UserName <> '' then
+      lLines.Append('  $p.Credential = New-Object System.Management.Automation.PSCredential(').Append(PsQuote(aOptions.UserName))
+        .Append(', (Read-Host -AsSecureString ').Append(PsQuote(Format(_('Wachtwoord voor %s op %s'), [aOptions.UserName, lHost]))).Append('))').Append(#10);
+    lLines.Append('  Write-Host ').Append(PsQuote(Format(_('Verbinden met %s (PowerShell remoting, %s, poort %d)... Typ exit om de sessie te verlaten.'), [lHost, IfThen(aOptions.UseSsl, 'HTTPS', 'HTTP'), aOptions.Port]))).Append(#10);
+    lLines.Append('  Enter-PSSession @p').Append(#10);
+    // A failed connect ends the process with an error code: the tab keeps the message (code 0 would close it).
+    lLines.Append('} catch { Write-Host $_.Exception.Message -ForegroundColor Red; exit 1 }').Append(#10);
+    aScript := lLines.ToString;
+  finally
+    lLines.Free;
+  end;
+  aError := '';
+  Result := True;
+end;
+
+function RdcPsRemotingLaunch(const aOptions: TRdcPsRemotingOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
+var
+  lScript: string;
+begin
+  aLaunch := Default(TRdcTerminalLaunch);
+  aLaunch.Application := ShellApplication(aOptions.Client);
+  aLaunch.Caption := 'PowerShell remoting ' + Trim(aOptions.Host);
+  Result := RdcPsRemotingScript(aOptions, lScript, aError);
+  if not Result then
+    Exit;
+  // -NoExit: Enter-PSSession takes effect once the script has run and the prompt starts. -NoProfile: the local profile
+  // does not matter for a remote session.
+  aLaunch.CommandLine := '"' + aLaunch.Application + '" -NoLogo -NoProfile -NoExit -EncodedCommand '
+    + TNetEncoding.Base64String.EncodeBytesToString(TEncoding.Unicode.GetBytes(lScript)).Replace(#13, '').Replace(#10, '');
+  aLaunch.Key := aLaunch.CommandLine;
+  if not TFile.Exists(aLaunch.Application) then
+  begin
+    aError := Format(_('%s is niet gevonden (%s).'), [RdcShellCaption(aOptions.Client), aLaunch.Application]);
+    Exit(False);
+  end;
 end;
 
 function RdcSshLaunch(const aOptions: TRdcSshOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;

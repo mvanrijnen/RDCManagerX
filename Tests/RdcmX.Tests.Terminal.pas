@@ -46,13 +46,25 @@ type
     procedure ShellStartCommandRuns;
     [Test]
     procedure CloseWithExitQueued;
+    [Test]
+    procedure PinnedDllNextToExe;
+    [Test]
+    procedure PsRemotingSettings;
+    [Test]
+    procedure PsRemotingScript;
+    [Test]
+    procedure PsRemotingRejectsUnsafeValues;
+    [Test]
+    procedure PuttySessionConversion;
+    [Test]
+    procedure PuttyCreateServer;
   end;
 
 implementation
 
 uses
-  System.Classes, System.DateUtils, System.IOUtils, System.NetEncoding,
-  RdcmX.ConPty, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
+  System.Classes, System.DateUtils, System.Hash, System.IOUtils, System.NetEncoding,
+  RdcmX.ConPty, RdcmX.PinnedDll, RdcmX.PuttyImport, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
 
 procedure TTerminalTests.ProtocolDefaultsToRdp;
 var
@@ -381,6 +393,225 @@ begin
     lPty.Close;
   finally
     lPty.Free;
+  end;
+end;
+
+procedure TTerminalTests.PinnedDllNextToExe;
+var
+  lBytes: TBytes;
+  lError: string;
+  lFolder: string;
+  lHash: string;
+  lPath: string;
+  lSource: string;
+begin
+  // An installed copy (setup.exe/MSI) next to the exe is used only when its hash matches; this test exe has no
+  // embedded loader, so a tampered copy must give an error, never a load.
+  lSource := ExtractFilePath(ParamStr(0));
+  while (lSource <> '') and not TFile.Exists(TPath.Combine(lSource, 'Source\Terminal\WebView2Loader.dll')) do
+    if ExtractFilePath(ExcludeTrailingPathDelimiter(lSource)) = lSource then
+      lSource := ''
+    else
+      lSource := ExtractFilePath(ExcludeTrailingPathDelimiter(lSource));
+  Assert.IsNotEmpty(lSource, 'Source\Terminal\WebView2Loader.dll not found');
+  lBytes := TFile.ReadAllBytes(TPath.Combine(lSource, 'Source\Terminal\WebView2Loader.dll'));
+  lHash := LowerCase(THashSHA2.GetHashStringFromFile(TPath.Combine(lSource, 'Source\Terminal\WebView2Loader.dll'), THashSHA2.TSHA2Version.SHA256));
+  lFolder := TPath.Combine(ExtractFilePath(ParamStr(0)), 'PinnedDllTest');
+  TDirectory.CreateDirectory(lFolder);
+  TFile.WriteAllBytes(TPath.Combine(lFolder, 'WebView2Loader.dll'), lBytes + [0]);
+  Assert.IsTrue(0 = RdcLoadPinnedDllFrom(lFolder, 'WEBVIEW2LOADER', 'WebView2Loader', lHash, lPath, lError), 'tampered copy loaded');
+  Assert.Contains(lError, 'not embedded');
+  TFile.WriteAllBytes(TPath.Combine(lFolder, 'WebView2Loader.dll'), lBytes);
+  Assert.IsTrue(0 <> RdcLoadPinnedDllFrom(lFolder, 'WEBVIEW2LOADER', 'WebView2Loader', lHash, lPath, lError), lError);
+  Assert.AreEqual(TPath.Combine(lFolder, 'WebView2Loader.dll'), lPath);
+end;
+
+procedure TTerminalTests.PsRemotingSettings;
+var
+  lFile: TRdcFile;
+  lGroup: TRdcGroup;
+  lServer: TRdcServer;
+begin
+  lFile := TRdcFile.Create('Test');
+  try
+    lGroup := TRdcGroup(lFile.Add(TRdcGroup.Create('Windows')));
+    lServer := TRdcServer(lGroup.Add(TRdcServer.Create('srv01')));
+    // Defaults: HTTPS on 5986, current account, Windows PowerShell.
+    Assert.IsTrue(lServer.EffectivePsRemoting.UseSsl);
+    Assert.AreEqual(5986, lServer.EffectivePsRemoting.Port);
+    Assert.AreEqual(cRdcPsAuthDefault, lServer.EffectivePsRemoting.Authentication);
+    Assert.AreEqual('', lServer.EffectivePsRemoting.UserName);
+    Assert.AreEqual(cRdcShellPowerShell, lServer.EffectivePsRemoting.Client);
+    lGroup.Settings.PsRemoting.Inherit := False;
+    lGroup.Settings.PsRemoting.Values['transport'] := cRdcPsTransportHttp;
+    lGroup.Settings.PsRemoting.Values['remoteUser'] := 'CONTOSO\admin';
+    Assert.IsFalse(lServer.EffectivePsRemoting.UseSsl, 'from the group');
+    Assert.AreEqual(5985, lServer.EffectivePsRemoting.Port);
+    Assert.AreEqual('CONTOSO\admin', lServer.EffectivePsRemoting.UserName);
+    lGroup.Settings.PsRemoting.Values['remotePort'] := '15985';
+    Assert.AreEqual(15985, lServer.EffectivePsRemoting.Port);
+    Assert.IsFalse(TRdcxPsRemotingSettings.InRdg);
+    Assert.AreEqual('rdcmxPsRemoting', TRdcxPsRemotingSettings.XmlName);
+    lServer.Settings.Protocol.Protocol := cRdcProtocolPsRemoting;
+    Assert.IsTrue(lServer.Settings.Protocol.IsPsRemoting);
+    Assert.IsTrue(lServer.Settings.Protocol.IsTerminal);
+  finally
+    lFile.Free;
+  end;
+end;
+
+function PsOptions(const aHost: string): TRdcPsRemotingOptions;
+begin
+  Result := Default(TRdcPsRemotingOptions);
+  Result.Host := aHost;
+  Result.UseSsl := True;
+  Result.Port := 5986;
+  Result.Authentication := cRdcPsAuthDefault;
+  Result.Client := cRdcShellPowerShell;
+end;
+
+procedure TTerminalTests.PsRemotingScript;
+var
+  lError: string;
+  lLaunch: TRdcTerminalLaunch;
+  lOptions: TRdcPsRemotingOptions;
+  lScript: string;
+begin
+  lOptions := PsOptions('srv01.contoso.com');
+  Assert.IsTrue(RdcPsRemotingScript(lOptions, lScript, lError), lError);
+  Assert.Contains(lScript, 'ComputerName = ''srv01.contoso.com''; Port = 5986; Authentication = ''Default''; UseSSL = $true');
+  Assert.Contains(lScript, 'Enter-PSSession @p');
+  Assert.DoesNotContain(lScript, 'Credential', 'no user: the current Windows account');
+  lOptions.UseSsl := False;
+  lOptions.Port := 5985;
+  lOptions.Authentication := cRdcPsAuthKerberos;
+  lOptions.UserName := 'CONTOSO\admin';
+  lOptions.ConfigurationName := 'JEA.Maintenance';
+  Assert.IsTrue(RdcPsRemotingScript(lOptions, lScript, lError), lError);
+  Assert.DoesNotContain(lScript, 'UseSSL');
+  Assert.Contains(lScript, 'Authentication = ''Kerberos''');
+  Assert.Contains(lScript, '$p.ConfigurationName = ''JEA.Maintenance''');
+  // The password is read in the tab as a SecureString, never passed in.
+  Assert.Contains(lScript, 'PSCredential(''CONTOSO\admin'', (Read-Host -AsSecureString');
+  // The command line carries the script encoded: no quoting of values on the command line.
+  Assert.IsTrue(RdcPsRemotingLaunch(lOptions, lLaunch, lError), lError);
+  Assert.Contains(lLaunch.CommandLine, '-NoExit -EncodedCommand ');
+  Assert.DoesNotContain(lLaunch.CommandLine, 'srv01');
+  Assert.Contains(TEncoding.Unicode.GetString(TNetEncoding.Base64String.DecodeStringToBytes(Copy(lLaunch.CommandLine, Pos('-EncodedCommand ', lLaunch.CommandLine) + 16, MaxInt))), 'srv01.contoso.com');
+end;
+
+procedure TTerminalTests.PsRemotingRejectsUnsafeValues;
+var
+  lError: string;
+  lOptions: TRdcPsRemotingOptions;
+  lScript: string;
+begin
+  Assert.IsFalse(RdcPsRemotingScript(PsOptions('srv''; calc; ''x'), lScript, lError), 'quote in host');
+  Assert.IsFalse(RdcPsRemotingScript(PsOptions('-srv'), lScript, lError), 'option as host');
+  Assert.IsFalse(RdcPsRemotingScript(PsOptions('srv $(calc)'), lScript, lError), 'expression in host');
+  lOptions := PsOptions('srv01');
+  lOptions.UserName := 'adm''in';
+  Assert.IsFalse(RdcPsRemotingScript(lOptions, lScript, lError), 'quote in user');
+  lOptions := PsOptions('srv01');
+  lOptions.ConfigurationName := 'x; calc';
+  Assert.IsFalse(RdcPsRemotingScript(lOptions, lScript, lError), 'configuration name');
+  lOptions := PsOptions('srv01');
+  lOptions.Authentication := 'basic';
+  Assert.IsFalse(RdcPsRemotingScript(lOptions, lScript, lError), 'Basic is never offered');
+  lOptions := PsOptions('srv01');
+  lOptions.Authentication := 'credssp';
+  Assert.IsFalse(RdcPsRemotingScript(lOptions, lScript, lError), 'CredSSP is never offered');
+  lOptions := PsOptions('srv01');
+  lOptions.Port := 0;
+  Assert.IsFalse(RdcPsRemotingScript(lOptions, lScript, lError), 'port');
+end;
+
+function PuttyReader(const aValues: array of string): TRdcPuttyValueReader;
+var
+  lValues: TArray<string>;
+  lIndex: Integer;
+begin
+  SetLength(lValues, Length(aValues));
+  for lIndex := 0 to High(aValues) do
+    lValues[lIndex] := aValues[lIndex];
+  Result :=
+    function(const aName: string; out aFound: Boolean): string
+    var
+      lPos: Integer;
+    begin
+      lPos := 0;
+      while lPos < High(lValues) do
+      begin
+        if SameText(lValues[lPos], aName) then
+        begin
+          aFound := True;
+          Exit(lValues[lPos + 1]);
+        end;
+        Inc(lPos, 2);
+      end;
+      aFound := False;
+      Result := '';
+    end;
+end;
+
+procedure TTerminalTests.PuttySessionConversion;
+var
+  lSession: TRdcPuttySession;
+begin
+  Assert.AreEqual('My server (prod)', RdcPuttyDecodeName('My%20server%20%28prod%29'));
+  lSession := RdcPuttySessionFrom('web%2001', PuttyReader(['HostName', 'deploy@web01.example.com', 'PortNumber', '2222', 'Protocol', 'ssh']));
+  Assert.AreEqual('', lSession.SkipReason);
+  Assert.AreEqual('web 01', lSession.Name);
+  Assert.AreEqual('web01.example.com', lSession.Host);
+  Assert.AreEqual('deploy', lSession.UserName, 'user@host');
+  Assert.AreEqual(2222, lSession.Port);
+  // No port and no protocol: PuTTY's defaults (ssh, 22). An explicit user name wins over user@host.
+  lSession := RdcPuttySessionFrom('db', PuttyReader(['HostName', 'x@db01', 'UserName', 'admin']));
+  Assert.AreEqual(22, lSession.Port);
+  Assert.AreEqual('admin', lSession.UserName);
+  // A .ppk key cannot be used by OpenSSH: imported without it, with a note.
+  lSession := RdcPuttySessionFrom('k', PuttyReader(['HostName', 'h1', 'PublicKeyFile', 'C:\Keys\id.ppk']));
+  Assert.AreEqual('', lSession.SkipReason);
+  Assert.AreEqual('', lSession.IdentityFile);
+  Assert.Contains(lSession.Notes, 'id.ppk');
+  lSession := RdcPuttySessionFrom('k2', PuttyReader(['HostName', 'h1', 'PublicKeyFile', 'C:\Keys\id_ed25519']));
+  Assert.AreEqual('C:\Keys\id_ed25519', lSession.IdentityFile);
+  lSession := RdcPuttySessionFrom('k3', PuttyReader(['HostName', 'h1', 'PublicKeyFile', '\\server\share\id']));
+  Assert.AreEqual('', lSession.IdentityFile, 'never a UNC path');
+  lSession := RdcPuttySessionFrom('p', PuttyReader(['HostName', 'h1', 'ProxyMethod', '3']));
+  Assert.AreNotEqual('', lSession.Notes, 'proxy not taken over');
+  // Skipped: other protocols, missing or unsafe values.
+  Assert.AreNotEqual('', RdcPuttySessionFrom('t', PuttyReader(['HostName', 'h1', 'Protocol', 'telnet'])).SkipReason);
+  Assert.AreNotEqual('', RdcPuttySessionFrom('e', PuttyReader([])).SkipReason);
+  Assert.AreNotEqual('', RdcPuttySessionFrom('i', PuttyReader(['HostName', '-oProxyCommand=calc'])).SkipReason);
+  Assert.AreNotEqual('', RdcPuttySessionFrom('u', PuttyReader(['HostName', 'h1', 'UserName', '-oX'])).SkipReason);
+  Assert.AreNotEqual('', RdcPuttySessionFrom('n', PuttyReader(['HostName', 'h1', 'PortNumber', '70000'])).SkipReason);
+end;
+
+procedure TTerminalTests.PuttyCreateServer;
+var
+  lFile: TRdcFile;
+  lGroup: TRdcGroup;
+  lServer: TRdcServer;
+  lSession: TRdcPuttySession;
+begin
+  lSession := RdcPuttySessionFrom('Web%20prod', PuttyReader(['HostName', 'web01', 'PortNumber', '2222', 'UserName', 'deploy']));
+  lFile := TRdcFile.Create('Test');
+  try
+    lGroup := TRdcGroup(lFile.Add(TRdcGroup.Create('PuTTY')));
+    // The group's SSH settings must not override what PuTTY stored per session.
+    lGroup.Settings.Ssh.Inherit := False;
+    lGroup.Settings.Ssh.Values['userName'] := 'other';
+    Assert.IsFalse(RdcPuttyAlreadyIn(lGroup, lSession));
+    lServer := TRdcServer(lGroup.Add(RdcPuttyCreateServer(lSession)));
+    Assert.AreEqual('web01', lServer.Name);
+    Assert.AreEqual('Web prod', lServer.Caption);
+    Assert.IsTrue(lServer.Settings.Protocol.IsSsh);
+    Assert.AreEqual(2222, lServer.EffectiveSsh.Port);
+    Assert.AreEqual('deploy', lServer.EffectiveSsh.UserName);
+    Assert.IsTrue(RdcPuttyAlreadyIn(lGroup, lSession), 'a second import skips it');
+  finally
+    lFile.Free;
   end;
 end;
 

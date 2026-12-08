@@ -28,7 +28,7 @@ uses
   Winapi.CommCtrl, Winapi.Messages, Winapi.MultiMon, Winapi.Windows,
   System.Actions, System.Classes, System.DateUtils, System.Generics.Collections, System.ImageList, System.Math, System.StrUtils, System.SysUtils, System.Types, System.UITypes,
   Vcl.ActnList, Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.ImgList, Vcl.Menus, Vcl.StdCtrls, Vcl.WinXCtrls,
-  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UpdateCheck;
+  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UpdateCheck;
 
 type
   TRdcTreeShortcutKind = (tskFavoritesHeader, tskRecentHeader, tskFavorite, tskRecent, tskConnectedHeader, tskConnected);
@@ -80,7 +80,6 @@ type
     miProperties: TMenuItem;
     miView: TMenuItem;
     miHelp: TMenuItem;
-    miHelpManual: TMenuItem;
     miHelpOnline: TMenuItem;
     miGrid11: TMenuItem;
     miGrid21: TMenuItem;
@@ -103,6 +102,9 @@ type
     actDisconnect: TAction;
     actNewServer: TAction;
     actNewGroup: TAction;
+    actImportPutty: TAction;
+    miImportPutty: TMenuItem;
+    pmiImportPutty: TMenuItem;
     actRename: TAction;
     actDelete: TAction;
     actProperties: TAction;
@@ -130,7 +132,6 @@ type
     miAdRefresh: TMenuItem;
     pmiAdRefresh: TMenuItem;
     actOptions: TAction;
-    actHelpManual: TAction;
     actHelpOnline: TAction;
     actHelpCheckUpdates: TAction;
     actGrid11: TAction;
@@ -209,6 +210,7 @@ type
     procedure actDisconnectExecute(Sender: TObject);
     procedure actNewServerExecute(Sender: TObject);
     procedure actNewGroupExecute(Sender: TObject);
+    procedure actImportPuttyExecute(Sender: TObject);
     procedure actRenameExecute(Sender: TObject);
     procedure actDeleteExecute(Sender: TObject);
     procedure actPropertiesExecute(Sender: TObject);
@@ -236,7 +238,6 @@ type
     procedure actDisconnectGroupExecute(Sender: TObject);
     procedure actAdRefreshExecute(Sender: TObject);
     procedure actOptionsExecute(Sender: TObject);
-    procedure actHelpManualExecute(Sender: TObject);
     procedure actHelpOnlineExecute(Sender: TObject);
     procedure actHelpCheckUpdatesExecute(Sender: TObject);
     procedure actTabReconnectExecute(Sender: TObject);
@@ -330,7 +331,6 @@ type
     procedure HideWhileDisconnecting;
     procedure OpenStartupFiles;
     procedure CollapseAllFiles;
-    procedure ShowManual;
     procedure ShowOnlineManual;
     /// <summary>At startup, at most once a day and only with the option on (in the background, no question when
     /// nothing is new).</summary>
@@ -397,6 +397,8 @@ type
     procedure UpdateNodeImage(aNode: TRdcNode);
     // Boom: bewerken
     procedure AddNewGroup;
+    /// <summary>PuTTY's saved SSH sessions as servers in the subgroup PuTTY of the target group.</summary>
+    procedure ImportPuttySessions;
     procedure AddNewServer;
     procedure AddNodeToTree(aGroup: TRdcGroup; aNode: TRdcNode);
     function ApplyRename(aTreeNode: TTreeNode; const aText: string): string;
@@ -562,7 +564,7 @@ implementation
 uses
   Winapi.ActiveX, Winapi.KnownFolders, Winapi.ShellAPI, Winapi.ShlObj,
   System.Generics.Defaults, System.IOUtils,
-  RdcmX.Log, RdcmX.Route.Tailscale, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
+  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
@@ -649,6 +651,11 @@ end;
 procedure TfrmMain.actNewGroupExecute(Sender: TObject);
 begin
   AddNewGroup;
+end;
+
+procedure TfrmMain.actImportPuttyExecute(Sender: TObject);
+begin
+  ImportPuttySessions;
 end;
 
 procedure TfrmMain.actRenameExecute(Sender: TObject);
@@ -779,11 +786,6 @@ end;
 procedure TfrmMain.actAdRefreshExecute(Sender: TObject);
 begin
   RefreshSelectedAdGroup;
-end;
-
-procedure TfrmMain.actHelpManualExecute(Sender: TObject);
-begin
-  ShowManual;
 end;
 
 procedure TfrmMain.actHelpOnlineExecute(Sender: TObject);
@@ -1133,6 +1135,8 @@ function TfrmMain.PingPortOf(aServer: TRdcServer): Integer;
 begin
   if aServer.Settings.Protocol.IsSsh then
     Result := aServer.EffectiveSsh.Port
+  else if aServer.Settings.Protocol.IsPsRemoting then
+    Result := aServer.EffectivePsRemoting.Port
   else
     Result := aServer.EffectiveConnection.Port;
 end;
@@ -1464,69 +1468,6 @@ begin
   FAppSettings.AnnouncedVersion := aRelease.Version;
   if MessageDlg(Format(_('Versie %s van RDCManagerX is beschikbaar (u hebt %s).'#13#10#13#10'De downloadpagina openen? Er wordt niets automatisch gedownload of geïnstalleerd.'), [aRelease.Version, lCurrent]), mtInformation, [mbYes, mbNo], 0, mbYes) = mrYes then
     ShellExecute(Handle, 'open', PChar(aRelease.PageUrl), nil, nil, SW_SHOWNORMAL); // always a github.com release page (RdcParseLatestRelease)
-end;
-
-procedure TfrmMain.ShowManual;
-var
-  lDir: string;
-  lEnglish: Boolean;
-  lExisting: TBytes;
-  lFile: string;
-  lName: string;
-  lResource: TResourceStream;
-  lBytes: TBytes;
-begin
-  // De handleiding zit in de exe (zoals tsbridge.dll): uitpakken naar het eigen profiel en openen. Een CHM vanaf een
-  // netwerkshare toont Windows niet (beveiliging); lokaal wel. Is er geen CHM ingebouwd, dan de HTML in de browser.
-  // English UI: the English manual, falling back to the Dutch one when it is not embedded.
-  lEnglish := UiLanguageCode = 'en';
-  if lEnglish and (FindResource(HInstance, 'HELPCHM_EN', RT_RCDATA) <> 0) then
-  begin
-    lName := 'HELPCHM_EN';
-    lFile := 'RDCManagerX-en.chm';
-  end
-  else if lEnglish and (FindResource(HInstance, 'HELPHTML_EN', RT_RCDATA) <> 0) then
-  begin
-    lName := 'HELPHTML_EN';
-    lFile := 'RDCManagerX-Manual.html';
-  end
-  else if FindResource(HInstance, 'HELPCHM', RT_RCDATA) <> 0 then
-  begin
-    lName := 'HELPCHM';
-    lFile := 'RDCManagerX.chm';
-  end
-  else
-  begin
-    lName := 'HELPHTML';
-    lFile := 'RDCManagerX-Handleiding.html';
-  end;
-  lDir := TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'help');
-  lFile := TPath.Combine(lDir, lFile);
-  try
-    lResource := TResourceStream.Create(HInstance, lName, RT_RCDATA);
-    try
-      SetLength(lBytes, lResource.Size);
-      if Length(lBytes) > 0 then
-        lResource.ReadBuffer(lBytes[0], Length(lBytes));
-    finally
-      lResource.Free;
-    end;
-    TDirectory.CreateDirectory(lDir);
-    // Alleen schrijven als de inhoud anders is (nieuwe versie) of het bestand ontbreekt.
-    if TFile.Exists(lFile) then
-      lExisting := TFile.ReadAllBytes(lFile)
-    else
-      lExisting := nil;
-    if (Length(lExisting) <> Length(lBytes)) or ((Length(lBytes) > 0) and not CompareMem(@lExisting[0], @lBytes[0], Length(lBytes))) then
-      TFile.WriteAllBytes(lFile, lBytes);
-  except
-    on E: Exception do
-    begin
-      MessageDlg(Format(_('De handleiding kon niet worden geopend: %s'), [E.Message]), mtWarning, [mbOK], 0);
-      Exit;
-    end;
-  end;
-  ShellExecute(Handle, 'open', PChar(lFile), nil, nil, SW_SHOWNORMAL);
 end;
 
 procedure TfrmMain.CollapseAllFiles;
@@ -1875,7 +1816,7 @@ begin
   Result := True;
   case aKey of
     VK_F1:
-      ShowManual;
+      ShowOnlineManual;
     VK_ESCAPE:
       begin
         sbSearch.Text := '';
@@ -2220,7 +2161,7 @@ begin
     actOpen.Execute
   else if (aKey = VK_F1) and (aShift = []) then
   begin
-    ShowManual;
+    ShowOnlineManual;
     Result := True;
   end
   else if (aKey = Ord('F')) and (aShift = [ssCtrl]) then
@@ -2366,6 +2307,63 @@ begin
   end
   else
     lServer.Free;
+end;
+
+procedure TfrmMain.ImportPuttySessions;
+const
+  cPuttyGroup = 'PuTTY';
+var
+  lAdded: Integer;
+  lExisting: Integer;
+  lGroup: TRdcGroup;
+  lIndex: Integer;
+  lNotes: string;
+  lPutty: TRdcGroup;
+  lSelected: TArray<TRdcPuttySession>;
+  lSession: TRdcPuttySession;
+  lSessions: TArray<TRdcPuttySession>;
+begin
+  lGroup := TargetGroup;
+  if lGroup = nil then
+    Exit;
+  lSessions := RdcReadPuttySessions;
+  if Length(lSessions) = 0 then
+  begin
+    MessageDlg(_('Er zijn geen opgeslagen PuTTY-sessies gevonden (voor deze Windows-gebruiker).'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  if not RdcSelectPuttySessions(lSessions, lSelected) or (Length(lSelected) = 0) then
+    Exit;
+  // One subgroup PuTTY in the target group; an earlier import is reused, so importing again adds only new sessions.
+  lPutty := nil;
+  for lIndex := 0 to lGroup.Count - 1 do
+    if (lGroup[lIndex] is TRdcGroup) and SameText(lGroup[lIndex].Name, cPuttyGroup) then
+    begin
+      lPutty := TRdcGroup(lGroup[lIndex]);
+      Break;
+    end;
+  if lPutty = nil then
+  begin
+    lPutty := TRdcGroup.Create(cPuttyGroup);
+    AddNodeToTree(lGroup, lPutty);
+  end;
+  lAdded := 0;
+  lExisting := 0;
+  lNotes := '';
+  for lSession in lSelected do
+    if RdcPuttyAlreadyIn(lPutty, lSession) then
+      Inc(lExisting)
+    else
+    begin
+      AddNodeToTree(lPutty, RdcPuttyCreateServer(lSession));
+      Inc(lAdded);
+      if lSession.Notes <> '' then
+        lNotes := lNotes + sLineBreak + Format(_('%s: %s'), [lSession.Name, lSession.Notes]);
+    end;
+  TRdcLog.Write(Format('PuTTY import: %d added, %d already present', [lAdded, lExisting]));
+  if lNotes <> '' then
+    lNotes := sLineBreak + sLineBreak + _('Let op:') + lNotes;
+  MessageDlg(Format(_('%d sessie(s) toegevoegd aan de groep %s, %d stond(en) er al.'), [lAdded, cPuttyGroup, lExisting]) + lNotes, mtInformation, [mbOK], 0);
 end;
 
 procedure TfrmMain.AddNewGroup;
@@ -4388,6 +4386,7 @@ begin
   actDisconnect.Enabled := (lServer <> nil) and (lState in [rssConnecting, rssConnected, rssLoggedIn]);
   actNewServer.Enabled := TargetGroup <> nil;
   actNewGroup.Enabled := TargetGroup <> nil;
+  actImportPutty.Enabled := TargetGroup <> nil;
   actRename.Enabled := (lNode <> nil) and (SelectedShortcut = nil);
   actFavorite.Enabled := lServer <> nil;
   actForgetPassword.Visible := FAppSettings.RememberPasswords;

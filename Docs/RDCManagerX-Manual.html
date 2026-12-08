@@ -93,11 +93,12 @@
   <li><strong>Multi-view:</strong> a grid of panes, each with its own tabs.</li>
   <li><strong>Experience</strong> settings as in mstsc, including <em>Keep session active</em>.</li>
   <li><strong>Active Directory:</strong> a group can be filled with the computers of an OU.</li>
-  <li><strong>One exe, no installation.</strong></li>
+  <li><strong>Installer, MSI or portable:</strong> setup.exe (all users or only you), an MSI for deployment, or one exe without installation.</li>
 </ul>
 
 <h2 id="start">2. Getting started</h2>
-<p>Start <code>RDCManagerX.exe</code>. No installation is needed; your administrator puts the exe on a network share or distributes it through a launcher. At startup the files that were open
+<p>Each release has three downloads: <code>RDCManagerX-&lt;version&gt;-setup.exe</code> installs it for all users (administrator rights) or only for you, with a Start menu entry and the file types <code>.rdcx</code> and optionally <code>.rdg</code>; <code>RDCManagerX-&lt;version&gt;-win64.msi</code> is the same for deployment by your administrator (Intune, GPO); the zip is the portable version: one exe without installation, which your administrator can also put on a network share. Put the portable exe in a folder of its own, not in Downloads.</p>
+<p>Start RDCManagerX from the Start menu or start <code>RDCManagerX.exe</code>. At startup the files that were open
 when you last exited are reopened. Everything is collapsed then, except <em>Recent</em> and <em>Favorites</em>.</p>
 <div class="note warn">Start the exe from a folder of its own (e.g. <code>%LOCALAPPDATA%\Programs\RDCManagerX</code>), not from Downloads: Windows looks
 for some DLLs next to the exe first. The app warns when it is started from Downloads.</div>

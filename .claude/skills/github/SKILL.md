@@ -1,11 +1,13 @@
 ---
 name: github
-description: Publish a GitHub release of RDCManagerX (Release build, tests, zip, release notes, gh release create). Use when the user types the command GITHUB (or /github), or asks to make or publish a GitHub release.
+description: Publish a GitHub release of RDCManagerX (Release build, tests, portable zip, setup.exe and MSI installers, release notes, gh release create). Use when the user types the command RELEASE or GITHUB (or /github), or asks to make or publish a GitHub release.
 ---
 
-# GITHUB: publish a GitHub release
+# RELEASE / GITHUB: publish a GitHub release
 
-The user starts a release with the command **GITHUB**. Follow these steps in order. Stop and report when a step
+The user starts a release with the command **RELEASE** (or **GITHUB**). A release always contains all three
+variants (user decision 2026-12-08): the portable zip, the setup.exe and the MSI, plus version.json. They are
+release assets only, never committed to git. Follow these steps in order. Stop and report when a step
 fails; never publish a release from a broken or dirty state.
 
 ## 1. Preconditions
@@ -32,11 +34,17 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
 - Also run `python Tools\i18n.py check` (all UI texts translated).
 - The Release build also runs `Tools\afterbuild.cmd` (local deploy copy); that is expected.
 
-## 3. Zip (never the bare exe)
+## 3. Zip and installers (never the bare exe)
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools\make-release-zip.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools\make-installers.ps1
 ```
+
+The second script builds `Win64\Release\RDCManagerX-<version>-setup.exe` (Inno Setup) and
+`Win64\Release\RDCManagerX-<version>-win64.msi` (WiX 5) from the same exe and prints their SHA-256. It needs
+Inno Setup 6 and WiX 5 (see BUILDING.md); when they are missing, stop and say so (no release without the
+installers unless the user says so).
 
 It prints the zip path (`Win64\Release\RDCManagerX-<version>-win64.zip`, exe + LICENSE), the version and the
 SHA-256 of zip and exe. The version (`yyyy.mm.dd.xxx`) comes from the exe; the tag is `v<version>`.
@@ -55,13 +63,14 @@ The repo is public. Scan the exe (ANSI and UTF-16) for the user's name, company,
 Write them to the scratchpad (not the repo), in English with a short Dutch paragraph at the end:
 
 - Title: `RDCManagerX <version>` (first release: add "first public release").
-- Download line: the zip name, "unzip and run RDCManagerX.exe, no installation (Windows 10/11, 64-bit)".
+- Download lines (Windows 10/11, 64-bit): `-setup.exe` = installer (all users or only you), `-win64.msi` = the
+  same for deployment (Intune/GPO, `msiexec /i ... /qn`), `-win64.zip` = portable, unzip and run RDCManagerX.exe.
 - Manual: https://mvanrijnen.github.io/RDCManagerX/ (English / Dutch).
 - Changes since the previous tag, grouped (new, improved, fixed), written for users from
   `git log <previous tag>..HEAD`; skip pure tooling/docs-internal commits. First release: highlights instead.
 - Notes that still apply (check README/CLAUDE.md): RD Gateway route not tested yet (until the user says it is),
   Tailscale needs an ACL, exe not code-signed (SmartScreen).
-- SHA-256 of the zip and of the exe.
+- SHA-256 of the zip, the setup.exe, the msi and the exe.
 
 ## 6. Confirm, then publish
 
@@ -69,7 +78,7 @@ Publishing is outward-facing: show the user the version, tag and the notes, and 
 explicit go. Then:
 
 ```
-gh release create v<version> "Win64\Release\RDCManagerX-<version>-win64.zip" "Win64\Release\version.json" --target main --title "RDCManagerX <version>" --notes-file <notes file> --latest
+gh release create v<version> "Win64\Release\RDCManagerX-<version>-win64.zip" "Win64\Release\RDCManagerX-<version>-setup.exe" "Win64\Release\RDCManagerX-<version>-win64.msi" "Win64\Release\version.json" --target main --title "RDCManagerX <version>" --notes-file <notes file> --latest
 ```
 
 - Normal releases marked latest (user decision 2026-11-25, after the first release); `--prerelease` only when the

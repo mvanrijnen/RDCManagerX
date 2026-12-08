@@ -13,12 +13,10 @@ RDCManagerX is a Delphi VCL application for Windows x64. Everything it needs is 
 |---|---|---|
 | Tailscale bridge (`TSBRIDGE`) | `Bridge\bin\Win64\tsbridge.dll.gz` via `Source\TsBridge.rc` | `Tools\build-tsbridge.cmd` |
 | English UI texts (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.py` (you translate) |
-| Manual as CHM (`HELPCHM`, `HELPCHM_EN`) | `Docs\help\*.chm` via `Source\HelpChm.rc` | `Tools\build-help.ps1` |
-| Manual as HTML (fallback) | `Docs\*.html` via `Source\Help.rc` | (the sources themselves) |
 | Light and dark theme | `Styles\*.vsf` (`Custom_Styles` in the dproj) | (files in the repo) |
 | Version info | `Source\Version.rc` | `Tools\NextVersion.ps1`, on every build |
 
-The generated files (`tsbridge.dll.gz`, the hash include, the CHMs, `en.po`) are committed. **A fresh clone builds
+The generated files (`tsbridge.dll.gz`, the hash include, `en.po`, the manual PDFs) are committed. **A fresh clone builds
 with Delphi alone**; the other tools are only needed when you change the part they build.
 
 ## Requirements
@@ -28,7 +26,7 @@ with Delphi alone**; the other tools are only needed when you change the part th
 | App and tests | Delphi 12 Athens (RAD Studio 23.0), Win64 platform; DUnitX comes with it | always |
 | UI texts | Python 3 | when you change user-visible texts |
 | `tsbridge.dll` | Go `go1.27.4` and WinLibs GCC 16.2.0 (MinGW-w64 14.0.0 UCRT, POSIX threads, r3) | only when you change `Bridge\tsbridge` |
-| Manual | HTML Help Workshop (`hhc.exe`) or Free Pascal `chmcmd`; Microsoft Edge for the PDFs | only when you change the manual |
+| Manual PDFs | Microsoft Edge | only when you change the manual |
 
 Tested with Delphi 12 Athens. Other Delphi versions and editions have not been tried.
 
@@ -151,15 +149,13 @@ python Tools\i18n.py check
 ## Manual
 
 The sources are `Docs\RDCManagerX-Manual.html` (English) and `Docs\RDCManagerX-Handleiding.html` (Dutch); keep them
-in sync. Build the CHMs and PDFs with:
+in sync. The manual is not in the exe: Help > Online manual (F1) opens the website. Build the PDFs with:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools\build-help.ps1
 ```
 
-Then rebuild the exe. `hhc.exe` comes from Microsoft's HTML Help Workshop; it can be extracted without installing to
-`%LOCALAPPDATA%\Programs\HTMLHelpWorkshop`. The message "Itircl.dll not registered" only concerns the full-text index
-and can be ignored. The PDFs are printed with Microsoft Edge. The online manual is published by
+The PDFs are printed with Microsoft Edge. The online manual (HTML and PDF) is published by
 `.github/workflows/pages.yml` when `Docs` changes.
 
 ## Release package
@@ -173,3 +169,21 @@ of the zip and the exe for the release notes. Releases are always this zip, neve
 `v<version>`. It also writes `Win64\Release\version.json`; upload it with the zip. The update check in the app
 downloads that file first, so its download count on GitHub is the number of update checks.
 `.github/workflows/stats.yml` writes the counters per day to `downloads.csv` on the branch `stats`.
+
+### Installers
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools\make-installers.ps1
+```
+
+Builds `Win64\Release\RDCManagerX-<version>-setup.exe` (Inno Setup, `Installer\RDCManagerX.iss`) and
+`Win64\Release\RDCManagerX-<version>-win64.msi` (WiX 5, `Installer\RDCManagerX.wxs`) from the same Release exe, with
+`tsbridge.dll` (from `Bridge\bin\Win64\tsbridge.dll.gz`) and `WebView2Loader.dll` next to it. The script refuses DLLs
+whose SHA-256 differs from the hashes the exe was built with, and prints the SHA-256 of both installers.
+
+- Inno Setup 6: `winget install JRSoftware.InnoSetup` (per user is fine).
+- WiX 5: `dotnet tool install --global wix --version 5.0.2`, then `wix extension add -g WixToolset.UI.wixext/5.0.2`.
+  Stay on 5: WiX 6 and later need a separate license (Open Source Maintenance Fee EULA).
+- The MSI version is `yy.mm.(dd*1000+xxx)` (MSI allows at most 255 for the first part), e.g. 2026.12.08.001 becomes
+  26.12.8001; the full version is in the package description and the uninstall comments.
+- Never change the `AppId` (setup.exe) or the `UpgradeCode` (MSI): they tie upgrades together.
