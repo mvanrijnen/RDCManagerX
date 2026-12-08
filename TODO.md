@@ -50,7 +50,7 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 3. ~~Terminal view + ConPTY~~ (built: xterm.js in WebView2).
 4. SSH through `ssh.exe` in ConPTY: **built for route Direct** (protocol SSH, inheritable `rdcmxSsh`: port, user, key file, jump host; host keys checked by ssh against the user's known_hosts; keys via ssh-agent; passwords typed in the tab). Still to do: Tailscale (forward to port 22), password from the vault (with host binding), a test against a real SSH server (only tested: command line and validation, and that ssh.exe starts).
 5. "Open in Windows Terminal".
-6. ~~PuTTY import~~ (built 2026-12-08: Server > PuTTY-sessies importeren; SSH sessions only, no host keys, .ppk keys and proxies reported). Possible later: take over the trusted host keys after explicit confirmation (convert PuTTY's `SshHostKeys` format to known_hosts lines).
+6. ~~PuTTY import~~ (built 2026-12-08: Server > PuTTY-sessies importeren; SSH sessions only, no host keys, .ppk keys and proxies reported; tested by the user with real PuTTY sessions 2026-12-08). Possible later: take over the trusted host keys after explicit confirmation (convert PuTTY's `SshHostKeys` format to known_hosts lines).
 7. ~~PowerShell remoting~~ (built 2026-12-08: protocol PSRemoting, `Enter-PSSession` in a terminal tab, HTTPS by default, route Direct only). Still to do: a test against a real WinRM server (only tested: the script, validation and the failing connect), Tailscale route (forward 5985/5986), password from the vault.
 8. ~~Elevated shells~~ (built 2026-12-08 as variant B below: "As administrator" on the Type tab starts a separate elevated RDCManagerX window for that one shell through UAC). Tested by the user with a real UAC prompt (2026-12-08).
 
