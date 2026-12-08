@@ -73,7 +73,7 @@ muisbeweging naar de sessie zolang je er niet in werkt, zodat de server niet ver
 
 Start RDCManagerX met bestanden op de opdrachtregel om alleen die te openen, bijvoorbeeld een snelkoppeling per klant:
 `RDCManagerX.exe "D:\Beheer\Klant A.rdcx" /title:"Klant A"`. De bestanden van een gewone start blijven zoals ze zijn,
-en `/title:` zet een achtervoegsel in de titelbalk en op de taakbalk (*RDCManagerX - Klant A*).
+en `/title:` zet een achtervoegsel in de titelbalk en op de taakbalk (*RDCManagerX - Klant A*); zonder `/title:` is dat de bestandsnaam.
 
 ## Terminaltabbladen
 

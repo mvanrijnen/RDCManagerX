@@ -1118,7 +1118,8 @@ var
   lSuffix: string;
 begin
   // /title:"Customer A" (user request: a shortcut per environment shows which one it is in the title bar and on the
-  // taskbar). Display only: control characters dropped, length limited.
+  // taskbar). Without it, files on the command line give their names without folder and extension. Display only:
+  // control characters dropped, length limited.
   lSuffix := '';
   for lIndex := 1 to ParamCount do
   begin
@@ -1126,6 +1127,13 @@ begin
     if (Length(lParam) > Length(cSwitch) + 1) and CharInSet(lParam[1], ['/', '-']) and SameText(Copy(lParam, 2, Length(cSwitch)), cSwitch) then
       lSuffix := Copy(lParam, Length(cSwitch) + 2, MaxInt);
   end;
+  if lSuffix = '' then
+    for lParam in CommandLineFiles do
+    begin
+      if lSuffix <> '' then
+        lSuffix := lSuffix + ', ';
+      lSuffix := lSuffix + TPath.GetFileNameWithoutExtension(lParam);
+    end;
   lParam := '';
   for lChar in lSuffix do
     if lChar >= ' ' then
