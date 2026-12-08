@@ -77,6 +77,7 @@
     <li><a href="#wol">Wake-on-LAN</a></li>
     <li><a href="#options">Options</a></li>
     <li><a href="#keys">Keyboard shortcuts</a></li>
+    <li><a href="#cmdline">Command line</a></li>
     <li><a href="#troubleshooting">Troubleshooting</a></li>
   </ol>
 </nav>
@@ -357,7 +358,22 @@ downloaded or installed automatically; GitHub only sees the IP address of the PC
   <tr><td>Middle-click on tab</td><td>Close tab</td></tr>
 </table>
 
-<h2 id="troubleshooting">16. Troubleshooting</h2>
+<h2 id="cmdline">16. Command line</h2>
+<p><code>RDCManagerX.exe [file ...] [/title:"text"] [/debuglog]</code></p>
+<table>
+  <tr><th>Parameter</th><th>Meaning</th></tr>
+  <tr><td><code>file</code></td><td>One or more <code>.rdg</code> or <code>.rdcx</code> files. Then only those open (not the files of the last
+    normal start), and at exit the list of your normal start is left alone. Put a path with spaces in quotes. This is how you make
+    a shortcut per environment (see <a href="#start">Getting started</a>).</td></tr>
+  <tr><td><code>/title:"text"</code></td><td>Suffix in the title bar and on the taskbar: <em>RDCManagerX - text</em>. Without this
+    parameter, but with files, it shows the file name without folder and extension.</td></tr>
+  <tr><td><code>/debuglog</code></td><td>Writes a debug log to <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code> (see
+    <a href="#troubleshooting">Troubleshooting</a>). Without it nothing is logged.</td></tr>
+</table>
+<p>Parameters may also start with <code>-</code> instead of <code>/</code>. Example:</p>
+<p><code>"C:\Program Files\RDCManagerX\RDCManagerX.exe" "D:\Admin\Customer A.rdcx" /title:"Customer A - production"</code></p>
+
+<h2 id="troubleshooting">17. Troubleshooting</h2>
 <h3>Debug log</h3>
 <p>Start with <code>RDCManagerX.exe /debuglog</code> (for example in the target of a shortcut) and look at
 <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. The log shows per server the connect, logon and disconnect (with the

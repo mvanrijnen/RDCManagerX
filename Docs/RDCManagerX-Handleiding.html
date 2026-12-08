@@ -77,6 +77,7 @@
     <li><a href="#wol">Wake-on-LAN</a></li>
     <li><a href="#opties">Opties</a></li>
     <li><a href="#toetsen">Sneltoetsen</a></li>
+    <li><a href="#opdrachtregel">Opdrachtregel</a></li>
     <li><a href="#problemen">Problemen oplossen</a></li>
   </ol>
 </nav>
@@ -361,7 +362,22 @@ nooit iets automatisch gedownload of geïnstalleerd; GitHub ziet alleen het IP-a
   <tr><td>Middelklik op tab</td><td>Tab sluiten</td></tr>
 </table>
 
-<h2 id="problemen">16. Problemen oplossen</h2>
+<h2 id="opdrachtregel">16. Opdrachtregel</h2>
+<p><code>RDCManagerX.exe [bestand ...] [/title:"tekst"] [/debuglog]</code></p>
+<table>
+  <tr><th>Parameter</th><th>Betekenis</th></tr>
+  <tr><td><code>bestand</code></td><td>Een of meer <code>.rdg</code>- of <code>.rdcx</code>-bestanden. Dan gaan alleen die open (niet de bestanden van de
+    vorige gewone start), en bij het afsluiten blijft de lijst van je gewone start ongemoeid. Zet een pad met spaties tussen
+    aanhalingstekens. Zo maak je een snelkoppeling per omgeving (zie <a href="#start">Starten</a>).</td></tr>
+  <tr><td><code>/title:"tekst"</code></td><td>Achtervoegsel in de titelbalk en op de taakbalk: <em>RDCManagerX - tekst</em>. Zonder deze
+    parameter, maar met bestanden, staat daar de bestandsnaam zonder map en extensie.</td></tr>
+  <tr><td><code>/debuglog</code></td><td>Schrijft een debuglog naar <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code> (zie
+    <a href="#problemen">Problemen oplossen</a>). Zonder deze parameter wordt er niets gelogd.</td></tr>
+</table>
+<p>Parameters mogen ook met <code>-</code> beginnen in plaats van <code>/</code>. Voorbeeld:</p>
+<p><code>"C:\Program Files\RDCManagerX\RDCManagerX.exe" "D:\Beheer\Klant A.rdcx" /title:"Klant A - productie"</code></p>
+
+<h2 id="problemen">17. Problemen oplossen</h2>
 <h3>Debuglog</h3>
 <p>Start met <code>RDCManagerX.exe /debuglog</code> (bijvoorbeeld in het doel van een snelkoppeling) en bekijk
 <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. Het log toont per server het verbinden, aanmelden en verbreken (met de
