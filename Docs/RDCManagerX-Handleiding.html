@@ -72,6 +72,7 @@
     <li><a href="#eigenschappen">Eigenschappen en overerving</a></li>
     <li><a href="#aanmelden">Aanmelden en wachtwoordkluis</a></li>
     <li><a href="#route">Route: direct, gateway, Tailscale</a></li>
+    <li><a href="#terminal">Terminaltabbladen: shell, SSH en PowerShell remoting</a></li>
     <li><a href="#ping">Bereikbaarheid (ping)</a></li>
     <li><a href="#wol">Wake-on-LAN</a></li>
     <li><a href="#opties">Opties</a></li>
@@ -92,6 +93,7 @@ Manager (RDCMan). Je beheert servers in groepen, verbindt met een dubbelklik en 
   <li><strong>Taal:</strong> Nederlands of Engels (<em>Bestand &gt; Opties</em>); standaard volgt de app de weergavetaal van Windows.</li>
   <li><strong>Multi-view:</strong> een raster van vakken, elk met eigen tabs.</li>
   <li><strong>Gebruikerservaring</strong> zoals in mstsc, met <em>Sessie actief houden</em>.</li>
+  <li><strong>Terminaltabbladen:</strong> SSH, PowerShell remoting en lokale shells (ook als administrator) naast je RDP-sessies; PuTTY-sessies importeren.</li>
   <li><strong>Active Directory:</strong> een groep vullen met de computers van een OU.</li>
   <li><strong>Installatie, MSI of portable:</strong> setup.exe (alle gebruikers of alleen jij), een MSI voor uitrol, of &eacute;&eacute;n exe zonder installatie.</li>
 </ul>
@@ -239,7 +241,62 @@ betrokken servers. De melding komt pas terug als die instellingen veranderen; be
 Tailscale verschijnt een certificaatwaarschuwing (naam <code>127.0.0.2</code>); de verbinding zelf is door Tailscale versleuteld.</p>
 <div class="note warn"><strong>Tailscale alleen met een ACL.</strong> Het standaardbeleid van Tailscale staat &aacute;lles toe: elk apparaat in het tailnet mag elk ander apparaat bereiken. Stel daarom in de Tailscale-adminconsole (Access controls) een ACL in die RDP (TCP 3389) alleen toestaat van de RDCManagerX-node (<code>tag:rdpclient</code>) naar de doel-pc's (<code>tag:rdpserver</code>), en haal de regel weg die alles toestaat. Zet ook MFA en device approval aan. Het voorbeeld staat in <code>README.md</code>.</div>
 
-<h2 id="ping">11. Bereikbaarheid (ping)</h2>
+<h2 id="terminal">11. Terminaltabbladen: shell, SSH en PowerShell remoting</h2>
+<p>Een server hoeft geen RDP-server te zijn. Op de tab <strong>Type</strong> (de eerste tab van Eigenschappen) kies je de
+soort verbinding; alleen de tabs die daarbij horen blijven zichtbaar.</p>
+<table>
+  <tr><th>Soort</th><th>Wat er gebeurt</th></tr>
+  <tr><td>Extern bureaublad (RDP)</td><td>De standaard: een RDP-sessie naar de server.</td></tr>
+  <tr><td>SSH</td><td><code>ssh.exe</code> (de OpenSSH-client van Windows) in een terminaltabblad. Op de tab <em>SSH</em>: poort,
+    gebruikersnaam, sleutelbestand en jump host (erven over van de groep). Sleutels uit ssh-agent en <code>~\.ssh</code> werken
+    vanzelf. Hostsleutels controleert ssh zelf tegen je <code>known_hosts</code>; een wachtwoord typ je in het tabblad.</td></tr>
+  <tr><td>PowerShell remoting (WinRM)</td><td><code>Enter-PSSession</code> in een terminaltabblad. Op de tab <em>PowerShell remoting</em>:
+    HTTPS (poort 5986, standaard) of HTTP (5985; WinRM versleutelt dan zelf via Kerberos/NTLM), authenticatie Standaard, Kerberos
+    of Negotiate, en optioneel een gebruikersnaam en een sessieconfiguratie (bijv. een JEA-eindpunt). Zonder gebruikersnaam meld
+    je aan met je eigen Windows-account. Basic en CredSSP worden niet aangeboden, en RDCManagerX verandert de TrustedHosts van
+    deze pc niet.</td></tr>
+  <tr><td>Lokale shell</td><td>Opdrachtprompt (cmd), Windows PowerShell of PowerShell 7 op deze pc, optioneel met een startmap en
+    een opdracht bij starten (bijv. <code>claude</code> om Claude Code in een projectmap te starten).</td></tr>
+</table>
+<p>Terminaltabbladen staan naast de RDP-sessies, in dezelfde vakken. Kopi&euml;ren en plakken gaat met
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> en <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. Stop je de shell gewoon
+(<code>exit</code>), dan sluit het tabblad; na een fout blijft het open met de melding. SSH en PowerShell remoting werken
+voorlopig alleen met route <em>Direct</em>. Nodig: de WebView2 Runtime (standaard aanwezig in Windows 11).</p>
+<p>Een <strong>opdracht bij starten</strong> uit een bestand van iemand anders voert RDCManagerX pas uit nadat jij hem op deze pc
+hebt gezien en goedgekeurd; het antwoord wordt onthouden. Een opdracht die je zelf in Eigenschappen invult, telt als goedgekeurd.</p>
+
+<h3>Als administrator</h3>
+<p>Een lokale shell kan met beheerdersrechten starten: vink op de tab <em>Type</em> <strong>Als administrator</strong> aan. Bij het
+verbinden:</p>
+<ol>
+  <li>vraagt Windows om toestemming (UAC), bij elke start opnieuw;</li>
+  <li>opent de shell in een <strong>eigen venster</strong> met <em>Administrator:</em> in de titel, niet als tabblad;</li>
+  <li>sluit dat venster vanzelf als de shell normaal stopt.</li>
+</ol>
+<p>RDCManagerX zelf blijft gewoon draaien zonder verhoogde rechten: je RDP-sessies en andere tabbladen lopen door, en in het
+administratorvenster draait alleen die ene shell (geen bestanden, geen wachtwoordkluis). Kies je <em>Nee</em> bij de UAC-vraag,
+dan gebeurt er niets. Draait RDCManagerX zelf al als administrator, dan opent de shell gewoon als tabblad.</p>
+<p>Staat <em>Als administrator</em> in een bestand van iemand anders, dan vraagt RDCManagerX eerst of je dat item vertrouwt (eenmalig
+per pc). Zet je het vinkje zelf aan, dan telt dat als goedkeuring.</p>
+<div class="note warn"><strong>Netwerkstations</strong> (zoals <code>W:</code>) die je als gewone gebruiker hebt verbonden, zijn in een
+administratorvenster meestal niet zichtbaar; kies dan een lokale startmap. Gebruik je deze optie, installeer RDCManagerX dan bij
+voorkeur met de installer (in Program Files): een programma dat je als administrator start, hoort in een map te staan waar andere
+programma's niets aan kunnen veranderen.</div>
+
+<h3>PuTTY-sessies importeren</h3>
+<p>Met <em>Server &gt; PuTTY-sessies importeren...</em> (ook in het rechtermuisknopmenu) zet je je opgeslagen PuTTY-sessies om in
+SSH-servers. Je kiest in een lijst welke sessies; ze komen in de subgroep <strong>PuTTY</strong> van de gekozen groep. Overgenomen
+worden hostnaam (ook <code>gebruiker@host</code>), poort, gebruikersnaam en een OpenSSH-sleutelbestand.</p>
+<ul>
+  <li>Een PuTTY-sleutel (<code>.ppk</code>) kan de OpenSSH-client niet lezen: exporteer hem met PuTTYgen (<em>Conversions &gt; Export
+    OpenSSH key</em>) of gebruik ssh-agent. Proxy-instellingen worden ook niet overgenomen; de import meldt beide.</li>
+  <li>Andere protocollen dan SSH (telnet, serieel) worden overgeslagen.</li>
+  <li>Wachtwoorden en vertrouwde hostsleutels worden nooit overgenomen: ssh vraagt een onbekende hostsleutel bij de eerste
+    verbinding te bevestigen.</li>
+  <li>Nog een keer importeren voegt alleen sessies toe die er nog niet stonden (zelfde host, poort en gebruiker).</li>
+</ul>
+
+<h2 id="ping">12. Bereikbaarheid (ping)</h2>
 <p>Zet op een bestand, groep of server: Eigenschappen &gt; Route &gt; <em>Bereikbaarheid tonen in de boom</em>
 (eerst het overerf-vinkje uitzetten). RDCManagerX controleert die servers dan op de achtergrond:</p>
 <ol>
@@ -253,11 +310,11 @@ servers met route <em>Direct</em> worden gecontroleerd; meerdere tegelijk, zonde
 ander apparaat uitgedeeld, maar het oude record staat nog in de DNS. Oplossing: DNS-scavenging aanzetten en het oude record
 verwijderen (zie <a href="#problemen">Problemen oplossen</a>).</div>
 
-<h2 id="wol">12. Wake-on-LAN</h2>
+<h2 id="wol">13. Wake-on-LAN</h2>
 <p>Vul bij een server (Eigenschappen &gt; Algemeen) het MAC-adres in, eventueel met broadcastadres en poort. Daarna wek je
 de computer met <em>Server &gt; Wake-on-LAN-signaal versturen</em>.</p>
 
-<h2 id="opties">13. Opties</h2>
+<h2 id="opties">14. Opties</h2>
 <p><em>Bestand &gt; Opties</em>:</p>
 <ul>
   <li>Taal: Systeem, English of Nederlands (geldt bij de volgende start)</li>
@@ -274,7 +331,7 @@ nooit iets automatisch gedownload of geïnstalleerd; GitHub ziet alleen het IP-a
 <em>Help &gt; Controleren op updates</em>.</p>
 <p>Instellingen worden alleen opgeslagen als ze in die sessie zijn gewijzigd; twee open vensters overschrijven elkaars instellingen dus niet.</p>
 
-<h2 id="toetsen">14. Sneltoetsen</h2>
+<h2 id="toetsen">15. Sneltoetsen</h2>
 <p>In de boom (de toetsen gaan naar de sessie zodra die de focus heeft):</p>
 <table>
   <tr><th>Toets</th><th>Actie</th></tr>
@@ -291,7 +348,7 @@ nooit iets automatisch gedownload of geïnstalleerd; GitHub ziet alleen het IP-a
   <tr><td>Middelklik op tab</td><td>Tab sluiten</td></tr>
 </table>
 
-<h2 id="problemen">15. Problemen oplossen</h2>
+<h2 id="problemen">16. Problemen oplossen</h2>
 <h3>Debuglog</h3>
 <p>Start met <code>RDCManagerX.exe /debuglog</code> (bijvoorbeeld in het doel van een snelkoppeling) en bekijk
 <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. Het log toont per server het verbinden, aanmelden en verbreken (met de
@@ -327,9 +384,11 @@ geheugen, dan kan alleen de kluis worden geleegd.</p>
 aan de <strong>doel-pc</strong> (vooral Windows 10/11 en laptops met twee GPU's): de schermbeveiliging of het uitschakelen van het
 scherm, samen met het <em>WDDM-beeldstuurprogramma voor Extern bureaublad</em>, laat het RDP-beeld zwart achter.</p>
 <ul>
-  <li>Controleren op de doel-pc: <a href="https://github.com/mvanrijnen/RDCManagerX/blob/main/Tools/rdp-check.ps1"><code>Toolsdp-check.ps1</code></a> (leest alleen).</li>
+  <li>Controleren op de doel-pc: <a href="https://github.com/mvanrijnen/RDCManagerX/blob/main/Tools/rdp-check.ps1"><code>Tools
+dp-check.ps1</code></a> (leest alleen).</li>
   <li>Oplossen op de doel-pc, als administrator vanuit het account waarmee je via RDP aanmeldt:
-    <a href="https://github.com/mvanrijnen/RDCManagerX/blob/main/Tools/rdp-blackscreen-fix.ps1"><code>Toolsdp-blackscreen-fix.ps1</code></a>. Dit zet de schermbeveiliging uit, het
+    <a href="https://github.com/mvanrijnen/RDCManagerX/blob/main/Tools/rdp-blackscreen-fix.ps1"><code>Tools
+dp-blackscreen-fix.ps1</code></a>. Dit zet de schermbeveiliging uit, het
     WDDM-stuurprogramma voor RDP uit en het scherm op netstroom nooit uit; eerst wordt een back-up gemaakt, <code>-Undo</code> zet alles
     terug. Daarna de pc opnieuw opstarten.</li>
   <li>Een script dat niet ondertekend is, start je zonder het beleid te wijzigen met

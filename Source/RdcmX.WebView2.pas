@@ -27,7 +27,7 @@ implementation
 uses
   Winapi.EdgeUtils, Winapi.Windows,
   System.Classes, System.IOUtils, System.SyncObjs, System.SysUtils,
-  RdcmX.Log, RdcmX.PinnedDll;
+  RdcmX.AdminShell, RdcmX.Log, RdcmX.PinnedDll;
 
 const
   // SHA-256 of Source\Terminal\WebView2Loader.dll (Microsoft.Web.WebView2 1.0.4370.26, runtimes\win-x64\native).
@@ -69,7 +69,12 @@ end;
 
 function RdcWebView2UserDataFolder: string;
 begin
-  Result := TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'WebView2');
+  // WebView2 refuses a user data folder that a process with another elevation uses at the same time (an elevated
+  // administrator shell next to the normal RDCManagerX), so an elevated process has its own.
+  if RdcIsProcessElevated then
+    Result := TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'WebView2Admin')
+  else
+    Result := TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'WebView2');
 end;
 
 function ResourceText(const aName: string): string;

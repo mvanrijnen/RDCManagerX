@@ -69,6 +69,15 @@ muisbeweging naar de sessie zolang je er niet in werkt, zodat de server niet ver
 
 <img src="Docs/images/settings-experience-nl.png" width="480" alt="Eigenschappen, tabblad Gebruikerservaring">
 
+## Terminaltabbladen
+
+Naast RDP kan een server ook een **SSH**-server zijn (OpenSSH-client van Windows), een doel voor **PowerShell
+remoting** (`Enter-PSSession`, standaard via HTTPS) of een **lokale shell** (cmd, Windows PowerShell of PowerShell 7,
+optioneel met startmap en opdracht). Kies dat op de tab **Type** van Eigenschappen; het opent in een terminaltabblad naast
+je RDP-sessies. Een lokale shell kan **als administrator** draaien: Windows vraagt toestemming (UAC) en de shell opent in
+een apart verhoogd venster, zodat RDCManagerX zelf en je RDP-sessies gewoon zonder verhoogde rechten blijven draaien.
+**Server > PuTTY-sessies importeren** zet opgeslagen PuTTY-SSH-sessies om in servers. Meer in de handleiding.
+
 ## Active Directory
 
 Een groep kun je koppelen aan een AD-OU (**Eigenschappen > Active Directory**, bijvoorbeeld

@@ -421,10 +421,12 @@ type
   TRdcxProtocolSettings = class(TRdcSettingsGroup)
   private
     function GetProtocol: string;
+    function GetRunAsAdmin: Boolean;
     function GetShell: string;
     function GetStartCommand: string;
     function GetStartFolder: string;
     procedure SetProtocol(const aValue: string);
+    procedure SetRunAsAdmin(aValue: Boolean);
     procedure SetShell(const aValue: string);
     procedure SetStartCommand(const aValue: string);
     procedure SetStartFolder(const aValue: string);
@@ -447,6 +449,9 @@ type
     property StartCommand: string read GetStartCommand write SetStartCommand;
     /// <summary>Local shell: start folder; empty = the profile folder.</summary>
     property StartFolder: string read GetStartFolder write SetStartFolder;
+    /// <summary>Local shell: start it as administrator in a separate, elevated RDCManagerX window (UAC prompt at every
+    /// start; RdcmX.AdminShell). Needs approval on this PC like a start command.</summary>
+    property RunAsAdmin: Boolean read GetRunAsAdmin write SetRunAsAdmin;
   end;
 
   /// <summary>RDCManX extra: SSH connection details (inherits, so a group can set the user and port; never in the
@@ -1647,12 +1652,12 @@ end;
 
 class function TRdcxProtocolSettings.ElementOrder: TArray<string>;
 begin
-  Result := ['protocol', 'shell', 'startCommand', 'startFolder'];
+  Result := ['protocol', 'shell', 'startCommand', 'startFolder', 'runAsAdmin'];
 end;
 
 class function TRdcxProtocolSettings.ElementDefaults: TArray<string>;
 begin
-  Result := [cRdcProtocolRdp, cRdcShellPowerShell, '', ''];
+  Result := [cRdcProtocolRdp, cRdcShellPowerShell, '', '', cRdcFalse];
 end;
 
 class function TRdcxProtocolSettings.InRdg: Boolean;
@@ -1708,6 +1713,17 @@ procedure TRdcxProtocolSettings.SetStartFolder(const aValue: string);
 begin
   Inherit := False;
   SetValue('startFolder', aValue);
+end;
+
+function TRdcxProtocolSettings.GetRunAsAdmin: Boolean;
+begin
+  Result := IsShell and GetBool('runAsAdmin');
+end;
+
+procedure TRdcxProtocolSettings.SetRunAsAdmin(aValue: Boolean);
+begin
+  Inherit := False;
+  SetBool('runAsAdmin', aValue);
 end;
 
 function TRdcxProtocolSettings.IsShell: Boolean;

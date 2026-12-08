@@ -97,6 +97,7 @@
         <DCCReference Include="Source\RdcmX.SessionBase.pas"/>
         <DCCReference Include="Source\RdcmX.ConPty.pas"/>
         <DCCReference Include="Source\RdcmX.PinnedDll.pas"/>
+        <DCCReference Include="Source\RdcmX.AdminShell.pas"/>
         <DCCReference Include="Source\RdcmX.WebView2.pas"/>
         <DCCReference Include="Source\RdcmX.Terminal.Commands.pas"/>
         <DCCReference Include="Source\RdcmX.Terminal.Session.pas"/>
@@ -128,6 +129,7 @@
             <FormType>dfm</FormType>
         </DCCReference>
         <DCCReference Include="Source\RdcmX.UI.Icons.pas"/>
+        <DCCReference Include="Source\RdcmX.UI.AdminShell.pas"/>
         <DCCReference Include="Source\RdcmX.UI.Main.pas">
             <Form>frmMain</Form>
             <FormType>dfm</FormType>

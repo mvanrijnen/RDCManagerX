@@ -35,6 +35,7 @@ uses
   RdcmX.Tests.Redirections in 'RdcmX.Tests.Redirections.pas',
   RdcmX.Tests.UpdateCheck in 'RdcmX.Tests.UpdateCheck.pas',
   RdcmX.Tests.Experience in 'RdcmX.Tests.Experience.pas',
+  RdcmX.AdminShell in '..\Source\RdcmX.AdminShell.pas',
   RdcmX.ConPty in '..\Source\RdcmX.ConPty.pas',
   RdcmX.Terminal.Commands in '..\Source\RdcmX.Terminal.Commands.pas',
   RdcmX.Tests.Terminal in 'RdcmX.Tests.Terminal.pas',

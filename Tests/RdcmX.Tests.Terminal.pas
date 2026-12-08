@@ -58,13 +58,17 @@ type
     procedure PuttySessionConversion;
     [Test]
     procedure PuttyCreateServer;
+    [Test]
+    procedure AdminShellArgumentRoundTrip;
+    [Test]
+    procedure AdminShellApproval;
   end;
 
 implementation
 
 uses
   System.Classes, System.DateUtils, System.Hash, System.IOUtils, System.NetEncoding,
-  RdcmX.ConPty, RdcmX.PinnedDll, RdcmX.PuttyImport, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
+  RdcmX.AdminShell, RdcmX.ConPty, RdcmX.PinnedDll, RdcmX.PuttyImport, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
 
 procedure TTerminalTests.ProtocolDefaultsToRdp;
 var
@@ -612,6 +616,53 @@ begin
     Assert.IsTrue(RdcPuttyAlreadyIn(lGroup, lSession), 'a second import skips it');
   finally
     lFile.Free;
+  end;
+end;
+
+procedure TTerminalTests.AdminShellArgumentRoundTrip;
+var
+  lArgument: string;
+  lBack: TRdcAdminShellRequest;
+  lRequest: TRdcAdminShellRequest;
+begin
+  lRequest.Shell := cRdcShellPwsh;
+  lRequest.Command := 'Write-Host "a b" ''c'' & echo é';
+  lRequest.Folder := 'C:\Projecten\Mijn app';
+  lRequest.Caption := 'Beheer (admin)';
+  lArgument := RdcAdminShellArgument(lRequest);
+  Assert.StartsWith(cRdcAdminShellSwitch, lArgument);
+  Assert.AreEqual(0, Pos(' ', lArgument), 'one command-line argument');
+  Assert.AreEqual(0, Pos('"', lArgument));
+  Assert.IsTrue(RdcParseAdminShellArgument(lArgument, lBack));
+  Assert.AreEqual(lRequest.Shell, lBack.Shell);
+  Assert.AreEqual(lRequest.Command, lBack.Command);
+  Assert.AreEqual(lRequest.Folder, lBack.Folder);
+  Assert.AreEqual(lRequest.Caption, lBack.Caption);
+  // Damaged or foreign arguments are no request.
+  Assert.IsFalse(RdcParseAdminShellArgument('/debuglog', lBack));
+  Assert.IsFalse(RdcParseAdminShellArgument(cRdcAdminShellSwitch, lBack));
+  Assert.IsFalse(RdcParseAdminShellArgument(cRdcAdminShellSwitch + '!!!', lBack));
+  Assert.IsFalse(RdcParseAdminShellArgument(cRdcAdminShellSwitch + 'W10', lBack), 'JSON without a shell');
+end;
+
+procedure TTerminalTests.AdminShellApproval;
+var
+  lServer: TRdcServer;
+begin
+  // Approving a normal start never approves an elevated one; the key of a normal start is unchanged.
+  Assert.AreNotEqual(RdcShellApprovalKey('pwsh', 'claude', 'C:\P'), RdcShellApprovalKey('pwsh', 'claude', 'C:\P', True));
+  Assert.AreEqual(RdcShellApprovalKey('pwsh', 'claude', 'C:\P'), RdcShellApprovalKey('pwsh', 'claude', 'C:\P', False));
+  lServer := TRdcServer.Create('beheer');
+  try
+    Assert.IsFalse(lServer.Settings.Protocol.RunAsAdmin, 'off by default');
+    lServer.Settings.Protocol.Protocol := cRdcProtocolShell;
+    lServer.Settings.Protocol.RunAsAdmin := True;
+    Assert.IsTrue(lServer.Settings.Protocol.RunAsAdmin);
+    // Only a local shell runs as administrator, whatever the element says.
+    lServer.Settings.Protocol.Protocol := cRdcProtocolSsh;
+    Assert.IsFalse(lServer.Settings.Protocol.RunAsAdmin);
+  finally
+    lServer.Free;
   end;
 end;
 

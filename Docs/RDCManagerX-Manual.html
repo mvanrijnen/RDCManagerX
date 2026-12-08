@@ -72,6 +72,7 @@
     <li><a href="#properties">Properties and inheritance</a></li>
     <li><a href="#logon">Logon and password vault</a></li>
     <li><a href="#route">Route: direct, gateway, Tailscale</a></li>
+    <li><a href="#terminal">Terminal tabs: shell, SSH and PowerShell remoting</a></li>
     <li><a href="#ping">Reachability (ping)</a></li>
     <li><a href="#wol">Wake-on-LAN</a></li>
     <li><a href="#options">Options</a></li>
@@ -92,6 +93,7 @@
   <li><strong>Language:</strong> English or Dutch (<em>File &gt; Options</em>); by default the app follows the Windows display language.</li>
   <li><strong>Multi-view:</strong> a grid of panes, each with its own tabs.</li>
   <li><strong>Experience</strong> settings as in mstsc, including <em>Keep session active</em>.</li>
+  <li><strong>Terminal tabs:</strong> SSH, PowerShell remoting and local shells (also as administrator) next to your RDP sessions; import PuTTY sessions.</li>
   <li><strong>Active Directory:</strong> a group can be filled with the computers of an OU.</li>
   <li><strong>Installer, MSI or portable:</strong> setup.exe (all users or only you), an MSI for deployment, or one exe without installation.</li>
 </ul>
@@ -239,7 +241,59 @@ message only comes back when those settings change; files you save yourself coun
 Tailscale a certificate warning appears (name <code>127.0.0.2</code>); the connection itself is encrypted by Tailscale.</p>
 <div class="note warn"><strong>Tailscale only with an ACL.</strong> Tailscale's default policy allows everything: every device in the tailnet may reach every other device. So set up an ACL in the Tailscale admin console (Access controls) that allows RDP (TCP 3389) only from the RDCManagerX node (<code>tag:rdpclient</code>) to the target PCs (<code>tag:rdpserver</code>), and remove the allow-all rule. Also turn on MFA and device approval. The example is in <code>README.md</code>.</div>
 
-<h2 id="ping">11. Reachability (ping)</h2>
+<h2 id="terminal">11. Terminal tabs: shell, SSH and PowerShell remoting</h2>
+<p>A server does not have to be an RDP server. On the <strong>Type</strong> tab (the first tab of Properties) you choose the kind
+of connection; only the tabs that belong to it stay visible.</p>
+<table>
+  <tr><th>Kind</th><th>What happens</th></tr>
+  <tr><td>Remote desktop (RDP)</td><td>The default: an RDP session to the server.</td></tr>
+  <tr><td>SSH</td><td><code>ssh.exe</code> (the Windows OpenSSH client) in a terminal tab. On the <em>SSH</em> tab: port, user name,
+    key file and jump host (inherited from the group). Keys from ssh-agent and <code>~\.ssh</code> work by themselves. ssh checks
+    host keys against your <code>known_hosts</code>; you type a password in the tab.</td></tr>
+  <tr><td>PowerShell remoting (WinRM)</td><td><code>Enter-PSSession</code> in a terminal tab. On the <em>PowerShell remoting</em> tab:
+    HTTPS (port 5986, default) or HTTP (5985; WinRM then encrypts with Kerberos/NTLM itself), authentication Default, Kerberos or
+    Negotiate, and optionally a user name and a session configuration (e.g. a JEA endpoint). Without a user name you sign in with
+    your own Windows account. Basic and CredSSP are not offered, and RDCManagerX does not change this PC's TrustedHosts.</td></tr>
+  <tr><td>Local shell</td><td>Command Prompt (cmd), Windows PowerShell or PowerShell 7 on this PC, optionally with a start folder and a
+    start command (e.g. <code>claude</code> to start Claude Code in a project folder).</td></tr>
+</table>
+<p>Terminal tabs sit next to the RDP sessions, in the same panes. Copy and paste with
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. When you simply end the shell
+(<code>exit</code>) the tab closes; after an error it stays open with the message. SSH and PowerShell remoting work only with the
+route <em>Direct</em> for now. Requires the WebView2 Runtime (included in Windows 11).</p>
+<p>A <strong>start command</strong> from someone else's file only runs after you have seen and approved it on this PC; the answer is
+remembered. A command you enter yourself in Properties counts as approved.</p>
+
+<h3>As administrator</h3>
+<p>A local shell can start with administrator rights: tick <strong>As administrator</strong> on the <em>Type</em> tab. When you
+connect:</p>
+<ol>
+  <li>Windows asks for permission (UAC), again at every start;</li>
+  <li>the shell opens in a <strong>window of its own</strong> with <em>Administrator:</em> in the title, not as a tab;</li>
+  <li>that window closes by itself when the shell ends normally.</li>
+</ol>
+<p>RDCManagerX itself keeps running without elevated rights: your RDP sessions and other tabs carry on, and the administrator
+window runs only that one shell (no files, no password vault). If you choose <em>No</em> at the UAC prompt, nothing happens. When
+RDCManagerX itself already runs as administrator, the shell simply opens as a tab.</p>
+<p>When <em>As administrator</em> comes from someone else's file, RDCManagerX first asks whether you trust that item (once per PC).
+Ticking it yourself counts as approval.</p>
+<div class="note warn"><strong>Network drives</strong> (such as <code>W:</code>) that you connected as a normal user are usually not
+visible in an administrator window; choose a local start folder then. If you use this option, preferably install RDCManagerX with
+the installer (in Program Files): a program you run as administrator belongs in a folder that other programs cannot change.</div>
+
+<h3>Importing PuTTY sessions</h3>
+<p><em>Server &gt; Import PuTTY sessions...</em> (also in the right-click menu) turns your saved PuTTY sessions into SSH servers. You
+choose the sessions in a list; they go into the subgroup <strong>PuTTY</strong> of the selected group. Host name (also
+<code>user@host</code>), port, user name and an OpenSSH key file are taken over.</p>
+<ul>
+  <li>The OpenSSH client cannot read a PuTTY key (<code>.ppk</code>): export it with PuTTYgen (<em>Conversions &gt; Export OpenSSH
+    key</em>) or use ssh-agent. Proxy settings are not taken over either; the import reports both.</li>
+  <li>Protocols other than SSH (telnet, serial) are skipped.</li>
+  <li>Passwords and trusted host keys are never taken over: ssh asks to confirm an unknown host key at the first connection.</li>
+  <li>Importing again only adds sessions that are not there yet (same host, port and user).</li>
+</ul>
+
+<h2 id="ping">12. Reachability (ping)</h2>
 <p>Turn on for a file, group or server: Properties &gt; Route &gt; <em>Show reachability in the tree</em>
 (clear the inherit checkbox first). RDCManagerX then checks those servers in the background:</p>
 <ol>
@@ -253,11 +307,11 @@ servers with route <em>Direct</em> are checked; several at once, without slowing
 another device, but the old record is still in DNS. Solution: enable DNS scavenging and delete the old record
 (see <a href="#troubleshooting">Troubleshooting</a>).</div>
 
-<h2 id="wol">12. Wake-on-LAN</h2>
+<h2 id="wol">13. Wake-on-LAN</h2>
 <p>Enter the MAC address for a server (Properties &gt; General), optionally with broadcast address and port. Then wake
 the computer with <em>Server &gt; Send Wake-on-LAN packet</em>.</p>
 
-<h2 id="options">13. Options</h2>
+<h2 id="options">14. Options</h2>
 <p><em>File &gt; Options</em>:</p>
 <ul>
   <li>Language: System, English or Dutch (applies at the next start)</li>
@@ -274,7 +328,7 @@ downloaded or installed automatically; GitHub only sees the IP address of the PC
 <em>Help &gt; Check for updates</em>.</p>
 <p>Settings are only saved if they were changed in that session; two open windows therefore do not overwrite each other's settings.</p>
 
-<h2 id="keys">14. Keyboard shortcuts</h2>
+<h2 id="keys">15. Keyboard shortcuts</h2>
 <p>In the tree (keys go to the session as soon as it has focus):</p>
 <table>
   <tr><th>Key</th><th>Action</th></tr>
@@ -291,7 +345,7 @@ downloaded or installed automatically; GitHub only sees the IP address of the PC
   <tr><td>Middle-click on tab</td><td>Close tab</td></tr>
 </table>
 
-<h2 id="troubleshooting">15. Troubleshooting</h2>
+<h2 id="troubleshooting">16. Troubleshooting</h2>
 <h3>Debug log</h3>
 <p>Start with <code>RDCManagerX.exe /debuglog</code> (for example in the target of a shortcut) and look at
 <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. The log shows per server the connect, logon and disconnect (with the
@@ -327,9 +381,11 @@ password, the vault can only be emptied.</p>
 usually the <strong>target PC</strong> (especially Windows 10/11 and laptops with two GPUs): the screen saver or turning off the
 display, together with the <em>WDDM graphics display driver for Remote Desktop</em>, leaves the RDP picture black.</p>
 <ul>
-  <li>Check on the target PC: <a href="https://github.com/mvanrijnen/RDCManagerX/blob/main/Tools/rdp-check.ps1"><code>Toolsdp-check.ps1</code></a> (read only).</li>
+  <li>Check on the target PC: <a href="https://github.com/mvanrijnen/RDCManagerX/blob/main/Tools/rdp-check.ps1"><code>Tools
+dp-check.ps1</code></a> (read only).</li>
   <li>Fix on the target PC, as administrator from the account you log on with over RDP:
-    <a href="https://github.com/mvanrijnen/RDCManagerX/blob/main/Tools/rdp-blackscreen-fix.ps1"><code>Toolsdp-blackscreen-fix.ps1</code></a>. It turns off the screen saver, the WDDM
+    <a href="https://github.com/mvanrijnen/RDCManagerX/blob/main/Tools/rdp-blackscreen-fix.ps1"><code>Tools
+dp-blackscreen-fix.ps1</code></a>. It turns off the screen saver, the WDDM
     driver for RDP and turning off the display on AC power; it saves a backup first, <code>-Undo</code> restores everything. Restart
     the PC afterwards.</li>
   <li>Run an unsigned script without changing the policy:

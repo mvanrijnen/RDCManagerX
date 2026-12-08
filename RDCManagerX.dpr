@@ -17,6 +17,7 @@ uses
   RdcmX.SessionBase in 'Source\RdcmX.SessionBase.pas',
   RdcmX.ConPty in 'Source\RdcmX.ConPty.pas',
   RdcmX.PinnedDll in 'Source\RdcmX.PinnedDll.pas',
+  RdcmX.AdminShell in 'Source\RdcmX.AdminShell.pas',
   RdcmX.WebView2 in 'Source\RdcmX.WebView2.pas',
   RdcmX.Terminal.Commands in 'Source\RdcmX.Terminal.Commands.pas',
   RdcmX.Terminal.Session in 'Source\RdcmX.Terminal.Session.pas',
@@ -41,6 +42,7 @@ uses
   RdcmX.Storage.Sidecar in 'Source\RdcmX.Storage.Sidecar.pas',
   RdcmX.UI.CredentialPrompt in 'Source\RdcmX.UI.CredentialPrompt.pas' {frmCredentialPrompt},
   RdcmX.UI.Icons in 'Source\RdcmX.UI.Icons.pas',
+  RdcmX.UI.AdminShell in 'Source\RdcmX.UI.AdminShell.pas',
   RdcmX.UI.Main in 'Source\RdcmX.UI.Main.pas' {frmMain},
   RdcmX.UI.MasterPassword in 'Source\RdcmX.UI.MasterPassword.pas' {frmMasterPassword},
   RdcmX.UI.Options in 'Source\RdcmX.UI.Options.pas' {frmOptions},
@@ -76,6 +78,10 @@ begin
   ApplyStartupTheme;
   // Language before the first window as well: forms translate their DFM texts while loading.
   ApplyStartupLanguage;
-  Application.CreateForm(TfrmMain, frmMain);
-  Application.Run;
+  // Started through UAC for one local shell as administrator: only that shell's window (RdcmX.UI.AdminShell).
+  if not RdcRunAdminShellIfRequested then
+  begin
+    Application.CreateForm(TfrmMain, frmMain);
+    Application.Run;
+  end;
 end.

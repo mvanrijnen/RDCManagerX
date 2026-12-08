@@ -67,8 +67,9 @@ function RdcShellIsValidCommand(const aCommand: string): Boolean;
 function RdcShellIsValidFolder(const aFolder: string): Boolean;
 /// <summary>Start folder with ~\ and %VARIABLES% expanded.</summary>
 function RdcShellExpandFolder(const aFolder: string): string;
-/// <summary>Key of an approved start command on this PC: shell, command and folder (SHA-256, hex).</summary>
-function RdcShellApprovalKey(const aShell, aCommand, aFolder: string): string;
+/// <summary>Key of an approved start command on this PC: shell, command and folder (SHA-256, hex). aAdmin: the shell
+/// starts as administrator (another key, so approving a normal start does not approve an elevated one).</summary>
+function RdcShellApprovalKey(const aShell, aCommand, aFolder: string; aAdmin: Boolean = False): string;
 /// <summary>SSH to aOptions.Host; False with aError for an invalid value or a missing OpenSSH client.</summary>
 function RdcSshLaunch(const aOptions: TRdcSshOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
 /// <summary>The command line only (no file checks); for the tests and RdcSshLaunch.</summary>
@@ -156,9 +157,15 @@ begin
     and (Pos('"', lPath) = 0) and (Pos('\\', Copy(lPath, 3, MaxInt)) = 0) and (Pos('//', lPath) = 0) and RdcShellIsValidCommand(lPath);
 end;
 
-function RdcShellApprovalKey(const aShell, aCommand, aFolder: string): string;
+function RdcShellApprovalKey(const aShell, aCommand, aFolder: string; aAdmin: Boolean): string;
+var
+  lText: string;
 begin
-  Result := LowerCase(THashSHA2.GetHashString(LowerCase(Trim(aShell)) + #0 + Trim(aCommand) + #0 + Trim(aFolder), THashSHA2.TSHA2Version.SHA256));
+  lText := LowerCase(Trim(aShell)) + #0 + Trim(aCommand) + #0 + Trim(aFolder);
+  // Without aAdmin the key stays what it was, so earlier approvals keep working.
+  if aAdmin then
+    lText := 'admin' + #0 + lText;
+  Result := LowerCase(THashSHA2.GetHashString(lText, THashSHA2.TSHA2Version.SHA256));
 end;
 
 function RdcShellCommandLine(const aShell, aApplication, aCommand: string): string;

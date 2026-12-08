@@ -2904,8 +2904,8 @@ begin
   if not (aNode is TRdcServer) then
     Exit;
   lProtocol := aNode.Settings.Protocol;
-  if lProtocol.IsShell and (lProtocol.StartCommand <> '') then
-    Result := RdcShellApprovalKey(lProtocol.Shell, lProtocol.StartCommand, lProtocol.StartFolder);
+  if lProtocol.IsShell and ((lProtocol.StartCommand <> '') or lProtocol.RunAsAdmin) then
+    Result := RdcShellApprovalKey(lProtocol.Shell, lProtocol.StartCommand, lProtocol.StartFolder, lProtocol.RunAsAdmin);
 end;
 
 procedure TfrmMain.ApproveEditedStartCommand(aNode: TRdcNode; const aKeyBefore: string);
@@ -2920,6 +2920,7 @@ end;
 
 function TfrmMain.ApproveStartCommand(aServer: TRdcServer): Boolean;
 var
+  lCommand: string;
   lFileName: string;
   lFolder: string;
   lKey: string;
@@ -2937,6 +2938,17 @@ begin
   lFolder := lProtocol.StartFolder;
   if lFolder = '' then
     lFolder := _('(je profielmap)');
+  if lProtocol.RunAsAdmin then
+  begin
+    lCommand := lProtocol.StartCommand;
+    if lCommand = '' then
+      lCommand := _('(geen, alleen de prompt)');
+    Result := MessageDlg(Format(_('Deze shell als administrator starten op deze pc?'#13#10#13#10'Item: %s'#13#10'Bestand: %s'#13#10'Shell: %s'#13#10'Opdracht: %s'#13#10'Map: %s'#13#10#13#10'De instelling "Als administrator" komt uit het bestand. Alles wat in deze shell draait heeft beheerdersrechten op deze pc. Kies alleen Ja als je dit item herkent; het antwoord wordt op deze pc onthouden. Windows vraagt daarna bij elke start nog om toestemming (UAC).'),
+      [aServer.Caption, lFileName, RdcShellCaption(lProtocol.Shell), lCommand, lFolder]), mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes;
+    if Result then
+      FAppSettings.ApproveShellCommand(lKey);
+    Exit;
+  end;
   Result := MessageDlg(Format(_('Deze opdracht uitvoeren op deze pc?'#13#10#13#10'%s'#13#10#13#10'Item: %s'#13#10'Bestand: %s'#13#10'Shell: %s'#13#10'Map: %s'#13#10#13#10'De opdracht komt uit het bestand en draait met jouw Windows-account. Kies alleen Ja als je hem herkent; het antwoord wordt op deze pc onthouden.'),
     [lProtocol.StartCommand, aServer.Caption, lFileName, RdcShellCaption(lProtocol.Shell), lFolder]), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes;
   if Result then

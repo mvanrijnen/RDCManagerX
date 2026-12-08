@@ -897,6 +897,10 @@ msgstr "digits only (read as an IP address)"
 msgid "DNS-naam buiten het domein van de OU en de toegestane suffixen"
 msgstr "DNS name outside the domain of the OU and the allowed suffixes"
 
+#: Source/RdcmX.AdminShell.pas
+msgid "Starten als administrator is mislukt: %s"
+msgstr "Starting as administrator failed: %s"
+
 #: Source/RdcmX.Credentials.pas
 msgid "Het hoofdwachtwoord moet minimaal %d tekens lang zijn."
 msgstr "The master password must be at least %d characters long."
@@ -1653,6 +1657,14 @@ msgstr "%s exited with code %d."
 msgid "%s is afgesloten."
 msgstr "%s has exited."
 
+#: Source/RdcmX.UI.AdminShell.pas
+msgid "Administrator: %s - RDCManagerX"
+msgstr "Administrator: %s - RDCManagerX"
+
+#: Source/RdcmX.UI.AdminShell.pas
+msgid "%s - RDCManagerX"
+msgstr "%s - RDCManagerX"
+
 #: Source/RdcmX.UI.CredentialPrompt.pas
 msgid "Verbinden met %s"
 msgstr "Connect to %s"
@@ -2032,6 +2044,32 @@ msgstr ""
 #: Source/RdcmX.UI.Main.pas
 msgid "(je profielmap)"
 msgstr "(your profile folder)"
+
+#: Source/RdcmX.UI.Main.pas
+msgid "(geen, alleen de prompt)"
+msgstr "(none, just the prompt)"
+
+#: Source/RdcmX.UI.Main.pas
+msgid ""
+"Deze shell als administrator starten op deze pc?\r\n"
+"\r\n"
+"Item: %s\r\n"
+"Bestand: %s\r\n"
+"Shell: %s\r\n"
+"Opdracht: %s\r\n"
+"Map: %s\r\n"
+"\r\n"
+"De instelling \"Als administrator\" komt uit het bestand. Alles wat in deze shell draait heeft beheerdersrechten op deze pc. Kies alleen Ja als je dit item herkent; het antwoord wordt op deze pc onthouden. Windows vraagt daarna bij elke start nog om toestemming (UAC)."
+msgstr ""
+"Start this shell as administrator on this PC?\r\n"
+"\r\n"
+"Item: %s\r\n"
+"File: %s\r\n"
+"Shell: %s\r\n"
+"Command: %s\r\n"
+"Folder: %s\r\n"
+"\r\n"
+"The setting \"As administrator\" comes from the file. Everything that runs in this shell has administrator rights on this PC. Only choose Yes if you recognise this item; the answer is remembered on this PC. Windows then still asks for permission (UAC) at every start."
 
 #: Source/RdcmX.UI.Main.pas
 msgid ""
@@ -2501,6 +2539,10 @@ msgid "Map waarin de shell start, bijv. C:\\Projecten\\MijnApp of ~\\Documents. 
 msgstr "Folder the shell starts in, e.g. C:\\Projects\\MyApp or ~\\Documents. Empty = your profile folder. Only a local path (a mapped network drive such as W: is fine)."
 
 #: Source/RdcmX.UI.Properties.pas
+msgid "Start deze shell met beheerdersrechten in een eigen venster. Windows vraagt bij elke start toestemming (UAC); je RDP-sessies en andere tabbladen lopen gewoon door. Een netwerkstation (zoals W:) is in een administratorvenster meestal niet zichtbaar. Staat dit in een bestand van iemand anders, dan vraagt RDCManagerX het eerst aan je."
+msgstr "Start this shell with administrator rights in a window of its own. Windows asks for permission (UAC) at every start; your RDP sessions and other tabs carry on. A network drive (such as W:) is usually not visible in an administrator window. When this comes from someone else's file, RDCManagerX asks you first."
+
+#: Source/RdcmX.UI.Properties.pas
 msgid "Opdracht die de shell meteen uitvoert, bijv. claude om Claude Code in die map te starten. Daarna blijft de shell open. Een opdracht uit een bestand van iemand anders wordt de eerste keer eerst aan je voorgelegd."
 msgstr "Command the shell runs right away, e.g. claude to start Claude Code in that folder. The shell stays open afterwards. A command from someone else's file is shown to you for approval the first time."
 
@@ -2731,6 +2773,10 @@ msgstr "Start command (optional)"
 #: Source/RdcmX.UI.Properties.pas
 msgid "Starten in map (optioneel)"
 msgstr "Start in folder (optional)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Als administrator (apart venster, met UAC-vraag)"
+msgstr "As administrator (separate window, with UAC prompt)"
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows, PowerShell remoting Enter-PSSession; een lokale shell draait op deze pc. Ze openen in een terminaltabblad naast de RDP-sessies."

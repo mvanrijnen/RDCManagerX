@@ -52,7 +52,7 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 5. "Open in Windows Terminal".
 6. ~~PuTTY import~~ (built 2026-12-08: Server > PuTTY-sessies importeren; SSH sessions only, no host keys, .ppk keys and proxies reported). Possible later: take over the trusted host keys after explicit confirmation (convert PuTTY's `SshHostKeys` format to known_hosts lines).
 7. ~~PowerShell remoting~~ (built 2026-12-08: protocol PSRemoting, `Enter-PSSession` in a terminal tab, HTTPS by default, route Direct only). Still to do: a test against a real WinRM server (only tested: the script, validation and the failing connect), Tailscale route (forward 5985/5986), password from the vault.
-8. Elevated shells (user request 2026-12-02), see below.
+8. ~~Elevated shells~~ (built 2026-12-08 as variant B below: "As administrator" on the Type tab starts a separate elevated RDCManagerX window for that one shell through UAC). Still to do: a user test with a real UAC prompt (tested: the window via `/adminshell` without elevation, the argument round trip and the approval keys).
 
 ### Approach (to decide)
 

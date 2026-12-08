@@ -28,7 +28,7 @@ uses
   Winapi.Messages, Winapi.Windows,
   System.Classes, System.Generics.Collections, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.ExtCtrls,
-  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Terminal.Commands, RdcmX.Terminal.Session;
+  RdcmX.AdminShell, RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Terminal.Commands, RdcmX.Terminal.Session;
 
 type
   TRdcSessionEvent = procedure(aSender: TObject; aServer: TRdcServer) of object;
@@ -70,6 +70,7 @@ type
     procedure AddSession(aServer: TRdcServer; aSession: TRdcSession);
     function ConnectRdp(aServer: TRdcServer): Boolean;
     function ConnectTerminal(aServer: TRdcServer): Boolean;
+    function StartAdminShell(aServer: TRdcServer; out aError: string): Boolean;
     function TerminalLaunchFor(aServer: TRdcServer; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
     procedure ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdpSession; aProvider: TRdcRouteProvider; aAskCredentials: Boolean);
     procedure EndpointOpened(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
@@ -560,10 +561,19 @@ begin
   lExisting := Find(aServer);
   if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
     Exit(True);
-  // A start command from the file runs on this PC: only after approval (cancelled = not connected, like a password).
-  if aServer.Settings.Protocol.IsShell and (aServer.Settings.Protocol.StartCommand <> '') and Assigned(FOnApproveStartCommand) and not FOnApproveStartCommand(aServer) then
+  // A start command or an administrator shell from the file runs on this PC: only after approval (cancelled = not
+  // connected, like a password).
+  if aServer.Settings.Protocol.IsShell and ((aServer.Settings.Protocol.StartCommand <> '') or aServer.Settings.Protocol.RunAsAdmin)
+    and Assigned(FOnApproveStartCommand) and not FOnApproveStartCommand(aServer) then
     Exit(False);
   lOk := TerminalLaunchFor(aServer, lLaunch, lError);
+  // As administrator: a separate elevated window (UAC), no tab. Already elevated: simply a tab.
+  if lOk and aServer.Settings.Protocol.RunAsAdmin and not RdcIsProcessElevated then
+  begin
+    lOk := StartAdminShell(aServer, lError);
+    if lOk or (lError = '') then
+      Exit(lOk); // started, or No in the UAC prompt
+  end;
   if not lOk then
     lLaunch.Caption := aServer.Caption;
   // A disconnected session of another type or that starts something else: release it, a new one follows.
@@ -587,6 +597,24 @@ begin
     lSession.PrepareFailed(lError);
   end;
   Result := True;
+end;
+
+function TRdcSessionManager.StartAdminShell(aServer: TRdcServer; out aError: string): Boolean;
+var
+  lProtocol: TRdcxProtocolSettings;
+  lRequest: TRdcAdminShellRequest;
+begin
+  lProtocol := aServer.Settings.Protocol;
+  lRequest.Shell := lProtocol.Shell;
+  lRequest.Command := lProtocol.StartCommand;
+  lRequest.Folder := '';
+  if lProtocol.StartFolder <> '' then
+    lRequest.Folder := RdcShellExpandFolder(lProtocol.StartFolder);
+  lRequest.Caption := aServer.Caption;
+  TRdcLog.Write(aServer.Caption + ': lokale shell als administrator starten (UAC)');
+  Result := RdcStartAdminShell(lRequest, GetAncestor(FContainer.Handle, GA_ROOT), aError);
+  if not Result and (aError = '') then
+    TRdcLog.Write(aServer.Caption + ': UAC-vraag geweigerd');
 end;
 
 procedure TRdcSessionManager.AddSession(aServer: TRdcServer; aSession: TRdcSession);

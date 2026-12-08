@@ -494,6 +494,7 @@ begin
     lPage.SetHint('redirectPorts', _('COM- en LPT-poorten van deze pc doorgeven aan de sessie.'));
     lPage.SetHint('redirectSmartCards', _('Smartcards van deze pc gebruiken in de sessie (ook om aan te melden).'));
     lPage.SetHint('startFolder', _('Map waarin de shell start, bijv. C:\Projecten\MijnApp of ~\Documents. Leeg = je profielmap. Alleen een lokaal pad (een verbonden netwerkstation zoals W: mag).'));
+    lPage.SetHint('runAsAdmin', _('Start deze shell met beheerdersrechten in een eigen venster. Windows vraagt bij elke start toestemming (UAC); je RDP-sessies en andere tabbladen lopen gewoon door. Een netwerkstation (zoals W:) is in een administratorvenster meestal niet zichtbaar. Staat dit in een bestand van iemand anders, dan vraagt RDCManagerX het eerst aan je.'));
     lPage.SetHint('startCommand', _('Opdracht die de shell meteen uitvoert, bijv. claude om Claude Code in die map te starten. Daarna blijft de shell open. Een opdracht uit een bestand van iemand anders wordt de eerste keer eerst aan je voorgelegd.'));
     lPage.SetHint('userName', _('Gebruiker op de SSH-server (ssh -l). Leeg = de gebruiker uit je ssh-config of je Windows-gebruikersnaam.'));
     lPage.SetHint('identityFile', _('Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\.ssh\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\.ssh. RDCManagerX leest de sleutel zelf nooit.'));
@@ -568,12 +569,13 @@ begin
   lPage.AddChoice('shell', _('Shell'), [cRdcShellPowerShell, cRdcShellPwsh, cRdcShellCmd], ['Windows PowerShell', 'PowerShell 7 (pwsh)', _('Opdrachtprompt (cmd)')]);
   lPage.AddText('startCommand', _('Opdracht bij starten (optioneel)'), 300);
   lPage.AddText('startFolder', _('Starten in map (optioneel)'), 300);
+  lPage.AddCheck('runAsAdmin', _('Als administrator (apart venster, met UAC-vraag)'));
   lPage.AddHint(_('Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows, PowerShell remoting Enter-PSSession; een lokale shell draait op deze pc. Ze openen in een terminaltabblad naast de RDP-sessies.'));
   lPage.FieldApplies :=
     function(const aElement: string): Boolean
     begin
       // Shell, folder and start command only for a local shell.
-      Result := ((aElement <> 'shell') and (aElement <> 'startFolder') and (aElement <> 'startCommand')) or SameText(lPage.FieldValue('protocol'), cRdcProtocolShell);
+      Result := ((aElement <> 'shell') and (aElement <> 'startFolder') and (aElement <> 'startCommand') and (aElement <> 'runAsAdmin')) or SameText(lPage.FieldValue('protocol'), cRdcProtocolShell);
     end;
   lPage.OnChanged := ProtocolPageChanged;
 end;

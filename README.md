@@ -72,6 +72,15 @@ are not working in it, so the server does not lock or start its screen saver.
 
 <img src="Docs/images/settings-experience-en.png" width="480" alt="Properties, Experience tab">
 
+## Terminal tabs
+
+Besides RDP, a server can be an **SSH** server (Windows OpenSSH client), a **PowerShell remoting** target
+(`Enter-PSSession`, HTTPS by default) or a **local shell** (cmd, Windows PowerShell or PowerShell 7, optionally with a
+start folder and command). Choose it on the **Type** tab of Properties; it opens in a terminal tab next to your RDP
+sessions. A local shell can run **as administrator**: Windows asks for permission (UAC) and the shell opens in a
+separate elevated window, so RDCManagerX itself and your RDP sessions stay unelevated. **Server > Import PuTTY sessions**
+turns saved PuTTY SSH sessions into servers. Details are in the manual.
+
 ## Active Directory
 
 A group can be linked to an AD OU (**Properties > Active Directory**, for example
