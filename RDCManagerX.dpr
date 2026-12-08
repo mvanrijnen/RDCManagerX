@@ -50,6 +50,7 @@ uses
   RdcmX.UI.Properties in 'Source\RdcmX.UI.Properties.pas' {frmProperties},
   RdcmX.UI.PuttyImport in 'Source\RdcmX.UI.PuttyImport.pas',
   RdcmX.UI.SearchBox in 'Source\RdcmX.UI.SearchBox.pas',
+  RdcmX.UI.SshUserPrompt in 'Source\RdcmX.UI.SshUserPrompt.pas',
   RdcmX.UI.SectionPage in 'Source\RdcmX.UI.SectionPage.pas',
   RdcmX.UI.SessionPanes in 'Source\RdcmX.UI.SessionPanes.pas',
   RdcmX.UI.SessionWindow in 'Source\RdcmX.UI.SessionWindow.pas',

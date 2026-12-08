@@ -152,6 +152,7 @@
         </DCCReference>
         <DCCReference Include="Source\RdcmX.UI.PuttyImport.pas"/>
         <DCCReference Include="Source\RdcmX.UI.SearchBox.pas"/>
+        <DCCReference Include="Source\RdcmX.UI.SshUserPrompt.pas"/>
         <DCCReference Include="Source\RdcmX.UI.SectionPage.pas"/>
         <DCCReference Include="Source\RdcmX.UI.SessionPanes.pas"/>
         <DCCReference Include="Source\RdcmX.UI.SessionWindow.pas"/>

@@ -37,6 +37,8 @@ type
   TRdcPlaceHostEvent = procedure(aServer: TRdcServer; aHost: TControl) of object;
   /// <summary>A local shell with a start command: may it run? False = do not connect.</summary>
   TRdcApproveStartCommand = function(aServer: TRdcServer): Boolean of object;
+  /// <summary>User name for an SSH server that has none anywhere (like PuTTY's "login as:"); False = cancelled.</summary>
+  TRdcAskSshUser = function(aServer: TRdcServer; out aUserName: string): Boolean of object;
   /// <summary>Route of one session with a local endpoint (UsesLocalEndpoint): lives as long as the session (also
   /// after a disconnect: "Opnieuw verbinden" and auto-reconnect reuse the endpoint); freed when the session is
   /// released (tab closed).</summary>
@@ -62,6 +64,9 @@ type
     FOnActivated: TRdcSessionEvent;
     FOnCredentialRequest: TRdcCredentialRequest;
     FOnApproveStartCommand: TRdcApproveStartCommand;
+    FOnAskSshUser: TRdcAskSshUser;
+    /// <summary>The user name typed for this connect when the settings have none.</summary>
+    FSshUserName: string;
     FDeferRouteCredentials: Boolean;
     FOnPlaceHost: TRdcPlaceHostEvent;
     FOnDisplayChanged: TRdcSessionEvent;
@@ -137,6 +142,7 @@ type
     property OnCredentialRequest: TRdcCredentialRequest read FOnCredentialRequest write FOnCredentialRequest;
     /// <summary>Asked before a local shell with a start command connects (approval per PC).</summary>
     property OnApproveStartCommand: TRdcApproveStartCommand read FOnApproveStartCommand write FOnApproveStartCommand;
+    property OnAskSshUser: TRdcAskSshUser read FOnAskSshUser write FOnAskSshUser;
     /// <summary>Routes with DefersCredentials (Tailscale): ask the credentials after the endpoint is ready (default
     /// True). Off during a group connect with one typed password, which has to be handed over at once.</summary>
     property DeferRouteCredentials: Boolean read FDeferRouteCredentials write FDeferRouteCredentials;
@@ -529,6 +535,8 @@ begin
     lOptions.Host := aServer.Name;
     lOptions.Port := lSsh.Port;
     lOptions.UserName := lSsh.UserName;
+    if lOptions.UserName = '' then
+      lOptions.UserName := FSshUserName;
     lOptions.IdentityFile := lSsh.IdentityFile;
     lOptions.JumpHost := lSsh.JumpHost;
     Result := RdcSshLaunch(lOptions, aLaunch, aError);
@@ -565,6 +573,10 @@ begin
   // connected, like a password).
   if aServer.Settings.Protocol.IsShell and ((aServer.Settings.Protocol.StartCommand <> '') or aServer.Settings.Protocol.RunAsAdmin)
     and Assigned(FOnApproveStartCommand) and not FOnApproveStartCommand(aServer) then
+    Exit(False);
+  // Without a user name ssh.exe would silently use the Windows user name: ask, like PuTTY.
+  FSshUserName := '';
+  if aServer.Settings.Protocol.IsSsh and (aServer.EffectiveSsh.UserName = '') and Assigned(FOnAskSshUser) and not FOnAskSshUser(aServer, FSshUserName) then
     Exit(False);
   lOk := TerminalLaunchFor(aServer, lLaunch, lError);
   // As administrator: a separate elevated window (UAC), no tab. Already elevated: simply a tab.

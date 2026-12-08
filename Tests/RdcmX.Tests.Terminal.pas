@@ -62,11 +62,14 @@ type
     procedure AdminShellArgumentRoundTrip;
     [Test]
     procedure AdminShellApproval;
+    [Test]
+    procedure CloseEndsRunningProgramAtOnce;
   end;
 
 implementation
 
 uses
+  Winapi.Windows,
   System.Classes, System.DateUtils, System.Hash, System.IOUtils, System.NetEncoding,
   RdcmX.AdminShell, RdcmX.ConPty, RdcmX.PinnedDll, RdcmX.PuttyImport, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
 
@@ -227,6 +230,34 @@ begin
     Assert.IsTrue(FExited, 'the shell did not take the typed exit');
     Assert.AreEqual(Cardinal(7), FExitCode);
     Assert.Contains(TEncoding.UTF8.GetString(FOutput), 'rdcmx>');
+  finally
+    lPty.Free;
+  end;
+end;
+
+procedure TTerminalTests.CloseEndsRunningProgramAtOnce;
+var
+  lCmd: string;
+  lError: string;
+  lPty: TRdcPseudoConsole;
+  lStart: UInt64;
+begin
+  if not RdcConPtyAvailable then
+  begin
+    Assert.Pass('ConPTY not available on this Windows version');
+    Exit;
+  end;
+  lCmd := TPath.Combine(TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32'), 'cmd.exe');
+  lPty := TRdcPseudoConsole.Create;
+  try
+    // A program that keeps running (about 30 s) when the tab is closed.
+    Assert.IsTrue(lPty.Start(lCmd, '"' + lCmd + '" /c ping -n 30 127.0.0.1', TPath.GetTempPath, 80, 25, lError), lError);
+    Sleep(500);
+    Assert.IsTrue(lPty.Running);
+    lStart := GetTickCount64;
+    lPty.Close;
+    Assert.IsTrue(GetTickCount64 - lStart < 1500, Format('Close took %d ms', [GetTickCount64 - lStart]));
+    Assert.IsFalse(lPty.Running);
   finally
     lPty.Free;
   end;

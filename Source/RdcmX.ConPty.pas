@@ -370,6 +370,11 @@ end;
 
 procedure TRdcPseudoConsole.CloseConsole;
 begin
+  // Closing a tab ends its program at once, like closing a console window. Without this ClosePseudoConsole only sends
+  // CTRL_CLOSE_EVENT, and ssh.exe took up to the 3 s below to react while the UI waited (user report 2026-12-08).
+  // Programs it started stay attached to the console and end with ClosePseudoConsole.
+  if (FProcess <> 0) and (WaitForSingleObject(FProcess, 0) = WAIT_TIMEOUT) then
+    TerminateProcess(FProcess, 1);
   // Ends the attached programs; the reader keeps draining the output meanwhile.
   if FConsole <> 0 then
   begin

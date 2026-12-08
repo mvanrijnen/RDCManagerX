@@ -249,7 +249,8 @@ of connection; only the tabs that belong to it stay visible.</p>
   <tr><td>Remote desktop (RDP)</td><td>The default: an RDP session to the server.</td></tr>
   <tr><td>SSH</td><td><code>ssh.exe</code> (the Windows OpenSSH client) in a terminal tab. On the <em>SSH</em> tab: port, user name,
     key file and jump host (inherited from the group). Keys from ssh-agent and <code>~\.ssh</code> work by themselves. ssh checks
-    host keys against your <code>known_hosts</code>; you type a password in the tab.</td></tr>
+    host keys against your <code>known_hosts</code>; you type a password in the tab. When no user name is set anywhere, RDCManagerX
+    asks for one before connecting (like PuTTY's <em>login as</em>), with the option to remember it with the server.</td></tr>
   <tr><td>PowerShell remoting (WinRM)</td><td><code>Enter-PSSession</code> in a terminal tab. On the <em>PowerShell remoting</em> tab:
     HTTPS (port 5986, default) or HTTP (5985; WinRM then encrypts with Kerberos/NTLM itself), authentication Default, Kerberos or
     Negotiate, and optionally a user name and a session configuration (e.g. a JEA endpoint). Without a user name you sign in with

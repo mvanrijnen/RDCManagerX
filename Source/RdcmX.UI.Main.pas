@@ -512,6 +512,8 @@ type
     function CredentialRequest(aServer: TRdcServer; const aContext: TRdcCredentialContext; var aUserName, aDomain: string; out aPassword: string; out aFromVault: Boolean): Boolean;
     /// <summary>Asks once per PC whether a local shell's start command may run (it comes from the file).</summary>
     function ApproveStartCommand(aServer: TRdcServer): Boolean;
+    function AskSshUser(aServer: TRdcServer; out aUserName: string): Boolean;
+    procedure RememberSshUser(aServer: TRdcServer; const aUserName: string);
     function StartCommandKeyOf(aNode: TRdcNode): string;
     /// <summary>The user set or changed the start command in the properties dialog: that counts as approval.</summary>
     procedure ApproveEditedStartCommand(aNode: TRdcNode; const aKeyBefore: string);
@@ -564,7 +566,7 @@ implementation
 uses
   Winapi.ActiveX, Winapi.KnownFolders, Winapi.ShellAPI, Winapi.ShlObj,
   System.Generics.Defaults, System.IOUtils,
-  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
+  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
@@ -964,6 +966,7 @@ begin
   FSessions.OnDisplayChanged := SessionsDisplayChanged;
   FSessions.OnCredentialRequest := CredentialRequest;
   FSessions.OnApproveStartCommand := ApproveStartCommand;
+  FSessions.OnAskSshUser := AskSshUser;
   FSessions.OnPlaceHost := PlaceNewHost;
   FSessionWindows := TDictionary<TRdcServer, TfrmSessionWindow>.Create;
   FStoredPasswordUsed := TDictionary<TRdcServer, string>.Create;
@@ -2955,6 +2958,42 @@ begin
     FAppSettings.ApproveShellCommand(lKey);
 end;
 
+function TfrmMain.AskSshUser(aServer: TRdcServer; out aUserName: string): Boolean;
+var
+  lRemember: Boolean;
+begin
+  // Group connect: the user name typed once for the group, if it is a valid SSH user name.
+  if FBatchActive and RdcSshIsValidUser(FBatchUserName) then
+  begin
+    aUserName := FBatchUserName;
+    Exit(True);
+  end;
+  Result := RdcAskSshUserName(aServer.Caption, aServer.Name, aUserName, lRemember);
+  if Result and lRemember then
+    RememberSshUser(aServer, aUserName);
+end;
+
+procedure TfrmMain.RememberSshUser(aServer: TRdcServer; const aUserName: string);
+var
+  lEffective: TRdcxSshSettings;
+  lElement: string;
+  lOwn: TRdcxSshSettings;
+begin
+  // Into the server's own SSH section; when it inherited, start from the inherited values (port, key, jump host).
+  lOwn := aServer.Settings.Ssh;
+  if lOwn.Inherit then
+  begin
+    lEffective := aServer.EffectiveSsh;
+    lOwn.Inherit := False;
+    for lElement in TRdcxSshSettings.ElementOrder do
+      if lEffective.Values[lElement] <> '' then
+        lOwn.Values[lElement] := lEffective.Values[lElement];
+  end;
+  lOwn.Values['userName'] := aUserName;
+  MarkModified(aServer);
+  TRdcLog.Write(Format('%s: SSH-gebruikersnaam onthouden (%s)', [aServer.Caption, aUserName]));
+end;
+
 procedure TfrmMain.RefreshSelectedAdGroup;
 var
   lGroup: TRdcGroup;
@@ -3138,6 +3177,8 @@ procedure TfrmMain.ShowLoadWarnings(aFile: TRdcFile);
 const
   cMaxShown = 15;
 var
+  lKey: string;
+  lMissing: TArray<string>;
   lWarnings: string;
 begin
   if aFile.Warnings.Count = 0 then
@@ -3145,7 +3186,23 @@ begin
   lWarnings := aFile.Warnings.Text;
   if aFile.Warnings.Count > cMaxShown then
     lWarnings := string.Join(sLineBreak, Copy(aFile.Warnings.ToStringArray, 0, cMaxShown)) + sLineBreak + Format(_('... en nog %d melding(en).'), [aFile.Warnings.Count - cMaxShown]);
-  MessageDlg(Format(_('Meldingen bij het openen van "%s":'#13#10#13#10'%s'), [ExtractFileName(aFile.FileName), lWarnings]), mtInformation, [mbOK], 0);
+  // Sidecar entries whose server or group is gone are kept (it may have been renamed outside RDCManagerX), but then
+  // they would warn forever after the user deleted the node: offer to clean them up (user report 2026-12-08).
+  lMissing := [];
+  for lKey in aFile.SidecarOrphans.Keys do
+    if aFile.FindByPath(lKey) = nil then
+      lMissing := lMissing + [lKey];
+  if Length(lMissing) = 0 then
+  begin
+    MessageDlg(Format(_('Meldingen bij het openen van "%s":'#13#10#13#10'%s'), [ExtractFileName(aFile.FileName), lWarnings]), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  if MessageDlg(Format(_('Meldingen bij het openen van "%s":'#13#10#13#10'%s'#13#10'%d sidecar-entry(s) horen bij een server of groep die niet meer bestaat (verwijderd, of hernoemd buiten RDCManagerX). Opruimen? Hun RDCManagerX-instellingen gaan dan verloren; het bestand wordt bij de volgende keer opslaan bijgewerkt.'),
+    [ExtractFileName(aFile.FileName), lWarnings, Length(lMissing)]), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes then
+    Exit;
+  for lKey in lMissing do
+    aFile.SidecarOrphans.Remove(lKey);
+  MarkModified(aFile);
 end;
 
 procedure TfrmMain.OpenFilesWithDialog;

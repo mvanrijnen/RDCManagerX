@@ -61,7 +61,7 @@ msgstr "Remember user name and domain"
 msgid "Verbinden met deze aanmeldgegevens."
 msgstr "Connect with these credentials."
 
-#: Source/RdcmX.UI.CredentialPrompt.dfm
+#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.SshUserPrompt.pas
 msgid "Verbinden"
 msgstr "Connect"
 
@@ -69,7 +69,7 @@ msgstr "Connect"
 msgid "Niet verbinden."
 msgstr "Do not connect."
 
-#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.MasterPassword.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.HostApproval.pas Source/RdcmX.UI.Main.pas Source/RdcmX.UI.PuttyImport.pas
+#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.MasterPassword.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.HostApproval.pas Source/RdcmX.UI.Main.pas Source/RdcmX.UI.PuttyImport.pas Source/RdcmX.UI.SshUserPrompt.pas
 msgid "Annuleren"
 msgstr "Cancel"
 
@@ -2150,6 +2150,18 @@ msgstr ""
 "%s"
 
 #: Source/RdcmX.UI.Main.pas
+msgid ""
+"Meldingen bij het openen van \"%s\":\r\n"
+"\r\n"
+"%s\r\n"
+"%d sidecar-entry(s) horen bij een server of groep die niet meer bestaat (verwijderd, of hernoemd buiten RDCManagerX). Opruimen? Hun RDCManagerX-instellingen gaan dan verloren; het bestand wordt bij de volgende keer opslaan bijgewerkt."
+msgstr ""
+"Messages while opening \"%s\":\r\n"
+"\r\n"
+"%s\r\n"
+"%d sidecar entry(s) belong to a server or group that no longer exists (deleted, or renamed outside RDCManagerX). Clean up? Their RDCManagerX settings are then lost; the file is updated at the next save."
+
+#: Source/RdcmX.UI.Main.pas
 msgid "Bestand gewijzigd"
 msgstr "File changed"
 
@@ -2834,7 +2846,7 @@ msgstr "Local PowerShell"
 msgid "Zonder gebruikersnaam meld je aan met je eigen Windows-account. Met een gebruikersnaam typ je het wachtwoord in het tabblad; het wordt nergens bewaard. Basic en CredSSP worden niet aangeboden. Een server buiten je domein (of op IP-adres) moet in de TrustedHosts van deze pc staan of HTTPS gebruiken."
 msgstr "Without a user name you sign in with your own Windows account. With a user name you type the password in the tab; it is not stored anywhere. Basic and CredSSP are not offered. A server outside your domain (or by IP address) must be in the TrustedHosts of this PC or use HTTPS."
 
-#: Source/RdcmX.UI.Properties.pas
+#: Source/RdcmX.UI.Properties.pas Source/RdcmX.UI.SshUserPrompt.pas
 msgid "Ongeldige gebruikersnaam: alleen letters, cijfers en . _ - @ \\ (geen spaties)."
 msgstr "Invalid user name: only letters, digits and . _ - @ \\ (no spaces)."
 
@@ -3189,6 +3201,26 @@ msgstr "\"%s\" must be a number between %d and %d."
 #: Source/RdcmX.UI.SessionWindow.pas
 msgid "Venster"
 msgstr "Window"
+
+#: Source/RdcmX.UI.SshUserPrompt.pas
+msgid "SSH: %s"
+msgstr "SSH: %s"
+
+#: Source/RdcmX.UI.SshUserPrompt.pas
+msgid "Aanmelden als (gebruikersnaam op %s):"
+msgstr "Login as (user name on %s):"
+
+#: Source/RdcmX.UI.SshUserPrompt.pas
+msgid "De gebruikersnaam op de SSH-server. Het wachtwoord (of de wachtzin van je sleutel) vraagt ssh daarna in het tabblad; het wordt nergens bewaard."
+msgstr "The user name on the SSH server. ssh then asks for the password (or your key's passphrase) in the tab; it is not stored anywhere."
+
+#: Source/RdcmX.UI.SshUserPrompt.pas
+msgid "Gebruikersnaam onthouden"
+msgstr "Remember user name"
+
+#: Source/RdcmX.UI.SshUserPrompt.pas
+msgid "Slaat de gebruikersnaam op bij deze server (tab SSH), zodat deze vraag niet meer komt. Een gebruikersnaam voor een hele groep stel je in bij Eigenschappen van de groep, tab SSH."
+msgstr "Stores the user name with this server (SSH tab), so this question no longer appears. A user name for a whole group is set in the group's Properties, SSH tab."
 
 #: Source/RdcmX.UI.Tailnets.pas
 msgid "Tailscale-netwerken - %s"

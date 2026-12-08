@@ -23,7 +23,7 @@ Scope: a route says how a connection reaches its server. Either it adjusts the p
 
 ### Steps
 
-1. ~~Interface + registry; Direct, Gateway and Tailscale as providers without behaviour change.~~ Built; re-run `TESTPLAN.md` (Tailscale and gateway sections) against real servers. One deliberate change: an unknown route id is now an error instead of a silent fallback to Direct.
+1. ~~Interface + registry; Direct, Gateway and Tailscale as providers without behaviour change.~~ Built; re-run `TESTPLAN.md` (Tailscale and gateway sections) against real servers. The gateway test waits until the user has a real RD Gateway available at work. One deliberate change: an unknown route id is now an error instead of a silent fallback to Direct.
 2. Generic definitions per file: a provider declares its definition type (fields, `Secret` fields to the vault with a provider-namespaced target); stored under a top-level key per provider. Keep reading/writing `tailnets`/`gateways` as they are, so older versions can still open the file. Round-trip tests.
 3. Generic management screen built from those definitions (own frame stays possible, e.g. "Test verbinding").
 4. Core-owned loopback listener (`SO_EXCLUSIVEADDRUSE`, own-PID check) for new tunnel providers, which then only dial the target.
@@ -48,7 +48,7 @@ Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 1. ~~Session abstraction~~ (built, see status).
 2. ~~Server protocol in the model~~ (built; a local shell is a server entry with protocol Shell, no separate "Shells" root).
 3. ~~Terminal view + ConPTY~~ (built: xterm.js in WebView2).
-4. SSH through `ssh.exe` in ConPTY: **built for route Direct** (protocol SSH, inheritable `rdcmxSsh`: port, user, key file, jump host; host keys checked by ssh against the user's known_hosts; keys via ssh-agent; passwords typed in the tab). Still to do: Tailscale (forward to port 22), password from the vault (with host binding), a test against a real SSH server (only tested: command line and validation, and that ssh.exe starts).
+4. SSH through `ssh.exe` in ConPTY: **built for route Direct** (protocol SSH, inheritable `rdcmxSsh`: port, user, key file, jump host; host keys checked by ssh against the user's known_hosts; keys via ssh-agent; passwords typed in the tab). Still to do: Tailscale (forward to port 22), password from the vault (with host binding). Tested by the user against real SSH servers (2026-12-08), including the "login as" prompt for servers without a user name and closing a tab at once.
 5. "Open in Windows Terminal".
 6. ~~PuTTY import~~ (built 2026-12-08: Server > PuTTY-sessies importeren; SSH sessions only, no host keys, .ppk keys and proxies reported; tested by the user with real PuTTY sessions 2026-12-08). Possible later: take over the trusted host keys after explicit confirmation (convert PuTTY's `SshHostKeys` format to known_hosts lines).
 7. ~~PowerShell remoting~~ (built 2026-12-08: protocol PSRemoting, `Enter-PSSession` in a terminal tab, HTTPS by default, route Direct only). Still to do: a test against a real WinRM server (only tested: the script, validation and the failing connect), Tailscale route (forward 5985/5986), password from the vault.

@@ -249,7 +249,9 @@ soort verbinding; alleen de tabs die daarbij horen blijven zichtbaar.</p>
   <tr><td>Extern bureaublad (RDP)</td><td>De standaard: een RDP-sessie naar de server.</td></tr>
   <tr><td>SSH</td><td><code>ssh.exe</code> (de OpenSSH-client van Windows) in een terminaltabblad. Op de tab <em>SSH</em>: poort,
     gebruikersnaam, sleutelbestand en jump host (erven over van de groep). Sleutels uit ssh-agent en <code>~\.ssh</code> werken
-    vanzelf. Hostsleutels controleert ssh zelf tegen je <code>known_hosts</code>; een wachtwoord typ je in het tabblad.</td></tr>
+    vanzelf. Hostsleutels controleert ssh zelf tegen je <code>known_hosts</code>; een wachtwoord typ je in het tabblad. Staat er nergens een
+    gebruikersnaam, dan vraagt RDCManagerX er v&oacute;&oacute;r het verbinden om (zoals PuTTY's <em>login as</em>), met de keuze om hem
+    bij de server te onthouden.</td></tr>
   <tr><td>PowerShell remoting (WinRM)</td><td><code>Enter-PSSession</code> in een terminaltabblad. Op de tab <em>PowerShell remoting</em>:
     HTTPS (poort 5986, standaard) of HTTP (5985; WinRM versleutelt dan zelf via Kerberos/NTLM), authenticatie Standaard, Kerberos
     of Negotiate, en optioneel een gebruikersnaam en een sessieconfiguratie (bijv. een JEA-eindpunt). Zonder gebruikersnaam meld
