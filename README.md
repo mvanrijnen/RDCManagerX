@@ -19,7 +19,8 @@ RDCMan `.rdg` files and also has its own format, `.rdcx`.
 
 The main difference from RDCMan is **dynamic resolution**: the remote session follows the size of the window.
 RDCManagerX also has a **multi-view** (split screen with several sessions side by side), a password vault,
-Wake-on-LAN, an optional **reachability check** in the tree, and routes via **Tailscale** or an **RD Gateway**.
+Wake-on-LAN, an optional **reachability check** in the tree, routes via **Tailscale** or an **RD Gateway**, and
+**terminal tabs** for SSH, PowerShell remoting and local shells next to the RDP sessions.
 
 Windows, 64-bit. Built with Delphi 12.
 
@@ -31,7 +32,7 @@ Windows, 64-bit. Built with Delphi 12.
 **Keywords:** Delphi, Delphi 12, VCL, Object Pascal, RDP, Remote Desktop, Remote Desktop Protocol, RDP client,
 RDP manager, RDCMan, Remote Desktop Connection Manager, RDCMan alternative, mstsc, mstscax, RD Gateway,
 RDP Gateway, Remote Desktop Gateway, Tailscale, tsnet, WireGuard, dynamic resolution, multi-view, split screen,
-Wake-on-LAN, Windows.
+Wake-on-LAN, SSH, OpenSSH, PowerShell remoting, WinRM, PuTTY import, terminal, Windows.
 
 ---
 

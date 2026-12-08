@@ -19,15 +19,15 @@ leest en schrijft `.rdg`-bestanden van RDCMan en heeft een eigen formaat, `.rdcx
 
 Het belangrijkste verschil met RDCMan is **dynamische resolutie**: de sessie past zich aan de venstergrootte aan.
 Daarnaast heeft RDCManagerX een **multi-view** (gesplitst scherm met meerdere sessies naast elkaar), een
-wachtwoordkluis, Wake-on-LAN, een optionele **bereikbaarheidscontrole** in de boom, en routes via **Tailscale** of een
-**RD Gateway**.
+wachtwoordkluis, Wake-on-LAN, een optionele **bereikbaarheidscontrole** in de boom, routes via **Tailscale** of een
+**RD Gateway**, en **terminaltabbladen** voor SSH, PowerShell remoting en lokale shells naast de RDP-sessies.
 
 Windows, 64-bit. Gebouwd met Delphi 12.
 
 **Trefwoorden:** Delphi, Delphi 12, VCL, Object Pascal, RDP, Remote Desktop, Remote Desktop Protocol, RDP client,
 RDP manager, RDCMan, Remote Desktop Connection Manager, RDCMan alternative, mstsc, mstscax, RD Gateway,
 RDP Gateway, Remote Desktop Gateway, Tailscale, tsnet, WireGuard, dynamic resolution, multi-view, split screen,
-Wake-on-LAN, Windows.
+Wake-on-LAN, SSH, OpenSSH, PowerShell remoting, WinRM, PuTTY import, terminal, Windows.
 
 ---
 

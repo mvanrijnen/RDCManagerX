@@ -1,4 +1,4 @@
-# Handmatig testplan: Tailscale- en RD Gateway-routes
+# Handmatig testplan: routes, terminaltabbladen en installers
 
 **Voorbereiding:**
 - Alleen `RDCManagerX.exe` is nodig: `tsbridge.dll` zit erin en wordt uitgepakt naar
@@ -129,6 +129,35 @@ Noteer bij elke test: **OK / NIET OK**, en bij een fout de melding en het tijdst
 5. **Andere DLL:** zie test 7.3: een gewijzigde uitgepakte DLL wordt nooit geladen, maar opnieuw uitgepakt. Verwacht
    (als dat niet lukt): melding
    "controlesom klopt niet", Tailscale uitgeschakeld, de rest werkt.
+
+## 11. Terminaltabbladen
+
+1. **Lokale shell:** server met type *Lokale shell* (cmd, PowerShell, pwsh), met startmap en startopdracht. Verwacht:
+   de shell start in die map en voert de opdracht uit; `exit` sluit het tabblad.
+2. **Startopdracht uit een ander bestand:** open een bestand van iemand anders met een startopdracht. Verwacht: eerst
+   een vraag (standaard Nee); na Ja onthouden op deze pc.
+3. **Als administrator:** vink het aan en verbind. Verwacht: UAC-vraag, een apart venster "Administrator: …", RDP-
+   sessies lopen door; `exit` sluit het venster; Nee bij UAC doet niets.
+4. **SSH zonder gebruikersnaam:** verwacht de vraag "Aanmelden als", "onthouden" standaard uit. Met een sleutel in
+   ssh-agent of `~\.ssh` direct ingelogd; anders vraagt ssh het wachtwoord in het tabblad.
+5. **SSH-tabblad sluiten:** verwacht dat het meteen dicht is (geen paar seconden wachten).
+6. **PowerShell remoting:** HTTPS (5986) en HTTP (5985), met en zonder gebruikersnaam. Verwacht: een PowerShell-
+   prompt `[server]: PS>`; een onbereikbare server geeft een rode melding en het tabblad blijft open.
+7. **PuTTY-import:** Server > PuTTY-sessies importeren. Verwacht: SSH-sessies in de groep PuTTY; .ppk-sleutels en
+   proxy's gemeld; een tweede import voegt niets dubbel toe.
+
+## 12. Opdrachtregel
+
+1. `RDCManagerX.exe "pad\Klant A.rdcx"`: alleen dat bestand open, titel "RDCManagerX - Klant A"; na afsluiten opent
+   een gewone start weer de eigen bestanden.
+2. Met `/title:"Productie"`: titel "RDCManagerX - Productie".
+
+## 13. Installers
+
+1. **setup.exe** voor alle gebruikers en voor alleen jou: start, bestandstypen, verwijderen via Instellingen > Apps.
+2. **MSI:** `msiexec /i RDCManagerX-<versie>-win64.msi`, ook stil met `/qn`. Verwacht in Apps versie
+   `yy.mm.(dd*1000+xxx)`.
+3. **Niet allebei:** met de MSI geïnstalleerd weigert de setup.exe, en omgekeerd, met de melding welke eerst weg moet.
 
 ## Extra controles
 - **Doel offline:** sluit Tailscale op de doel-pc en verbind. Verwacht direct de melding "<naam> is offline in het tailnet (laatst gezien: …)", geen algemene RDP-fout. Start Tailscale daar weer en kies *Opnieuw verbinden*: werkt.
