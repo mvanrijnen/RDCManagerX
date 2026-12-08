@@ -45,6 +45,8 @@ jobs:
       # Codacy writes one SARIF run per tool into a single file, but code scanning accepts only one run per
       # category. Split it into one file per run, each with its own category (automationDetails.id). A tool can
       # appear more than once (e.g. opengrep for several languages): later runs get -2, -3, ...
+      # Code scanning accepts at most 20 runs per upload, so the files go into batches of 10 (sarif/batch-N), each
+      # uploaded by its own step below; add a step when the number of runs grows past 40.
       # Pure style and documentation linters are uploaded with an empty result list: they are not security
       # findings and buried the real ones (over a thousand Markdown line-length and naming notes). Keeping their
       # category with no results closes the alerts they raised before.
@@ -66,11 +68,34 @@ jobs:
               category = slug if seen[slug] == 1 else f'{slug}-{seen[slug]}'
               run['automationDetails'] = {'id': f'codacy-{category}/'}
               part = dict(data, runs=[run])
-              json.dump(part, open(f'sarif/{index:02d}-{category}.sarif', 'w', encoding='utf-8'))
+              batch = f'sarif/batch-{index // 10 + 1}'
+              os.makedirs(batch, exist_ok=True)
+              json.dump(part, open(f'{batch}/{index:02d}-{category}.sarif', 'w', encoding='utf-8'))
               print(f'{category}: {len(run.get("results", []))} results')
+          runs = len(data.get('runs', []))
+          if runs > 40:
+              raise SystemExit(f'{runs} SARIF runs: add an upload step for sarif/batch-5 and up')
           PY
 
-      - name: Upload SARIF results
+      - name: Upload SARIF results (batch 1)
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          sarif_file: sarif
+          sarif_file: sarif/batch-1
+
+      - name: Upload SARIF results (batch 2)
+        if: hashFiles('sarif/batch-2/*.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: sarif/batch-2
+
+      - name: Upload SARIF results (batch 3)
+        if: hashFiles('sarif/batch-3/*.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: sarif/batch-3
+
+      - name: Upload SARIF results (batch 4)
+        if: hashFiles('sarif/batch-4/*.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: sarif/batch-4
