@@ -32,12 +32,14 @@ jobs:
           releases=$(gh api "repos/$REPO/releases?per_page=100" --paginate --slurp | jq 'add')
           checks=$(jq '[.[].assets[] | select(.name == "version.json") | .download_count] | add // 0' <<< "$releases")
           downloads=$(jq '[.[].assets[] | select(.name | endswith(".zip")) | .download_count] | add // 0' <<< "$releases")
-          echo "checks total: $checks, downloads total: $downloads"
+          setup=$(jq '[.[].assets[] | select(.name | endswith("-setup.exe")) | .download_count] | add // 0' <<< "$releases")
+          msi=$(jq '[.[].assets[] | select(.name | endswith(".msi")) | .download_count] | add // 0' <<< "$releases")
+          echo "checks total: $checks, zip total: $downloads, setup total: $setup, msi total: $msi"
 
           # The branch holds only downloads.csv; create it (orphan commit) the first time.
           if ! gh api "repos/$REPO/branches/stats" > /dev/null 2>&1; then
             tree=$(gh api "repos/$REPO/git/trees" -f 'tree[][path]=downloads.csv' -f 'tree[][mode]=100644' \
-              -f 'tree[][type]=blob' -f 'tree[][content]=date,checks_total,checks_day,downloads_total,downloads_day' --jq .sha)
+              -f 'tree[][type]=blob' -f 'tree[][content]=date,checks_total,checks_day,downloads_total,downloads_day,setup_total,setup_day,msi_total,msi_day' --jq .sha)
             commit=$(gh api "repos/$REPO/git/commits" -f message='Download stats' -f "tree=$tree" --jq .sha)
             gh api "repos/$REPO/git/refs" -f ref=refs/heads/stats -f "sha=$commit" > /dev/null
           fi
@@ -46,6 +48,10 @@ jobs:
           gh api "repos/$REPO/contents/downloads.csv?ref=stats" --jq .content | base64 -d > downloads.csv
           printf '\n' >> downloads.csv
           sed -i '/^$/d' downloads.csv
+          # Older files have only the zip columns: extend the header once (old rows keep 5 fields).
+          if [ "$(head -n 1 downloads.csv)" = "date,checks_total,checks_day,downloads_total,downloads_day" ]; then
+            sed -i '1s/$/,setup_total,setup_day,msi_total,msi_day/' downloads.csv
+          fi
           # A second run on the same day replaces that day's line.
           if [ "$(tail -n 1 downloads.csv | cut -d, -f1)" = "$today" ]; then
             sed -i '$d' downloads.csv
@@ -54,13 +60,22 @@ jobs:
           if [ "$(cut -d, -f1 <<< "$last")" = "date" ]; then
             prev_checks=$checks
             prev_downloads=$downloads
+            prev_setup=$setup
+            prev_msi=$msi
           else
             prev_checks=$(cut -d, -f2 <<< "$last")
             prev_downloads=$(cut -d, -f4 <<< "$last")
+            # Empty in rows from before the setup/msi columns: count from 0 then.
+            prev_setup=$(cut -s -d, -f6 <<< "$last")
+            prev_msi=$(cut -s -d, -f8 <<< "$last")
+            prev_setup=${prev_setup:-0}
+            prev_msi=${prev_msi:-0}
           fi
           day_checks=$(( checks > prev_checks ? checks - prev_checks : 0 ))
           day_downloads=$(( downloads > prev_downloads ? downloads - prev_downloads : 0 ))
-          echo "$today,$checks,$day_checks,$downloads,$day_downloads" >> downloads.csv
+          day_setup=$(( setup > prev_setup ? setup - prev_setup : 0 ))
+          day_msi=$(( msi > prev_msi ? msi - prev_msi : 0 ))
+          echo "$today,$checks,$day_checks,$downloads,$day_downloads,$setup,$day_setup,$msi,$day_msi" >> downloads.csv
           tail -n 5 downloads.csv
 
           gh api -X PUT "repos/$REPO/contents/downloads.csv" -f message="Download stats $today" -f branch=stats \
