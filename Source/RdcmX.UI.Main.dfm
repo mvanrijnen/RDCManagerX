@@ -1,4 +1,4 @@
-object frmMain: TfrmMain
+﻿object frmMain: TfrmMain
   Left = 0
   Top = 0
   Caption = 'RDCManagerX'
@@ -361,6 +361,22 @@ object frmMain: TfrmMain
       object miHelpCheckUpdates: TMenuItem
         Action = actHelpCheckUpdates
       end
+      object miHelpSep1: TMenuItem
+        Caption = '-'
+      end
+      object miHelpDebugLog: TMenuItem
+        Caption = 'Debuglog'
+        Hint = 'Een logbestand voor het opsporen van fouten (zonder wachtwoorden)'
+        object miDebugLog: TMenuItem
+          Action = actDebugLog
+        end
+        object miDebugLogOpen: TMenuItem
+          Action = actDebugLogOpen
+        end
+        object miDebugLogClear: TMenuItem
+          Action = actDebugLogClear
+        end
+      end
     end
   end
   object alMain: TActionList
@@ -502,6 +518,21 @@ object frmMain: TfrmMain
       Caption = 'Controleren op updates...'
       Hint = 'Bij GitHub navragen of er een nieuwe versie is (er wordt niets gedownload)'
       OnExecute = actHelpCheckUpdatesExecute
+    end
+    object actDebugLog: TAction
+      Caption = 'Debuglog bijhouden'
+      Hint = 'Gebeurtenissen en fouten vastleggen in %LOCALAPPDATA%\RDCManagerX\debug.log, ook bij volgende starts (nooit wachtwoorden). Handig om een probleem te melden.'
+      OnExecute = actDebugLogExecute
+    end
+    object actDebugLogOpen: TAction
+      Caption = 'Debuglog openen'
+      Hint = 'Het logbestand openen in het standaardprogramma voor .log-bestanden'
+      OnExecute = actDebugLogOpenExecute
+    end
+    object actDebugLogClear: TAction
+      Caption = 'Debuglog legen'
+      Hint = 'Het logbestand leegmaken, bijvoorbeeld vlak voordat je een probleem nabootst'
+      OnExecute = actDebugLogClearExecute
     end
     object actGrid11: TAction
       Tag = 11

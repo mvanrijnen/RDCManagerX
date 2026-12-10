@@ -261,6 +261,14 @@ msgstr "Theme"
 msgid "&Help"
 msgstr "&Help"
 
+#: Source/RdcmX.UI.Main.dfm
+msgid "Debuglog"
+msgstr "Debug log"
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Een logbestand voor het opsporen van fouten (zonder wachtwoorden)"
+msgstr "A log file for tracking down problems (without passwords)"
+
 #: Source/RdcmX.UI.Main.dfm Source/RdcmX.UI.Main.pas
 msgid "Verbinden\tEnter"
 msgstr "Connect\tEnter"
@@ -408,6 +416,30 @@ msgstr "Check for updates..."
 #: Source/RdcmX.UI.Main.dfm
 msgid "Bij GitHub navragen of er een nieuwe versie is (er wordt niets gedownload)"
 msgstr "Ask GitHub whether there is a new version (nothing is downloaded)"
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Debuglog bijhouden"
+msgstr "Keep debug log"
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Gebeurtenissen en fouten vastleggen in %LOCALAPPDATA%\\RDCManagerX\\debug.log, ook bij volgende starts (nooit wachtwoorden). Handig om een probleem te melden."
+msgstr "Record events and errors in %LOCALAPPDATA%\\RDCManagerX\\debug.log, also at later starts (never passwords). Useful when reporting a problem."
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Debuglog openen"
+msgstr "Open debug log"
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Het logbestand openen in het standaardprogramma voor .log-bestanden"
+msgstr "Open the log file in the default program for .log files"
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Debuglog legen"
+msgstr "Clear debug log"
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "Het logbestand leegmaken, bijvoorbeeld vlak voordat je een probleem nabootst"
+msgstr "Empty the log file, for example just before you reproduce a problem"
 
 #: Source/RdcmX.UI.Main.dfm
 msgid "1 vak (niet splitsen)"
@@ -1910,6 +1942,16 @@ msgstr "%s is not reachable (since %s)"
 #: Source/RdcmX.UI.Main.pas
 msgid "%s is niet bereikbaar"
 msgstr "%s is not reachable"
+
+#: Source/RdcmX.UI.Main.pas
+msgid ""
+"De debuglog kon niet worden geleegd. Is het bestand nog geopend in een ander programma?\r\n"
+"\r\n"
+"%s"
+msgstr ""
+"The debug log could not be cleared. Is the file still open in another program?\r\n"
+"\r\n"
+"%s"
 
 #: Source/RdcmX.UI.Main.pas
 msgid "Controleren op een nieuwe versie..."

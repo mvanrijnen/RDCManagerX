@@ -379,14 +379,16 @@ De RDP-client verbindt met `127.0.0.2` en niet met de echte servernaam. Dat heef
 
 ### Problemen oplossen
 
-Start RDCManagerX met `/debuglog`. Dan komen er twee logs in `%LOCALAPPDATA%\RDCManagerX\`:
+Zet **Help > Debuglog > Debuglog bijhouden** aan (blijft aan bij volgende starts tot je het uitzet) of start RDCManagerX
+met `/debuglog` (alleen die keer). Dan komen er twee logs in `%LOCALAPPDATA%\RDCManagerX\`:
 
 - `debug.log` (RDCManagerX);
 - `tsbridge-<netwerk-id>.log` (Tailscale).
 
 `debug.log` toont verbinden, verbreken met de reden, wijzigingen van de resolutie en onverwachte fouten met de plek in
 het programma waar ze optraden; voeg het toe als je een probleem meldt. Wachtwoorden en auth keys komen nooit in de logs
-(server- en gebruikersnamen wel, dus kijk het na voordat je het deelt). Er worden nooit logs naar Tailscale gestuurd
+(server- en gebruikersnamen wel, dus kijk het na voordat je het deelt). In hetzelfde menu open en leeg je `debug.log`:
+leeg het vlak voordat je een probleem nabootst. Er worden nooit logs naar Tailscale gestuurd
 (`TS_NO_LOGS_NO_SUPPORT`).
 
 **Zwart beeld na een tijd niets doen, sessie nog verbonden** (opnieuw verbinden helpt): meestal ligt het aan de

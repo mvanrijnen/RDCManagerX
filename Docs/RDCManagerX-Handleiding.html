@@ -110,7 +110,7 @@ sommige DLL's eerst naast de exe. De app waarschuwt als hij vanuit Downloads ges
   <tr><th>Wat</th><th>Waar</th></tr>
   <tr><td>App-instellingen (venster, recente bestanden, opties)</td><td><code>%APPDATA%\RDCManagerX\settings.json</code></td></tr>
   <tr><td>Onthouden wachtwoorden en geheimen</td><td>Windows Referentiebeheer, versleuteld met je hoofdwachtwoord</td></tr>
-  <tr><td>Debuglog (alleen met <code>/debuglog</code>)</td><td><code>%LOCALAPPDATA%\RDCManagerX\debug.log</code></td></tr>
+  <tr><td>Debuglog (alleen als die aanstaat)</td><td><code>%LOCALAPPDATA%\RDCManagerX\debug.log</code></td></tr>
 </table>
 <h3>Snelkoppeling per omgeving</h3>
 <p>Je kunt RDCManagerX starten met een of meer bestanden (<code>.rdg</code> of <code>.rdcx</code>) op de opdrachtregel, bijvoorbeeld in een
@@ -376,15 +376,18 @@ nooit iets automatisch gedownload of geïnstalleerd; GitHub ziet alleen het IP-a
   <tr><td><code>/title:"tekst"</code></td><td>Achtervoegsel in de titelbalk en op de taakbalk: <em>RDCManagerX - tekst</em>. Zonder deze
     parameter, maar met bestanden, staat daar de bestandsnaam zonder map en extensie.</td></tr>
   <tr><td><code>/debuglog</code></td><td>Schrijft een debuglog naar <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code> (zie
-    <a href="#problemen">Problemen oplossen</a>). Zonder deze parameter wordt er niets gelogd.</td></tr>
+    <a href="#problemen">Problemen oplossen</a>), alleen deze keer. Blijvend aanzetten doe je met Help &gt; Debuglog.</td></tr>
 </table>
 <p>Parameters mogen ook met <code>-</code> beginnen in plaats van <code>/</code>. Voorbeeld:</p>
 <p><code>"C:\Program Files\RDCManagerX\RDCManagerX.exe" "D:\Beheer\Klant A.rdcx" /title:"Klant A - productie"</code></p>
 
 <h2 id="problemen">17. Problemen oplossen</h2>
 <h3>Debuglog</h3>
-<p>Start met <code>RDCManagerX.exe /debuglog</code> (bijvoorbeeld in het doel van een snelkoppeling) en bekijk
-<code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. Het log toont per server het verbinden, aanmelden en verbreken (met de
+<p>Zet <strong>Help &gt; Debuglog &gt; Debuglog bijhouden</strong> aan. Dat blijft aan bij volgende starts tot je het weer
+uitzet, zodat ook fouten vlak na het starten in het log komen. Eenmalig kan ook met <code>RDCManagerX.exe /debuglog</code>
+(bijvoorbeeld in het doel van een snelkoppeling). Het log staat in <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>;
+<strong>Debuglog openen</strong> opent het, <strong>Debuglog legen</strong> maakt het leeg (handig vlak voordat je een
+probleem nabootst). Het log toont per server het verbinden, aanmelden en verbreken (met de
 redencode), wijzigingen van resolutie en schaal, keep-alive-pulsen en herverbindingen. Ook onverwachte fouten komen
 erin, met de plek in het programma waar ze optraden; voeg het log toe als je een probleem meldt. Wachtwoorden komen
 nooit in het log, server- en gebruikersnamen wel: kijk het na voordat je het deelt.</p>

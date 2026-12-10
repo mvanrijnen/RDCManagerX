@@ -14,13 +14,13 @@ Status:
   - credential-profile management;
   - Wake-on-LAN.
 
-Next: phase 4 (thumbnails, undock and fullscreen).
+Phase 4: undock and fullscreen are built (see "Detach / fullscreen"); thumbnails are still open.
 
 Where data is stored:
 - Connection data goes in the `.rdg` (RDCMan-compatible).
 - RDCManX extras (display mode, WOL) go in the sidecar `<file>.rdg.rdcx.json`, or inside a `.rdcx`.
 - App settings (window layout, recent files, files open at exit) go in `%APPDATA%\RDCManagerX\settings.json`. `TRdcAppSettings.Save` writes **only keys changed in this session** (per-key snapshot at load, merged into the file as it is now on disk; `layouts` per monitor key; nothing changed means no write). This stops a second, older instance from reverting settings such as "Wachtwoorden onthouden" (user request). At startup, if the option is off but the vault exists, it is turned back on (`DropLegacyPasswords`).
-- The debug log goes in `%LOCALAPPDATA%\RDCManagerX\debug.log`, only with `/debuglog`. Every unhandled exception goes into it (`Application.OnException` → `TRdcLog.WriteException`: class, message, address as `RDCManagerX.exe+$offset` and the stack captured at raise time via `Exception.GetExceptionStackInfoProc`, installed only with `/debuglog`). The Release build writes a detailed `Win64\Release\RDCManagerX.map` (local only, never distribute it); `python Tools\map-lookup.py <map> <debug.log>` resolves the addresses to procedure and line. The map must come from the same build as the exe.
+- The debug log goes in `%LOCALAPPDATA%\RDCManagerX\debug.log`, only while it is on: setting `debugLog` (Help > Debuglog: toggle, open, clear; read in the dpr via `RdcStartupDebugLog`) or `/debuglog` for one run. `TRdcLog` writes under a lock, so `Clear` and threads do not collide. Every unhandled exception goes into it (`Application.OnException` → `TRdcLog.WriteException`: class, message, address as `RDCManagerX.exe+$offset` and the stack captured at raise time via `Exception.GetExceptionStackInfoProc`, installed once the log is first switched on and then left in place). The Release build writes a detailed `Win64\Release\RDCManagerX.map` (local only, never distribute it); `python Tools\map-lookup.py <map> <debug.log>` resolves the addresses to procedure and line. The map must come from the same build as the exe.
 
 ## Hard rules from the user
 
@@ -78,7 +78,7 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
 - Test data: `Samples\Voorbeeld.rdg` is a real RDCMan 2.90, schema 3 file, anonymised (root group CONTOSO, generic host and user names; keep it free of real names). The tests find it by walking up from the exe.
   - Its round-trip must stay **byte-identical**.
   - Optional: `Samples\password-test.rdg`.
-- RDP behaviour has no automated tests; the user tests it against real servers. Start the app with `/debuglog` to write `%LOCALAPPDATA%\RDCManagerX\debug.log`.
+- RDP behaviour has no automated tests; the user tests it against real servers. Turn on Help > Debuglog (or start with `/debuglog`) to write `%LOCALAPPDATA%\RDCManagerX\debug.log`.
 
 ## Language, GitHub and documentation
 
@@ -253,7 +253,7 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
 
 - **Never change the VCL `Parent`** of the RDP `TOleControl` or its `TRdcSessionHost`, and never recreate a window handle that contains them. Doing so recreates the window handle and kills the session.
   - The tab strips (`RdcmX.UI.TabStrip`) deliberately do not contain the hosts.
-  - Undock and fullscreen (phase 4) must move the host with `Winapi.Windows.SetParent`.
+  - Undock and fullscreen move the host with `Winapi.Windows.SetParent`.
 - **Never call Connect/Disconnect/Reconnect, or free a session, synchronously inside RDP event handlers.** Use the posted messages instead.
 - **Source files must be UTF-8 with BOM.** Without a BOM the compiler reads them as ANSI and non-ASCII literals (`·`, `ë`) show up garbled (`Â·`).
 - **Split session area** (`RdcmX.UI.SessionPanes`, View menu):

@@ -55,6 +55,7 @@ type
     FCheckForUpdates: Boolean;
     FLastUpdateCheck: string;
     FAnnouncedVersion: string;
+    FDebugLog: Boolean;
     FFileName: string;
     FOpenFiles: TStringList;
     FRecentFiles: TStringList;
@@ -121,6 +122,8 @@ type
     property LastUpdateCheck: string read FLastUpdateCheck write FLastUpdateCheck;
     /// <summary>Newer version the user was already told about at startup (asked once per version).</summary>
     property AnnouncedVersion: string read FAnnouncedVersion write FAnnouncedVersion;
+    /// <summary>Write %LOCALAPPDATA%\RDCManagerX\debug.log (Help > Debuglog; /debuglog turns it on for one run only).</summary>
+    property DebugLog: Boolean read FDebugLog write FDebugLog;
     /// <summary>Tailnets (TRdcPasswordVault.TailnetBindingKey) whose targets may also match the host name a device
     /// chose itself / devices shared in from another tailnet. Client-side on purpose: a file cannot loosen this.</summary>
     property TailnetHostNameMatch: TStringList read FTailnetHostNameMatch;
@@ -137,6 +140,9 @@ type
     /// <summary>Adds a fingerprint (keeps the newest cMaxAcceptedRedirections).</summary>
     procedure AcceptRedirections(const aFingerprint: string);
   end;
+
+/// <summary>The setting debugLog, read once at startup in the dpr (before the first window, like the theme).</summary>
+function RdcStartupDebugLog: Boolean;
 
 const
   cMaxRecentFiles = 10;
@@ -319,6 +325,7 @@ begin
         FCheckForUpdates := TJSONObject(lRoot).GetValue<Boolean>('checkForUpdates', FCheckForUpdates);
         FLastUpdateCheck := TJSONObject(lRoot).GetValue<string>('lastUpdateCheck', FLastUpdateCheck);
         FAnnouncedVersion := TJSONObject(lRoot).GetValue<string>('announcedVersion', FAnnouncedVersion);
+        FDebugLog := TJSONObject(lRoot).GetValue<Boolean>('debugLog', FDebugLog);
         lValue := TJSONObject(lRoot).GetValue('layouts');
         if lValue is TJSONObject then
           for lPair in TJSONObject(lValue) do
@@ -487,6 +494,7 @@ begin
     lRoot.AddPair('checkForUpdates', TJSONBool.Create(FCheckForUpdates));
     lRoot.AddPair('lastUpdateCheck', FLastUpdateCheck);
     lRoot.AddPair('announcedVersion', FAnnouncedVersion);
+    lRoot.AddPair('debugLog', TJSONBool.Create(FDebugLog));
     lLayouts := TJSONObject.Create;
     for lPair in FLayouts do
     begin
@@ -579,6 +587,19 @@ procedure TRdcAppSettings.SetLayout(const aMonitorKey: string; const aLayout: TR
 begin
   FLayouts.AddOrSetValue(aMonitorKey, aLayout);
   FLastLayoutKey := aMonitorKey;
+end;
+
+function RdcStartupDebugLog: Boolean;
+var
+  lSettings: TRdcAppSettings;
+begin
+  lSettings := TRdcAppSettings.Create;
+  try
+    lSettings.Load;
+    Result := lSettings.DebugLog;
+  finally
+    lSettings.Free;
+  end;
 end;
 
 end.

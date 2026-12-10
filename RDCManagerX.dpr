@@ -71,7 +71,7 @@ begin
   {$IFDEF DEBUG}
   ReportMemoryLeaksOnShutdown := True;
   {$ENDIF}
-  TRdcLog.Initialize;
+  TRdcLog.Initialize(RdcStartupDebugLog);
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   Application.Title := 'RDCManagerX';

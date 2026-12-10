@@ -110,7 +110,7 @@ for some DLLs next to the exe first. The app warns when it is started from Downl
   <tr><th>What</th><th>Where</th></tr>
   <tr><td>App settings (window, recent files, options)</td><td><code>%APPDATA%\RDCManagerX\settings.json</code></td></tr>
   <tr><td>Remembered passwords and secrets</td><td>Windows Credential Manager, encrypted with your master password</td></tr>
-  <tr><td>Debug log (only with <code>/debuglog</code>)</td><td><code>%LOCALAPPDATA%\RDCManagerX\debug.log</code></td></tr>
+  <tr><td>Debug log (only while it is on)</td><td><code>%LOCALAPPDATA%\RDCManagerX\debug.log</code></td></tr>
 </table>
 <h3>A shortcut per environment</h3>
 <p>You can start RDCManagerX with one or more files (<code>.rdg</code> or <code>.rdcx</code>) on the command line, for example in a
@@ -372,15 +372,17 @@ downloaded or installed automatically; GitHub only sees the IP address of the PC
   <tr><td><code>/title:"text"</code></td><td>Suffix in the title bar and on the taskbar: <em>RDCManagerX - text</em>. Without this
     parameter, but with files, it shows the file name without folder and extension.</td></tr>
   <tr><td><code>/debuglog</code></td><td>Writes a debug log to <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code> (see
-    <a href="#troubleshooting">Troubleshooting</a>). Without it nothing is logged.</td></tr>
+    <a href="#troubleshooting">Troubleshooting</a>), for this run only. To keep it on, use Help &gt; Debug log.</td></tr>
 </table>
 <p>Parameters may also start with <code>-</code> instead of <code>/</code>. Example:</p>
 <p><code>"C:\Program Files\RDCManagerX\RDCManagerX.exe" "D:\Admin\Customer A.rdcx" /title:"Customer A - production"</code></p>
 
 <h2 id="troubleshooting">17. Troubleshooting</h2>
 <h3>Debug log</h3>
-<p>Start with <code>RDCManagerX.exe /debuglog</code> (for example in the target of a shortcut) and look at
-<code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>. The log shows per server the connect, logon and disconnect (with the
+<p>Turn on <strong>Help &gt; Debug log &gt; Keep debug log</strong>. It stays on at later starts until you turn it off,
+so errors right after startup are logged too. For one run, start <code>RDCManagerX.exe /debuglog</code> (for example in the
+target of a shortcut). The log is <code>%LOCALAPPDATA%\RDCManagerX\debug.log</code>; <strong>Open debug log</strong> opens
+it and <strong>Clear debug log</strong> empties it (useful just before you reproduce a problem). The log shows per server the connect, logon and disconnect (with the
 reason code), changes of resolution and scale, keep-alive pulses and reconnects. Unexpected errors go into it too, with
 the place in the program where they happened; include the log when you report a problem. Passwords never go into the
 log, but server and user names do: check it before you share it.</p>

@@ -372,14 +372,16 @@ The RDP client connects to `127.0.0.2`, not to the real server name. That has tw
 
 ### Troubleshooting
 
-Start RDCManagerX with `/debuglog`. Two logs are then written to `%LOCALAPPDATA%\RDCManagerX\`:
+Turn on **Help > Debug log > Keep debug log** (stays on at later starts until you turn it off) or start RDCManagerX
+with `/debuglog` (this run only). Two logs are then written to `%LOCALAPPDATA%\RDCManagerX\`:
 
 - `debug.log` (RDCManagerX);
 - `tsbridge-<network-id>.log` (Tailscale).
 
 `debug.log` shows connects, disconnects with their reason, resolution changes and unexpected errors with the place in
 the program where they happened; include it when you report a problem. Passwords and auth keys never go into the logs
-(server and user names do, so check before sharing). No logs are ever sent to Tailscale (`TS_NO_LOGS_NO_SUPPORT`).
+(server and user names do, so check before sharing). The same menu opens and clears `debug.log`: clear it just
+before you reproduce a problem. No logs are ever sent to Tailscale (`TS_NO_LOGS_NO_SUPPORT`).
 
 **Black screen after being idle, session still connected** (reconnecting fixes it): usually the target PC - its screen
 saver or display power-off together with the WDDM display driver for RDP. On the target PC, check with

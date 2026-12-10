@@ -137,6 +137,14 @@ type
     actOptions: TAction;
     actHelpOnline: TAction;
     actHelpCheckUpdates: TAction;
+    actDebugLog: TAction;
+    actDebugLogOpen: TAction;
+    actDebugLogClear: TAction;
+    miHelpSep1: TMenuItem;
+    miHelpDebugLog: TMenuItem;
+    miDebugLog: TMenuItem;
+    miDebugLogOpen: TMenuItem;
+    miDebugLogClear: TMenuItem;
     actGrid11: TAction;
     actGrid21: TAction;
     actGrid31: TAction;
@@ -244,6 +252,9 @@ type
     procedure actOptionsExecute(Sender: TObject);
     procedure actHelpOnlineExecute(Sender: TObject);
     procedure actHelpCheckUpdatesExecute(Sender: TObject);
+    procedure actDebugLogExecute(Sender: TObject);
+    procedure actDebugLogOpenExecute(Sender: TObject);
+    procedure actDebugLogClearExecute(Sender: TObject);
     procedure actTabReconnectExecute(Sender: TObject);
     procedure actTabDisconnectExecute(Sender: TObject);
     procedure actTabCloseExecute(Sender: TObject);
@@ -341,6 +352,9 @@ type
     procedure ApplyTitleSuffix;
     procedure CollapseAllFiles;
     procedure ShowOnlineManual;
+    procedure ToggleDebugLog;
+    procedure OpenDebugLog;
+    procedure ClearDebugLog;
     /// <summary>At startup, at most once a day and only with the option on (in the background, no question when
     /// nothing is new).</summary>
     procedure StartAutomaticUpdateCheck;
@@ -813,6 +827,21 @@ end;
 procedure TfrmMain.actHelpCheckUpdatesExecute(Sender: TObject);
 begin
   CheckForUpdates(True);
+end;
+
+procedure TfrmMain.actDebugLogExecute(Sender: TObject);
+begin
+  ToggleDebugLog;
+end;
+
+procedure TfrmMain.actDebugLogOpenExecute(Sender: TObject);
+begin
+  OpenDebugLog;
+end;
+
+procedure TfrmMain.actDebugLogClearExecute(Sender: TObject);
+begin
+  ClearDebugLog;
 end;
 
 procedure TfrmMain.actOptionsExecute(Sender: TObject);
@@ -1477,6 +1506,26 @@ begin
     ShellExecute(Handle, 'open', PChar(cOnlineManual + 'en/'), nil, nil, SW_SHOWNORMAL)
   else
     ShellExecute(Handle, 'open', PChar(cOnlineManual + 'nl/'), nil, nil, SW_SHOWNORMAL);
+end;
+
+procedure TfrmMain.ToggleDebugLog;
+begin
+  // Stored, so the log is already on at the next start (an exception right after startup is logged too).
+  TRdcLog.SetEnabled(not TRdcLog.Enabled);
+  FAppSettings.DebugLog := TRdcLog.Enabled;
+  FAppSettings.Save;
+end;
+
+procedure TfrmMain.OpenDebugLog;
+begin
+  if TRdcLog.FileExists then
+    ShellExecute(Handle, 'open', PChar(TRdcLog.FileName), nil, nil, SW_SHOWNORMAL);
+end;
+
+procedure TfrmMain.ClearDebugLog;
+begin
+  if not TRdcLog.Clear then
+    MessageDlg(Format(_('De debuglog kon niet worden geleegd. Is het bestand nog geopend in een ander programma?'#13#10#13#10'%s'), [TRdcLog.FileName]), mtWarning, [mbOK], 0);
 end;
 
 procedure TfrmMain.StartAutomaticUpdateCheck;
@@ -4547,6 +4596,9 @@ begin
   lNode := SelectedNode;
   lServer := SelectedServer;
   lState := FSessions.StateOf(lServer);
+  actDebugLog.Checked := TRdcLog.Enabled;
+  actDebugLogOpen.Enabled := TRdcLog.FileExists;
+  actDebugLogClear.Enabled := actDebugLogOpen.Enabled;
   actConnect.Enabled := lServer <> nil;
   if (lServer <> nil) and (lState <> rssDisconnected) then
     actConnect.Caption := _('Tonen'#9'Enter')

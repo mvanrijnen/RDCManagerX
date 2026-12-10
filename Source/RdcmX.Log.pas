@@ -1,8 +1,9 @@
 ﻿unit RdcmX.Log;
 
 {
-  Optionele debug-log naar bestand. Aan met de opdrachtregelparameter /debuglog; het bestand komt in
-  %LOCALAPPDATA%\RDCManagerX\debug.log. Bevat gebeurtenissen en disconnect-codes, nooit wachtwoorden.
+  Optional debug log to a file: %LOCALAPPDATA%\RDCManagerX\debug.log. On with the command-line switch /debuglog
+  or the setting debugLog (Help > Debuglog, can be switched and cleared at runtime). Holds events and disconnect
+  codes, never passwords.
 }
 
 interface
@@ -15,9 +16,19 @@ type
   private
     class var FEnabled: Boolean;
     class var FFileName: string;
+    class var FLock: TObject;
     class procedure InstallStackTraces; static;
+    class procedure AppendLine(const aMessage: string); static;
   public
-    class procedure Initialize;
+    class constructor Create;
+    class destructor Destroy;
+    // aEnabled: the setting debugLog; /debuglog on the command line turns it on as well.
+    class procedure Initialize(aEnabled: Boolean);
+    // Switch at runtime (Help > Debuglog).
+    class procedure SetEnabled(aValue: Boolean); static;
+    // Empties the file; returns False when that failed (for example locked by another program).
+    class function Clear: Boolean; static;
+    class function FileExists: Boolean; static;
     class procedure Write(const aMessage: string);
     // Unexpected exception: class, message, address as module+offset (look it up in the .map file next to the
     // Release exe) and the call stack captured when it was raised.
@@ -94,7 +105,7 @@ end;
 
 class procedure TRdcLog.InstallStackTraces;
 begin
-  // Only with /debuglog: capturing a stack for every exception costs a little, and nobody reads it otherwise.
+  // Only once the log is on: capturing a stack for every exception costs a little, and nobody reads it otherwise.
   if Assigned(Exception.GetExceptionStackInfoProc) then
     Exit;
   Exception.GetExceptionStackInfoProc := CaptureStackInfo;
@@ -118,21 +129,75 @@ begin
   end;
 end;
 
-class procedure TRdcLog.Initialize;
-var
-  lFolder: string;
+class constructor TRdcLog.Create;
 begin
-  FEnabled := FindCmdLineSwitch('debuglog', True);
-  if not FEnabled then
+  FLock := TObject.Create;
+  FFileName := TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'debug.log');
+end;
+
+class destructor TRdcLog.Destroy;
+begin
+  FreeAndNil(FLock);
+end;
+
+class procedure TRdcLog.Initialize(aEnabled: Boolean);
+begin
+  SetEnabled(aEnabled or FindCmdLineSwitch('debuglog', True));
+end;
+
+class procedure TRdcLog.SetEnabled(aValue: Boolean);
+begin
+  if aValue = FEnabled then
     Exit;
-  lFolder := TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX');
+  if not aValue then
+  begin
+    Write('--- Debuglog uit');
+    FEnabled := False;
+    Exit;
+  end;
   try
-    TDirectory.CreateDirectory(lFolder);
-    FFileName := TPath.Combine(lFolder, 'debug.log');
+    TDirectory.CreateDirectory(ExtractFileDir(FFileName));
+    FEnabled := True;
     Write('--- Start ' + ParamStr(0));
+    // The stack hook stays installed after switching off again: removing it while exceptions are in flight
+    // would hand their stack info to the wrong cleanup.
     InstallStackTraces;
   except
     FEnabled := False;
+  end;
+end;
+
+class function TRdcLog.FileExists: Boolean;
+begin
+  Result := System.SysUtils.FileExists(FFileName);
+end;
+
+class function TRdcLog.Clear: Boolean;
+begin
+  Result := True;
+  TMonitor.Enter(FLock);
+  try
+    try
+      if System.SysUtils.FileExists(FFileName) then
+        TFile.WriteAllBytes(FFileName, nil);
+    except
+      Result := False;
+    end;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+  if Result then
+    Write('--- Debuglog geleegd ' + ParamStr(0));
+end;
+
+class procedure TRdcLog.AppendLine(const aMessage: string);
+begin
+  // Threads (ping, AD, update check) write too: one writer at a time, also against Clear.
+  TMonitor.Enter(FLock);
+  try
+    TFile.AppendAllText(FFileName, FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz', Now) + '  ' + aMessage + sLineBreak, TEncoding.UTF8);
+  finally
+    TMonitor.Exit(FLock);
   end;
 end;
 
@@ -141,9 +206,9 @@ begin
   if not FEnabled then
     Exit;
   try
-    TFile.AppendAllText(FFileName, FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz', Now) + '  ' + aMessage + sLineBreak, TEncoding.UTF8);
+    AppendLine(aMessage);
   except
-    // logging mag nooit de app laten falen
+    // logging must never make the app fail
   end;
 end;
 
