@@ -28,7 +28,7 @@ uses
   Winapi.CommCtrl, Winapi.Messages, Winapi.MultiMon, Winapi.Windows,
   System.Actions, System.Classes, System.DateUtils, System.Generics.Collections, System.ImageList, System.Math, System.StrUtils, System.SysUtils, System.Types, System.UITypes,
   Vcl.ActnList, Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.ImgList, Vcl.Menus, Vcl.StdCtrls, Vcl.WinXCtrls,
-  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UpdateCheck;
+  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UI.TreeView, RdcmX.UpdateCheck;
 
 type
   TRdcTreeShortcutKind = (tskFavoritesHeader, tskRecentHeader, tskFavorite, tskRecent, tskConnectedHeader, tskConnected);
@@ -390,6 +390,8 @@ type
     function AddShortcutSection(aHeaderKind: TRdcTreeShortcutKind; const aCaption: string; aImageIndex: Integer; const aServers: TArray<TRdcServer>; aItemKind: TRdcTreeShortcutKind; aCollapsed: Boolean): TTreeNode;
     function NewShortcutData(aKind: TRdcTreeShortcutKind; aServer: TRdcServer; aOrder: Integer): TRdcTreeShortcut;
     function NodeOfTreeNode(aTreeNode: TTreeNode): TRdcNode;
+    procedure TreeNodesRecreating(aSender: TObject);
+    procedure TreeNodesRecreated(aSender: TObject);
     procedure RebuildShortcutNodes;
     function SortedConnectedServers: TArray<TRdcServer>;
     procedure UpdateConnectedSection;
@@ -1005,6 +1007,9 @@ begin
   FShortcuts := TRdcClientShortcuts.Create;
   FShortcuts.MaxRecent := FAppSettings.RecentServerCount;
   FShortcuts.LoadFrom(FAppSettings.Favorites, FAppSettings.RecentServers);
+
+  tvServers.OnNodesRecreating := TreeNodesRecreating;
+  tvServers.OnNodesRecreated := TreeNodesRecreated;
 
   FSessions := TRdcSessionManager.Create(pnlSession);
   FSessions.OnStateChanged := SessionsStateChanged;
@@ -1974,6 +1979,47 @@ begin
     Result := TRdcTreeShortcut(aTreeNode.Data).Server // nil bij een kopje
   else
     Result := nil;
+end;
+
+procedure TfrmMain.TreeNodesRecreating(aSender: TObject);
+begin
+  if FTreeNodes = nil then
+    Exit;
+  // The VCL is about to free every TTreeNode (window recreate, e.g. WM_SYSCOLORCHANGE when the PC is taken over
+  // through RDP): drop the references, otherwise state changes and ping results write into freed nodes.
+  FTreeNodes.Clear;
+  FFavoritesHeader := nil;
+  FRecentHeader := nil;
+  FConnectedHeader := nil;
+  FHintTreeNode := nil;
+end;
+
+procedure TfrmMain.TreeNodesRecreated(aSender: TObject);
+var
+  lTreeNode: TTreeNode;
+begin
+  if FTreeNodes = nil then
+    Exit;
+  // New TTreeNode objects with the same Data: map the model nodes and section headers again.
+  FTreeNodes.Clear;
+  FFavoritesHeader := nil;
+  FRecentHeader := nil;
+  FConnectedHeader := nil;
+  FHintTreeNode := nil;
+  for lTreeNode in tvServers.Items do
+    if TObject(lTreeNode.Data) is TRdcNode then
+      FTreeNodes.AddOrSetValue(TRdcNode(lTreeNode.Data), lTreeNode)
+    else if TObject(lTreeNode.Data) is TRdcTreeShortcut then
+      case TRdcTreeShortcut(lTreeNode.Data).Kind of
+        tskFavoritesHeader:
+          FFavoritesHeader := lTreeNode;
+        tskRecentHeader:
+          FRecentHeader := lTreeNode;
+        tskConnectedHeader:
+          FConnectedHeader := lTreeNode;
+      end;
+  // A new window also forgets the row height (see RebuildImages).
+  TreeView_SetItemHeight(tvServers.Handle, MulDiv(26, CurrentPPI, 96));
 end;
 
 function TfrmMain.ShortcutOf(aTreeNode: TTreeNode): TRdcTreeShortcut;
