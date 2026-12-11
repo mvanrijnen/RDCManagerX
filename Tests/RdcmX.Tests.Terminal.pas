@@ -37,6 +37,8 @@ type
     [Test]
     procedure SshRejectsUnsafeValues;
     [Test]
+    procedure SshExitCodes;
+    [Test]
     procedure SshSettingsInherit;
     [Test]
     procedure ShellStartCommandLine;
@@ -348,6 +350,25 @@ begin
   Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '', 'bastion:99999'), lLine, lError));
   Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '', 'a b@bastion'), lLine, lError));
   Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('', 22, '', '', ''), lLine, lError));
+end;
+
+procedure TTerminalTests.SshExitCodes;
+var
+  lError: string;
+  lLaunch: TRdcTerminalLaunch;
+begin
+  // ssh passes on the remote shell's status (130 after Ctrl+C on the last command, then exit): a normal end.
+  // Only 255 is an ssh error (connection, authentication, host key), which keeps the tab open.
+  Assert.IsTrue(RdcTerminalExitIsNormal(terSshStatus, 0));
+  Assert.IsTrue(RdcTerminalExitIsNormal(terSshStatus, 1));
+  Assert.IsTrue(RdcTerminalExitIsNormal(terSshStatus, 130));
+  Assert.IsFalse(RdcTerminalExitIsNormal(terSshStatus, 255));
+  Assert.IsTrue(RdcTerminalExitIsNormal(terZeroOnly, 0));
+  Assert.IsFalse(RdcTerminalExitIsNormal(terZeroOnly, 1));
+  Assert.IsFalse(RdcTerminalExitIsNormal(terZeroOnly, 130));
+  RdcSshLaunch(SshOptions('srv01.example.com', 22, '', '', ''), lLaunch, lError);
+  Assert.AreEqual(Ord(terSshStatus), Ord(lLaunch.ExitRule), 'SSH launch');
+  Assert.AreEqual(Ord(terZeroOnly), Ord(Default(TRdcTerminalLaunch).ExitRule), 'other launches keep code 0 only');
 end;
 
 procedure TTerminalTests.SshSettingsInherit;

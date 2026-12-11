@@ -23,6 +23,14 @@
 interface
 
 type
+  /// <summary>Which exit codes end a terminal session normally (the tab closes); other codes keep the tab open.</summary>
+  TRdcTerminalExitRule = (
+    /// <summary>Only 0.</summary>
+    terZeroOnly,
+    /// <summary>Everything except 255: ssh uses 255 for its own errors, any other code is the remote shell's
+    /// status after a session that worked (e.g. 130 after Ctrl+C on the last command, then exit).</summary>
+    terSshStatus);
+
   TRdcTerminalLaunch = record
     /// <summary>Program and arguments; equal keys mean an existing tab can be reused.</summary>
     Key: string;
@@ -32,6 +40,7 @@ type
     CommandLine: string;
     /// <summary>Start folder (full path); empty = the profile folder.</summary>
     Directory: string;
+    ExitRule: TRdcTerminalExitRule;
   end;
 
   TRdcSshOptions = record
@@ -74,6 +83,8 @@ function RdcShellApprovalKey(const aShell, aCommand, aFolder: string; aAdmin: Bo
 function RdcSshLaunch(const aOptions: TRdcSshOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
 /// <summary>The command line only (no file checks); for the tests and RdcSshLaunch.</summary>
 function RdcSshCommandLine(const aSshExe: string; const aOptions: TRdcSshOptions; out aCommandLine, aError: string): Boolean;
+/// <summary>True when aExitCode is a normal end for aRule (the tab closes), False for an error (the tab stays open).</summary>
+function RdcTerminalExitIsNormal(aRule: TRdcTerminalExitRule; aExitCode: Cardinal): Boolean;
 
 /// <summary>Enter-PSSession to aOptions.Host; False with aError for an invalid value or a missing PowerShell.</summary>
 function RdcPsRemotingLaunch(const aOptions: TRdcPsRemotingOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
@@ -441,11 +452,24 @@ begin
   end;
 end;
 
+function RdcTerminalExitIsNormal(aRule: TRdcTerminalExitRule; aExitCode: Cardinal): Boolean;
+const
+  cSshOwnError = 255;
+begin
+  case aRule of
+    terSshStatus:
+      Result := aExitCode <> cSshOwnError;
+  else
+    Result := aExitCode = 0;
+  end;
+end;
+
 function RdcSshLaunch(const aOptions: TRdcSshOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
 var
   lCommandLine: string;
 begin
   aLaunch := Default(TRdcTerminalLaunch);
+  aLaunch.ExitRule := terSshStatus;
   aLaunch.Application := TPath.Combine(TPath.Combine(System32, 'OpenSSH'), 'ssh.exe');
   if aOptions.UserName <> '' then
     aLaunch.Caption := Format('SSH %s@%s', [aOptions.UserName, Trim(aOptions.Host)])

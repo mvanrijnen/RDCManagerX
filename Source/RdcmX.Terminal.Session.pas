@@ -11,8 +11,8 @@
   - Clipboard (like Windows Terminal): Ctrl+C with a selection, Ctrl+Shift+C or Ctrl+Insert copies; Ctrl+V,
     Ctrl+Shift+V or Shift+Insert pastes; right-click copies a selection, otherwise pastes. The page asks
     RDCManagerX for both (it has no clipboard access); a clipboard held open by another program is retried briefly.
-  - The shell exits with code 0: a normal end (the tab closes). Another code: the terminal stays visible with a
-    closing line, and the tab stays open.
+  - A normal end (code 0; for SSH every code except 255, see TRdcTerminalExitRule) closes the tab. Another code:
+    the terminal stays visible with a closing line, and the tab stays open.
   - The program is started by full path (System32, Program Files), never through the search path.
 }
 
@@ -372,7 +372,7 @@ end;
 procedure TRdcTerminalSession.PtyExit(aSender: TObject; aExitCode: Cardinal);
 begin
   Log(Format('Afgesloten met code %d', [aExitCode]));
-  if aExitCode <> 0 then
+  if not RdcTerminalExitIsNormal(FLaunch.ExitRule, aExitCode) then
   begin
     // Keep the output visible: the tab stays open with the reason.
     FLastError := Format(_('%s is afgesloten met code %d.'), [FLaunch.Caption, aExitCode]);
