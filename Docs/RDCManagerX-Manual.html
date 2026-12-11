@@ -273,8 +273,10 @@ of connection; only the tabs that belong to it stay visible.</p>
   <tr><td>Local shell</td><td>Command Prompt (cmd), Windows PowerShell or PowerShell 7 on this PC, optionally with a start folder and a
     start command (e.g. <code>claude</code> to start Claude Code in a project folder).</td></tr>
 </table>
-<p>Terminal tabs sit next to the RDP sessions, in the same panes. Copy and paste with
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. When you simply end the shell
+<p>Terminal tabs sit next to the RDP sessions, in the same panes. Copy and paste work as in Windows Terminal:
+select text with the mouse and press <kbd>Ctrl</kbd>+<kbd>C</kbd> (without a selection it stays the interrupt for the shell);
+paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>. Right-click copies a selection and otherwise pastes.
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Insert</kbd> and <kbd>Shift</kbd>+<kbd>Insert</kbd> work too. When you simply end the shell
 (<code>exit</code>) the tab closes; after an error it stays open with the message. SSH and PowerShell remoting work only with the
 route <em>Direct</em> for now. Requires the WebView2 Runtime (included in Windows 11).</p>
 <p>A <strong>start command</strong> from someone else's file only runs after you have seen and approved it on this PC; the answer is

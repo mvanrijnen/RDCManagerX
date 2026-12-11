@@ -8,7 +8,9 @@
   - The page is built from resources and loaded with NavigateToString. Every other navigation, new windows, dev tools,
     the context menu, zoom, browser shortcut keys and host objects are off: the page is only the terminal.
   - The shell starts once the page reports its size ("ready"); resize messages go to ResizePseudoConsole.
-  - Clipboard: Ctrl+Shift+C/V in the page ask RDCManagerX (the page has no clipboard access).
+  - Clipboard (like Windows Terminal): Ctrl+C with a selection, Ctrl+Shift+C or Ctrl+Insert copies; Ctrl+V,
+    Ctrl+Shift+V or Shift+Insert pastes; right-click copies a selection, otherwise pastes. The page asks
+    RDCManagerX for both (it has no clipboard access); a clipboard held open by another program is retried briefly.
   - The shell exits with code 0: a normal end (the tab closes). Another code: the terminal stays visible with a
     closing line, and the tab stays open.
   - The program is started by full path (System32, Program Files), never through the search path.
@@ -64,6 +66,44 @@ uses
   System.JSON, System.NetEncoding,
   Vcl.Clipbrd,
   RdcmX.Lang, RdcmX.WebView2;
+
+const
+  // Another program (rdpclip, a clipboard manager) may hold the clipboard open for a moment.
+  cClipboardTries = 5;
+  cClipboardRetryMs = 20;
+
+function ClipboardSetText(const aText: string): Boolean;
+var
+  lTry: Integer;
+begin
+  for lTry := 1 to cClipboardTries do
+    try
+      Clipboard.AsText := aText;
+      Exit(True);
+    except
+      on EClipboardException do
+        Sleep(cClipboardRetryMs);
+    end;
+  Result := False;
+end;
+
+function ClipboardGetText(out aText: string): Boolean;
+var
+  lTry: Integer;
+begin
+  aText := '';
+  for lTry := 1 to cClipboardTries do
+    try
+      if not Clipboard.HasFormat(CF_UNICODETEXT) then
+        Exit(False);
+      aText := Clipboard.AsText;
+      Exit(True);
+    except
+      on EClipboardException do
+        Sleep(cClipboardRetryMs);
+    end;
+  Result := False;
+end;
 
 { TRdcTerminalSession }
 
@@ -252,16 +292,16 @@ begin
     begin
       lText := lMessage.GetValue<string>('d', '');
       if lText <> '' then
-        Clipboard.AsText := lText;
+        ClipboardSetText(lText);
     end
     else if lKind = 'paste' then
     begin
-      if Clipboard.HasFormat(CF_UNICODETEXT) then
+      if ClipboardGetText(lText) and (lText <> '') then
       begin
         lMessage := TJSONObject.Create;
         try
           lMessage.AddPair('t', 'paste');
-          lMessage.AddPair('d', Clipboard.AsText);
+          lMessage.AddPair('d', lText);
           PostJson(lMessage.ToJSON);
         finally
           lMessage.Free;

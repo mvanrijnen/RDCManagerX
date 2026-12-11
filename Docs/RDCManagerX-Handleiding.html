@@ -275,8 +275,10 @@ soort verbinding; alleen de tabs die daarbij horen blijven zichtbaar.</p>
   <tr><td>Lokale shell</td><td>Opdrachtprompt (cmd), Windows PowerShell of PowerShell 7 op deze pc, optioneel met een startmap en
     een opdracht bij starten (bijv. <code>claude</code> om Claude Code in een projectmap te starten).</td></tr>
 </table>
-<p>Terminaltabbladen staan naast de RDP-sessies, in dezelfde vakken. Kopi&euml;ren en plakken gaat met
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> en <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>. Stop je de shell gewoon
+<p>Terminaltabbladen staan naast de RDP-sessies, in dezelfde vakken. Kopi&euml;ren en plakken gaat zoals in Windows Terminal:
+selecteer tekst met de muis en druk <kbd>Ctrl</kbd>+<kbd>C</kbd> (zonder selectie blijft dat de onderbreking voor de shell);
+plakken met <kbd>Ctrl</kbd>+<kbd>V</kbd>. Rechtsklikken kopieert een selectie en plakt anders. Ook
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Insert</kbd> en <kbd>Shift</kbd>+<kbd>Insert</kbd> werken. Stop je de shell gewoon
 (<code>exit</code>), dan sluit het tabblad; na een fout blijft het open met de melding. SSH en PowerShell remoting werken
 voorlopig alleen met route <em>Direct</em>. Nodig: de WebView2 Runtime (standaard aanwezig in Windows 11).</p>
 <p>Een <strong>opdracht bij starten</strong> uit een bestand van iemand anders voert RDCManagerX pas uit nadat jij hem op deze pc

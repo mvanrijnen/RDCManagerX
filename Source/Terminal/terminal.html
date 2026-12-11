@@ -42,14 +42,36 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
   }
   function send(msg) { host.postMessage(msg); }
 
-  // Ctrl+Shift+C copies the selection, Ctrl+Shift+V pastes (through RDCManagerX: the page has no clipboard access).
-  term.attachCustomKeyEventHandler(function (ev) {
-    if (ev.type === 'keydown' && ev.ctrlKey && ev.shiftKey && !ev.altKey) {
-      if (ev.code === 'KeyC') { if (term.hasSelection()) { send({ t: 'copy', d: term.getSelection() }); } return false; }
-      if (ev.code === 'KeyV') { send({ t: 'paste' }); return false; }
-    }
+  // Clipboard like Windows Terminal, always through RDCManagerX (the page has no clipboard access):
+  // Ctrl+C copies when there is a selection (otherwise it is ^C for the shell), Ctrl+V pastes,
+  // Ctrl+Shift+C/V and Ctrl+Insert/Shift+Insert too; right-click copies a selection, otherwise pastes.
+  function copySelection() {
+    if (!term.hasSelection()) { return false; }
+    send({ t: 'copy', d: term.getSelection() });
+    term.clearSelection();
     return true;
+  }
+  function requestPaste() { send({ t: 'paste' }); }
+  function swallow(ev) { ev.preventDefault(); ev.stopPropagation(); return false; }
+  term.attachCustomKeyEventHandler(function (ev) {
+    var ctrlOnly = ev.ctrlKey && !ev.shiftKey && !ev.altKey && !ev.metaKey;
+    var ctrlShift = ev.ctrlKey && ev.shiftKey && !ev.altKey && !ev.metaKey;
+    var shiftOnly = ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey;
+    var copyKey = (ctrlShift && ev.code === 'KeyC') || (ctrlOnly && ev.code === 'Insert') || (ctrlOnly && ev.code === 'KeyC' && term.hasSelection());
+    var pasteKey = ((ctrlOnly || ctrlShift) && ev.code === 'KeyV') || (shiftOnly && ev.code === 'Insert');
+    if (!copyKey && !pasteKey) { return true; }
+    // Keyup and keypress of a handled combination must not reach the shell either.
+    if (ev.type === 'keydown') {
+      if (copyKey) { copySelection(); } else { requestPaste(); }
+    }
+    return swallow(ev);
   });
+  document.getElementById('terminal').addEventListener('contextmenu', function (ev) {
+    if (!copySelection()) { requestPaste(); }
+    swallow(ev);
+  });
+  // A native paste (if the browser still delivers one) would come on top of ours.
+  document.addEventListener('paste', function (ev) { swallow(ev); }, true);
   term.onData(function (data) { send({ t: 'in', d: data }); });
   term.onBinary(function (data) { send({ t: 'in', d: data }); });
 
