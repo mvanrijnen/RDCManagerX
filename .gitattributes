@@ -8,3 +8,6 @@ Bridge/tsbridge/go.sum text eol=lf
 Source/Terminal/*.js -text
 Source/Terminal/*.css -text
 Source/Terminal/*.dll binary
+
+# Delphi include files: GitHub Linguist would count them as C++.
+*.inc linguist-language=Pascal
