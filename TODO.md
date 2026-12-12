@@ -36,7 +36,7 @@ Scope: a route says how a connection reaches its server. Either it adjusts the p
 **Status (2026-12-02, branch `feature/cli-shells`, on top of `feature/route-providers`):** steps 1-3 are built.
 - Step 1: the session abstraction (`RdcmX.SessionBase`: `TRdcSession`; `TRdpSession` derives from it; `TRdpHost` became `TRdcSessionHost` in `RdcmX.SessionHost`). The manager, panes, tabs and session windows no longer depend on RDP.
 - Step 2: `rdcmxProtocol` (`TRdcxProtocolSettings`: `protocol` RDP/Shell, `shell` cmd/powershell/pwsh; does not inherit, never in the `.rdg`). Properties tab "Type" (servers only). `TRdcSessionManager.Connect` → `ConnectShell`/`ConnectRdp`. Shells are never pinged.
-- Step 3: `RdcmX.Terminal.Session` (`TRdcTerminalSession`): ConPTY (`RdcmX.ConPty`) + xterm.js 6.0.0 in a `TEdgeBrowser` inside the session host. `WebView2Loader.dll` is embedded and pinned (`RdcmX.PinnedDll`, `RdcmX.WebView2`). Tested on this PC: PowerShell starts, typing and output work, `exit` closes the tab. Tests: `RdcmX.Tests.Terminal` (protocol section, ConPTY output and input).
+- Step 3: `RdcmX.Terminal.Session` (`TRdcTerminalSession`): ConPTY (`RdcmX.ConPty`) + xterm.js 6.0.0 in a `TEdgeBrowser` inside the session host. `WebView2Loader.dll` is embedded and pinned (`mvr.Win.PinnedDll` from mvrCommon, `RdcmX.WebView2`). Tested on this PC: PowerShell starts, typing and output work, `exit` closes the tab. Tests: `RdcmX.Tests.Terminal` (protocol section, ConPTY output and input).
 
 Goal (user's list, 2026-12-02): SSH, Windows Terminal, cmd, Windows PowerShell.
 - In tabs: cmd.exe, Windows PowerShell (5.1) and pwsh, SSH (PuTTY-like); later PowerShell remoting (`Enter-PSSession`, WinRM).
@@ -92,7 +92,7 @@ Type tab fields "Starten in map" and "Opdracht bij starten" (e.g. one item per p
 - Not tested yet: detach/fullscreen of a terminal tab (WebView2 after `SetParent` of the host; may need `NotifyParentWindowPositionChanged`), split panes, DPI change, the dark/light theme (the terminal is always dark), group connect with shells in it.
 - Once, on the very first start (new WebView2 profile), PowerShell exited with code 0 after 0.9 s; not reproduced afterwards. Watch for it.
 - A new terminal takes the keyboard focus when its tab is showing (like the RDP control). Clicking the tab of an existing terminal: check that the focus goes into the terminal.
-- `tsbridge.dll` could move to `RdcmX.PinnedDll` (it is gzip-compressed, so the helper needs a decompress option).
+- `tsbridge.dll` could move to `mvr.Win.PinnedDll` (mvrCommon; it is gzip-compressed, so `TPinnedDllSpec` needs a decompress option first).
 - Font, font size and scrollback are fixed in `Source\Terminal\terminal.html`; settings later.
 - Manual/README: describe local shells once SSH is there (or earlier if the user wants).
 

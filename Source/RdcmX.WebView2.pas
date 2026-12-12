@@ -3,7 +3,7 @@
 {
   WebView2 for the terminal tabs.
   - The loader (WebView2Loader.dll, Microsoft, signed) is embedded in the exe and pinned by SHA-256
-    (RdcmX.PinnedDll). Winapi.EdgeUtils would otherwise LoadLibrary('WebView2Loader.dll') by name, which mvr.Win.DllSearch
+    (mvr.Win.PinnedDll). Winapi.EdgeUtils would otherwise LoadLibrary('WebView2Loader.dll') by name, which mvr.Win.DllSearch
     restricts to System32 (where it is not) and which would be DLL planting next to the exe. The pinned module is
     loaded first; SetWebView2Path then points Winapi.EdgeUtils to the same full path, so its LoadLibrary returns the
     module already loaded.
@@ -27,7 +27,8 @@ implementation
 uses
   Winapi.EdgeUtils, Winapi.Windows,
   System.Classes, System.IOUtils, System.SyncObjs, System.SysUtils,
-  RdcmX.AdminShell, RdcmX.Log, RdcmX.PinnedDll;
+  mvr.Win.PinnedDll,
+  RdcmX.AdminShell, RdcmX.Log;
 
 const
   // SHA-256 of Source\Terminal\WebView2Loader.dll (Microsoft.Web.WebView2 1.0.4370.26, runtimes\win-x64\native).
@@ -44,13 +45,19 @@ function RdcEnsureWebView2(out aError: string): Boolean;
 var
   lModule: HMODULE;
   lPath: string;
+  lSpec: TPinnedDllSpec;
 begin
   GLock.Enter;
   try
     if not GLoaded then
     begin
       GLoaded := True;
-      lModule := RdcLoadPinnedDll('WEBVIEW2LOADER', 'WebView2Loader', cWebView2LoaderSha256, lPath, GError);
+      lSpec := Default(TPinnedDllSpec);
+      lSpec.Resource := 'WEBVIEW2LOADER';
+      lSpec.BaseName := 'WebView2Loader';
+      lSpec.Sha256 := cWebView2LoaderSha256;
+      lSpec.AppName := 'RDCManagerX';
+      lModule := TPinnedDll.Load(lSpec, lPath, GError);
       GAvailable := lModule <> 0;
       if GAvailable then
       begin

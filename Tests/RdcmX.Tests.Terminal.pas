@@ -77,7 +77,8 @@ implementation
 uses
   Winapi.Windows,
   System.Classes, System.DateUtils, System.Hash, System.IOUtils, System.NetEncoding,
-  RdcmX.AdminShell, RdcmX.ConPty, RdcmX.PinnedDll, RdcmX.PuttyImport, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
+  mvr.Win.PinnedDll,
+  RdcmX.AdminShell, RdcmX.ConPty, RdcmX.PuttyImport, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
 
 procedure TTerminalTests.ProtocolDefaultsToRdp;
 var
@@ -522,6 +523,7 @@ var
   lHash: string;
   lPath: string;
   lSource: string;
+  lSpec: TPinnedDllSpec;
 begin
   // An installed copy (setup.exe/MSI) next to the exe is used only when its hash matches; this test exe has no
   // embedded loader, so a tampered copy must give an error, never a load.
@@ -536,11 +538,17 @@ begin
   lHash := LowerCase(THashSHA2.GetHashStringFromFile(TPath.Combine(lSource, 'Source\Terminal\WebView2Loader.dll'), THashSHA2.TSHA2Version.SHA256));
   lFolder := TPath.Combine(ExtractFilePath(ParamStr(0)), 'PinnedDllTest');
   TDirectory.CreateDirectory(lFolder);
+  lSpec := Default(TPinnedDllSpec);
+  lSpec.Resource := 'WEBVIEW2LOADER';
+  lSpec.BaseName := 'WebView2Loader';
+  lSpec.Sha256 := lHash;
+  lSpec.InstallFolder := lFolder;
+  lSpec.AppName := 'RDCManagerX';
   TFile.WriteAllBytes(TPath.Combine(lFolder, 'WebView2Loader.dll'), lBytes + [0]);
-  Assert.IsTrue(0 = RdcLoadPinnedDllFrom(lFolder, 'WEBVIEW2LOADER', 'WebView2Loader', lHash, lPath, lError), 'tampered copy loaded');
+  Assert.IsTrue(0 = TPinnedDll.Load(lSpec, lPath, lError), 'tampered copy loaded');
   Assert.Contains(lError, 'not embedded');
   TFile.WriteAllBytes(TPath.Combine(lFolder, 'WebView2Loader.dll'), lBytes);
-  Assert.IsTrue(0 <> RdcLoadPinnedDllFrom(lFolder, 'WEBVIEW2LOADER', 'WebView2Loader', lHash, lPath, lError), lError);
+  Assert.IsTrue(0 <> TPinnedDll.Load(lSpec, lPath, lError), lError);
   Assert.AreEqual(TPath.Combine(lFolder, 'WebView2Loader.dll'), lPath);
 end;
 

@@ -16,7 +16,6 @@ uses
   RdcmX.SessionHost in 'Source\RdcmX.SessionHost.pas',
   RdcmX.SessionBase in 'Source\RdcmX.SessionBase.pas',
   RdcmX.ConPty in 'Source\RdcmX.ConPty.pas',
-  RdcmX.PinnedDll in 'Source\RdcmX.PinnedDll.pas',
   RdcmX.AdminShell in 'Source\RdcmX.AdminShell.pas',
   RdcmX.WebView2 in 'Source\RdcmX.WebView2.pas',
   RdcmX.Terminal.Commands in 'Source\RdcmX.Terminal.Commands.pas',
