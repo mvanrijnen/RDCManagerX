@@ -14,7 +14,7 @@
   - Nothing is downloaded or run: the result is only a version number and the release page, which the user can open
     in the browser. The page URL from the answer is used only when it is the release page of this repository.
   - WinHTTP is imported here with "delayed" (System.Net.HttpClient imports winhttp.dll statically, which would let
-    the loader pick up a planted winhttp.dll next to the exe before RdcmX.DllSearch restricts the search path).
+    the loader pick up a planted winhttp.dll next to the exe before mvr.Win.DllSearch restricts the search path).
   - No VCL: the test project tests the parsing and version comparison without network.
 }
 

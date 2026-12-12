@@ -3,7 +3,7 @@
 {
   WebView2 for the terminal tabs.
   - The loader (WebView2Loader.dll, Microsoft, signed) is embedded in the exe and pinned by SHA-256
-    (RdcmX.PinnedDll). Winapi.EdgeUtils would otherwise LoadLibrary('WebView2Loader.dll') by name, which RdcmX.DllSearch
+    (RdcmX.PinnedDll). Winapi.EdgeUtils would otherwise LoadLibrary('WebView2Loader.dll') by name, which mvr.Win.DllSearch
     restricts to System32 (where it is not) and which would be DLL planting next to the exe. The pinned module is
     loaded first; SetWebView2Path then points Winapi.EdgeUtils to the same full path, so its LoadLibrary returns the
     module already loaded.

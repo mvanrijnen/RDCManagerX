@@ -107,7 +107,7 @@ type
   end;
   PIcmpEchoReply = ^TIcmpEchoReply;
 
-// "delayed": resolved at first use, after RdcmX.DllSearch restricted DLL loading to System32 (DLL planting).
+// "delayed": resolved at first use, after mvr.Win.DllSearch restricted DLL loading to System32 (DLL planting).
 {$WARN SYMBOL_PLATFORM OFF}
 function IcmpCreateFile: THandle; stdcall; external 'iphlpapi.dll' name 'IcmpCreateFile' delayed;
 function IcmpCloseHandle(aIcmpHandle: THandle): BOOL; stdcall; external 'iphlpapi.dll' name 'IcmpCloseHandle' delayed;

@@ -80,7 +80,7 @@ const
   CRYPTPROTECTMEMORY_BLOCK_SIZE = 16;
   CRYPTPROTECTMEMORY_SAME_PROCESS = 0;
 
-// "delayed": resolved at first use, after RdcmX.DllSearch restricted DLL loading to System32 (DLL planting).
+// "delayed": resolved at first use, after mvr.Win.DllSearch restricted DLL loading to System32 (DLL planting).
 {$WARN SYMBOL_PLATFORM OFF}
 function BCryptOpenAlgorithmProvider(out phAlgorithm: BCRYPT_HANDLE; pszAlgId, pszImplementation: PWideChar; dwFlags: ULONG): NTSTATUS; stdcall; external bcryptdll delayed;
 function BCryptCloseAlgorithmProvider(hAlgorithm: BCRYPT_HANDLE; dwFlags: ULONG): NTSTATUS; stdcall; external bcryptdll delayed;

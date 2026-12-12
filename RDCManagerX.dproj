@@ -83,7 +83,7 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <DCCReference Include="Source\RdcmX.DllSearch.pas"/>
+        <DCCReference Include="3thParty\mvrCommon\src\win\mvr.Win.DllSearch.pas"/>
         <DCCReference Include="Source\Imports\MSTSCLib_TLB.pas"/>
         <DCCReference Include="Source\RdcmX.AdLdap.pas"/>
         <DCCReference Include="Source\RdcmX.AdSync.pas"/>
