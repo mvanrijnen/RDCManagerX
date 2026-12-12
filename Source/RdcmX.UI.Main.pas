@@ -28,7 +28,7 @@ uses
   Winapi.CommCtrl, Winapi.Messages, Winapi.MultiMon, Winapi.Windows,
   System.Actions, System.Classes, System.DateUtils, System.Generics.Collections, System.ImageList, System.Math, System.StrUtils, System.SysUtils, System.Types, System.UITypes,
   Vcl.ActnList, Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.ImgList, Vcl.Menus, Vcl.StdCtrls, Vcl.WinXCtrls,
-  mvr.Core.UpdateCheck,
+  mvr.Core.CallbackGuard, mvr.Core.UpdateCheck,
   RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UI.TreeView;
 
 type
@@ -309,7 +309,7 @@ type
     // Onthouden wachtwoorden (Windows Referentiebeheer): welk opgeslagen wachtwoord een verbinding gebruikte, zodat
     // een door de server geweigerd wachtwoord automatisch vergeten wordt.
     FStoredPasswordUsed: TDictionary<TRdcServer, string>;
-    FAdGuard: IRdcCallbackGuard;
+    FAdGuard: ICallbackGuard;
     /// <summary>Hosts left unchecked in the group connect list: no second question, the normal prompt.</summary>
     FBatchDeclinedKeys: TStringList;
     FAdRefreshing: TDictionary<string, Boolean>;
@@ -1044,7 +1044,7 @@ begin
   FAdRefreshing := TDictionary<string, Boolean>.Create;
   FBatchDeclinedKeys := TStringList.Create;
   FBatchDeclinedKeys.CaseSensitive := False;
-  FAdGuard := RdcNewCallbackGuard;
+  FAdGuard := NewCallbackGuard;
   FVault := TRdcPasswordVault.Create(TRdcWindowsBlobStore.Create);
   FTailnetManager := TRdcTailnetManager.Create;
   FPingStates := TDictionary<string, TRdcPingResult>.Create;
@@ -1566,7 +1566,7 @@ end;
 
 procedure TfrmMain.CheckForUpdates(aInteractive: Boolean);
 var
-  lGuard: IRdcCallbackGuard;
+  lGuard: ICallbackGuard;
 begin
   lGuard := FAdGuard; // valid as long as the form lives
   if aInteractive then
@@ -3302,7 +3302,7 @@ end;
 procedure TfrmMain.RefreshAdGroup(aGroup: TRdcGroup; aInteractive: Boolean);
 var
   lFile: TRdcFile;
-  lGuard: IRdcCallbackGuard;
+  lGuard: ICallbackGuard;
   lKey: string;
   lOu: string;
   lPath: string;

@@ -213,17 +213,6 @@ type
     property UpTimeoutMs: Integer read FUpTimeoutMs write FUpTimeoutMs;
   end;
 
-  /// <summary>Voor callbacks die later via de message queue binnenkomen: na Invalidate doen ze niets meer
-  /// (bijv. als het scherm dat ze startte al gesloten is).</summary>
-  IRdcCallbackGuard = interface
-    ['{4C1D2B7E-8F3A-4E62-A1B9-0D5C6E7F8A92}']
-    function IsValid: Boolean;
-    procedure Invalidate;
-  end;
-
-/// <summary>Nieuwe guard (geldig tot Invalidate).</summary>
-function RdcNewCallbackGuard: IRdcCallbackGuard;
-
 /// <summary>Standaard node-hostname: rdpclient-&lt;computernaam&gt; (kleine letters).</summary>
 function RdcDefaultTailnetHostName: string;
 
@@ -293,37 +282,6 @@ begin
     Exit((lHost = 'localhost') or TUrl.IsLoopbackIPv4(lHost));
   end;
   Result := False;
-end;
-
-type
-  TRdcCallbackGuard = class(TInterfacedObject, IRdcCallbackGuard)
-  private
-    FValid: Integer;
-  public
-    constructor Create;
-    function IsValid: Boolean;
-    procedure Invalidate;
-  end;
-
-constructor TRdcCallbackGuard.Create;
-begin
-  inherited Create;
-  FValid := 1;
-end;
-
-function TRdcCallbackGuard.IsValid: Boolean;
-begin
-  Result := AtomicCmpExchange(FValid, 1, 1) = 1;
-end;
-
-procedure TRdcCallbackGuard.Invalidate;
-begin
-  AtomicExchange(FValid, 0);
-end;
-
-function RdcNewCallbackGuard: IRdcCallbackGuard;
-begin
-  Result := TRdcCallbackGuard.Create;
 end;
 
 function RdcTailnetDir(const aTailnetId: string): string;

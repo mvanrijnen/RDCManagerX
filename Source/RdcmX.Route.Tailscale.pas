@@ -50,6 +50,7 @@ implementation
 
 uses
   System.SysUtils,
+  mvr.Core.CallbackGuard,
   RdcmX.Lang, RdcmX.Log;
 
 type
@@ -62,7 +63,7 @@ type
     FControlUrl: string;
     FTarget: string;
     FResolved: TRdcResolvedTarget;
-    FGuard: IRdcCallbackGuard;
+    FGuard: ICallbackGuard;
     FAcquired: Boolean;
     procedure NetworkReady(aSuccess: Boolean; const aStartError: string; const aDone: TRdcEndpointDone);
   public
@@ -105,10 +106,10 @@ end;
 
 procedure TRdcTailnetEndpoint.Open(const aDone: TRdcEndpointDone);
 var
-  lGuard: IRdcCallbackGuard;
+  lGuard: ICallbackGuard;
   lSelf: TRdcTailnetEndpoint;
 begin
-  FGuard := RdcNewCallbackGuard;
+  FGuard := NewCallbackGuard;
   lGuard := FGuard;
   lSelf := Self;
   FAcquired := True;

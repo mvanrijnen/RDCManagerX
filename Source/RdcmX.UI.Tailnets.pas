@@ -19,6 +19,7 @@ uses
   Winapi.Windows,
   System.Classes, System.Generics.Collections, System.IOUtils, System.SysUtils, System.UITypes,
   Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.StdCtrls,
+  mvr.Core.CallbackGuard,
   RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Model, RdcmX.Tailscale;
 
 type
@@ -87,7 +88,7 @@ type
     FLoading: Boolean;
     // Test
     FTestId: string;
-    FTestGuard: IRdcCallbackGuard;
+    FTestGuard: ICallbackGuard;
     FAuthUrlOpened: string;
     procedure LoadTailnets;
     procedure FillList(aSelect: TRdcTailnetEdit);
@@ -717,7 +718,7 @@ var
   lControl: TWinControl;
   lEdit: TRdcTailnetEdit;
   lError: string;
-  lGuard: IRdcCallbackGuard;
+  lGuard: ICallbackGuard;
   lMessage: string;
 begin
   StoreFields;
@@ -745,7 +746,7 @@ begin
   lConfig.MatchHostName := lEdit.MatchHostName;
   lConfig.AllowShared := lEdit.AllowShared;
   FTestId := lEdit.Def.Id;
-  FTestGuard := RdcNewCallbackGuard;
+  FTestGuard := NewCallbackGuard;
   FAuthUrlOpened := '';
   lGuard := FTestGuard;
   if FManager.RefCount(FTestId) > 0 then

@@ -45,6 +45,7 @@ implementation
 
 uses
   System.SysUtils,
+  mvr.Core.CallbackGuard,
   RdcmX.Lang, RdcmX.Log, RdcmX.WireGuard;
 
 type
@@ -57,7 +58,7 @@ type
     FServerPublicKey: string;
     FTarget: string;
     FResolved: TRdcResolvedTarget;
-    FGuard: IRdcCallbackGuard;
+    FGuard: ICallbackGuard;
     FAcquired: Boolean;
     procedure TunnelReady(aSuccess: Boolean; const aStartError: string; const aDone: TRdcEndpointDone);
   public
@@ -97,10 +98,10 @@ end;
 
 procedure TRdcWireGuardEndpoint.Open(const aDone: TRdcEndpointDone);
 var
-  lGuard: IRdcCallbackGuard;
+  lGuard: ICallbackGuard;
   lSelf: TRdcWireGuardEndpoint;
 begin
-  FGuard := RdcNewCallbackGuard;
+  FGuard := NewCallbackGuard;
   lGuard := FGuard;
   lSelf := Self;
   FAcquired := True;
