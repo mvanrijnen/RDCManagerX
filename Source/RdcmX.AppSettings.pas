@@ -21,7 +21,6 @@
 interface
 
 uses
-  Winapi.Windows,
   System.Classes, System.Generics.Collections, System.JSON, System.SysUtils;
 
 type
@@ -160,7 +159,8 @@ const
 implementation
 
 uses
-  System.IOUtils, System.Math;
+  System.IOUtils, System.Math,
+  mvr.Core.Files;
 
 const
   cLayoutsKey = 'layouts';
@@ -409,7 +409,6 @@ var
   lDiskValue: TJSONValue;
   lPair: TJSONPair;
   lSub: TJSONPair;
-  lTemp: string;
 begin
   lCurrent := BuildJson;
   lDisk := nil;
@@ -464,12 +463,8 @@ begin
       Exit;
 
     try
-      TDirectory.CreateDirectory(ExtractFilePath(FFileName));
-      // Atomisch: eerst een tijdelijk bestand, dan vervangen.
-      lTemp := FFileName + '.tmp';
-      TFile.WriteAllText(lTemp, lDisk.Format(2), TEncoding.UTF8);
-      if not MoveFileEx(PChar(lTemp), PChar(FFileName), MOVEFILE_REPLACE_EXISTING) then
-        RaiseLastOSError;
+      // Atomic: a temp file first, then replaced (creates the folder when needed).
+      TAtomicFile.WriteText(FFileName, lDisk.Format(2));
       TakeSnapshot;
     except
       // Instellingen niet kunnen schrijven is geen reden om de app te laten falen.

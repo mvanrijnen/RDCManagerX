@@ -7,8 +7,8 @@
   - Externe wijziging: bij laden worden SHA-256 en tijdstempel onthouden. Bij opslaan naar hetzelfde bestand
     wordt gecontroleerd of het intussen door iets anders (bijv. RDCMan) is gewijzigd; zo ja, dan beslist de
     callback: herladen / overschrijven / annuleren. Zonder callback wordt niet overschreven.
-  - Atomisch opslaan: eerst naar <bestand>.tmp, daarna vervangen met MoveFileEx (REPLACE_EXISTING |
-    WRITE_THROUGH). De eerste keer dat een geladen bestand wordt overschreven, komt er een <bestand>.bak.
+  - Atomic save through TAtomicFile (mvrCommon mvr.Core.Files): <file>.tmp first, then replaced with MoveFileEx
+    (REPLACE_EXISTING | WRITE_THROUGH). The first time a loaded file is overwritten, a <file>.bak is made.
   - "Opslaan als" naar de andere extensie converteert: .rdg -> .rdcx neemt de sidecar-extra's mee in de JSON,
     .rdcx -> .rdg schrijft de extra's naar een nieuwe sidecar.
 }
@@ -40,15 +40,14 @@ type
     /// <summary>Opslaan (aFileName leeg = huidige bestandsnaam). Bij een externe wijziging wordt aOnExternalChange gevraagd.</summary>
     class function Save(aFile: TRdcFile; const aFileName: string = ''; const aOnExternalChange: TRdcExternalChangeEvent = nil): TRdcSaveResult; static;
     class function HasExternalChange(aFile: TRdcFile): Boolean; static;
-    class procedure WriteFileAtomic(const aFileName: string; const aBytes: TBytes); static;
     class function FileHash(const aFileName: string): string; static;
   end;
 
 implementation
 
 uses
-  Winapi.Windows,
   System.Classes, System.Hash, System.IOUtils,
+  mvr.Core.Files,
   RdcmX.Lang, RdcmX.Storage.Json, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar;
 
 type
@@ -86,11 +85,11 @@ var
   lSidecar: string;
   lSidecarText: string;
 begin
-  TRdcStorage.WriteFileAtomic(aFileName, TRdcRdgFormat.Write(aFile));
+  TAtomicFile.WriteBytes(aFileName, TRdcRdgFormat.Write(aFile));
   lSidecar := TRdcSidecar.FileNameFor(aFileName);
   lSidecarText := TRdcSidecar.Build(aFile);
   if lSidecarText <> '' then
-    TRdcStorage.WriteFileAtomic(lSidecar, TEncoding.UTF8.GetBytes(lSidecarText))
+    TAtomicFile.WriteBytes(lSidecar, TEncoding.UTF8.GetBytes(lSidecarText))
   else if TFile.Exists(lSidecar) then
     TFile.Delete(lSidecar); // niets meer te bewaren: verouderde sidecar opruimen
 end;
@@ -104,7 +103,7 @@ end;
 
 procedure TJsonStorage.Save(aFile: TRdcFile; const aFileName: string);
 begin
-  TRdcStorage.WriteFileAtomic(aFileName, TRdcJsonFormat.Write(aFile));
+  TAtomicFile.WriteBytes(aFileName, TRdcJsonFormat.Write(aFile));
 end;
 
 { TRdcStorage }
@@ -157,23 +156,6 @@ begin
   if TFile.GetLastWriteTimeUtc(aFile.FileName) = aFile.LoadedTimestamp then
     Exit;
   Result := FileHash(aFile.FileName) <> aFile.LoadedHash;
-end;
-
-class procedure TRdcStorage.WriteFileAtomic(const aFileName: string; const aBytes: TBytes);
-var
-  lTempName: string;
-begin
-  lTempName := aFileName + '.tmp';
-  TFile.WriteAllBytes(lTempName, aBytes);
-  if not MoveFileEx(PChar(lTempName), PChar(aFileName), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
-  begin
-    try
-      RaiseLastOSError;
-    finally
-      if TFile.Exists(lTempName) then
-        TFile.Delete(lTempName);
-    end;
-  end;
 end;
 
 class function TRdcStorage.Save(aFile: TRdcFile; const aFileName: string; const aOnExternalChange: TRdcExternalChangeEvent): TRdcSaveResult;

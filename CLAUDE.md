@@ -214,7 +214,7 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
   - `RdcmX.Storage.Rdg`: bytes ↔ model, read through MSXML (`Xml.XMLDoc`) and written through `TRdcXmlWriter`. Unknown elements are kept with an anchor (the preceding known element).
   - `RdcmX.Storage.Sidecar`: `<file>.rdg.rdcx.json` with the RDCManX extras.
   - `RdcmX.Storage.Json`: `.rdcx` with `formatVersion` 1.
-  - `RdcmX.Storage`: `IRdcFileStorage`/`TRdcStorage` handles the choice by extension, atomic save (`.tmp` + `MoveFileEx`), a one-time `.bak`, and detection of external changes by timestamp plus SHA-256, with a callback.
+  - `RdcmX.Storage`: `IRdcFileStorage`/`TRdcStorage` handles the choice by extension, atomic save (`TAtomicFile` from mvrCommon: `.tmp` + `MoveFileEx`; `settings.json` is saved the same way), a one-time `.bak`, and detection of external changes by timestamp plus SHA-256, with a callback.
 
 ### UI
 
