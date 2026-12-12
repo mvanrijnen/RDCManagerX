@@ -159,6 +159,28 @@ Noteer bij elke test: **OK / NIET OK**, en bij een fout de melding en het tijdst
    `yy.mm.(dd*1000+xxx)`.
 3. **Niet allebei:** met de MSI geïnstalleerd weigert de setup.exe, en omgekeerd, met de melding welke eerst weg moet.
 
+## 14. WireGuard-tunnel (issue #8)
+
+Nodig: een WireGuard-server (bijv. op een router of een Linux-VM) met een RDP- en een SSH-server erachter. Eerst
+`Tools\build-tsbridge.cmd` en daarna de exe opnieuw bouwen (de dll-hash hoort bij de exe).
+
+1. Bestand > WireGuard-tunnels > **Importeren...**: kies een `.conf` van de server. Verwacht: velden ingevuld, kolom
+   Sleutel "aanwezig", de eigen publieke sleutel zichtbaar, en een melding om het `.conf`-bestand te verwijderen.
+2. Of **Nieuw**: vul endpoint, publieke sleutel van de server, tunneladres en bereikbare netwerken in, klik
+   **Nieuwe sleutel**, **Kopiëren**, en zet de sleutel als peer op de server.
+3. OK. Verwacht: vraag om het hoofdwachtwoord als de kluis vergrendeld is. De sidecar/`.rdcx` bevat de tunnel, maar
+   geen private sleutel of preshared key (ook niet in `settings.json` en `debug.log`).
+4. Bij een RDP-server: Route > *Via WireGuard-tunnel*, adres in de tunnel = het IP-adres achter de server. Verbind.
+   Verwacht: "Verbinden met WireGuard-tunnel ..."; certificaatwaarschuwing (127.0.0.2); de sessie werkt.
+5. Adres buiten de bereikbare netwerken: verwacht een melding in het tabblad, geen verbinding buiten de tunnel om.
+6. Een naam zonder DNS in de tunnel: verwacht de melding dat de tunnel geen DNS-server heeft.
+7. Bij een SSH-server dezelfde route. Verwacht: hostsleutel gecontroleerd als die van de echte server (geen nieuwe
+   vraag als de server al in `known_hosts` staat); in `known_hosts` komt geen `127.0.0.2`.
+8. Met een jump host op dezelfde SSH-server: verwacht een duidelijke weigering in het tabblad.
+9. Wijzig het endpoint in Bestand > WireGuard-tunnels en klik OK. Verwacht de vraag of de sleutel mee moet; Nee =
+   kolom Sleutel "geen" en verbinden meldt dat er geen sleutel is.
+10. Verkeerde publieke sleutel van de server: verwacht na ~20 s "geen handshake met de WireGuard-server".
+
 ## Extra controles
 - **Doel offline:** sluit Tailscale op de doel-pc en verbind. Verwacht direct de melding "<naam> is offline in het tailnet (laatst gezien: …)", geen algemene RDP-fout. Start Tailscale daar weer en kies *Opnieuw verbinden*: werkt.
 

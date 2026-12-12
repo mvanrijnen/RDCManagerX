@@ -101,6 +101,8 @@
         <DCCReference Include="..\Source\RdcmX.ConPty.pas"/>
         <DCCReference Include="..\Source\RdcmX.Terminal.Commands.pas"/>
         <DCCReference Include="RdcmX.Tests.Terminal.pas"/>
+        <DCCReference Include="RdcmX.Tests.LocalProfiles.pas"/>
+        <DCCReference Include="RdcmX.Tests.WireGuard.pas"/>
         <DCCReference Include="..\Source\RdcmX.AdSync.pas"/>
         <DCCReference Include="..\Source\RdcmX.AdLdap.pas"/>
         <DCCReference Include="RdcmX.Tests.AdSync.pas"/>

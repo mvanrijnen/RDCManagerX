@@ -47,6 +47,9 @@ type
     Endpoint: TRdcRouteEndpoint;
     /// <summary>Credentials are asked once the endpoint is ready (DefersCredentials).</summary>
     AskCredentials: Boolean;
+    /// <summary>SSH through the route: the options of the tab (user name as typed at connect), host and port follow
+    /// from the endpoint.</summary>
+    SshOptions: TRdcSshOptions;
     destructor Destroy; override;
   end;
 
@@ -77,9 +80,13 @@ type
     function ConnectTerminal(aServer: TRdcServer): Boolean;
     function StartAdminShell(aServer: TRdcServer; out aError: string): Boolean;
     function TerminalLaunchFor(aServer: TRdcServer; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
-    procedure ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdpSession; aProvider: TRdcRouteProvider; aAskCredentials: Boolean);
-    procedure EndpointOpened(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
+    procedure ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdcSession; aPort: Integer; aProvider: TRdcRouteProvider; aAskCredentials: Boolean; const aSshOptions: TRdcSshOptions);
+    procedure EndpointOpened(aSession: TRdcSession; aSuccess: Boolean; const aError: string);
+    procedure FinishRoute(aSession: TRdcSession; aRoute: TRdcSessionRoute);
     procedure FinishEndpointConnect(aSession: TRdpSession; aRoute: TRdcSessionRoute);
+    procedure FinishTerminalEndpoint(aSession: TRdcTerminalSession; aRoute: TRdcSessionRoute);
+    function SshOptionsFor(aServer: TRdcServer): TRdcSshOptions;
+    function TerminalRouteOf(aServer: TRdcServer): TRdcRouteProvider;
     procedure KeepAliveTimerFired(aSender: TObject);
     procedure PulseIdleSessions;
     procedure ReleaseEndpoint(aSession: TRdcSession);
@@ -294,16 +301,16 @@ begin
   Result := lProvider.ApplyRdpSettings(aServer, aSettings, FSecrets, aError);
 end;
 
-procedure TRdcSessionManager.ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdpSession; aProvider: TRdcRouteProvider; aAskCredentials: Boolean);
+procedure TRdcSessionManager.ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdcSession; aPort: Integer; aProvider: TRdcRouteProvider; aAskCredentials: Boolean; const aSshOptions: TRdcSshOptions);
 var
   lEndpoint: TRdcRouteEndpoint;
   lError: string;
   lKey: string;
   lRoute: TRdcSessionRoute;
-  lSession: TRdpSession;
+  lSession: TRdcSession;
 begin
   aSession.BeginPrepare(_('Route voorbereiden...'));
-  if not aProvider.EndpointKey(aServer, aSession.Settings.Port, lKey, lError) then
+  if not aProvider.EndpointKey(aServer, aPort, lKey, lError) then
   begin
     aSession.PrepareFailed(lError);
     Exit;
@@ -320,13 +327,14 @@ begin
         Exit;
       end;
       lRoute.AskCredentials := aAskCredentials;
-      FinishEndpointConnect(aSession, lRoute);
+      lRoute.SshOptions := aSshOptions;
+      FinishRoute(aSession, lRoute);
       Exit;
     end;
     ReleaseEndpoint(aSession);
   end;
 
-  lEndpoint := aProvider.CreateEndpoint(aServer, aSession.Settings.Port, FSecrets, lError);
+  lEndpoint := aProvider.CreateEndpoint(aServer, aPort, FSecrets, lError);
   if lEndpoint = nil then
   begin
     aSession.PrepareFailed(lError);
@@ -335,6 +343,7 @@ begin
   lRoute := TRdcSessionRoute.Create;
   lRoute.Endpoint := lEndpoint;
   lRoute.AskCredentials := aAskCredentials;
+  lRoute.SshOptions := aSshOptions;
   FRoutes.Add(aSession, lRoute);
   aSession.BeginPrepare(lEndpoint.OpeningText);
   lSession := aSession;
@@ -420,7 +429,65 @@ begin
   aSession.Connect;
 end;
 
-procedure TRdcSessionManager.EndpointOpened(aSession: TRdpSession; aSuccess: Boolean; const aError: string);
+procedure TRdcSessionManager.FinishRoute(aSession: TRdcSession; aRoute: TRdcSessionRoute);
+begin
+  if aSession is TRdpSession then
+    FinishEndpointConnect(TRdpSession(aSession), aRoute)
+  else if aSession is TRdcTerminalSession then
+    FinishTerminalEndpoint(TRdcTerminalSession(aSession), aRoute);
+end;
+
+procedure TRdcSessionManager.FinishTerminalEndpoint(aSession: TRdcTerminalSession; aRoute: TRdcSessionRoute);
+var
+  lEndpoint: TRdcRouteEndpoint;
+  lError: string;
+  lLaunch: TRdcTerminalLaunch;
+  lManager: TRdcSessionManager;
+  lOptions: TRdcSshOptions;
+  lSession: TRdcTerminalSession;
+begin
+  lEndpoint := aRoute.Endpoint;
+  if not RdcIsValidLoopbackAddress(lEndpoint.LocalAddress) or (lEndpoint.Port <= 0) or (lEndpoint.Port > 65535) then
+  begin
+    TRdcLog.Write(Format('Route-eindpunt geweigerd: %s:%d is geen loopback-adres', [lEndpoint.LocalAddress, lEndpoint.Port]));
+    aSession.PrepareFailed(Format(_('De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan.'), [lEndpoint.LocalAddress, lEndpoint.Port]));
+    ReleaseEndpoint(aSession);
+    Exit;
+  end;
+  // ssh.exe connects to the forward; known_hosts keeps checking the real server's key (HostKeyAlias).
+  lOptions := aRoute.SshOptions;
+  lOptions.HostKeyAlias := RdcSshHostKeyAlias(lOptions.Host, lOptions.Port);
+  lOptions.Host := lEndpoint.LocalAddress;
+  lOptions.Port := lEndpoint.Port;
+  if not RdcSshLaunch(lOptions, lLaunch, lError) then
+  begin
+    aSession.PrepareFailed(lError);
+    Exit;
+  end;
+  // Same key and caption as before (tab reuse, real server name in the status texts).
+  lLaunch.Key := aSession.LaunchKey;
+  lLaunch.Caption := aRoute.SshOptions.Host;
+  if aRoute.SshOptions.UserName <> '' then
+    lLaunch.Caption := Format('SSH %s@%s', [aRoute.SshOptions.UserName, aRoute.SshOptions.Host])
+  else
+    lLaunch.Caption := 'SSH ' + aRoute.SshOptions.Host;
+  aSession.SetLaunch(lLaunch);
+  // Only this ssh.exe (our child, still suspended) may use the forward besides RDCManagerX itself.
+  lManager := Self;
+  lSession := aSession;
+  aSession.OnProcessCreated :=
+    function(aPid: Cardinal; out aAllowError: string): Boolean
+    var
+      lRoute: TRdcSessionRoute;
+    begin
+      aAllowError := _('De route van dit tabblad is gesloten.');
+      Result := lManager.FRoutes.TryGetValue(lSession, lRoute) and lRoute.Endpoint.AllowProcess(aPid, aAllowError);
+    end;
+  TRdcLog.Write(Format('SSH via route: %s:%d (sleutel gecontroleerd als %s)', [lOptions.Host, lOptions.Port, lOptions.HostKeyAlias]));
+  aSession.Connect;
+end;
+
+procedure TRdcSessionManager.EndpointOpened(aSession: TRdcSession; aSuccess: Boolean; const aError: string);
 var
   lRoute: TRdcSessionRoute;
 begin
@@ -433,7 +500,7 @@ begin
     ReleaseEndpoint(aSession);
     Exit;
   end;
-  FinishEndpointConnect(aSession, lRoute);
+  FinishRoute(aSession, lRoute);
 end;
 
 procedure TRdcSessionManager.ReleaseEndpoint(aSession: TRdcSession);
@@ -511,7 +578,6 @@ var
   lProvider: TRdcRouteProvider;
   lPs: TRdcxPsRemotingSettings;
   lPsOptions: TRdcPsRemotingOptions;
-  lSsh: TRdcxSshSettings;
 begin
   if aServer.Settings.Protocol.IsShell then
     Exit(RdcShellLaunch(aServer.Settings.Protocol.Shell, aServer.Settings.Protocol.StartCommand, aServer.Settings.Protocol.StartFolder, aLaunch, aError));
@@ -523,39 +589,69 @@ begin
     lPsOptions.UseSsl := lPs.UseSsl;
     lPsOptions.Port := lPs.Port;
     lPsOptions.Authentication := lPs.Authentication;
-    lPsOptions.UserName := lPs.UserName;
+    lPsOptions.UserName := RdcExpandUserVariables(lPs.UserName);
     lPsOptions.ConfigurationName := lPs.ConfigurationName;
     lPsOptions.Client := lPs.Client;
     Result := RdcPsRemotingLaunch(lPsOptions, aLaunch, aError);
   end
   else
   begin
-    lSsh := aServer.EffectiveSsh;
-    lOptions := Default(TRdcSshOptions);
-    lOptions.Host := aServer.Name;
-    lOptions.Port := lSsh.Port;
-    lOptions.UserName := lSsh.UserName;
-    if lOptions.UserName = '' then
-      lOptions.UserName := FSshUserName;
-    lOptions.IdentityFile := lSsh.IdentityFile;
-    lOptions.JumpHost := lSsh.JumpHost;
+    lOptions := SshOptionsFor(aServer);
     Result := RdcSshLaunch(lOptions, aLaunch, aError);
   end;
   if not Result then
     Exit;
-  // SSH and PowerShell remoting go straight to the host for now; a route with a local forward (Tailscale) follows
-  // (TODO.md).
   lProvider := RdcRouteProviderOf(aServer, aError);
   if lProvider = nil then
     Exit(False);
   if not SameText(lProvider.Id, cRdcRouteDirect) then
   begin
+    // PowerShell remoting stays Direct (Kerberos/NTLM and the HTTPS certificate name do not work through 127.0.0.x
+    // without loosening checks; issue #8). SSH goes through a route with a local forward.
     if aServer.Settings.Protocol.IsPsRemoting then
-      aError := Format(_('PowerShell remoting via de route "%s" wordt nog niet ondersteund; kies de route Direct.'), [lProvider.Caption])
-    else
-      aError := Format(_('SSH via de route "%s" wordt nog niet ondersteund; kies de route Direct.'), [lProvider.Caption]);
-    Exit(False);
+    begin
+      aError := Format(_('PowerShell remoting via de route "%s" wordt niet ondersteund: aanmelden en de controle van het servercertificaat werken niet via een lokale doorverbinding. Kies de route Direct.'), [lProvider.Caption]);
+      Exit(False);
+    end;
+    if not lProvider.UsesLocalEndpoint then
+    begin
+      aError := Format(_('SSH via de route "%s" wordt niet ondersteund; kies Direct of een tunnelroute.'), [lProvider.Caption]);
+      Exit(False);
+    end;
+    if lOptions.JumpHost <> '' then
+    begin
+      aError := _('Een jump host gaat niet samen met een tunnelroute (ssh zou de jump host buiten de tunnel om benaderen). Haal de jump host weg of kies de route Direct.');
+      Exit(False);
+    end;
+    // The tab starts once the route is ready; the key says it goes through the route.
+    aLaunch.Key := lProvider.Id + '|' + aLaunch.Key;
   end;
+end;
+
+function TRdcSessionManager.SshOptionsFor(aServer: TRdcServer): TRdcSshOptions;
+var
+  lSsh: TRdcxSshSettings;
+begin
+  lSsh := aServer.EffectiveSsh;
+  Result := Default(TRdcSshOptions);
+  Result.Host := aServer.Name;
+  Result.Port := lSsh.Port;
+  // %USERNAME% etc.: a shared file can say "my own account" (issue #4).
+  Result.UserName := RdcExpandUserVariables(lSsh.UserName);
+  if Result.UserName = '' then
+    Result.UserName := FSshUserName;
+  Result.IdentityFile := lSsh.IdentityFile;
+  Result.JumpHost := RdcExpandUserVariables(lSsh.JumpHost);
+end;
+
+function TRdcSessionManager.TerminalRouteOf(aServer: TRdcServer): TRdcRouteProvider;
+var
+  lError: string;
+begin
+  // The route with a local forward an SSH tab goes through; nil = straight to the host.
+  Result := RdcRouteProviderOf(aServer, lError);
+  if (Result <> nil) and not Result.UsesLocalEndpoint then
+    Result := nil;
 end;
 
 function TRdcSessionManager.ConnectTerminal(aServer: TRdcServer): Boolean;
@@ -564,6 +660,8 @@ var
   lExisting: TRdcSession;
   lLaunch: TRdcTerminalLaunch;
   lOk: Boolean;
+  lOptions: TRdcSshOptions;
+  lProvider: TRdcRouteProvider;
   lSession: TRdcTerminalSession;
 begin
   lExisting := Find(aServer);
@@ -600,8 +698,20 @@ begin
     lSession := TRdcTerminalSession.Create(FContainer, lLaunch);
     AddSession(aServer, lSession);
   end;
-  if lOk then
-    lSession.Connect
+  lProvider := nil;
+  if lOk and aServer.Settings.Protocol.IsSsh then
+    lProvider := TerminalRouteOf(aServer);
+  if lOk and (lProvider <> nil) then
+  begin
+    lOptions := SshOptionsFor(aServer);
+    ConnectViaEndpoint(aServer, lSession, lOptions.Port, lProvider, False, lOptions);
+  end
+  else if lOk then
+  begin
+    // A route with a forward that is no longer used: clean up.
+    ReleaseEndpoint(lSession);
+    lSession.Connect;
+  end
   else
   begin
     // The error goes into the tab, like an RDP route error.
@@ -713,7 +823,7 @@ begin
     lSession.PrepareFailed(lRouteError);
   end
   else if lProvider.UsesLocalEndpoint then
-    ConnectViaEndpoint(aServer, lSession, lProvider, lAskLater)
+    ConnectViaEndpoint(aServer, lSession, lSession.Settings.Port, lProvider, lAskLater, Default(TRdcSshOptions))
   else
   begin
     // No route with a local endpoint (any more): clean up an old forward of this session.

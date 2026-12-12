@@ -145,6 +145,11 @@ type
     class function TailnetBindingKey(const aTailnetId, aControlUrl: string): string; static;
     class function GatewayTarget(const aGatewayId, aGatewayAddress: string): string; static;
     class function GatewayTargetPrefix(const aGatewayId: string): string; static;
+    /// <summary>The private key and preshared key of a WireGuard tunnel: bound to id, endpoint and the server's public
+    /// key, so a file that keeps the id but points to another server does not get them.</summary>
+    class function WireGuardKeyTarget(const aId, aEndpoint, aServerPublicKey: string): string; static;
+    class function WireGuardPskTarget(const aId, aEndpoint, aServerPublicKey: string): string; static;
+    class function WireGuardTargetPrefix(const aId: string): string; static;
     /// <summary>Approval keys for the hosts an account password goes to: the RDP server on route Direct or Gateway,
     /// the device in a tailnet (its MagicDNS FQDN as resolved by the bridge, bound to the control server (hash of the
     /// normalized control URL) and the tailnet's MagicDNS suffix: another tailnet with the same names is another key,
@@ -154,6 +159,9 @@ type
     class function DirectHostKey(const aHost: string): string; static;
     class function TailnetHostKey(const aControlUrl, aTailnetSuffix, aDeviceFqdn: string): string; static;
     class function ViaGatewayHostKey(const aGatewayAddress, aHost: string): string; static;
+    /// <summary>A server reached through a WireGuard tunnel: bound to the tunnel server's public key (only the holder
+    /// of its private key completes the handshake) and the target address inside the tunnel.</summary>
+    class function WireGuardHostKey(const aServerPublicKey, aTargetIp: string): string; static;
     /// <summary>AuthenticationLevel to use (0 = connect without warning, 1 = do not connect when server
     /// authentication fails, 2 = warn). With a password from the vault: a route that connects to the server itself
     /// (Direct, Gateway) always 1, whatever the file says; a route that connects to a local forward (aLocalEndpoint:
@@ -591,6 +599,27 @@ end;
 class function TRdcPasswordVault.GatewayTarget(const aGatewayId, aGatewayAddress: string): string;
 begin
   Result := GatewayTargetPrefix(aGatewayId) + BindingHash(LowerCase(Trim(aGatewayAddress)));
+end;
+
+class function TRdcPasswordVault.WireGuardTargetPrefix(const aId: string): string;
+begin
+  Result := cTargetPrefix + 'wireguard:' + LowerCase(Trim(aId)) + ':';
+end;
+
+class function TRdcPasswordVault.WireGuardKeyTarget(const aId, aEndpoint, aServerPublicKey: string): string;
+begin
+  // The public key is case-sensitive base64: not lowercased.
+  Result := WireGuardTargetPrefix(aId) + BindingHash(LowerCase(Trim(aEndpoint)) + '|' + Trim(aServerPublicKey)) + ':privatekey';
+end;
+
+class function TRdcPasswordVault.WireGuardPskTarget(const aId, aEndpoint, aServerPublicKey: string): string;
+begin
+  Result := WireGuardTargetPrefix(aId) + BindingHash(LowerCase(Trim(aEndpoint)) + '|' + Trim(aServerPublicKey)) + ':psk';
+end;
+
+class function TRdcPasswordVault.WireGuardHostKey(const aServerPublicKey, aTargetIp: string): string;
+begin
+  Result := 'wg:' + BindingHash(Trim(aServerPublicKey)) + ':' + LowerCase(Trim(aTargetIp));
 end;
 
 class function TRdcPasswordVault.DirectHostKey(const aHost: string): string;

@@ -298,6 +298,12 @@ func (n *node) lastResolved(address string) resolvedTarget {
 	return n.resolved[address]
 }
 
+func (n *node) forward(port int) *Forwarder {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return n.forwards[port]
+}
+
 func (n *node) removeForward(port int) error {
 	n.mu.Lock()
 	f, ok := n.forwards[port]

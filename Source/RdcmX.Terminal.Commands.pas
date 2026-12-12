@@ -49,6 +49,9 @@ type
     UserName: string;
     IdentityFile: string;
     JumpHost: string;
+    /// <summary>Through a route's local forward (Host = 127.0.0.x): the real host name for known_hosts, so ssh still
+    /// checks the real server's key ('[host]:port' for another port than 22, as known_hosts writes it).</summary>
+    HostKeyAlias: string;
   end;
 
   TRdcPsRemotingOptions = record
@@ -85,6 +88,9 @@ function RdcSshLaunch(const aOptions: TRdcSshOptions; out aLaunch: TRdcTerminalL
 function RdcSshCommandLine(const aSshExe: string; const aOptions: TRdcSshOptions; out aCommandLine, aError: string): Boolean;
 /// <summary>True when aExitCode is a normal end for aRule (the tab closes), False for an error (the tab stays open).</summary>
 function RdcTerminalExitIsNormal(aRule: TRdcTerminalExitRule; aExitCode: Cardinal): Boolean;
+/// <summary>Explanation for a failed ssh run, from the last output of the tab (empty = no known pattern): no key
+/// accepted, a key file others can read, a key file ssh cannot read (e.g. a PuTTY key).</summary>
+function RdcSshFailureHint(const aOutput: string): string;
 
 /// <summary>Enter-PSSession to aOptions.Host; False with aError for an invalid value or a missing PowerShell.</summary>
 function RdcPsRemotingLaunch(const aOptions: TRdcPsRemotingOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
@@ -99,6 +105,10 @@ function RdcSshIsValidUser(const aUser: string): Boolean;
 function RdcSshIsValidJumpHost(const aJump: string): Boolean;
 /// <summary>Local absolute path (drive letter), or ~\ for the profile folder; no UNC, no quotes.</summary>
 function RdcSshIsValidIdentityPath(const aPath: string): Boolean;
+/// <summary>host, or [host]:port.</summary>
+function RdcSshIsValidHostKeyAlias(const aAlias: string): Boolean;
+/// <summary>The HostKeyAlias for aHost on aPort (port 22: the host; other ports: [host]:port).</summary>
+function RdcSshHostKeyAlias(const aHost: string; aPort: Integer): string;
 /// <summary>~\ expanded to the profile folder.</summary>
 function RdcSshExpandPath(const aPath: string): string;
 
@@ -291,6 +301,29 @@ begin
   Result := RdcSshIsValidHost(lHost);
 end;
 
+function RdcSshHostKeyAlias(const aHost: string; aPort: Integer): string;
+begin
+  if (aPort = 22) or (aPort = 0) then
+    Result := LowerCase(Trim(aHost))
+  else
+    Result := Format('[%s]:%d', [LowerCase(Trim(aHost)), aPort]);
+end;
+
+function RdcSshIsValidHostKeyAlias(const aAlias: string): Boolean;
+var
+  lClose: Integer;
+  lPort: Integer;
+begin
+  if aAlias.StartsWith('[') then
+  begin
+    lClose := Pos(']:', aAlias);
+    lPort := StrToIntDef(Copy(aAlias, lClose + 2, MaxInt), 0);
+    Result := (lClose > 2) and RdcSshIsValidHost(Copy(aAlias, 2, lClose - 2)) and (lPort >= 1) and (lPort <= 65535);
+  end
+  else
+    Result := RdcSshIsValidHost(aAlias);
+end;
+
 function RdcSshExpandPath(const aPath: string): string;
 begin
   if StartsStr('~\', aPath) or StartsStr('~/', aPath) then
@@ -330,6 +363,11 @@ begin
     aError := Format(_('Ongeldige SSH-gebruikersnaam: "%s".'), [aOptions.UserName]);
     Exit;
   end;
+  if (aOptions.HostKeyAlias <> '') and not RdcSshIsValidHostKeyAlias(aOptions.HostKeyAlias) then
+  begin
+    aError := Format(_('Ongeldige SSH-host: "%s".'), [aOptions.HostKeyAlias]);
+    Exit;
+  end;
   if (aOptions.JumpHost <> '') and not RdcSshIsValidJumpHost(aOptions.JumpHost) then
   begin
     aError := Format(_('Ongeldige jump host: "%s". Gebruik [gebruiker@]host[:poort].'), [aOptions.JumpHost]);
@@ -340,6 +378,11 @@ begin
     aError := Format(_('Ongeldig sleutelbestand: "%s". Alleen een lokaal pad (bijv. C:\... of ~\.ssh\id_ed25519), geen netwerkpad.'), [aOptions.IdentityFile]);
     Exit;
   end;
+  if EndsText('.ppk', aOptions.IdentityFile) then
+  begin
+    aError := Format(_('Sleutelbestand %s is een PuTTY-sleutel (.ppk); de OpenSSH-client kan die niet lezen. Exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\.ssh\<naam> en kies dat bestand op het tabblad SSH.'), [ExtractFileName(aOptions.IdentityFile)]);
+    Exit;
+  end;
   aCommandLine := '"' + aSshExe + '" -p ' + IntToStr(aOptions.Port);
   if aOptions.UserName <> '' then
     aCommandLine := aCommandLine + ' -l ' + aOptions.UserName;
@@ -347,6 +390,10 @@ begin
     aCommandLine := aCommandLine + ' -i "' + RdcSshExpandPath(aOptions.IdentityFile) + '"';
   if aOptions.JumpHost <> '' then
     aCommandLine := aCommandLine + ' -J ' + aOptions.JumpHost;
+  if aOptions.HostKeyAlias <> '' then
+    // CheckHostIP=no: do not record the loopback address of the forward in known_hosts. Key checking itself is
+    // unchanged (against the alias).
+    aCommandLine := aCommandLine + ' -o HostKeyAlias=' + aOptions.HostKeyAlias + ' -o CheckHostIP=no';
   // "--": whatever follows is the destination, never an option.
   aCommandLine := aCommandLine + ' -- ' + lHost;
   aError := '';
@@ -462,6 +509,19 @@ begin
   else
     Result := aExitCode = 0;
   end;
+end;
+
+function RdcSshFailureHint(const aOutput: string): string;
+begin
+  // Most specific first: a refused key file also ends in "Permission denied (publickey)".
+  if ContainsText(aOutput, 'UNPROTECTED PRIVATE KEY FILE') or ContainsText(aOutput, 'Bad permissions') then
+    Result := _('Tip: ssh weigert het sleutelbestand omdat anderen het kunnen lezen. Zet de rechten op alleen jezelf, SYSTEM en Administrators, bijv.: icacls "<sleutelbestand>" /inheritance:r /grant:r "%USERNAME%:F" /grant:r "SYSTEM:F" /grant:r "*S-1-5-32-544:F", of bewaar de sleutel in %USERPROFILE%\.ssh.')
+  else if ContainsText(aOutput, 'invalid format') and ContainsText(aOutput, 'Load key') then
+    Result := _('Tip: ssh kan het sleutelbestand niet lezen. Is het een PuTTY-sleutel (.ppk)? Exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) en kies het geëxporteerde bestand op het tabblad SSH.')
+  else if ContainsText(aOutput, 'Permission denied (publickey') then
+    Result := _('Tip: de server accepteerde geen sleutel. Kies een sleutelbestand op het tabblad SSH (een certificaat ernaast als <sleutel>-cert.pub) of laad de sleutel in de ssh-agent van Windows (ssh-add). Een PuTTY-sleutel (.ppk) eerst exporteren met PuTTYgen.')
+  else
+    Result := '';
 end;
 
 function RdcSshLaunch(const aOptions: TRdcSshOptions; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;

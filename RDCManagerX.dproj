@@ -111,12 +111,17 @@
         <DCCReference Include="Source\RdcmX.UI.Gateways.pas">
             <Form>frmGateways</Form>
         </DCCReference>
+        <DCCReference Include="Source\RdcmX.UI.WireGuards.pas">
+            <Form>frmWireGuards</Form>
+        </DCCReference>
         <DCCReference Include="Source\RdcmX.Rdp.Session.pas"/>
         <DCCReference Include="Source\RdcmX.NetSafety.pas"/>
         <DCCReference Include="Source\RdcmX.Routes.pas"/>
         <DCCReference Include="Source\RdcmX.Route.Direct.pas"/>
         <DCCReference Include="Source\RdcmX.Route.Gateway.pas"/>
         <DCCReference Include="Source\RdcmX.Route.Tailscale.pas"/>
+        <DCCReference Include="Source\RdcmX.Route.WireGuard.pas"/>
+        <DCCReference Include="Source\RdcmX.WireGuard.pas"/>
         <DCCReference Include="Source\RdcmX.Redirections.pas"/>
         <DCCReference Include="Source\RdcmX.Sessions.pas"/>
         <DCCReference Include="Source\RdcmX.Shortcuts.pas"/>

@@ -19,7 +19,7 @@ RDCMan `.rdg` files and also has its own format, `.rdcx`.
 
 The main difference from RDCMan is **dynamic resolution**: the remote session follows the size of the window.
 RDCManagerX also has a **multi-view** (split screen with several sessions side by side), a password vault,
-Wake-on-LAN, an optional **reachability check** in the tree, routes via **Tailscale** or an **RD Gateway**, and
+Wake-on-LAN, an optional **reachability check** in the tree, routes via **Tailscale**, a **WireGuard** tunnel or an **RD Gateway**, and
 **terminal tabs** for SSH, PowerShell remoting and local shells next to the RDP sessions.
 
 Windows, 64-bit. Built with Delphi 12.
@@ -86,7 +86,8 @@ Besides RDP, a server can be an **SSH** server (Windows OpenSSH client), a **Pow
 start folder and command). Choose it on the **Type** tab of Properties; it opens in a terminal tab next to your RDP
 sessions. A local shell can run **as administrator**: Windows asks for permission (UAC) and the shell opens in a
 separate elevated window, so RDCManagerX itself and your RDP sessions stay unelevated. **Server > Import PuTTY sessions**
-turns saved PuTTY SSH sessions into servers. Details are in the manual.
+turns saved PuTTY SSH sessions into servers. SSH also works through the Tailscale and WireGuard routes (`ssh.exe`
+still checks the real server's host key). Details are in the manual.
 
 ## Active Directory
 
@@ -117,15 +118,16 @@ For each server or group you choose how RDCManagerX reaches the server: **Proper
 |---|---|
 | **Direct** (default) | The usual behaviour. The settings on the *Gateway* tab (RDCMan-compatible) still apply. |
 | **Via Tailscale network** | RDCManagerX itself temporarily becomes a device in your tailnet and sends only its own RDP traffic through it. Tailscale does not need to be installed on this PC. ⚠️ **Only safe with an ACL in your tailnet** (see [Tailscale](#tailscale)). |
+| **Via WireGuard tunnel** | RDCManagerX builds a WireGuard tunnel to an existing WireGuard server itself, in user space: no driver, no administrator rights, no WireGuard app needed, and the rest of this PC does not use the tunnel. Import a `.conf` file or create a key under **File > WireGuard tunnels**. Only targets within the tunnel's AllowedIPs; names only through the tunnel's DNS. |
 | **Via RDP gateway** | Connect through a Microsoft RD Gateway from the file's gateway list. ⚠️ **Not tested yet.** |
 
 <img src="Docs/images/settings-route-en.png" width="480" alt="Properties, Route tab with a Tailscale network">
 
-The **definitions** of networks and gateways belong to the file. For an `.rdg` they are stored in the sidecar
+The **definitions** of networks, tunnels and gateways belong to the file. For an `.rdg` they are stored in the sidecar
 `<file>.rdg.rdcx.json`, for an `.rdcx` in the file itself. The `.rdg` file therefore stays unchanged and RDCMan can
 keep opening it.
 
-**Secrets are never stored in the file.** An auth key, a tailnet node key and a gateway password are stored only in
+**Secrets are never stored in the file.** An auth key, a tailnet node key, a WireGuard private key and a gateway password are stored only in
 the **password vault on this PC**. The vault is encrypted with your master password (AES-256-GCM, PBKDF2 with
 600,000 iterations) and additionally with DPAPI in Windows Credential Manager. This requires *Remember passwords*
 (*Wachtwoorden onthouden*) to be enabled under **File > Options** (*Bestand > Opties*).

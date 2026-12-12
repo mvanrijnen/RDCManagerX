@@ -35,11 +35,25 @@ const (
 	codeOffline       = -7
 )
 
-const bridgeVersion = "1"
+const bridgeVersion = "2"
+
+// bridgeNode: a Tailscale node (node.go) or a plain WireGuard tunnel (wg.go) behind the same handles.
+type bridgeNode interface {
+	up(timeout time.Duration) error
+	status() nodeStatus
+	addForward(localAddr, target string) (int, error)
+	forward(port int) *Forwarder
+	checkTarget(address string) error
+	lastResolved(address string) resolvedTarget
+	removeForward(port int) error
+	close()
+	setErr(err error)
+	lastError() string
+}
 
 var (
 	nodesMu    sync.Mutex
-	nodes      = map[int32]*node{}
+	nodes      = map[int32]bridgeNode{}
 	nextHandle int32
 	createErr  string
 )
@@ -49,7 +63,7 @@ func init() {
 	os.Setenv("TS_NO_LOGS_NO_SUPPORT", "true")
 }
 
-func lookup(h C.int) *node {
+func lookup(h C.int) bridgeNode {
 	nodesMu.Lock()
 	defer nodesMu.Unlock()
 	return nodes[int32(h)]
@@ -92,7 +106,21 @@ func TsNetCreate(configJSON *C.char) C.int {
 	if configJSON == nil {
 		return codeInvalidArgs
 	}
-	n, err := newNode(C.GoString(configJSON))
+	cfg := C.GoString(configJSON)
+	var kind struct {
+		Kind string `json:"kind"`
+	}
+	json.Unmarshal([]byte(cfg), &kind)
+	var n bridgeNode
+	var err error
+	switch kind.Kind {
+	case "", "tailscale":
+		n, err = newNode(cfg)
+	case "wireguard":
+		n, err = newWgNode(cfg)
+	default:
+		err = errors.New("onbekend soort netwerk")
+	}
 	nodesMu.Lock()
 	defer nodesMu.Unlock()
 	if err != nil {
@@ -178,6 +206,58 @@ func TsNetRemoveForward(h C.int, localPort C.int) C.int {
 		return codeInvalidHandle
 	}
 	return codeFor(n.removeForward(int(localPort)))
+}
+
+// TsNetAllowPid lets a child process of RDCManagerX (ssh.exe in a terminal tab) use forward localPort too. Refused
+// for any process that is not our own direct child.
+//
+//export TsNetAllowPid
+func TsNetAllowPid(h C.int, localPort C.int, pid C.uint32_t) C.int {
+	n := lookup(h)
+	if n == nil {
+		return codeInvalidHandle
+	}
+	f := n.forward(int(localPort))
+	if f == nil {
+		return codeNotFound
+	}
+	child, err := isChildProcess(uint32(pid))
+	if err == nil && !child {
+		err = errors.New("proces is geen kindproces van RDCManagerX")
+	}
+	if err == nil {
+		err = f.AllowPid(uint32(pid))
+	}
+	n.setErr(err)
+	if err != nil {
+		return codeInvalidArgs
+	}
+	return codeOK
+}
+
+// TsWgGenerateKey writes a new WireGuard private key (base64).
+//
+//export TsWgGenerateKey
+func TsWgGenerateKey(buf *C.char, buflen C.int) C.int {
+	k, err := wgGenerateKey()
+	if err != nil {
+		return codeFailed
+	}
+	return writeBuf(buf, buflen, k)
+}
+
+// TsWgPublicKey writes the public key (base64) of a private key (base64).
+//
+//export TsWgPublicKey
+func TsWgPublicKey(private *C.char, buf *C.char, buflen C.int) C.int {
+	if private == nil {
+		return codeInvalidArgs
+	}
+	pub, err := wgPublicKey(C.GoString(private))
+	if err != nil {
+		return codeInvalidArgs
+	}
+	return writeBuf(buf, buflen, pub)
 }
 
 //export TsNetClose

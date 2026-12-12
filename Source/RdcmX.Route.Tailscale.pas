@@ -75,6 +75,7 @@ type
     function StatusName(const aDisplayName: string): string; override;
     function PendingLoginUrl: string; override;
     function LoginStatusText(const aUrl: string): string; override;
+    function AllowProcess(aPid: Cardinal; out aError: string): Boolean; override;
   end;
 
 var
@@ -200,6 +201,11 @@ end;
 function TRdcTailnetEndpoint.LoginStatusText(const aUrl: string): string;
 begin
   Result := Format(_('Inloggen bij Tailscale-netwerk "%s": de login-pagina is in de browser geopend.'#13#10#13#10'%s'), [FTailnetName, aUrl]);
+end;
+
+function TRdcTailnetEndpoint.AllowProcess(aPid: Cardinal; out aError: string): Boolean;
+begin
+  Result := (FPort > 0) and FManager.AllowPid(FTailnetId, FPort, aPid, aError);
 end;
 
 { TRdcTailscaleRouteProvider }

@@ -73,6 +73,7 @@ type
     FAcceptedRedirections: TStringList;
     FAdApprovals: TStringList;
     FShellCommandApprovals: TStringList;
+    FLocalProfiles: TStringList;
     FSnapshot: TDictionary<string, string>; // sleutel -> JSON zoals bij laden/laatste opslaan
     procedure MigrateSplitMode(const aSplitMode: string; aSplitRatio: Double);
     function BuildJson: TJSONObject;
@@ -139,6 +140,9 @@ type
     property AdApprovals: TStringList read FAdApprovals;
     /// <summary>Start commands of local shells the user approved on this PC (RdcShellApprovalKey), newest last.</summary>
     property ShellCommandApprovals: TStringList read FShellCommandApprovals;
+    /// <summary>Local credential profiles (RDCMan scope="Local"), name=logon (user, DOMAIN\user or UPN). Per user,
+    /// never in a file: a shared file only names the profile (issue #4). Saved as the object "localProfiles".</summary>
+    property LocalProfiles: TStringList read FLocalProfiles;
     /// <summary>Adds an approval key (keeps the newest cMaxAcceptedRedirections).</summary>
     procedure ApproveShellCommand(const aKey: string);
     /// <summary>Adds a fingerprint (keeps the newest cMaxAcceptedRedirections).</summary>
@@ -176,6 +180,8 @@ begin
   FAdApprovals.CaseSensitive := False;
   FShellCommandApprovals := TStringList.Create;
   FShellCommandApprovals.CaseSensitive := False;
+  FLocalProfiles := TStringList.Create;
+  FLocalProfiles.CaseSensitive := False;
   FLayouts := TDictionary<string, TRdcWindowLayout>.Create;
   FSnapshot := TDictionary<string, string>.Create;
   FGridColumns := 1;
@@ -201,6 +207,7 @@ begin
   FAcceptedRedirections.Free;
   FAdApprovals.Free;
   FShellCommandApprovals.Free;
+  FLocalProfiles.Free;
   inherited Destroy;
 end;
 
@@ -308,6 +315,12 @@ begin
         ReadList(TJSONObject(lRoot), 'acceptedRedirections', FAcceptedRedirections);
         ReadList(TJSONObject(lRoot), 'adApprovals', FAdApprovals);
         ReadList(TJSONObject(lRoot), 'shellCommandApprovals', FShellCommandApprovals);
+        FLocalProfiles.Clear;
+        lValue := TJSONObject(lRoot).GetValue('localProfiles');
+        if lValue is TJSONObject then
+          for lPair in TJSONObject(lValue) do
+            if (lPair.JsonValue is TJSONString) and (lPair.JsonString.Value <> '') and (Pos('=', lPair.JsonString.Value) = 0) then
+              FLocalProfiles.Values[lPair.JsonString.Value] := lPair.JsonValue.Value;
         FLastLayoutKey := TJSONObject(lRoot).GetValue<string>('lastLayout', '');
         if TJSONObject(lRoot).GetValue('gridColumns') <> nil then
         begin
@@ -469,6 +482,8 @@ end;
 
 function TRdcAppSettings.BuildJson: TJSONObject;
 var
+  lIndex: Integer;
+  lProfiles: TJSONObject;
   lLayoutObject: TJSONObject;
   lLayouts: TJSONObject;
   lPair: TPair<string, TRdcWindowLayout>;
@@ -483,6 +498,10 @@ begin
     lRoot.AddPair('acceptedRedirections', WriteList(FAcceptedRedirections));
     lRoot.AddPair('adApprovals', WriteList(FAdApprovals));
     lRoot.AddPair('shellCommandApprovals', WriteList(FShellCommandApprovals));
+    lProfiles := TJSONObject.Create;
+    for lIndex := 0 to FLocalProfiles.Count - 1 do
+      lProfiles.AddPair(FLocalProfiles.Names[lIndex], FLocalProfiles.ValueFromIndex[lIndex]);
+    lRoot.AddPair('localProfiles', lProfiles);
     lRoot.AddPair('lastLayout', FLastLayoutKey);
     lRoot.AddPair('gridColumns', TJSONNumber.Create(FGridColumns));
     lRoot.AddPair('gridRows', TJSONNumber.Create(FGridRows));

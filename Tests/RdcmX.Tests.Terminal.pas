@@ -39,6 +39,8 @@ type
     [Test]
     procedure SshExitCodes;
     [Test]
+    procedure SshFailureHints;
+    [Test]
     procedure SshSettingsInherit;
     [Test]
     procedure ShellStartCommandLine;
@@ -350,6 +352,26 @@ begin
   Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '', 'bastion:99999'), lLine, lError));
   Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('srv01', 22, '', '', 'a b@bastion'), lLine, lError));
   Assert.IsFalse(RdcSshCommandLine('ssh.exe', SshOptions('', 22, '', '', ''), lLine, lError));
+end;
+
+procedure TTerminalTests.SshFailureHints;
+var
+  lCommandLine: string;
+  lError: string;
+  lOptions: TRdcSshOptions;
+begin
+  Assert.AreEqual('', RdcSshFailureHint('Welcome' + #13#10 + 'logout'));
+  Assert.Contains(RdcSshFailureHint('admin@host: Permission denied (publickey).'), 'ssh-add');
+  // A key file readable by others also ends in "Permission denied": the permission hint wins.
+  Assert.Contains(RdcSshFailureHint('WARNING: UNPROTECTED PRIVATE KEY FILE!' + #13#10 + 'admin@host: Permission denied (publickey).'), 'icacls');
+  Assert.Contains(RdcSshFailureHint('Load key "C:\k\id": invalid format' + #13#10 + 'admin@host: Permission denied (publickey).'), 'PuTTYgen');
+  // A PuTTY key is refused up front, with the way out.
+  lOptions := Default(TRdcSshOptions);
+  lOptions.Host := 'srv01';
+  lOptions.Port := 22;
+  lOptions.IdentityFile := 'C:\Keys\admin.ppk';
+  Assert.IsFalse(RdcSshCommandLine('C:\ssh.exe', lOptions, lCommandLine, lError));
+  Assert.Contains(lError, 'PuTTYgen');
 end;
 
 procedure TTerminalTests.SshExitCodes;

@@ -142,7 +142,7 @@ begin
   if lKey <> '' then
   begin
     if EndsText('.ppk', lKey) then
-      AddNote(Result, Format(_('Sleutel %s is een PuTTY-sleutel (.ppk) en niet overgenomen: exporteer hem met PuTTYgen (Conversions > Export OpenSSH key) of gebruik ssh-agent.'), [ExtractFileName(lKey)]))
+      AddNote(Result, Format(_('Sleutel %s is een PuTTY-sleutel (.ppk) en niet overgenomen: exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\.ssh\<naam> en kies dat bestand daarna op het tabblad SSH van de server.'), [ExtractFileName(lKey)]))
     else if RdcSshIsValidIdentityPath(lKey) then
       Result.IdentityFile := lKey
     else

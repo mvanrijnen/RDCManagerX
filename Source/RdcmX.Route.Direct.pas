@@ -89,8 +89,8 @@ begin
   aSettings.GatewayBypassLocal := lGateway.LocalBypass;
   aSettings.GatewayCredSharing := lGateway.CredSharing;
   aSettings.GatewayCredsSource := cGatewayCredsSource[lGateway.LogonMethod];
-  aSettings.GatewayUserName := lGateway.UserName;
-  aSettings.GatewayDomain := lGateway.Domain;
+  aSettings.GatewayUserName := RdcExpandUserVariables(lGateway.UserName);
+  aSettings.GatewayDomain := RdcExpandUserVariables(lGateway.Domain);
   Result := True;
 end;
 

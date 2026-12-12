@@ -25,6 +25,9 @@ uses
 type
   TRdcPtyOutputEvent = procedure(aSender: TObject; const aData: TBytes) of object;
   TRdcPtyExitEvent = procedure(aSender: TObject; aExitCode: Cardinal) of object;
+  /// <summary>Called with the new process still suspended (e.g. to let it use a route's forward before it runs);
+  /// False with aError ends it before it ran.</summary>
+  TRdcPtyProcessCreated = reference to function(aPid: Cardinal; out aError: string): Boolean;
 
   TRdcPseudoConsole = class
   private
@@ -36,6 +39,7 @@ type
     FWaiter: TThread;
     FOnOutput: TRdcPtyOutputEvent;
     FOnExit: TRdcPtyExitEvent;
+    FOnProcessCreated: TRdcPtyProcessCreated;
     FLock: TObject;
     FPending: TBytes;
     FLastOutputTick: UInt64;
@@ -59,6 +63,8 @@ type
     function LastOutputTick: UInt64;
     property OnOutput: TRdcPtyOutputEvent read FOnOutput write FOnOutput;
     property OnExit: TRdcPtyExitEvent read FOnExit write FOnExit;
+    /// <summary>Set before Start: the process is created suspended and only resumed when this returns True.</summary>
+    property OnProcessCreated: TRdcPtyProcessCreated read FOnProcessCreated write FOnProcessCreated;
   end;
 
 /// <summary>Is ConPTY available (Windows 10 1809 or later)?</summary>
@@ -200,6 +206,7 @@ function TRdcPseudoConsole.Start(const aApplication, aCommandLine, aDirectory: s
 var
   lAttrSize: NativeUInt;
   lCommandLine: string;
+  lFlags: DWORD;
   lInputRead: THandle;
   lOutputWrite: THandle;
   lProcessInfo: TProcessInformation;
@@ -261,7 +268,10 @@ begin
       lCommandLine := aCommandLine;
       UniqueString(lCommandLine); // CreateProcessW may write into it
       FillChar(lProcessInfo, SizeOf(lProcessInfo), 0);
-      if not CreateProcess(PChar(aApplication), PChar(lCommandLine), nil, nil, False, EXTENDED_STARTUPINFO_PRESENT or CREATE_UNICODE_ENVIRONMENT, nil, PChar(aDirectory), lStartup.StartupInfo, lProcessInfo) then
+      lFlags := EXTENDED_STARTUPINFO_PRESENT or CREATE_UNICODE_ENVIRONMENT;
+      if Assigned(FOnProcessCreated) then
+        lFlags := lFlags or CREATE_SUSPENDED;
+      if not CreateProcess(PChar(aApplication), PChar(lCommandLine), nil, nil, False, lFlags, nil, PChar(aDirectory), lStartup.StartupInfo, lProcessInfo) then
       begin
         aError := SysErrorMessage(GetLastError);
         Close;
@@ -272,6 +282,18 @@ begin
     end;
   finally
     FreeMem(lStartup.lpAttributeList);
+  end;
+  if Assigned(FOnProcessCreated) then
+  begin
+    if not FOnProcessCreated(lProcessInfo.dwProcessId, aError) then
+    begin
+      TerminateProcess(lProcessInfo.hProcess, 1);
+      CloseHandle(lProcessInfo.hThread);
+      CloseHandle(lProcessInfo.hProcess);
+      Close;
+      Exit;
+    end;
+    ResumeThread(lProcessInfo.hThread);
   end;
   CloseHandle(lProcessInfo.hThread);
   FProcess := lProcessInfo.hProcess;

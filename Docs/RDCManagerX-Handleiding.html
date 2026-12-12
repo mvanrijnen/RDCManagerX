@@ -71,7 +71,7 @@
     <li><a href="#weergave">Weergave en schaal</a></li>
     <li><a href="#eigenschappen">Eigenschappen en overerving</a></li>
     <li><a href="#aanmelden">Aanmelden en wachtwoordkluis</a></li>
-    <li><a href="#route">Route: direct, gateway, Tailscale</a></li>
+    <li><a href="#route">Route: direct, gateway, Tailscale, WireGuard</a></li>
     <li><a href="#terminal">Terminaltabbladen: shell, SSH en PowerShell remoting</a></li>
     <li><a href="#ping">Bereikbaarheid (ping)</a></li>
     <li><a href="#wol">Wake-on-LAN</a></li>
@@ -241,7 +241,22 @@ betrokken servers. De melding komt pas terug als die instellingen veranderen; be
 </ul>
 <div class="note warn">Hoofdwachtwoord vergeten? Dat is niet te herstellen. De kluis kan alleen worden geleegd; daarna stel je een nieuw hoofdwachtwoord in.</div>
 
-<h2 id="route">10. Route: direct, gateway, Tailscale</h2>
+<h3>Gedeelde bestanden: lokale profielen en %USERNAME%</h3>
+<p>Een bestand dat je met collega's deelt (netwerkshare, git) hoort geen persoonlijke gebruikersnamen te bevatten. Daarvoor zijn
+twee hulpmiddelen:</p>
+<ul>
+  <li><strong>Lokaal profiel</strong> (op de tab <em>Aanmelden</em>: <em>Nieuw lokaal profiel...</em> of een bestaand
+    <em>Lokaal profiel</em>). Het bestand bewaart alleen de profielnaam (zoals RDCMan met <code>scope="Local"</code>); gebruikersnaam
+    en domein staan per gebruiker in <code>settings.json</code> op deze pc. Opent een collega het bestand zonder dat
+    profiel, dan vraagt RDCManagerX bij het verbinden om de gebruikersnaam; met <em>Gebruikersnaam en domein
+    onthouden</em> komt die in het eigen lokale profiel van die collega, niet in het bestand.</li>
+  <li><strong>Variabelen</strong> in gebruikersnamen en domeinen (aanmelden, credential-profielen, gateway, SSH, PowerShell
+    remoting): <code>%USERNAME%</code>, <code>%USERDOMAIN%</code> en <code>%USERDNSDOMAIN%</code> worden bij het verbinden vervangen
+    door je eigen Windows-account, bijv. <code>adm-%USERNAME%</code>. Andere variabelen worden bewust niet ingevuld. In
+    sleutelpaden werkt <code>~\</code> al voor je profielmap.</li>
+</ul>
+
+<h2 id="route">10. Route: direct, gateway, Tailscale, WireGuard</h2>
 <p>Op de tab <strong>Route</strong> kies je hoe een server bereikt wordt:</p>
 <table>
   <tr><th>Route</th><th>Toelichting</th></tr>
@@ -253,9 +268,25 @@ betrokken servers. De melding komt pas terug als die instellingen veranderen; be
     MagicDNS-naam (bijv. <code>srv01</code>) of het 100.x-adres in. De naam die een apparaat zichzelf geeft en apparaten die vanuit
     een ander tailnet gedeeld zijn tellen standaard niet mee; toestaan kan per netwerk in <em>Bestand &gt; Tailscale-netwerken</em>
     (opgeslagen op deze pc, niet in het bestand). De verbindingsstatus toont het gekozen apparaat met zijn 100.x-adres.</td></tr>
+  <tr><td>Via WireGuard-tunnel</td><td>Een tunnel uit <em>Bestand &gt; WireGuard-tunnels</em> naar een bestaande WireGuard-server.
+    RDCManagerX bouwt de tunnel zelf op, zonder stuurprogramma en zonder beheerdersrechten; de WireGuard-app hoeft niet
+    ge&iuml;nstalleerd te zijn en de rest van deze pc gebruikt de tunnel niet. Vul bij <em>Adres in de tunnel</em> het IP-adres van
+    de server achter de WireGuard-server in (het moet binnen <em>Bereikbare netwerken</em> liggen), of een naam als de tunnel een
+    DNS-server heeft; namen worden alleen via die DNS-server opgezocht.</td></tr>
 </table>
-<p>Netwerken en gateways horen bij het bestand; auth keys en wachtwoorden staan alleen in de kluis van je eigen pc. Via
-Tailscale verschijnt een certificaatwaarschuwing (naam <code>127.0.0.2</code>); de verbinding zelf is door Tailscale versleuteld.</p>
+<p>Een WireGuard-tunnel maak je met <em>Importeren...</em> uit een <code>.conf</code>-bestand (zoals de server of de WireGuard-app het
+maakt; alleen de eerste <code>[Peer]</code> telt), of met <em>Nieuw</em>: vul endpoint, publieke sleutel van de server, tunneladres en
+bereikbare netwerken in, klik <em>Nieuwe sleutel</em> en zet de getoonde publieke sleutel op de server bij deze peer. De private
+sleutel en een eventuele preshared key staan alleen in de wachtwoordkluis, gebonden aan endpoint en serversleutel; verwijder
+een ge&iuml;mporteerd <code>.conf</code>-bestand daarna, want daar staat de private sleutel onversleuteld in. Meerdere collega's
+gebruiken elk een eigen sleutel (een eigen peer op de server).</p>
+<p><strong>SSH via een tunnel.</strong> SSH-servers kunnen ook de route <em>Via Tailscale-netwerk</em> of <em>Via WireGuard-tunnel</em> gebruiken.
+<code>ssh.exe</code> verbindt dan met de lokale doorverbinding, maar controleert de hostsleutel nog steeds als die van de echte server
+(<code>HostKeyAlias</code>), dus je <code>known_hosts</code> blijft gelden. Alleen die ene <code>ssh.exe</code> mag de doorverbinding gebruiken.
+Een jump host gaat niet samen met een tunnelroute. PowerShell remoting werkt alleen met route <em>Direct</em>: aanmelden en de
+certificaatcontrole van WinRM werken niet via een lokale doorverbinding.</p>
+<p>Netwerken, gateways en tunnels horen bij het bestand; auth keys, sleutels en wachtwoorden staan alleen in de kluis van je eigen pc. Via
+Tailscale en WireGuard verschijnt een certificaatwaarschuwing (naam <code>127.0.0.2</code>); de verbinding zelf is door de tunnel versleuteld.</p>
 <div class="note warn"><strong>Tailscale alleen met een ACL.</strong> Het standaardbeleid van Tailscale staat &aacute;lles toe: elk apparaat in het tailnet mag elk ander apparaat bereiken. Stel daarom in de Tailscale-adminconsole (Access controls) een ACL in die RDP (TCP 3389) alleen toestaat van de RDCManagerX-node (<code>tag:rdpclient</code>) naar de doel-pc's (<code>tag:rdpserver</code>), en haal de regel weg die alles toestaat. Zet ook MFA en device approval aan. Het voorbeeld staat in <code>README.md</code>.</div>
 
 <h2 id="terminal">11. Terminaltabbladen: shell, SSH en PowerShell remoting</h2>
@@ -281,8 +312,8 @@ soort verbinding; alleen de tabs die daarbij horen blijven zichtbaar.</p>
 selecteer tekst met de muis en druk <kbd>Ctrl</kbd>+<kbd>C</kbd> (zonder selectie blijft dat de onderbreking voor de shell);
 plakken met <kbd>Ctrl</kbd>+<kbd>V</kbd>. Rechtsklikken kopieert een selectie en plakt anders. Ook
 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Insert</kbd> en <kbd>Shift</kbd>+<kbd>Insert</kbd> werken. Stop je de shell gewoon
-(<code>exit</code>), dan sluit het tabblad; na een fout blijft het open met de melding. SSH en PowerShell remoting werken
-voorlopig alleen met route <em>Direct</em>. Nodig: de WebView2 Runtime (standaard aanwezig in Windows 11).</p>
+(<code>exit</code>), dan sluit het tabblad; na een fout blijft het open met de melding. SSH werkt met route <em>Direct</em> en met
+de tunnelroutes (zie <a href="#route">Route</a>); PowerShell remoting alleen met route <em>Direct</em>. Nodig: de WebView2 Runtime (standaard aanwezig in Windows 11).</p>
 <p>Een <strong>opdracht bij starten</strong> uit een bestand van iemand anders voert RDCManagerX pas uit nadat jij hem op deze pc
 hebt gezien en goedgekeurd; het antwoord wordt onthouden. Een opdracht die je zelf in Eigenschappen invult, telt als goedgekeurd.</p>
 
@@ -303,6 +334,30 @@ per pc). Zet je het vinkje zelf aan, dan telt dat als goedkeuring.</p>
 administratorvenster meestal niet zichtbaar; kies dan een lokale startmap. Gebruik je deze optie, installeer RDCManagerX dan bij
 voorkeur met de installer (in Program Files): een programma dat je als administrator start, hoort in een map te staan waar andere
 programma's niets aan kunnen veranderen.</div>
+
+<h3>SSH-sleutels (ook PuTTY-sleutels)</h3>
+<p>Accepteert de server alleen een sleutel (bijv. een sleutel met certificaat plus MFA), dan moet ssh er een kunnen aanbieden:
+een sleutelbestand op de tab <em>SSH</em>, een standaardsleutel in <code>%USERPROFILE%\.ssh</code> of een sleutel in de ssh-agent.
+Lukt dat niet, dan stopt de verbinding met <code>Permission denied (publickey)</code> en zet RDCManagerX een tip onder de melding.</p>
+<ol>
+  <li><strong>PuTTY-sleutel (<code>.ppk</code>):</strong> de OpenSSH-client kan die niet lezen. Open hem in PuTTYgen en kies
+    <em>Conversions &gt; Export OpenSSH key (force new file format)</em> (het nieuwe formaat beschermt de wachtwoordzin beter). Sla
+    hem op als bijv. <code>%USERPROFILE%\.ssh\&lt;naam&gt;</code> en kies <code>~\.ssh\&lt;naam&gt;</code> als sleutelbestand.
+    RDCManagerX weigert een <code>.ppk</code> als sleutelbestand met dezelfde uitleg.</li>
+  <li><strong>Rechten:</strong> ssh weigert een sleutel die anderen kunnen lezen (<code>UNPROTECTED PRIVATE KEY FILE</code>). In
+    <code>%USERPROFILE%\.ssh</code> staan de rechten meestal al goed; anders:
+    <code>icacls "&lt;sleutelbestand&gt;" /inheritance:r /grant:r "%USERNAME%:F" /grant:r "SYSTEM:F" /grant:r "*S-1-5-32-544:F"</code>.
+    Bewaar privésleutels niet in een gesynchroniseerde map (OneDrive).</li>
+  <li><strong>Volgorde bij aanmelden:</strong> eerst vraagt ssh in het tabblad de wachtwoordzin van de sleutel, daarna vraagt de
+    server eventueel de MFA-code.</li>
+  <li><strong>ssh-agent (optioneel):</strong> eenmalig als administrator
+    <code>Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent</code>, daarna <code>ssh-add "&lt;sleutelbestand&gt;"</code>.
+    Dan vraagt ssh geen wachtwoordzin meer. Let op: de agent houdt de sleutel ontgrendeld voor je Windows-account, ook na een
+    herstart. Een certificaat hoort naast de sleutel als <code>&lt;sleutel&gt;-cert.pub</code>.</li>
+  <li><strong>Pageant (alternatief):</strong> Pageant 0.75+ kan ook OpenSSH bedienen
+    (<code>pageant --openssh-config &lt;bestand&gt;</code>, dan <code>IdentityAgent</code> in <code>~\.ssh\config</code>); de
+    <code>.ppk</code> blijft dan waar hij is.</li>
+</ol>
 
 <h3>PuTTY-sessies importeren</h3>
 <p>Met <em>Server &gt; PuTTY-sessies importeren...</em> (ook in het rechtermuisknopmenu) zet je je opgeslagen PuTTY-sessies om in
@@ -405,6 +460,12 @@ server), afgestemd op de DHCP-leaseduur:</p>
 <pre><code>Remove-DnsServerResourceRecord -ZoneName contoso.local -RRType A -Name &lt;naam&gt; -RecordData &lt;ip&gt;
 Set-DnsServerZoneAging -Name contoso.local -Aging $true -NoRefreshInterval 3.00:00:00 -RefreshInterval 3.00:00:00
 Set-DnsServerScavenging -ScavengingState $true -ScavengingInterval 1.00:00:00 -ApplyOnAllZones</code></pre>
+<h3>Plakken werkt niet meer in een RDP-sessie</h3>
+<p>Werkt plakken niet meer na een herverbinding (bijv. na vergrendelen met <kbd>Win</kbd>+<kbd>L</kbd> en slaapstand), dan
+is meestal <code>rdpclip.exe</code> in de sessie blijven hangen. Start hem in de sessie opnieuw: in Taakbeheer het proces
+<em>RDP Clipboard Monitor</em> be&euml;indigen en via <em>Nieuwe taak uitvoeren</em> <code>rdpclip.exe</code> starten, of in een
+opdrachtprompt in de sessie: <code>taskkill /im rdpclip.exe &amp; start rdpclip.exe</code>. Helpt dat niet, sluit dan het
+tabblad en verbind opnieuw.</p>
 <h3>Wachtwoord wordt niet onthouden / kluis vraagt niets</h3>
 <p>Controleer of <em>Onthouden van wachtwoorden toestaan</em> aan staat in Opties. Staat het hoofdwachtwoord niet in je
 geheugen, dan kan alleen de kluis worden geleegd.</p>
@@ -417,6 +478,17 @@ geheugen, dan kan alleen de kluis worden geleegd.</p>
   <li>Lukt verbinden niet sinds de ACL? Controleer of de doel-pc de tag <code>tag:rdpserver</code> heeft en de auth key de tag <code>tag:rdpclient</code>.</li>
   <li>Vul bij <em>Adres in het tailnet</em> de MagicDNS-naam of het 100.x-adres in, niet het e-mailadres van het account.</li>
   <li><em>Test verbinding</em> in Bestand &gt; Tailscale-netwerken laat zien of het netwerk opstart.</li>
+</ul>
+<h3>WireGuard</h3>
+<ul>
+  <li><em>Geen handshake met de WireGuard-server</em>: controleer endpoint en poort (UDP), of de server deze pc's publieke sleutel als
+    peer kent, en of een firewall UDP naar de server tegenhoudt.</li>
+  <li><em>Ligt niet binnen de AllowedIPs van de tunnel</em>: het adres in de tunnel ligt buiten <em>Bereikbare netwerken</em> (AllowedIPs).
+    Vul het IP-adres in dat de server achter de tunnel heeft, of breid de netwerken uit (ook op de server).</li>
+  <li>Een naam werkt niet maar het IP-adres wel: de tunnel heeft geen DNS-server, of die kent de naam niet. RDCManagerX gebruikt
+    bewust nooit de DNS van deze pc voor tunneldoelen.</li>
+  <li><em>Te oud voor WireGuard</em>: de <code>tsbridge.dll</code> naast het programma hoort bij een oudere versie; gebruik de dll die bij
+    deze versie hoort (of laat hem weg, dan pakt RDCManagerX de ingebouwde uit).</li>
 </ul>
 <h3>Dynamische resolutie werkt niet direct na het aanmelden</h3>
 <p>Sommige servers hebben na het aanmelden even nodig; RDCManagerX probeert het tot ongeveer 25 seconden lang opnieuw.</p>

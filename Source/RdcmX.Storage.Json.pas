@@ -230,6 +230,7 @@ var
   lGateway: TRdcGatewayDef;
   lObject: TJSONObject;
   lTailnet: TRdcTailnetDef;
+  lWireGuard: TRdcWireGuardDef;
 begin
   if aFile.Tailnets.Count > 0 then
   begin
@@ -267,6 +268,26 @@ begin
     end;
     aRoot.AddPair('gateways', lArray);
   end;
+  if aFile.WireGuards.Count > 0 then
+  begin
+    lArray := TJSONArray.Create;
+    for lWireGuard in aFile.WireGuards do
+    begin
+      lObject := TJSONObject.Create;
+      lObject.AddPair('id', lWireGuard.Id);
+      lObject.AddPair('name', lWireGuard.Name);
+      lObject.AddPair('endpoint', lWireGuard.Endpoint);
+      lObject.AddPair('serverPublicKey', lWireGuard.ServerPublicKey);
+      lObject.AddPair('addresses', lWireGuard.Addresses);
+      lObject.AddPair('allowedIps', lWireGuard.AllowedIPs);
+      lObject.AddPair('dns', lWireGuard.Dns);
+      lObject.AddPair('keepAlive', TJSONNumber.Create(lWireGuard.KeepAlive));
+      lObject.AddPair('mtu', TJSONNumber.Create(lWireGuard.Mtu));
+      lObject.AddPair('localAddress', lWireGuard.LocalAddress);
+      lArray.AddElement(lObject);
+    end;
+    aRoot.AddPair('wireguards', lArray);
+  end;
 end;
 
 class procedure TRdcJsonFormat.JsonToDefinitions(aRoot: TJSONObject; aFile: TRdcFile);
@@ -275,9 +296,11 @@ var
   lItem: TJSONValue;
   lTailnet: TRdcTailnetDef;
   lValue: TJSONValue;
+  lWireGuard: TRdcWireGuardDef;
 begin
   aFile.Tailnets.Clear;
   aFile.Gateways.Clear;
+  aFile.WireGuards.Clear;
   lValue := aRoot.GetValue('tailnets');
   if lValue is TJSONArray then
     for lItem in TJSONArray(lValue) do
@@ -309,6 +332,24 @@ begin
         lGateway.Domain := lItem.GetValue<string>('domain', '');
         lGateway.TailnetId := lItem.GetValue<string>('tailnetId', '');
         aFile.Gateways.Add(lGateway);
+      end;
+  lValue := aRoot.GetValue('wireguards');
+  if lValue is TJSONArray then
+    for lItem in TJSONArray(lValue) do
+      if (lItem is TJSONObject) and (lItem.GetValue<string>('id', '') <> '') then
+      begin
+        lWireGuard := TRdcWireGuardDef.Create;
+        lWireGuard.Id := lItem.GetValue<string>('id', '');
+        lWireGuard.Name := lItem.GetValue<string>('name', '');
+        lWireGuard.Endpoint := lItem.GetValue<string>('endpoint', '');
+        lWireGuard.ServerPublicKey := lItem.GetValue<string>('serverPublicKey', '');
+        lWireGuard.Addresses := lItem.GetValue<string>('addresses', '');
+        lWireGuard.AllowedIPs := lItem.GetValue<string>('allowedIps', '');
+        lWireGuard.Dns := lItem.GetValue<string>('dns', '');
+        lWireGuard.KeepAlive := lItem.GetValue<Integer>('keepAlive', 0);
+        lWireGuard.Mtu := lItem.GetValue<Integer>('mtu', 0);
+        lWireGuard.LocalAddress := lItem.GetValue<string>('localAddress', '');
+        aFile.WireGuards.Add(lWireGuard);
       end;
 end;
 

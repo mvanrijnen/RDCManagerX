@@ -19,7 +19,7 @@ leest en schrijft `.rdg`-bestanden van RDCMan en heeft een eigen formaat, `.rdcx
 
 Het belangrijkste verschil met RDCMan is **dynamische resolutie**: de sessie past zich aan de venstergrootte aan.
 Daarnaast heeft RDCManagerX een **multi-view** (gesplitst scherm met meerdere sessies naast elkaar), een
-wachtwoordkluis, Wake-on-LAN, een optionele **bereikbaarheidscontrole** in de boom, routes via **Tailscale** of een
+wachtwoordkluis, Wake-on-LAN, een optionele **bereikbaarheidscontrole** in de boom, routes via **Tailscale**, een **WireGuard**-tunnel of een
 **RD Gateway**, en **terminaltabbladen** voor SSH, PowerShell remoting en lokale shells naast de RDP-sessies.
 
 Windows, 64-bit. Gebouwd met Delphi 12.
@@ -82,7 +82,8 @@ remoting** (`Enter-PSSession`, standaard via HTTPS) of een **lokale shell** (cmd
 optioneel met startmap en opdracht). Kies dat op de tab **Type** van Eigenschappen; het opent in een terminaltabblad naast
 je RDP-sessies. Een lokale shell kan **als administrator** draaien: Windows vraagt toestemming (UAC) en de shell opent in
 een apart verhoogd venster, zodat RDCManagerX zelf en je RDP-sessies gewoon zonder verhoogde rechten blijven draaien.
-**Server > PuTTY-sessies importeren** zet opgeslagen PuTTY-SSH-sessies om in servers. Meer in de handleiding.
+**Server > PuTTY-sessies importeren** zet opgeslagen PuTTY-SSH-sessies om in servers. SSH werkt ook via de Tailscale- en
+WireGuard-route (`ssh.exe` controleert dan nog steeds de hostsleutel van de echte server). Meer in de handleiding.
 
 ## Active Directory
 
@@ -113,15 +114,16 @@ instellingen erft de route van de bovenliggende groep.
 |---|---|
 | **Direct** (standaard) | Hetzelfde gedrag als vroeger. Ook de instellingen op de tab *Gateway* (RDCMan-compatibel) blijven gelden. |
 | **Via Tailscale-netwerk** | RDCManagerX wordt zelf, tijdelijk, een apparaat in je tailnet en stuurt alleen zijn eigen RDP-verkeer daarover. Tailscale hoeft op deze pc niet geïnstalleerd te zijn. ⚠️ **Alleen veilig met een ACL in je tailnet** (zie [Tailscale](#tailscale)). |
+| **Via WireGuard-tunnel** | RDCManagerX bouwt zelf een WireGuard-tunnel naar een bestaande WireGuard-server, in user space: geen stuurprogramma, geen beheerdersrechten, geen WireGuard-app nodig, en de rest van deze pc gebruikt de tunnel niet. Importeer een `.conf`-bestand of maak een sleutel via **Bestand > WireGuard-tunnels**. Alleen doelen binnen de AllowedIPs van de tunnel; namen alleen via de DNS in de tunnel. |
 | **Via RDP-gateway** | Verbinden via een Microsoft RD Gateway uit de lijst van het bestand. ⚠️ **Nog niet getest.** |
 
 <img src="Docs/images/settings-route-nl.png" width="480" alt="Eigenschappen, tabblad Route met een Tailscale-netwerk">
 
-De **definities** van netwerken en gateways horen bij het bestand. Bij een `.rdg` staan ze in de sidecar
+De **definities** van netwerken, tunnels en gateways horen bij het bestand. Bij een `.rdg` staan ze in de sidecar
 `<bestand>.rdg.rdcx.json`, bij een `.rdcx` in het bestand zelf. Het `.rdg`-bestand blijft daardoor ongewijzigd en
 RDCMan kan het gewoon blijven openen.
 
-**Geheimen staan nooit in het bestand.** Een auth key, de sleutel van een tailnet-node en een gateway-wachtwoord
+**Geheimen staan nooit in het bestand.** Een auth key, de sleutel van een tailnet-node, een WireGuard-privésleutel en een gateway-wachtwoord
 staan alleen in de **wachtwoordkluis van deze pc**. Die is versleuteld met je hoofdwachtwoord (AES-256-GCM,
 PBKDF2 met 600.000 rondes) en daarbovenop met DPAPI in Windows Referentiebeheer. Daarvoor moet *Wachtwoorden
 onthouden* aan staan (Bestand > Opties).

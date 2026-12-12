@@ -201,6 +201,9 @@
       object miGateways: TMenuItem
         Action = actGateways
       end
+      object miWireGuards: TMenuItem
+        Action = actWireGuards
+      end
       object miLockVault: TMenuItem
         Action = actLockVault
       end
@@ -460,6 +463,11 @@
     object actGateways: TAction
       Caption = 'RDP-gateways...'
       OnExecute = actGatewaysExecute
+    end
+    object actWireGuards: TAction
+      Caption = 'WireGuard-tunnels...'
+      Hint = 'De WireGuard-tunnels van het geselecteerde bestand beheren.'
+      OnExecute = actWireGuardsExecute
     end
     object actWakeOnLan: TAction
       Caption = 'Wake-on-LAN-signaal versturen'

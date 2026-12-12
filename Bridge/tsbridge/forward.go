@@ -35,10 +35,55 @@ type Forwarder struct {
 	checkOwner  ownerCheck
 	pending     chan struct{} // semaphore: owner checks in progress (maxPendingChecks)
 
-	mu     sync.Mutex
-	conns  map[net.Conn]struct{}
-	closed bool
-	wg     sync.WaitGroup
+	mu        sync.Mutex
+	conns     map[net.Conn]struct{}
+	extraPids map[uint32]struct{} // child processes allowed besides allowedPid (ssh.exe in a terminal tab)
+	closed    bool
+	wg        sync.WaitGroup
+}
+
+// AllowPid also accepts connections from process pid (a program RDCManagerX started itself, e.g. ssh.exe; the
+// caller checks that it is our child). Only for a forwarder that checks owners.
+func (f *Forwarder) AllowPid(pid uint32) error {
+	if f.allowedPid == 0 {
+		return errors.New("deze forward controleert geen processen")
+	}
+	if pid == 0 {
+		return errors.New("ongeldig proces")
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.extraPids == nil {
+		f.extraPids = map[uint32]struct{}{}
+	}
+	f.extraPids[pid] = struct{}{}
+	return nil
+}
+
+// allowedPids: allowedPid plus the child processes added with AllowPid.
+func (f *Forwarder) allowedPids() []uint32 {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	pids := []uint32{f.allowedPid}
+	for pid := range f.extraPids {
+		pids = append(pids, pid)
+	}
+	return pids
+}
+
+// ownedByAllowed: does the connection come from one of the allowed processes?
+func (f *Forwarder) ownedByAllowed(c net.Conn) (bool, error) {
+	var lastErr error
+	for _, pid := range f.allowedPids() {
+		ok, err := f.checkOwner(c, pid)
+		if ok {
+			return true, nil
+		}
+		if err != nil {
+			lastErr = err
+		}
+	}
+	return false, lastErr
 }
 
 // StartForwarder opent de listener op localAddr ("127.0.0.2:0" = vrije poort) en begint verbindingen te accepteren.
@@ -119,7 +164,7 @@ func (f *Forwarder) handle(local net.Conn) {
 	defer local.Close()
 
 	if f.allowedPid != 0 {
-		ok, err := f.checkOwner(local, f.allowedPid)
+		ok, err := f.ownedByAllowed(local)
 		<-f.pending
 		if err != nil || !ok {
 			// Een ander programma op deze pc probeert de tunnel te gebruiken: weigeren.

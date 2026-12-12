@@ -31,7 +31,9 @@ uses
 const
   cTsBridgeDll = 'tsbridge.dll';
   cTsDefaultUpTimeoutMs = 120000; // ruim: interactieve login in de browser
+  cWgUpTimeoutMs = 20000;
   cTsDefaultLocalAddress = '127.0.0.2';
+  cRdcTunnelWireGuard = 'wireguard';
 
   // Returncodes van tsbridge.dll
   cTsOk = 0;
@@ -58,8 +60,21 @@ type
     /// device chose itself; also devices shared in from another tailnet. Off = MagicDNS names of our own tailnet.</summary>
     MatchHostName: Boolean;
     AllowShared: Boolean;
+    /// <summary>'' = a Tailscale node; cRdcTunnelWireGuard = a plain WireGuard tunnel (the Wg* fields; issue #8).</summary>
+    Kind: string;
+    WgPrivateKey: string;   // base64; secret
+    WgPresharedKey: string; // base64; secret, optional
+    WgPeerPublicKey: string;
+    WgEndpoint: string;
+    WgAddresses: TArray<string>;
+    WgAllowedIPs: TArray<string>;
+    WgDns: TArray<string>;
+    WgKeepAlive: Integer;
+    WgMtu: Integer;
     function ToJson: string;
     procedure Wipe;
+    /// <summary>"Tailscale" or "WireGuard", for messages.</summary>
+    function KindCaption: string;
   end;
 
   /// <summary>What a target in the tailnet resolved to, plus the MagicDNS suffix of the tailnet (from this node's own
@@ -98,6 +113,12 @@ type
     class function Version: string; static;
     /// <summary>Tekst bij een returncode van de DLL.</summary>
     class function CodeText(aCode: Integer): string; static;
+    /// <summary>The bridge supports WireGuard tunnels (version 2 or newer).</summary>
+    class function HasWireGuard: Boolean; static;
+    /// <summary>A new WireGuard private key (base64); raises ETsBridge when the bridge is not available.</summary>
+    class function WgGenerateKey: string; static;
+    /// <summary>The public key (base64) of a private key; '' for an invalid key.</summary>
+    class function WgPublicKey(const aPrivateKey: string): string; static;
   end;
 
   ETsBridge = class(Exception);
@@ -106,6 +127,7 @@ type
   TRdcTailnet = class
   private
     FHandle: Integer;
+    FKindCaption: string;
     function LastErrorText: string;
   public
     /// <summary>Maakt de node aan (nog niet verbonden). aConfig wordt niet gewist; doe dat zelf.</summary>
@@ -118,6 +140,8 @@ type
     /// <summary>Lokale forward naar aTarget (host:poort in het tailnet). Geeft de lokale poort.</summary>
     function AddForward(const aLocalAddress, aTarget: string): Integer;
     procedure RemoveForward(aLocalPort: Integer);
+    /// <summary>Also accept connections from child process aPid (ssh.exe in a terminal tab) on forward aLocalPort.</summary>
+    function AllowPid(aLocalPort: Integer; aPid: Cardinal; out aError: string): Boolean;
     /// <summary>Staat aTarget (host:poort) in het tailnet en is het apparaat online? False met uitleg (bijv.
     /// "thuis-pc is offline in het tailnet (laatst gezien ...)").</summary>
     function CheckTarget(const aTarget: string; out aError: string): Boolean;
@@ -179,6 +203,7 @@ type
     /// <summary>Forward op een draaiend netwerk; raises ETsBridge bij een fout.</summary>
     function AddForward(const aId, aLocalAddress, aTarget: string): Integer;
     procedure RemoveForward(const aId: string; aLocalPort: Integer);
+    function AllowPid(const aId: string; aLocalPort: Integer; aPid: Cardinal; out aError: string): Boolean;
     /// <summary>Zie TRdcTailnet.CheckTarget; False ook als het netwerk niet draait.</summary>
     function CheckTarget(const aId, aTarget: string; out aError: string): Boolean; overload;
     /// <summary>Also returns what the target resolved to (device, address, tailnet suffix).</summary>
@@ -427,6 +452,9 @@ type
   TTsNetResolvedTarget = function(aHandle: Integer; aTarget: PAnsiChar; aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
   TTsNetClose = function(aHandle: Integer): Integer; cdecl;
   TTsLastError = function(aHandle: Integer; aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
+  TTsNetAllowPid = function(aHandle, aLocalPort: Integer; aPid: Cardinal): Integer; cdecl;
+  TTsWgGenerateKey = function(aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
+  TTsWgPublicKey = function(aPrivate: PAnsiChar; aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
 
 var
   GTsBridgeVersion: TTsBridgeVersion;
@@ -439,6 +467,9 @@ var
   GTsNetResolvedTarget: TTsNetResolvedTarget;
   GTsNetClose: TTsNetClose;
   GTsLastError: TTsLastError;
+  GTsNetAllowPid: TTsNetAllowPid;
+  GTsWgGenerateKey: TTsWgGenerateKey;
+  GTsWgPublicKey: TTsWgPublicKey;
 
 type
   TTsTextFunc = reference to function(aBuf: PAnsiChar; aBufLen: Integer): Integer;
@@ -486,11 +517,38 @@ end;
 { TRdcTailnetConfig }
 
 function TRdcTailnetConfig.ToJson: string;
+
+  function StringArray(const aValues: TArray<string>): TJSONArray;
+  var
+    lValue: string;
+  begin
+    Result := TJSONArray.Create;
+    for lValue in aValues do
+      if Trim(lValue) <> '' then
+        Result.Add(Trim(lValue));
+  end;
+
 var
   lObject: TJSONObject;
 begin
   lObject := TJSONObject.Create;
   try
+    if Kind = cRdcTunnelWireGuard then
+    begin
+      lObject.AddPair('kind', Kind);
+      lObject.AddPair('privateKey', WgPrivateKey);
+      lObject.AddPair('peerPublicKey', WgPeerPublicKey);
+      lObject.AddPair('presharedKey', WgPresharedKey);
+      lObject.AddPair('endpoint', WgEndpoint);
+      lObject.AddPair('addresses', StringArray(WgAddresses));
+      lObject.AddPair('allowedIps', StringArray(WgAllowedIPs));
+      lObject.AddPair('dns', StringArray(WgDns));
+      lObject.AddPair('keepAlive', TJSONNumber.Create(WgKeepAlive));
+      lObject.AddPair('mtu', TJSONNumber.Create(WgMtu));
+      lObject.AddPair('logFile', LogFile);
+      Result := lObject.ToJSON;
+      Exit;
+    end;
     lObject.AddPair('hostname', HostName);
     lObject.AddPair('authKey', AuthKey);
     lObject.AddPair('ephemeral', TJSONBool.Create(Ephemeral));
@@ -510,6 +568,16 @@ procedure TRdcTailnetConfig.Wipe;
 begin
   WipeString(AuthKey);
   WipeString(StateKey);
+  WipeString(WgPrivateKey);
+  WipeString(WgPresharedKey);
+end;
+
+function TRdcTailnetConfig.KindCaption: string;
+begin
+  if Kind = cRdcTunnelWireGuard then
+    Result := 'WireGuard'
+  else
+    Result := 'Tailscale';
 end;
 
 { TRdcTailnetStatus }
@@ -761,6 +829,10 @@ begin
       @GTsNetResolvedTarget := Bind('TsNetResolvedTarget');
       @GTsNetClose := Bind('TsNetClose');
       @GTsLastError := Bind('TsLastError');
+      // Bridge version 2 (WireGuard, SSH through a route): optional, so an older DLL keeps serving Tailscale for RDP.
+      @GTsNetAllowPid := GetProcAddress(lModule, 'TsNetAllowPid');
+      @GTsWgGenerateKey := GetProcAddress(lModule, 'TsWgGenerateKey');
+      @GTsWgPublicKey := GetProcAddress(lModule, 'TsWgPublicKey');
       FAvailable := True;
       TRdcLog.Write('tsbridge.dll geladen, versie ' + Version);
     except
@@ -796,6 +868,45 @@ begin
     end);
 end;
 
+class function TRdcTsBridge.HasWireGuard: Boolean;
+begin
+  Result := Available and Assigned(GTsWgGenerateKey) and Assigned(GTsWgPublicKey) and Assigned(GTsNetAllowPid);
+end;
+
+class function TRdcTsBridge.WgGenerateKey: string;
+begin
+  if not Available then
+    raise ETsBridge.Create(LoadError);
+  if not HasWireGuard then
+    raise ETsBridge.CreateFmt(_('Deze %s is te oud voor WireGuard; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
+  Result := ReadText(
+    function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+    begin
+      Result := GTsWgGenerateKey(aBuf, aBufLen);
+    end);
+  if Result = '' then
+    raise ETsBridge.Create(_('Er kon geen WireGuard-sleutel worden gemaakt.'));
+end;
+
+class function TRdcTsBridge.WgPublicKey(const aPrivateKey: string): string;
+var
+  lPrivate: UTF8String;
+begin
+  if not HasWireGuard or (Trim(aPrivateKey) = '') then
+    Exit('');
+  lPrivate := UTF8String(Trim(aPrivateKey));
+  try
+    Result := ReadText(
+      function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+      begin
+        Result := GTsWgPublicKey(PAnsiChar(lPrivate), aBuf, aBufLen);
+      end);
+  finally
+    if Length(lPrivate) > 0 then
+      FillChar(lPrivate[1], Length(lPrivate), 0);
+  end;
+end;
+
 class function TRdcTsBridge.CodeText(aCode: Integer): string;
 begin
   case aCode of
@@ -820,6 +931,7 @@ var
   lError: string;
 begin
   inherited Create;
+  FKindCaption := aConfig.KindCaption;
   if not TRdcTsBridge.Available then
     raise ETsBridge.Create(TRdcTsBridge.LoadError);
   lJson := aConfig.ToJson;
@@ -839,7 +951,7 @@ begin
         Result := GTsLastError(0, aBuf, aBufLen);
       end);
     FHandle := 0;
-    raise ETsBridge.CreateFmt(_('Tailscale-netwerk kon niet worden aangemaakt: %s'), [lError]);
+    raise ETsBridge.CreateFmt(_('%s-netwerk kon niet worden aangemaakt: %s'), [FKindCaption, lError]);
   end;
 end;
 
@@ -901,18 +1013,43 @@ var
   lTarget: UTF8String;
 begin
   if FHandle <= 0 then
-    raise ETsBridge.Create(_('Tailscale-netwerk is gesloten.'));
+    raise ETsBridge.CreateFmt(_('%s-netwerk is gesloten.'), [FKindCaption]);
   lLocal := UTF8String(aLocalAddress);
   lTarget := UTF8String(aTarget);
   Result := GTsNetAddForward(FHandle, PAnsiChar(lLocal), PAnsiChar(lTarget));
   if Result <= 0 then
-    raise ETsBridge.CreateFmt(_('Doorsturen naar %s via Tailscale is mislukt: %s'), [aTarget, IfThen(LastErrorText <> '', LastErrorText, TRdcTsBridge.CodeText(Result))]);
+    raise ETsBridge.CreateFmt(_('Doorsturen naar %s via %s is mislukt: %s'), [aTarget, FKindCaption, IfThen(LastErrorText <> '', LastErrorText, TRdcTsBridge.CodeText(Result))]);
 end;
 
 procedure TRdcTailnet.RemoveForward(aLocalPort: Integer);
 begin
   if FHandle > 0 then
     GTsNetRemoveForward(FHandle, aLocalPort);
+end;
+
+function TRdcTailnet.AllowPid(aLocalPort: Integer; aPid: Cardinal; out aError: string): Boolean;
+var
+  lCode: Integer;
+begin
+  aError := '';
+  if FHandle <= 0 then
+  begin
+    aError := Format(_('%s-netwerk is gesloten.'), [FKindCaption]);
+    Exit(False);
+  end;
+  if not Assigned(GTsNetAllowPid) then
+  begin
+    aError := Format(_('Deze %s is te oud voor SSH via een route; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
+    Exit(False);
+  end;
+  lCode := GTsNetAllowPid(FHandle, aLocalPort, aPid);
+  Result := lCode = cTsOk;
+  if not Result then
+  begin
+    aError := LastErrorText;
+    if aError = '' then
+      aError := TRdcTsBridge.CodeText(lCode);
+  end;
 end;
 
 function TRdcTailnet.CheckTarget(const aTarget: string; out aError: string): Boolean;
@@ -923,7 +1060,7 @@ begin
   aError := '';
   if FHandle <= 0 then
   begin
-    aError := _('Tailscale-netwerk is gesloten.');
+    aError := Format(_('%s-netwerk is gesloten.'), [FKindCaption]);
     Exit(False);
   end;
   lTarget := UTF8String(aTarget);
@@ -1083,8 +1220,11 @@ begin
     lEntry.Net := lNet;
     lEntry.State := esStarting;
     lEntry.Waiters.Add(aOnReady);
-    TRdcLog.Write(Format('Tailscale-netwerk %s starten', [aConfig.Id]));
+    TRdcLog.Write(Format('%s-netwerk %s starten', [aConfig.KindCaption, aConfig.Id]));
     lTimeout := FUpTimeoutMs;
+    // WireGuard has no browser login: a handshake comes within seconds or not at all.
+    if SameText(aConfig.Kind, cRdcTunnelWireGuard) then
+      lTimeout := cWgUpTimeoutMs;
     // Up blokkeert (tot de time-out, of tot Close bij annuleren): op de achtergrond.
     TThread.CreateAnonymousThread(
       procedure
@@ -1209,6 +1349,18 @@ begin
   if not FEntries.TryGetValue(aId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
     raise ETsBridge.Create(_('Tailscale-netwerk is niet verbonden.'));
   Result := lEntry.Net.AddForward(aLocalAddress, aTarget);
+end;
+
+function TRdcTailnetManager.AllowPid(const aId: string; aLocalPort: Integer; aPid: Cardinal; out aError: string): Boolean;
+var
+  lEntry: TEntry;
+begin
+  if not FEntries.TryGetValue(aId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
+  begin
+    aError := _('Het netwerk is niet verbonden.');
+    Exit(False);
+  end;
+  Result := lEntry.Net.AllowPid(aLocalPort, aPid, aError);
 end;
 
 procedure TRdcTailnetManager.RemoveForward(const aId: string; aLocalPort: Integer);

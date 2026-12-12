@@ -27,6 +27,8 @@ type
     Scope: TRdcProfileScope;
     ProfileName: string;
     Available: Boolean;
+    /// <summary>"New local profile...": asks for a name.</summary>
+    NewLocal: Boolean;
   end;
 
   TfrmProperties = class(TForm)
@@ -122,9 +124,13 @@ type
     procedure LoadWakeOnLan;
     procedure SaveGeneral;
     procedure SaveWakeOnLan;
-    procedure BuildLogonChoices(aSettings: TRdcLogonCredentials);
+    procedure BuildLogonChoices(aSettings: TRdcLogonCredentials; const aExtraLocal: string);
     function SelectedLogonChoice: TRdcLogonChoice;
-    procedure ShowLogon;
+    /// <summary>aSelectLocal: select that local profile (a new one not stored yet) instead of the node's choice.</summary>
+    procedure ShowLogon(const aSelectLocal: string = '');
+    function LogonChoiceEditable(const aChoice: TRdcLogonChoice): Boolean;
+    procedure AddNewLocalProfile;
+    procedure SaveLocalProfile;
     procedure ShowLogonValues(aSettings: TRdcLogonCredentials);
     procedure LogonInheritChanged;
     procedure LogonChoiceChanged;
@@ -925,12 +931,38 @@ end;
 
 { Aanmelden }
 
-procedure TfrmProperties.BuildLogonChoices(aSettings: TRdcLogonCredentials);
+procedure TfrmProperties.BuildLogonChoices(aSettings: TRdcLogonCredentials; const aExtraLocal: string);
 var
   lChoice: TRdcLogonChoice;
   lFile: TRdcFile;
   lFound: Boolean;
+  lLocalNames: TArray<string>;
+  lName: string;
   lProfile: TRdcCredentialProfile;
+
+  procedure AddLocal(const aName: string; aDefined: Boolean);
+  begin
+    lChoice := Default(TRdcLogonChoice);
+    lChoice.Scope := psLocal;
+    lChoice.ProfileName := aName;
+    lChoice.Available := True;
+    FLogonChoices := FLogonChoices + [lChoice];
+    if aDefined then
+      cbProfile.Items.Add(Format(_('Lokaal profiel: %s (alleen op deze pc)'), [aName]))
+    else
+      cbProfile.Items.Add(Format(_('Lokaal profiel: %s (nog niet ingevuld op deze pc)'), [aName]));
+  end;
+
+  function InLocal(const aName: string): Boolean;
+  var
+    lLocal: string;
+  begin
+    for lLocal in lLocalNames do
+      if SameText(lLocal, aName) then
+        Exit(True);
+    Result := False;
+  end;
+
 begin
   cbProfile.Items.Clear;
   FLogonChoices := [];
@@ -952,10 +984,24 @@ begin
       cbProfile.Items.Add(Format(_('Profiel: %s'), [lProfile.ProfileName]));
     end;
 
-  // Verwijzing naar een profiel dat hier niet bestaat (extern RDCMan-profiel of verwijderd): toch tonen, zodat het blijft staan.
-  if not aSettings.IsCustom then
+  // Local profiles (scope="Local"): defined per user on this PC, the file only names them (issue #4).
+  lLocalNames := [];
+  if RdcLocalProfiles <> nil then
+    lLocalNames := RdcLocalProfiles.Names;
+  for lName in lLocalNames do
+    AddLocal(lName, True);
+  if aSettings.IsExternalProfile and not InLocal(aSettings.ProfileName) then
   begin
-    lFound := aSettings.IsFileProfile and (lFile <> nil) and (lFile.FindProfile(aSettings.ProfileName) <> nil);
+    AddLocal(aSettings.ProfileName, False);
+    lLocalNames := lLocalNames + [aSettings.ProfileName];
+  end;
+  if (aExtraLocal <> '') and not InLocal(aExtraLocal) then
+    AddLocal(aExtraLocal, False);
+
+  // Verwijzing naar een profiel dat hier niet bestaat (verwijderd bestandsprofiel): toch tonen, zodat het blijft staan.
+  if aSettings.IsFileProfile then
+  begin
+    lFound := (lFile <> nil) and (lFile.FindProfile(aSettings.ProfileName) <> nil);
     if not lFound then
     begin
       lChoice := Default(TRdcLogonChoice);
@@ -964,6 +1010,14 @@ begin
       FLogonChoices := FLogonChoices + [lChoice];
       cbProfile.Items.Add(Format(_('%s (niet beschikbaar in RDCManX)'), [aSettings.ProfileName]));
     end;
+  end;
+
+  if RdcLocalProfiles <> nil then
+  begin
+    lChoice := Default(TRdcLogonChoice);
+    lChoice.NewLocal := True;
+    FLogonChoices := FLogonChoices + [lChoice];
+    cbProfile.Items.Add(_('Nieuw lokaal profiel...'));
   end;
 end;
 
@@ -978,8 +1032,11 @@ end;
 procedure TfrmProperties.ShowLogonValues(aSettings: TRdcLogonCredentials);
 var
   lChoice: TRdcLogonChoice;
+  lDomain: string;
   lFile: TRdcFile;
+  lLogon: string;
   lProfile: TRdcCredentialProfile;
+  lUser: string;
 begin
   lChoice := SelectedLogonChoice;
   lblLogonHint.Caption := _('Wachtwoorden staan nooit in het bestand; bij het verbinden wordt erom gevraagd, tenzij het in de wachtwoordkluis onthouden is.');
@@ -987,6 +1044,16 @@ begin
   begin
     edtUser.Text := aSettings.UserName;
     edtDomain.Text := aSettings.Domain;
+    Exit;
+  end;
+  if lChoice.Scope = psLocal then
+  begin
+    if (RdcLocalProfiles = nil) or not RdcLocalProfiles.Find(lChoice.ProfileName, lLogon) then
+      lLogon := '';
+    TRdcCredentialsSettings.SplitLogon(lLogon, '', lDomain, lUser);
+    edtUser.Text := lUser;
+    edtDomain.Text := lDomain;
+    lblLogonHint.Caption := _('Lokaal profiel: gebruikersnaam en domein staan alleen op deze pc, niet in het bestand. Het bestand noemt alleen de profielnaam, zodat iedere gebruiker van een gedeeld bestand het eigen account invult. %USERNAME% en %USERDOMAIN% mogen.') + sLineBreak + lblLogonHint.Caption;
     Exit;
   end;
   lFile := ProfilesFile;
@@ -1007,7 +1074,7 @@ begin
   end;
 end;
 
-procedure TfrmProperties.ShowLogon;
+procedure TfrmProperties.ShowLogon(const aSelectLocal: string);
 var
   lIndex: Integer;
   lSettings: TRdcLogonCredentials;
@@ -1018,19 +1085,52 @@ begin
     lSettings := FWork.Logon;
   FLoading := True;
   try
-    BuildLogonChoices(lSettings);
+    BuildLogonChoices(lSettings, aSelectLocal);
     cbProfile.ItemIndex := 0;
-    if not lSettings.IsCustom then
-      for lIndex := 1 to High(FLogonChoices) do
-        if (FLogonChoices[lIndex].Scope = lSettings.ProfileScope) and SameText(FLogonChoices[lIndex].ProfileName, lSettings.ProfileName) then
+    for lIndex := 1 to High(FLogonChoices) do
+      if FLogonChoices[lIndex].NewLocal then
+        Continue
+      else if aSelectLocal <> '' then
+      begin
+        if (FLogonChoices[lIndex].Scope = psLocal) and SameText(FLogonChoices[lIndex].ProfileName, aSelectLocal) then
           cbProfile.ItemIndex := lIndex;
+      end
+      else if not lSettings.IsCustom and (FLogonChoices[lIndex].Scope = lSettings.ProfileScope) and SameText(FLogonChoices[lIndex].ProfileName, lSettings.ProfileName) then
+        cbProfile.ItemIndex := lIndex;
     ShowLogonValues(lSettings);
   finally
     FLoading := False;
   end;
   cbProfile.Enabled := not chkLogonInherit.Checked;
-  edtUser.Enabled := not chkLogonInherit.Checked and SelectedLogonChoice.Custom;
+  edtUser.Enabled := not chkLogonInherit.Checked and LogonChoiceEditable(SelectedLogonChoice);
   edtDomain.Enabled := edtUser.Enabled;
+end;
+
+function TfrmProperties.LogonChoiceEditable(const aChoice: TRdcLogonChoice): Boolean;
+begin
+  Result := aChoice.Custom or ((aChoice.Scope = psLocal) and not aChoice.NewLocal and (RdcLocalProfiles <> nil));
+end;
+
+procedure TfrmProperties.AddNewLocalProfile;
+var
+  lName: string;
+begin
+  lName := '';
+  if not InputQuery(_('Nieuw lokaal profiel'), _('Naam van het profiel (bijv. Beheer):'), lName) or (Trim(lName) = '') then
+  begin
+    ShowLogon('');
+    Exit;
+  end;
+  lName := Trim(lName);
+  if (Pos('=', lName) > 0) or SameText(lName, cRdcCustomProfileName) then
+  begin
+    MessageDlg(Format(_('"%s" kan geen profielnaam zijn.'), [lName]), mtWarning, [mbOK], 0);
+    ShowLogon('');
+    Exit;
+  end;
+  ShowLogon(lName);
+  if edtUser.CanFocus then
+    edtUser.SetFocus;
 end;
 
 procedure TfrmProperties.LogonInheritChanged;
@@ -1048,8 +1148,13 @@ procedure TfrmProperties.LogonChoiceChanged;
 begin
   if FLoading then
     Exit;
+  if SelectedLogonChoice.NewLocal then
+  begin
+    AddNewLocalProfile;
+    Exit;
+  end;
   ShowLogonValues(FWork.Logon);
-  edtUser.Enabled := SelectedLogonChoice.Custom;
+  edtUser.Enabled := LogonChoiceEditable(SelectedLogonChoice);
   edtDomain.Enabled := edtUser.Enabled;
 end;
 
@@ -1088,6 +1193,24 @@ begin
   if FWork.Logon.Node.Children.Count = 0 then
     FWork.Logon.FillDefaults;
   SaveLogon(FWork.Logon);
+  SaveLocalProfile;
+end;
+
+procedure TfrmProperties.SaveLocalProfile;
+var
+  lChoice: TRdcLogonChoice;
+  lNew: string;
+  lOld: string;
+begin
+  // Values of a local profile go to settings.json on this PC, never into the file.
+  lChoice := SelectedLogonChoice;
+  if lChoice.Custom or lChoice.NewLocal or (lChoice.Scope <> psLocal) or (RdcLocalProfiles = nil) then
+    Exit;
+  lNew := RdcJoinLogon(Trim(edtUser.Text), Trim(edtDomain.Text));
+  if not RdcLocalProfiles.Find(lChoice.ProfileName, lOld) then
+    lOld := '';
+  if lNew <> lOld then
+    RdcLocalProfiles.Store(lChoice.ProfileName, lNew);
 end;
 
 { Laden / opslaan / valideren }

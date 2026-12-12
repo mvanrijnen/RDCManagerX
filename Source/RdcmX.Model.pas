@@ -73,6 +73,7 @@ const
   cRdcRouteDirect = 'Direct';
   cRdcRouteTailscale = 'Tailscale';
   cRdcRouteGateway = 'Gateway';
+  cRdcRouteWireGuard = 'WireGuard';
   // Protocols of a server (rdcmxProtocol/protocol) and the local shells (rdcmxProtocol/shell).
   cRdcProtocolRdp = 'RDP';
   cRdcProtocolShell = 'Shell';
@@ -324,12 +325,16 @@ type
     function GetRouteId: string;
     function GetTailnetHost: string;
     function GetTailnetId: string;
+    function GetWireGuardHost: string;
+    function GetWireGuardId: string;
     function GetPingEnabled: Boolean;
     procedure SetPingEnabled(aValue: Boolean);
     procedure SetGatewayId(const aValue: string);
     procedure SetRouteId(const aValue: string);
     procedure SetTailnetHost(const aValue: string);
     procedure SetTailnetId(const aValue: string);
+    procedure SetWireGuardHost(const aValue: string);
+    procedure SetWireGuardId(const aValue: string);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -342,6 +347,10 @@ type
     /// <summary>Adres van de server in het tailnet (MagicDNS-naam of 100.x); leeg = de hostnaam van de server.</summary>
     property TailnetHost: string read GetTailnetHost write SetTailnetHost;
     property GatewayId: string read GetGatewayId write SetGatewayId;
+    /// <summary>WireGuard tunnel (TRdcFile.WireGuards) and the server's address inside it (empty = the server's host
+    /// name).</summary>
+    property WireGuardId: string read GetWireGuardId write SetWireGuardId;
+    property WireGuardHost: string read GetWireGuardHost write SetWireGuardHost;
     /// <summary>Bereikbaarheid op de achtergrond controleren (ping, anders TCP naar de RDP-poort); alleen bij Direct.</summary>
     property PingEnabled: Boolean read GetPingEnabled write SetPingEnabled;
   end;
@@ -736,6 +745,31 @@ type
     function Address: string;
   end;
 
+  /// <summary>WireGuard tunnel (RDCManX extra, per file; never in the .rdg). The private key and preshared key are
+  /// NOT here but in this PC's vault, bound to id + endpoint + the server's public key.</summary>
+  TRdcWireGuardDef = class
+  public
+    Id: string;
+    Name: string;
+    /// <summary>host:port of the WireGuard server.</summary>
+    Endpoint: string;
+    /// <summary>The server's public key (base64).</summary>
+    ServerPublicKey: string;
+    /// <summary>Own tunnel address(es), comma separated (e.g. 10.8.0.2/32).</summary>
+    Addresses: string;
+    /// <summary>What the server serves, comma separated CIDR ranges (e.g. 10.8.0.0/24, 192.168.10.0/24).</summary>
+    AllowedIPs: string;
+    /// <summary>DNS server(s) inside the tunnel, comma separated; empty = targets only by IP address.</summary>
+    Dns: string;
+    /// <summary>Persistent keepalive in seconds; 0 = 25.</summary>
+    KeepAlive: Integer;
+    /// <summary>0 = 1420.</summary>
+    Mtu: Integer;
+    /// <summary>Local address for the forwards; empty = 127.0.0.2.</summary>
+    LocalAddress: string;
+    procedure Assign(aSource: TRdcWireGuardDef);
+  end;
+
   TRdcFile = class(TRdcGroup)
   private
     FFileName: string;
@@ -752,6 +786,7 @@ type
     FSidecarOrphans: TDictionary<string, string>;
     FTailnets: TObjectList<TRdcTailnetDef>;
     FGateways: TObjectList<TRdcGatewayDef>;
+    FWireGuards: TObjectList<TRdcWireGuardDef>;
     FWarnings: TStringList;
     FLoadedHash: string;
     FLoadedTimestamp: TDateTime;
@@ -772,6 +807,9 @@ type
     procedure NodeRemoved(aNode: TRdcNode);
     function FindTailnet(const aId: string): TRdcTailnetDef;
     function FindGateway(const aId: string): TRdcGatewayDef;
+    function FindWireGuard(const aId: string): TRdcWireGuardDef;
+    /// <summary>Nodes with an own route section that uses WireGuard tunnel aId.</summary>
+    function WireGuardUsageCount(const aId: string): Integer;
     /// <summary>Aantal eigen route-secties die naar dit netwerk / deze gateway verwijzen.</summary>
     function TailnetUsageCount(const aId: string): Integer;
     function GatewayUsageCount(const aId: string): Integer;
@@ -794,6 +832,7 @@ type
     /// <summary>Tailscale-netwerken en gateways van dit bestand (sidecar / .rdcx).</summary>
     property Tailnets: TObjectList<TRdcTailnetDef> read FTailnets;
     property Gateways: TObjectList<TRdcGatewayDef> read FGateways;
+    property WireGuards: TObjectList<TRdcWireGuardDef> read FWireGuards;
     /// <summary>Meldingen bij laden (bijv. verwijderde wachtwoorden, onherleidbare paden).</summary>
     property Warnings: TStringList read FWarnings;
     property LoadedHash: string read FLoadedHash write FLoadedHash;
@@ -801,15 +840,58 @@ type
     property BackupMade: Boolean read FBackupMade write FBackupMade;
   end;
 
+type
+  /// <summary>Local credential profiles (RDCMan <profileName scope="Local">): defined per user on this PC, never in
+  /// the file, so a shared file can name a profile and every user fills in their own account (issue #4).</summary>
+  IRdcLocalProfiles = interface
+    ['{6E0C3B7A-2F55-4D7B-9E2C-6C1B8D0A4F31}']
+    /// <summary>The stored logon (user name, DOMAIN\user or UPN) of profile aName; False when this PC has none.</summary>
+    function Find(const aName: string; out aLogon: string): Boolean;
+    /// <summary>Stores (or replaces) profile aName; an empty aLogon removes it.</summary>
+    procedure Store(const aName, aLogon: string);
+    function Names: TArray<string>;
+  end;
+
+var
+  /// <summary>Set by the main form (settings.json); nil in the tests and before startup.</summary>
+  RdcLocalProfiles: IRdcLocalProfiles;
+
 function RdcBoolText(aValue: Boolean): string;
 function RdcTextToBool(const aText: string; aDefault: Boolean): Boolean;
 function RdcTextToEnum(const aText: string; const aNames: array of string; aDefault: Integer): Integer;
+/// <summary>Expands %USERNAME%, %USERDOMAIN% and %USERDNSDOMAIN% (case-insensitive) to the Windows account of this
+/// PC, so a shared file can say "my own account". Other variables stay as they are on purpose: a file must not pull
+/// arbitrary environment values into a user name.</summary>
+function RdcExpandUserVariables(const aText: string): string;
+/// <summary>DOMAIN\user from the two parts (only user without a domain).</summary>
+function RdcJoinLogon(const aUserName, aDomain: string): string;
 
 implementation
 
 uses
   System.StrUtils,
   RdcmX.Lang;
+
+function RdcExpandUserVariables(const aText: string): string;
+const
+  cVariables: array[0..2] of string = ('USERNAME', 'USERDOMAIN', 'USERDNSDOMAIN');
+var
+  lName: string;
+begin
+  Result := aText;
+  if Pos('%', Result) = 0 then
+    Exit;
+  for lName in cVariables do
+    Result := StringReplace(Result, '%' + lName + '%', GetEnvironmentVariable(lName), [rfReplaceAll, rfIgnoreCase]);
+end;
+
+function RdcJoinLogon(const aUserName, aDomain: string): string;
+begin
+  if (aDomain <> '') and (aUserName <> '') then
+    Result := aDomain + '\' + aUserName
+  else
+    Result := aUserName;
+end;
 
 function RdcBoolText(aValue: Boolean): string;
 begin
@@ -1997,12 +2079,12 @@ end;
 
 class function TRdcxRouteSettings.ElementOrder: TArray<string>;
 begin
-  Result := ['route', 'tailnetId', 'tailnetHost', 'gatewayId', 'ping'];
+  Result := ['route', 'tailnetId', 'tailnetHost', 'gatewayId', 'wireguardId', 'wireguardHost', 'ping'];
 end;
 
 class function TRdcxRouteSettings.ElementDefaults: TArray<string>;
 begin
-  Result := ['Direct', '', '', '', cRdcFalse];
+  Result := ['Direct', '', '', '', '', '', cRdcFalse];
 end;
 
 function TRdcxRouteSettings.GetPingEnabled: Boolean;
@@ -2061,6 +2143,26 @@ end;
 procedure TRdcxRouteSettings.SetGatewayId(const aValue: string);
 begin
   SetValue('gatewayId', aValue);
+end;
+
+function TRdcxRouteSettings.GetWireGuardId: string;
+begin
+  Result := GetValue('wireguardId');
+end;
+
+procedure TRdcxRouteSettings.SetWireGuardId(const aValue: string);
+begin
+  SetValue('wireguardId', aValue);
+end;
+
+function TRdcxRouteSettings.GetWireGuardHost: string;
+begin
+  Result := GetValue('wireguardHost');
+end;
+
+procedure TRdcxRouteSettings.SetWireGuardHost(const aValue: string);
+begin
+  SetValue('wireguardHost', aValue);
 end;
 
 { TRdcNodeSettings }
@@ -2385,6 +2487,7 @@ var
   lFile: TRdcFile;
   lLogon: TRdcLogonCredentials;
   lProfile: TRdcCredentialProfile;
+  lRaw: string;
 begin
   aDomain := '';
   aUserName := '';
@@ -2398,12 +2501,18 @@ begin
       lProfile := nil;
     if lProfile = nil then
       Exit(False);
-    TRdcCredentialsSettings.SplitLogon(lProfile.UserName, lProfile.Domain, aDomain, aUserName);
+    TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lProfile.UserName), RdcExpandUserVariables(lProfile.Domain), aDomain, aUserName);
     Exit(True);
   end;
   if lLogon.IsExternalProfile then
-    Exit(False); // globaal RDCMan-profiel buiten het bestand: niet beschikbaar
-  TRdcCredentialsSettings.SplitLogon(lLogon.UserName, lLogon.Domain, aDomain, aUserName);
+  begin
+    // Local profile (scope="Local"): defined per user on this PC; without one the prompt asks for the user name.
+    if (RdcLocalProfiles = nil) or not RdcLocalProfiles.Find(lLogon.ProfileName, lRaw) or (lRaw = '') then
+      Exit(False);
+    TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lRaw), '', aDomain, aUserName);
+    Exit(True);
+  end;
+  TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lLogon.UserName), RdcExpandUserVariables(lLogon.Domain), aDomain, aUserName);
   Result := True;
 end;
 
@@ -2779,6 +2888,22 @@ begin
     Result := Trim(HostName);
 end;
 
+{ TRdcWireGuardDef }
+
+procedure TRdcWireGuardDef.Assign(aSource: TRdcWireGuardDef);
+begin
+  Id := aSource.Id;
+  Name := aSource.Name;
+  Endpoint := aSource.Endpoint;
+  ServerPublicKey := aSource.ServerPublicKey;
+  Addresses := aSource.Addresses;
+  AllowedIPs := aSource.AllowedIPs;
+  Dns := aSource.Dns;
+  KeepAlive := aSource.KeepAlive;
+  Mtu := aSource.Mtu;
+  LocalAddress := aSource.LocalAddress;
+end;
+
 { TRdcFile }
 
 constructor TRdcFile.Create(const aName: string);
@@ -2797,12 +2922,14 @@ begin
   FSidecarOrphans := TDictionary<string, string>.Create;
   FTailnets := TObjectList<TRdcTailnetDef>.Create(True);
   FGateways := TObjectList<TRdcGatewayDef>.Create(True);
+  FWireGuards := TObjectList<TRdcWireGuardDef>.Create(True);
   FWarnings := TStringList.Create;
 end;
 
 destructor TRdcFile.Destroy;
 begin
   FWarnings.Free;
+  FWireGuards.Free;
   FGateways.Free;
   FTailnets.Free;
   FSidecarOrphans.Free;
@@ -2834,6 +2961,34 @@ begin
     if SameText(lGateway.Id, aId) then
       Exit(lGateway);
   Result := nil;
+end;
+
+function TRdcFile.FindWireGuard(const aId: string): TRdcWireGuardDef;
+var
+  lDef: TRdcWireGuardDef;
+begin
+  for lDef in FWireGuards do
+    if SameText(lDef.Id, aId) then
+      Exit(lDef);
+  Result := nil;
+end;
+
+function TRdcFile.WireGuardUsageCount(const aId: string): Integer;
+var
+  lNode: TRdcNode;
+  lNodes: TList<TRdcNode>;
+begin
+  Result := 0;
+  lNodes := TList<TRdcNode>.Create;
+  try
+    lNodes.Add(Self);
+    CollectNodes(lNodes);
+    for lNode in lNodes do
+      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteWireGuard) and SameText(lNode.Settings.Route.WireGuardId, aId) then
+        Inc(Result);
+  finally
+    lNodes.Free;
+  end;
 end;
 
 function TRdcFile.TailnetUsageCount(const aId: string): Integer;

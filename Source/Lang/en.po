@@ -69,7 +69,7 @@ msgstr "Connect"
 msgid "Niet verbinden."
 msgstr "Do not connect."
 
-#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.MasterPassword.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.HostApproval.pas Source/RdcmX.UI.Main.pas Source/RdcmX.UI.PuttyImport.pas Source/RdcmX.UI.SshUserPrompt.pas
+#: Source/RdcmX.UI.CredentialPrompt.dfm Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.MasterPassword.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm Source/RdcmX.UI.HostApproval.pas Source/RdcmX.UI.Main.pas Source/RdcmX.UI.PuttyImport.pas Source/RdcmX.UI.SshUserPrompt.pas
 msgid "Annuleren"
 msgstr "Cancel"
 
@@ -81,7 +81,7 @@ msgstr "RDP gateways"
 msgid "Naam voor jezelf. Je kiest de gateway op deze naam bij de route."
 msgstr "A name for yourself. You pick the gateway by this name in the route."
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm
 msgid "Naam"
 msgstr "Name"
 
@@ -149,7 +149,7 @@ msgstr "RDP gateways of this file. Choose one per server or group in Properties 
 msgid "Een nieuwe gateway toevoegen."
 msgstr "Add a new gateway."
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.Main.pas
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm Source/RdcmX.UI.Main.pas
 msgid "Nieuw"
 msgstr "New"
 
@@ -157,7 +157,7 @@ msgstr "New"
 msgid "De geselecteerde gateway verwijderen (alleen als geen route er nog naar verwijst)."
 msgstr "Delete the selected gateway (only if no route refers to it any more)."
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Tailnets.dfm
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm
 msgid "Verwijderen"
 msgstr "Delete"
 
@@ -205,19 +205,19 @@ msgstr "Automatic"
 msgid "Het opgeslagen gateway-wachtwoord verwijderen."
 msgstr "Delete the stored gateway password."
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Tailnets.dfm
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm
 msgid "Wissen"
 msgstr "Clear"
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm
 msgid "Wijzigingen opslaan."
 msgstr "Save changes."
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.MasterPassword.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.HostApproval.pas
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.MasterPassword.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm Source/RdcmX.UI.HostApproval.pas
 msgid "OK"
 msgstr "OK"
 
-#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm
+#: Source/RdcmX.UI.Gateways.dfm Source/RdcmX.UI.Options.dfm Source/RdcmX.UI.Profiles.dfm Source/RdcmX.UI.Properties.dfm Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm
 msgid "Sluiten zonder op te slaan."
 msgstr "Close without saving."
 
@@ -352,6 +352,14 @@ msgstr "Tailscale networks..."
 #: Source/RdcmX.UI.Main.dfm
 msgid "RDP-gateways..."
 msgstr "RDP gateways..."
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "WireGuard-tunnels..."
+msgstr "WireGuard tunnels..."
+
+#: Source/RdcmX.UI.Main.dfm
+msgid "De WireGuard-tunnels van het geselecteerde bestand beheren."
+msgstr "Manage the WireGuard tunnels of the selected file."
 
 #: Source/RdcmX.UI.Main.dfm
 msgid "Wake-on-LAN-signaal versturen"
@@ -841,7 +849,7 @@ msgstr "Control URL"
 msgid "Lokaal adres (127.x.x.x) voor de doorverwijzing naar het tailnet. Leeg = 127.0.0.2."
 msgstr "Local address (127.x.x.x) for the forward into the tailnet. Empty = 127.0.0.2."
 
-#: Source/RdcmX.UI.Tailnets.dfm
+#: Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.WireGuards.dfm
 msgid "Lokaal adres"
 msgstr "Local address"
 
@@ -904,6 +912,158 @@ msgstr "Start the network, show the address in the tailnet and shut it down agai
 #: Source/RdcmX.UI.Tailnets.dfm Source/RdcmX.UI.Tailnets.pas
 msgid "Test verbinding"
 msgstr "Test connection"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "WireGuard-tunnels"
+msgstr "WireGuard tunnels"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Naam voor jezelf. Je kiest de tunnel op deze naam bij de route."
+msgstr "A name for yourself. You pick the tunnel by this name on the Route tab."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Adres van de WireGuard-server: host:poort (bijv. vpn.voorbeeld.nl:51820), uit [Peer] Endpoint."
+msgstr "Address of the WireGuard server: host:port (e.g. vpn.example.com:51820), from [Peer] Endpoint."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Endpoint"
+msgstr "Endpoint"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Publieke sleutel van de WireGuard-server (44 tekens base64), uit [Peer] PublicKey. Alleen die server kan de tunnel afmaken."
+msgstr "Public key of the WireGuard server (44 base64 characters), from [Peer] PublicKey. Only that server can complete the tunnel."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Publieke sleutel server"
+msgstr "Server public key"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Eigen adres(sen) in de tunnel, uit [Interface] Address (bijv. 10.8.0.2/32). Meerdere scheiden met komma."
+msgstr "Own address(es) in the tunnel, from [Interface] Address (e.g. 10.8.0.2/32). Separate several with commas."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Tunneladres"
+msgstr "Tunnel address"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Wat via de tunnel bereikbaar is, uit [Peer] AllowedIPs (bijv. 10.8.0.0/24, 192.168.10.0/24). Alleen servers binnen deze netwerken worden via de tunnel benaderd (0.0.0.0/0 = elk adres via de tunnel). De rest van deze pc gebruikt de tunnel nooit."
+msgstr "What can be reached through the tunnel, from [Peer] AllowedIPs (e.g. 10.8.0.0/24, 192.168.10.0/24). Only servers inside these networks are reached through the tunnel (0.0.0.0/0 = every address through the tunnel). The rest of this PC never uses the tunnel."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Bereikbare netwerken"
+msgstr "Reachable networks"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "DNS-server(s) in de tunnel, uit [Interface] DNS. Namen worden alleen via deze servers opgezocht, nooit via de DNS van deze pc. Leeg = servers alleen op IP-adres."
+msgstr "DNS server(s) in the tunnel, from [Interface] DNS. Names are only looked up through these servers, never through the DNS of this PC. Empty = servers by IP address only."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "DNS in de tunnel"
+msgstr "DNS in the tunnel"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Om de hoeveel seconden een keepalive-pakket gaat, zodat NAT en firewalls de tunnel openhouden. Leeg = 25."
+msgstr "How often (in seconds) a keepalive packet is sent, so NAT and firewalls keep the tunnel open. Empty = 25."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Keepalive (s)"
+msgstr "Keepalive (s)"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "MTU van de tunnel. Leeg = 1420."
+msgstr "MTU of the tunnel. Empty = 1420."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "MTU"
+msgstr "MTU"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Loopback-adres op deze pc waar de doorverbinding luistert (127.x). Leeg = 127.0.0.2."
+msgstr "Loopback address on this PC where the forward listens (127.x). Empty = 127.0.0.2."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "De publieke sleutel van deze pc. Zet die op de WireGuard-server bij deze peer. De private sleutel staat alleen in de wachtwoordkluis van deze pc."
+msgstr "The public key of this PC. Add it to this peer on the WireGuard server. The private key is only in the password vault of this PC."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Eigen publieke sleutel"
+msgstr "Own public key"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Optionele extra sleutel, uit [Peer] PresharedKey. Wordt alleen in de wachtwoordkluis bewaard."
+msgstr "Optional extra key, from [Peer] PresharedKey. Kept only in the password vault."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Preshared key"
+msgstr "Preshared key"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "De tunnelinstellingen horen bij dit bestand; de sleutels staan alleen in de wachtwoordkluis van deze pc. Kies per server of groep de route \"Via WireGuard-tunnel\" in Eigenschappen > Route. Er is geen stuurprogramma of beheerdersrecht nodig."
+msgstr "The tunnel settings belong to this file; the keys are only in the password vault of this PC. Choose the route \"Via WireGuard tunnel\" per server or group in Properties > Route. No driver or administrator rights are needed."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "WireGuard-tunnels van dit bestand. Kies er een per server of groep via Eigenschappen > Route."
+msgstr "WireGuard tunnels of this file. Choose one per server or group in Properties > Route."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Sleutel"
+msgstr "Key"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Een nieuwe, lege tunnel toevoegen."
+msgstr "Add a new, empty tunnel."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Een tunnel overnemen uit een WireGuard-configuratiebestand (.conf, zoals de WireGuard-app of de server het maakt). De private sleutel gaat naar de wachtwoordkluis."
+msgstr "Take a tunnel over from a WireGuard configuration file (.conf, as made by the WireGuard app or the server). The private key goes into the password vault."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Importeren..."
+msgstr "Import..."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "De geselecteerde tunnel verwijderen (alleen als geen route er nog naar verwijst). De sleutels worden ook uit de kluis gewist."
+msgstr "Delete the selected tunnel (only when no route refers to it any more). The keys are removed from the vault too."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Om de hoeveel seconden een keepalive-pakket gaat. Leeg = 25."
+msgstr "How often (in seconds) a keepalive packet is sent. Empty = 25."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "De publieke sleutel van deze pc, voor de WireGuard-server."
+msgstr "The public key of this PC, for the WireGuard server."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Een nieuw sleutelpaar voor deze pc maken. Zet daarna de publieke sleutel op de server."
+msgstr "Create a new key pair for this PC. Then add the public key to the server."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Nieuwe sleutel"
+msgstr "New key"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "De publieke sleutel berekenen uit de private sleutel in de wachtwoordkluis (vraagt zo nodig het hoofdwachtwoord)."
+msgstr "Compute the public key from the private key in the password vault (asks for the master password if needed)."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Tonen"
+msgstr "Show"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "De publieke sleutel naar het klembord kopiëren."
+msgstr "Copy the public key to the clipboard."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Kopiëren"
+msgstr "Copy"
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "Optionele preshared key (44 tekens base64). Wordt alleen in de wachtwoordkluis bewaard."
+msgstr "Optional preshared key (44 base64 characters). Kept only in the password vault."
+
+#: Source/RdcmX.UI.WireGuards.dfm
+msgid "De opgeslagen preshared key verwijderen."
+msgstr "Remove the stored preshared key."
 
 #: Source/RdcmX.AdLdap.pas
 msgid "Geen OU opgegeven."
@@ -1038,8 +1198,8 @@ msgid "ongeldige gebruikersnaam \"%s\""
 msgstr "invalid user name \"%s\""
 
 #: Source/RdcmX.PuttyImport.pas
-msgid "Sleutel %s is een PuTTY-sleutel (.ppk) en niet overgenomen: exporteer hem met PuTTYgen (Conversions > Export OpenSSH key) of gebruik ssh-agent."
-msgstr "Key %s is a PuTTY key (.ppk) and was not taken over: export it with PuTTYgen (Conversions > Export OpenSSH key) or use ssh-agent."
+msgid "Sleutel %s is een PuTTY-sleutel (.ppk) en niet overgenomen: exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\\.ssh\\<naam> en kies dat bestand daarna op het tabblad SSH van de server."
+msgstr "Key %s is a PuTTY key (.ppk) and was not imported: export it with PuTTYgen (Conversions > Export OpenSSH key (force new file format)) to e.g. ~\\.ssh\\<name>, then choose that file on the server's SSH tab."
 
 #: Source/RdcmX.PuttyImport.pas
 msgid "Sleutelpad %s is niet overgenomen (alleen een lokaal pad)."
@@ -1273,7 +1433,7 @@ msgstr "This gateway is stored in the .rdg (RDCMan can use it too); the password
 msgid "Via RDP-gateway uit de lijst"
 msgstr "Via RDP gateway from the list"
 
-#: Source/RdcmX.Route.Gateway.pas Source/RdcmX.Route.Tailscale.pas
+#: Source/RdcmX.Route.Gateway.pas Source/RdcmX.Route.Tailscale.pas Source/RdcmX.Route.WireGuard.pas
 msgid "(geen)"
 msgstr "(none)"
 
@@ -1363,6 +1523,62 @@ msgstr "\"%s\" is an e-mail address (the Tailscale account), not a device. In Pr
 msgid "Tailscale-netwerk \"%s\": %s"
 msgstr "Tailscale network \"%s\": %s"
 
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "De WireGuard-tunnel \"%s\" kon niet worden gestart: %s"
+msgstr "The WireGuard tunnel \"%s\" could not be started: %s"
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "%s (via WireGuard-tunnel \"%s\")"
+msgstr "%s (via WireGuard tunnel \"%s\")"
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "Verbinden met WireGuard-tunnel \"%s\"..."
+msgstr "Connecting to WireGuard tunnel \"%s\"..."
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "%s via WireGuard: %s"
+msgstr "%s via WireGuard: %s"
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "Via WireGuard-tunnel"
+msgstr "Via WireGuard tunnel"
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "WireGuard-tunnel"
+msgstr "WireGuard tunnel"
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "De WireGuard-tunnel waarlangs verbonden wordt (beheer via Bestand > WireGuard-tunnels)."
+msgstr "The WireGuard tunnel to connect through (manage them in File > WireGuard tunnels)."
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "Adres in de tunnel"
+msgstr "Address in the tunnel"
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "IP-adres van de server binnen de tunnel (moet binnen AllowedIPs liggen), of een naam als de tunnel een DNS-server heeft. Leeg = de servernaam."
+msgstr "IP address of the server inside the tunnel (must be within AllowedIPs), or a name when the tunnel has a DNS server. Empty = the server name."
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "Adres in de tunnel: het IP-adres van de server achter de WireGuard-server, of een naam als de tunnel een DNS-server heeft; leeg = de servernaam. Tunnels beheer je via Bestand > WireGuard-tunnels."
+msgstr "Address in the tunnel: the IP address of the server behind the WireGuard server, or a name when the tunnel has a DNS server; empty = the server name. Tunnels are managed in File > WireGuard tunnels."
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "De route \"Via WireGuard-tunnel\" verwijst naar een tunnel die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een tunnel."
+msgstr "The route \"Via WireGuard tunnel\" refers to a tunnel that is not (or no longer) in this file. Choose a tunnel in Properties > Route."
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "Verbinden via WireGuard is niet beschikbaar: %s"
+msgstr "Connecting via WireGuard is not available: %s"
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "Verbinden via WireGuard is niet beschikbaar: deze %s is te oud; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
+msgstr "Connecting via WireGuard is not available: this %s is too old; rebuild it (Tools\\build-tsbridge.cmd)."
+
+#: Source/RdcmX.Route.WireGuard.pas
+msgid "WireGuard-tunnel \"%s\": %s"
+msgstr "WireGuard tunnel \"%s\": %s"
+
 #: Source/RdcmX.Routes.pas
 msgid "Route openen..."
 msgstr "Opening route..."
@@ -1376,6 +1592,10 @@ msgstr ""
 "Sign in: the login page has been opened in the browser.\r\n"
 "\r\n"
 "%s"
+
+#: Source/RdcmX.Routes.pas
+msgid "Deze route ondersteunt geen terminaltabbladen."
+msgstr "This route does not support terminal tabs."
 
 #: Source/RdcmX.Routes.pas
 msgid "De route \"%s\" heeft geen lokaal eindpunt."
@@ -1422,12 +1642,20 @@ msgid "Verbinden geannuleerd."
 msgstr "Connecting cancelled."
 
 #: Source/RdcmX.Sessions.pas
-msgid "PowerShell remoting via de route \"%s\" wordt nog niet ondersteund; kies de route Direct."
-msgstr "PowerShell remoting through the route \"%s\" is not supported yet; choose the route Direct."
+msgid "De route van dit tabblad is gesloten."
+msgstr "The route of this tab is closed."
 
 #: Source/RdcmX.Sessions.pas
-msgid "SSH via de route \"%s\" wordt nog niet ondersteund; kies de route Direct."
-msgstr "SSH through the route \"%s\" is not supported yet; choose the route Direct."
+msgid "PowerShell remoting via de route \"%s\" wordt niet ondersteund: aanmelden en de controle van het servercertificaat werken niet via een lokale doorverbinding. Kies de route Direct."
+msgstr "PowerShell remoting via the route \"%s\" is not supported: logon and the server certificate check do not work through a local forward. Choose the route Direct."
+
+#: Source/RdcmX.Sessions.pas
+msgid "SSH via de route \"%s\" wordt niet ondersteund; kies Direct of een tunnelroute."
+msgstr "SSH via the route \"%s\" is not supported; choose Direct or a tunnel route."
+
+#: Source/RdcmX.Sessions.pas
+msgid "Een jump host gaat niet samen met een tunnelroute (ssh zou de jump host buiten de tunnel om benaderen). Haal de jump host weg of kies de route Direct."
+msgstr "A jump host cannot be combined with a tunnel route (ssh would reach the jump host outside the tunnel). Remove the jump host or choose the route Direct."
 
 #: Source/RdcmX.Storage.Json.pas
 msgid "Onbekende instellingsgroep \"%s\" bij \"%s\" genegeerd."
@@ -1554,6 +1782,14 @@ msgid "%s kon niet worden geladen: %s"
 msgstr "%s could not be loaded: %s"
 
 #: Source/RdcmX.Tailscale.pas
+msgid "Deze %s is te oud voor WireGuard; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
+msgstr "This %s is too old for WireGuard; rebuild it (Tools\\build-tsbridge.cmd)."
+
+#: Source/RdcmX.Tailscale.pas
+msgid "Er kon geen WireGuard-sleutel worden gemaakt."
+msgstr "No WireGuard key could be created."
+
+#: Source/RdcmX.Tailscale.pas
 msgid "gelukt"
 msgstr "succeeded"
 
@@ -1586,20 +1822,28 @@ msgid "fout %d"
 msgstr "error %d"
 
 #: Source/RdcmX.Tailscale.pas
-msgid "Tailscale-netwerk kon niet worden aangemaakt: %s"
-msgstr "Tailscale network could not be created: %s"
+msgid "%s-netwerk kon niet worden aangemaakt: %s"
+msgstr "%s network could not be created: %s"
 
 #: Source/RdcmX.Tailscale.pas
-msgid "Tailscale-netwerk is gesloten."
-msgstr "Tailscale network is closed."
+msgid "%s-netwerk is gesloten."
+msgstr "%s network is closed."
 
 #: Source/RdcmX.Tailscale.pas
-msgid "Doorsturen naar %s via Tailscale is mislukt: %s"
-msgstr "Forwarding to %s via Tailscale failed: %s"
+msgid "Doorsturen naar %s via %s is mislukt: %s"
+msgstr "Forwarding to %s via %s failed: %s"
+
+#: Source/RdcmX.Tailscale.pas
+msgid "Deze %s is te oud voor SSH via een route; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
+msgstr "This %s is too old for SSH through a route; rebuild it (Tools\\build-tsbridge.cmd)."
 
 #: Source/RdcmX.Tailscale.pas
 msgid "Tailscale-netwerk is niet verbonden."
 msgstr "Tailscale network is not connected."
+
+#: Source/RdcmX.Tailscale.pas
+msgid "Het netwerk is niet verbonden."
+msgstr "The network is not connected."
 
 #: Source/RdcmX.Terminal.Commands.pas Source/RdcmX.UI.Properties.pas
 msgid "Opdrachtprompt (cmd)"
@@ -1642,6 +1886,10 @@ msgid "Ongeldig sleutelbestand: \"%s\". Alleen een lokaal pad (bijv. C:\\... of 
 msgstr "Invalid key file: \"%s\". Only a local path (e.g. C:\\... or ~\\.ssh\\id_ed25519), no network path."
 
 #: Source/RdcmX.Terminal.Commands.pas
+msgid "Sleutelbestand %s is een PuTTY-sleutel (.ppk); de OpenSSH-client kan die niet lezen. Exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\\.ssh\\<naam> en kies dat bestand op het tabblad SSH."
+msgstr "Key file %s is a PuTTY key (.ppk); the OpenSSH client cannot read it. Export it with PuTTYgen (Conversions > Export OpenSSH key (force new file format)) to e.g. ~\\.ssh\\<name> and choose that file on the SSH tab."
+
+#: Source/RdcmX.Terminal.Commands.pas
 msgid "Ongeldige host: \"%s\"."
 msgstr "Invalid host: \"%s\"."
 
@@ -1668,6 +1916,18 @@ msgstr "Password for %s on %s"
 #: Source/RdcmX.Terminal.Commands.pas
 msgid "Verbinden met %s (PowerShell remoting, %s, poort %d)... Typ exit om de sessie te verlaten."
 msgstr "Connecting to %s (PowerShell remoting, %s, port %d)... Type exit to leave the session."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Tip: ssh weigert het sleutelbestand omdat anderen het kunnen lezen. Zet de rechten op alleen jezelf, SYSTEM en Administrators, bijv.: icacls \"<sleutelbestand>\" /inheritance:r /grant:r \"%USERNAME%:F\" /grant:r \"SYSTEM:F\" /grant:r \"*S-1-5-32-544:F\", of bewaar de sleutel in %USERPROFILE%\\.ssh."
+msgstr "Tip: ssh refuses the key file because others can read it. Restrict it to yourself, SYSTEM and Administrators, e.g.: icacls \"<key file>\" /inheritance:r /grant:r \"%USERNAME%:F\" /grant:r \"SYSTEM:F\" /grant:r \"*S-1-5-32-544:F\", or keep the key in %USERPROFILE%\\.ssh."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Tip: ssh kan het sleutelbestand niet lezen. Is het een PuTTY-sleutel (.ppk)? Exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) en kies het geëxporteerde bestand op het tabblad SSH."
+msgstr "Tip: ssh cannot read the key file. Is it a PuTTY key (.ppk)? Export it with PuTTYgen (Conversions > Export OpenSSH key (force new file format)) and choose the exported file on the SSH tab."
+
+#: Source/RdcmX.Terminal.Commands.pas
+msgid "Tip: de server accepteerde geen sleutel. Kies een sleutelbestand op het tabblad SSH (een certificaat ernaast als <sleutel>-cert.pub) of laad de sleutel in de ssh-agent van Windows (ssh-add). Een PuTTY-sleutel (.ppk) eerst exporteren met PuTTYgen."
+msgstr "Tip: the server accepted no key. Choose a key file on the SSH tab (with a certificate next to it as <key>-cert.pub) or load the key into the Windows ssh-agent (ssh-add). Export a PuTTY key (.ppk) with PuTTYgen first."
 
 #: Source/RdcmX.Terminal.Commands.pas
 msgid "De OpenSSH-client van Windows is niet geïnstalleerd. Installeer hem via Instellingen > Systeem > Optionele onderdelen > \"OpenSSH-client\"."
@@ -1741,7 +2001,7 @@ msgstr "RDP gateways - %s"
 msgid "server gewijzigd: opgeslagen wachtwoord wordt gewist"
 msgstr "server changed: stored password will be deleted"
 
-#: Source/RdcmX.UI.Gateways.pas Source/RdcmX.UI.Tailnets.pas
+#: Source/RdcmX.UI.Gateways.pas Source/RdcmX.UI.Tailnets.pas Source/RdcmX.UI.WireGuards.pas
 msgid "opgeslagen in de wachtwoordkluis"
 msgstr "stored in the password vault"
 
@@ -3181,6 +3441,14 @@ msgid "Waarschuwen als verificatie mislukt"
 msgstr "Warn if authentication fails"
 
 #: Source/RdcmX.UI.Properties.pas
+msgid "Lokaal profiel: %s (alleen op deze pc)"
+msgstr "Local profile: %s (this PC only)"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Lokaal profiel: %s (nog niet ingevuld op deze pc)"
+msgstr "Local profile: %s (not filled in on this PC yet)"
+
+#: Source/RdcmX.UI.Properties.pas
 msgid "(eigen gebruikersnaam en domein)"
 msgstr "(own user name and domain)"
 
@@ -3193,12 +3461,32 @@ msgid "%s (niet beschikbaar in RDCManX)"
 msgstr "%s (not available in RDCManX)"
 
 #: Source/RdcmX.UI.Properties.pas
+msgid "Nieuw lokaal profiel..."
+msgstr "New local profile..."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Lokaal profiel: gebruikersnaam en domein staan alleen op deze pc, niet in het bestand. Het bestand noemt alleen de profielnaam, zodat iedere gebruiker van een gedeeld bestand het eigen account invult. %USERNAME% en %USERDOMAIN% mogen."
+msgstr "Local profile: user name and domain are stored on this PC only, not in the file. The file only names the profile, so every user of a shared file fills in their own account. %USERNAME% and %USERDOMAIN% are allowed."
+
+#: Source/RdcmX.UI.Properties.pas
 msgid "Gebruikersnaam en domein komen uit het profiel (beheer: Bestand > Credential-profielen)."
 msgstr "User name and domain come from the profile (manage: File > Credential profiles)."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Profiel \"%s\" is niet beschikbaar; bij verbinden wordt om de gebruikersnaam gevraagd."
 msgstr "Profile \"%s\" is not available; you are asked for the user name when connecting."
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Nieuw lokaal profiel"
+msgstr "New local profile"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "Naam van het profiel (bijv. Beheer):"
+msgstr "Profile name (e.g. Admin):"
+
+#: Source/RdcmX.UI.Properties.pas
+msgid "\"%s\" kan geen profielnaam zijn."
+msgstr "\"%s\" cannot be a profile name."
 
 #: Source/RdcmX.UI.Properties.pas
 msgid "Vul een naam in."
@@ -3428,6 +3716,140 @@ msgstr "Connected."
 msgid "Niet gelukt: %s"
 msgstr "Failed: %s"
 
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "WireGuard-tunnels - %s"
+msgstr "WireGuard tunnels - %s"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "aanwezig"
+msgstr "present"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "wordt meegenomen"
+msgstr "will be carried over"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "geen"
+msgstr "none"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "nieuwe sleutel: wordt bij OK in de wachtwoordkluis opgeslagen"
+msgstr "new key: stored in the password vault on OK"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "server gewijzigd: bij OK wordt gevraagd of de sleutel mee moet"
+msgstr "server changed: on OK you are asked whether the key should be kept"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "sleutel staat in de wachtwoordkluis (Tonen)"
+msgstr "key is in the password vault (Show)"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "nog geen sleutel: maak er een of importeer een .conf-bestand"
+msgstr "no key yet: create one or import a .conf file"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "leeg = geen preshared key"
+msgstr "empty = no preshared key"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "Nieuwe tunnel"
+msgstr "New tunnel"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "WireGuard-configuratie importeren"
+msgstr "Import WireGuard configuration"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "WireGuard-configuratie (*.conf)|*.conf|Alle bestanden (*.*)|*.*"
+msgstr "WireGuard configuration (*.conf)|*.conf|All files (*.*)|*.*"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "Het bestand kon niet worden gelezen: %s"
+msgstr "The file could not be read: %s"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "Dit is geen bruikbare WireGuard-configuratie: %s"
+msgstr "This is not a usable WireGuard configuration: %s"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid ""
+"De configuratie is geïmporteerd. De private sleutel gaat bij OK naar de wachtwoordkluis.\r\n"
+"\r\n"
+"Verwijder het .conf-bestand daarna als het nergens anders meer nodig is: de private sleutel staat er onversleuteld in."
+msgstr "The configuration was imported. The private key goes into the password vault on OK.\r\n\r\nDelete the .conf file afterwards if it is not needed anywhere else: it holds the private key unencrypted."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "Tunnel \"%s\" wordt nog gebruikt door %d route(s) in dit bestand. Kies daar eerst een andere route."
+msgstr "Tunnel \"%s\" is still used by %d route(s) in this file. Choose another route there first."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid ""
+"Deze tunnel heeft al een sleutel. Een nieuwe sleutel vervangt die; de WireGuard-server moet daarna de nieuwe publieke sleutel krijgen.\r\n"
+"\r\n"
+"Nieuwe sleutel maken?"
+msgstr "This tunnel already has a key. A new key replaces it; the WireGuard server then needs the new public key.\r\n\r\nCreate a new key?"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "Er kon geen sleutel worden gemaakt: %s"
+msgstr "No key could be created: %s"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "De publieke sleutel van tunnel \"%s\" wordt uit de private sleutel in de wachtwoordkluis berekend."
+msgstr "The public key of tunnel \"%s\" is computed from the private key in the password vault."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "De publieke sleutel kon niet worden berekend (%s ontbreekt of is te oud)."
+msgstr "The public key could not be computed (%s is missing or too old)."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "Elke tunnel moet een naam hebben."
+msgstr "Every tunnel needs a name."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "Er zijn twee tunnels met de naam \"%s\"."
+msgstr "There are two tunnels named \"%s\"."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "Tunnel \"%s\": %s"
+msgstr "Tunnel \"%s\": %s"
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "De preshared key is geen geldige WireGuard-sleutel (44 tekens base64)."
+msgstr "The preshared key is not a valid WireGuard key (44 base64 characters)."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "WireGuard-sleutels kunnen alleen in de wachtwoordkluis worden bewaard. Zet \"Wachtwoorden onthouden\" aan in Opties."
+msgstr "WireGuard keys can only be kept in the password vault. Turn on \"Remember passwords\" in Options."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "De sleutels van tunnel \"%s\" gaan mee naar de gewijzigde server."
+msgstr "The keys of tunnel \"%s\" move to the changed server."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid ""
+"Het endpoint of de publieke sleutel van de server van tunnel \"%s\" is gewijzigd.\r\n"
+"\r\n"
+"Ja: de bestaande private sleutel blijft in gebruik.\r\n"
+"Nee: de sleutel wordt gewist (maak of importeer daarna een nieuwe)."
+msgstr "The endpoint or the server public key of tunnel \"%s\" has changed.\r\n\r\nYes: the existing private key stays in use.\r\nNo: the key is removed (create or import a new one afterwards)."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "De private sleutel van tunnel \"%s\" wordt in de wachtwoordkluis opgeslagen."
+msgstr "The private key of tunnel \"%s\" is stored in the password vault."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "De private sleutel van tunnel \"%s\" kon niet in de wachtwoordkluis worden opgeslagen."
+msgstr "The private key of tunnel \"%s\" could not be stored in the password vault."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "De preshared key van tunnel \"%s\" wordt in de wachtwoordkluis opgeslagen."
+msgstr "The preshared key of tunnel \"%s\" is stored in the password vault."
+
+#: Source/RdcmX.UI.WireGuards.pas
+msgid "De preshared key van tunnel \"%s\" kon niet in de wachtwoordkluis worden opgeslagen."
+msgstr "The preshared key of tunnel \"%s\" could not be stored in the password vault."
+
 #: Source/RdcmX.UpdateCheck.pas
 msgid "doorverwezen naar een onbekende server"
 msgstr "redirected to an unknown server"
@@ -3451,4 +3873,76 @@ msgstr "Invalid WOL port %d."
 #: Source/RdcmX.WakeOnLan.pas
 msgid "Ongeldig broadcastadres \"%s\" (verwacht een IPv4-adres)."
 msgstr "Invalid broadcast address \"%s\" (expected an IPv4 address)."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "Vul %s in."
+msgstr "Fill in %s."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "\"%s\" is geen geldig adres of bereik (%s)."
+msgstr "\"%s\" is not a valid address or range (%s)."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "Endpoint \"%s\" is ongeldig: gebruik host:poort, bijv. vpn.example.com:51820."
+msgstr "Endpoint \"%s\" is invalid: use host:port, e.g. vpn.example.com:51820."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "De publieke sleutel van de server is ongeldig (44 tekens base64)."
+msgstr "The server public key is invalid (44 base64 characters)."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "het eigen tunneladres"
+msgstr "the own tunnel address"
+
+#: Source/RdcmX.WireGuard.pas
+msgid "AllowedIPs"
+msgstr "AllowedIPs"
+
+#: Source/RdcmX.WireGuard.pas
+msgid "de DNS-server"
+msgstr "the DNS server"
+
+#: Source/RdcmX.WireGuard.pas
+msgid "Keepalive moet tussen 0 en 3600 seconden liggen."
+msgstr "Keepalive must be between 0 and 3600 seconds."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "MTU moet 0 (standaard) of tussen 1280 en 9000 zijn."
+msgstr "MTU must be 0 (default) or between 1280 and 9000."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "Het bestand bevat geen [Peer]-sectie."
+msgstr "The file has no [Peer] section."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "Het bestand bevat geen geldige PrivateKey in [Interface]."
+msgstr "The file has no valid PrivateKey in [Interface]."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "Het bestand bevat geen geldige PublicKey in [Peer]."
+msgstr "The file has no valid PublicKey in [Peer]."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "De PresharedKey in het bestand is ongeldig."
+msgstr "The PresharedKey in the file is invalid."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "Het bestand bevat geen Endpoint in [Peer]; zonder endpoint kan RDCManagerX de server niet bereiken."
+msgstr "The file has no Endpoint in [Peer]; without an endpoint RDCManagerX cannot reach the server."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "WireGuard-tunnel \"%s\" gebruikt de sleutel uit de wachtwoordkluis."
+msgstr "WireGuard tunnel \"%s\" uses the key from the password vault."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "WireGuard-tunnel \"%s\" heeft op deze pc nog geen private sleutel (of het endpoint of de publieke sleutel van de server is veranderd). Maak of importeer er een via Bestand > WireGuard-tunnels."
+msgstr "WireGuard tunnel \"%s\" has no private key on this PC yet (or the endpoint or the server public key changed). Create or import one in File > WireGuard tunnels."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "De private sleutel in de wachtwoordkluis kon niet worden gelezen: het hoofdwachtwoord is niet ingevoerd, of \"Wachtwoorden onthouden\" staat uit (Bestand > Opties)."
+msgstr "The private key in the password vault could not be read: the master password was not entered, or \"Remember passwords\" is off (File > Options)."
+
+#: Source/RdcmX.WireGuard.pas
+msgid "De preshared key in de wachtwoordkluis kon niet worden gelezen."
+msgstr "The preshared key in the password vault could not be read."
 

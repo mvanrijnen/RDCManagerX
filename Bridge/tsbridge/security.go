@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/netip"
 	"net/url"
+	"os"
 	"strings"
 	"syscall"
 	"time"
@@ -302,5 +303,32 @@ func validateControlURL(raw string) error {
 		return errors.New("een control URL moet https gebruiken (http alleen naar localhost): anders kan de auth key onderweg worden onderschept") // DevSkim: ignore DS162092 (error text)
 	default:
 		return fmt.Errorf("control URL moet met https:// beginnen")
+	}
+}
+
+// isChildProcess: is pid a running direct child of this process? (TsNetAllowPid only lets our own children, such as
+// ssh.exe in a terminal tab, use a forward.)
+func isChildProcess(pid uint32) (bool, error) {
+	snap, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return false, err
+	}
+	defer windows.CloseHandle(snap)
+	var e windows.ProcessEntry32
+	e.Size = uint32(unsafe.Sizeof(e))
+	if err := windows.Process32First(snap, &e); err != nil {
+		return false, err
+	}
+	self := uint32(os.Getpid())
+	for {
+		if e.ProcessID == pid {
+			return e.ParentProcessID == self, nil
+		}
+		if err := windows.Process32Next(snap, &e); err != nil {
+			if errors.Is(err, windows.ERROR_NO_MORE_FILES) {
+				return false, nil
+			}
+			return false, err
+		}
 	}
 }

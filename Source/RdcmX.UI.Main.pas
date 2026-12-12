@@ -43,7 +43,7 @@ type
     Order: Integer;
   end;
 
-  TfrmMain = class(TForm, IRdcSecretAccess)
+  TfrmMain = class(TForm, IRdcSecretAccess, IRdcLocalProfiles)
     mmMain: TMainMenu;
     miFile: TMenuItem;
     miNewFile: TMenuItem;
@@ -59,6 +59,7 @@ type
     miProfiles: TMenuItem;
     miTailnets: TMenuItem;
     miGateways: TMenuItem;
+    miWireGuards: TMenuItem;
     miFileSep3: TMenuItem;
     miExit: TMenuItem;
     miServer: TMenuItem;
@@ -121,6 +122,7 @@ type
     actProfiles: TAction;
     actTailnets: TAction;
     actGateways: TAction;
+    actWireGuards: TAction;
     actWakeOnLan: TAction;
     actFavorite: TAction;
     actForgetPassword: TAction;
@@ -236,6 +238,7 @@ type
     procedure actProfilesExecute(Sender: TObject);
     procedure actTailnetsExecute(Sender: TObject);
     procedure actGatewaysExecute(Sender: TObject);
+    procedure actWireGuardsExecute(Sender: TObject);
     procedure actWakeOnLanExecute(Sender: TObject);
     procedure actFavoriteExecute(Sender: TObject);
     procedure actForgetPasswordExecute(Sender: TObject);
@@ -435,6 +438,7 @@ type
     procedure EditProfilesOfSelectedFile;
     procedure EditTailnetsOfSelectedFile;
     procedure EditGatewaysOfSelectedFile;
+    procedure EditWireGuardsOfSelectedFile;
     function IdInOtherFile(aFile: TRdcFile; const aId: string): Boolean;
     // IRdcSecretAccess (kluis voor de beheerschermen van Tailscale-netwerken en gateways)
     function CanStoreSecrets: Boolean;
@@ -443,6 +447,13 @@ type
     function SaveSecret(const aTarget, aAccount, aSecret, aReason: string): Boolean;
     procedure DeleteSecret(const aTarget: string);
     procedure DeleteSecretsWithPrefix(const aPrefix: string);
+    // IRdcLocalProfiles (local credential profiles in settings.json, issue #4)
+    function IRdcLocalProfiles.Find = LocalProfileFind;
+    procedure IRdcLocalProfiles.Store = LocalProfileStore;
+    function IRdcLocalProfiles.Names = LocalProfileNames;
+    function LocalProfileFind(const aName: string; out aLogon: string): Boolean;
+    procedure LocalProfileStore(const aName, aLogon: string);
+    function LocalProfileNames: TArray<string>;
     procedure WakeSelectedServer;
     procedure StartRenameSelected;
     // Boom: slepen
@@ -593,7 +604,7 @@ implementation
 uses
   Winapi.ActiveX, Winapi.KnownFolders, Winapi.ShellAPI, Winapi.ShlObj,
   System.Generics.Defaults, System.IOUtils,
-  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.WakeOnLan;
+  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
@@ -755,6 +766,11 @@ end;
 procedure TfrmMain.actGatewaysExecute(Sender: TObject);
 begin
   EditGatewaysOfSelectedFile;
+end;
+
+procedure TfrmMain.actWireGuardsExecute(Sender: TObject);
+begin
+  EditWireGuardsOfSelectedFile;
 end;
 
 procedure TfrmMain.actWakeOnLanExecute(Sender: TObject);
@@ -1035,7 +1051,9 @@ begin
   FPinger := TRdcPinger.Create(PingResultsArrived);
   FPinger.SetInterval(FAppSettings.PingIntervalSec * 1000);
   RdcTailscaleRoute.Manager := FTailnetManager;
+  RdcWireGuardRoute.Manager := FTailnetManager;
   RdcTailscaleRoute.OnOptions := TailnetOptions;
+  RdcLocalProfiles := Self;
   FSessions.Secrets := Self;
   FVaultTimer := TTimer.Create(Self);
   FVaultTimer.Interval := 30000;
@@ -1110,7 +1128,9 @@ begin
   FreeAndNil(FCollapsedFiles);
   FreeAndNil(FSessions);
   RdcTailscaleRoute.Manager := nil;
+  RdcWireGuardRoute.Manager := nil;
   RdcTailscaleRoute.OnOptions := nil;
+  RdcLocalProfiles := nil;
   FreeAndNil(FTailnetManager); // na de sessies: sluit alle Tailscale-netwerken (ephemeral nodes melden zich af)
   FreeAndNil(FTreeNodes);
   FreeAndNil(FFiles);
@@ -2693,7 +2713,7 @@ var
 begin
   // Zelfde netwerk/gateway (id) in een ander open bestand (bijv. een kopie): dan de geheimen laten staan.
   for lFile in FFiles do
-    if (lFile <> aFile) and ((lFile.FindTailnet(aId) <> nil) or (lFile.FindGateway(aId) <> nil)) then
+    if (lFile <> aFile) and ((lFile.FindTailnet(aId) <> nil) or (lFile.FindGateway(aId) <> nil) or (lFile.FindWireGuard(aId) <> nil)) then
       Exit(True);
   Result := False;
 end;
@@ -2728,6 +2748,63 @@ begin
     end) then
     MarkModified(lFile);
   UpdateVaultStatus;
+end;
+
+procedure TfrmMain.EditWireGuardsOfSelectedFile;
+var
+  lFile: TRdcFile;
+begin
+  lFile := SelectedFile;
+  if lFile = nil then
+    Exit;
+  if TfrmWireGuards.Execute(lFile, Self,
+    function(aId: string): Boolean
+    begin
+      Result := IdInOtherFile(lFile, aId);
+    end) then
+    MarkModified(lFile);
+  UpdateVaultStatus;
+end;
+
+function TfrmMain.LocalProfileFind(const aName: string; out aLogon: string): Boolean;
+var
+  lIndex: Integer;
+begin
+  lIndex := FAppSettings.LocalProfiles.IndexOfName(aName);
+  Result := lIndex >= 0;
+  if Result then
+    aLogon := FAppSettings.LocalProfiles.ValueFromIndex[lIndex]
+  else
+    aLogon := '';
+end;
+
+procedure TfrmMain.LocalProfileStore(const aName, aLogon: string);
+var
+  lIndex: Integer;
+begin
+  if (Trim(aName) = '') or (Pos('=', aName) > 0) then
+    Exit;
+  lIndex := FAppSettings.LocalProfiles.IndexOfName(aName);
+  if Trim(aLogon) = '' then
+  begin
+    if lIndex >= 0 then
+      FAppSettings.LocalProfiles.Delete(lIndex);
+  end
+  else if lIndex >= 0 then
+    FAppSettings.LocalProfiles.ValueFromIndex[lIndex] := Trim(aLogon)
+  else
+    FAppSettings.LocalProfiles.Add(Trim(aName) + '=' + Trim(aLogon));
+  FAppSettings.Save;
+  TRdcLog.Write(Format('Lokaal profiel %s opgeslagen', [aName]));
+end;
+
+function TfrmMain.LocalProfileNames: TArray<string>;
+var
+  lIndex: Integer;
+begin
+  Result := [];
+  for lIndex := 0 to FAppSettings.LocalProfiles.Count - 1 do
+    Result := Result + [FAppSettings.LocalProfiles.Names[lIndex]];
 end;
 
 function TfrmMain.CanStoreSecrets: Boolean;
@@ -3982,6 +4059,13 @@ begin
     Exit;
   if aNode.ResolveLogon(lOldDomain, lOldUser) and SameText(lOldUser, lUser) and SameText(lOldDomain, lDomain) then
     Exit; // already what the node uses
+  // The node uses a local profile (scope="Local", e.g. from a shared file): fill in that profile on this PC and
+  // leave the file alone (issue #4).
+  if aNode.EffectiveLogon.IsExternalProfile then
+  begin
+    LocalProfileStore(aNode.EffectiveLogon.ProfileName, RdcJoinLogon(lUser, lDomain));
+    Exit;
+  end;
   lLogon := aNode.Settings.Logon;
   if lLogon.Inherit then
   begin
@@ -4705,6 +4789,7 @@ begin
   actProfiles.Enabled := SelectedFile <> nil;
   actTailnets.Enabled := SelectedFile <> nil;
   actGateways.Enabled := SelectedFile <> nil;
+  actWireGuards.Enabled := SelectedFile <> nil;
   actWakeOnLan.Enabled := (lServer <> nil) and not lServer.Settings.Host.Inherit;
   actSaveAll.Enabled := FFiles.Count > 0;
 

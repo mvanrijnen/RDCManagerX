@@ -87,6 +87,9 @@ type
     function PendingLoginUrl: string; virtual;
     /// <summary>Status text shown in the tab after the core opened aUrl in the browser.</summary>
     function LoginStatusText(const aUrl: string): string; virtual;
+    /// <summary>Also let child process aPid (ssh.exe in a terminal tab, started suspended) use the forward; the
+    /// default refuses (a route that cannot serve terminal tabs).</summary>
+    function AllowProcess(aPid: Cardinal; out aError: string): Boolean; virtual;
     /// <summary>The login URL the core already opened (it opens each URL once).</summary>
     property LoginUrlOpened: string read FLoginUrlOpened write FLoginUrlOpened;
     /// <summary>Identity of the endpoint (provider id + target); equal key = reusable.</summary>
@@ -194,6 +197,12 @@ end;
 function TRdcRouteEndpoint.LoginStatusText(const aUrl: string): string;
 begin
   Result := Format(_('Inloggen: de login-pagina is in de browser geopend.'#13#10#13#10'%s'), [aUrl]);
+end;
+
+function TRdcRouteEndpoint.AllowProcess(aPid: Cardinal; out aError: string): Boolean;
+begin
+  aError := _('Deze route ondersteunt geen terminaltabbladen.');
+  Result := False;
 end;
 
 { TRdcRouteProvider }

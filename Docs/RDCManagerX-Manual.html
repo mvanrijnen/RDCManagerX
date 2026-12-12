@@ -71,7 +71,7 @@
     <li><a href="#display">Display and scale</a></li>
     <li><a href="#properties">Properties and inheritance</a></li>
     <li><a href="#logon">Logon and password vault</a></li>
-    <li><a href="#route">Route: direct, gateway, Tailscale</a></li>
+    <li><a href="#route">Route: direct, gateway, Tailscale, WireGuard</a></li>
     <li><a href="#terminal">Terminal tabs: shell, SSH and PowerShell remoting</a></li>
     <li><a href="#ping">Reachability (ping)</a></li>
     <li><a href="#wol">Wake-on-LAN</a></li>
@@ -241,7 +241,21 @@ message only comes back when those settings change; files you save yourself coun
 </ul>
 <div class="note warn">Forgot your master password? It cannot be recovered. The vault can only be emptied; after that you set a new master password.</div>
 
-<h2 id="route">10. Route: direct, gateway, Tailscale</h2>
+<h3>Shared files: local profiles and %USERNAME%</h3>
+<p>A file you share with colleagues (network share, git) should not hold personal user names. Two tools help:</p>
+<ul>
+  <li><strong>Local profile</strong> (on the <em>Logon</em> tab: <em>New local profile...</em> or an existing
+    <em>Local profile</em>). The file only keeps the profile name (like RDCMan with <code>scope="Local"</code>); user name and
+    domain are stored per user in <code>settings.json</code> on this PC. When a colleague opens the file without that profile,
+    RDCManagerX asks for the user name at connect; with <em>Remember user name and domain</em> it goes into their own local
+    profile, not into the file.</li>
+  <li><strong>Variables</strong> in user names and domains (logon, credential profiles, gateway, SSH, PowerShell remoting):
+    <code>%USERNAME%</code>, <code>%USERDOMAIN%</code> and <code>%USERDNSDOMAIN%</code> are replaced by your own Windows account at
+    connect, e.g. <code>adm-%USERNAME%</code>. Other variables are deliberately not expanded. In key paths <code>~\</code>
+    already stands for your profile folder.</li>
+</ul>
+
+<h2 id="route">10. Route: direct, gateway, Tailscale, WireGuard</h2>
 <p>On the <strong>Route</strong> tab you choose how a server is reached:</p>
 <table>
   <tr><th>Route</th><th>Description</th></tr>
@@ -253,9 +267,25 @@ message only comes back when those settings change; files you save yourself coun
     MagicDNS name (e.g. <code>srv01</code>) or the 100.x address. The name a device gives itself and devices shared from another
     tailnet do not count by default; they can be allowed per network in <em>File &gt; Tailscale networks</em> (stored on this PC,
     not in the file). The connection status shows the chosen device with its 100.x address.</td></tr>
+  <tr><td>Via WireGuard tunnel</td><td>A tunnel from <em>File &gt; WireGuard tunnels</em> to an existing WireGuard server.
+    RDCManagerX builds the tunnel itself, without a driver and without administrator rights; the WireGuard app does not need
+    to be installed and the rest of this PC does not use the tunnel. In <em>Address in the tunnel</em> enter the IP address of
+    the server behind the WireGuard server (it must be within <em>Reachable networks</em>), or a name when the tunnel has a
+    DNS server; names are only looked up through that DNS server.</td></tr>
 </table>
-<p>Networks and gateways belong to the file; auth keys and passwords are stored only in the vault on your own PC. Via
-Tailscale a certificate warning appears (name <code>127.0.0.2</code>); the connection itself is encrypted by Tailscale.</p>
+<p>Create a WireGuard tunnel with <em>Import...</em> from a <code>.conf</code> file (as the server or the WireGuard app makes it;
+only the first <code>[Peer]</code> counts), or with <em>New</em>: fill in the endpoint, the server public key, the tunnel address and the
+reachable networks, click <em>New key</em> and add the public key shown to this peer on the server. The private key and an
+optional preshared key are only in the password vault, bound to the endpoint and the server key; delete an imported
+<code>.conf</code> file afterwards, because it holds the private key unencrypted. Several colleagues each use their own key
+(their own peer on the server).</p>
+<p><strong>SSH through a tunnel.</strong> SSH servers can also use the route <em>Via Tailscale network</em> or <em>Via WireGuard tunnel</em>.
+<code>ssh.exe</code> then connects to the local forward, but still checks the host key as that of the real server
+(<code>HostKeyAlias</code>), so your <code>known_hosts</code> keeps applying. Only that one <code>ssh.exe</code> may use the forward.
+A jump host cannot be combined with a tunnel route. PowerShell remoting only works with route <em>Direct</em>: WinRM logon and
+its certificate check do not work through a local forward.</p>
+<p>Networks, gateways and tunnels belong to the file; auth keys, keys and passwords are stored only in the vault on your own PC. Via
+Tailscale and WireGuard a certificate warning appears (name <code>127.0.0.2</code>); the connection itself is encrypted by the tunnel.</p>
 <div class="note warn"><strong>Tailscale only with an ACL.</strong> Tailscale's default policy allows everything: every device in the tailnet may reach every other device. So set up an ACL in the Tailscale admin console (Access controls) that allows RDP (TCP 3389) only from the RDCManagerX node (<code>tag:rdpclient</code>) to the target PCs (<code>tag:rdpserver</code>), and remove the allow-all rule. Also turn on MFA and device approval. The example is in <code>README.md</code>.</div>
 
 <h2 id="terminal">11. Terminal tabs: shell, SSH and PowerShell remoting</h2>
@@ -279,8 +309,8 @@ of connection; only the tabs that belong to it stay visible.</p>
 select text with the mouse and press <kbd>Ctrl</kbd>+<kbd>C</kbd> (without a selection it stays the interrupt for the shell);
 paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>. Right-click copies a selection and otherwise pastes.
 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Insert</kbd> and <kbd>Shift</kbd>+<kbd>Insert</kbd> work too. When you simply end the shell
-(<code>exit</code>) the tab closes; after an error it stays open with the message. SSH and PowerShell remoting work only with the
-route <em>Direct</em> for now. Requires the WebView2 Runtime (included in Windows 11).</p>
+(<code>exit</code>) the tab closes; after an error it stays open with the message. SSH works with the route <em>Direct</em> and with
+the tunnel routes (see <a href="#route">Route</a>); PowerShell remoting only with the route <em>Direct</em>. Requires the WebView2 Runtime (included in Windows 11).</p>
 <p>A <strong>start command</strong> from someone else's file only runs after you have seen and approved it on this PC; the answer is
 remembered. A command you enter yourself in Properties counts as approved.</p>
 
@@ -300,6 +330,30 @@ Ticking it yourself counts as approval.</p>
 <div class="note warn"><strong>Network drives</strong> (such as <code>W:</code>) that you connected as a normal user are usually not
 visible in an administrator window; choose a local start folder then. If you use this option, preferably install RDCManagerX with
 the installer (in Program Files): a program you run as administrator belongs in a folder that other programs cannot change.</div>
+
+<h3>SSH keys (including PuTTY keys)</h3>
+<p>When the server only accepts a key (for example a key with a certificate plus MFA), ssh must be able to offer one: a key
+file on the <em>SSH</em> tab, a default key in <code>%USERPROFILE%\.ssh</code> or a key in ssh-agent. Otherwise the connection
+stops with <code>Permission denied (publickey)</code> and RDCManagerX adds a tip below the message.</p>
+<ol>
+  <li><strong>PuTTY key (<code>.ppk</code>):</strong> the OpenSSH client cannot read it. Open it in PuTTYgen and choose
+    <em>Conversions &gt; Export OpenSSH key (force new file format)</em> (the new format protects the passphrase better). Save it
+    as e.g. <code>%USERPROFILE%\.ssh\&lt;name&gt;</code> and choose <code>~\.ssh\&lt;name&gt;</code> as the key file.
+    RDCManagerX refuses a <code>.ppk</code> as key file with the same explanation.</li>
+  <li><strong>Permissions:</strong> ssh refuses a key that others can read (<code>UNPROTECTED PRIVATE KEY FILE</code>). In
+    <code>%USERPROFILE%\.ssh</code> the permissions are usually right already; otherwise:
+    <code>icacls "&lt;key file&gt;" /inheritance:r /grant:r "%USERNAME%:F" /grant:r "SYSTEM:F" /grant:r "*S-1-5-32-544:F"</code>.
+    Do not keep private keys in a synced folder (OneDrive).</li>
+  <li><strong>Order at logon:</strong> ssh first asks for the key's passphrase in the tab, then the server may ask for the MFA
+    code.</li>
+  <li><strong>ssh-agent (optional):</strong> once, as administrator,
+    <code>Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent</code>, then <code>ssh-add "&lt;key file&gt;"</code>.
+    ssh then no longer asks for the passphrase. Note: the agent keeps the key unlocked for your Windows account, also after a
+    restart. A certificate goes next to the key as <code>&lt;key&gt;-cert.pub</code>.</li>
+  <li><strong>Pageant (alternative):</strong> Pageant 0.75+ can serve OpenSSH too
+    (<code>pageant --openssh-config &lt;file&gt;</code>, then <code>IdentityAgent</code> in <code>~\.ssh\config</code>); the
+    <code>.ppk</code> stays where it is.</li>
+</ol>
 
 <h3>Importing PuTTY sessions</h3>
 <p><em>Server &gt; Import PuTTY sessions...</em> (also in the right-click menu) turns your saved PuTTY sessions into SSH servers. You
@@ -400,6 +454,12 @@ server), matched to the DHCP lease time:</p>
 <pre><code>Remove-DnsServerResourceRecord -ZoneName contoso.local -RRType A -Name &lt;name&gt; -RecordData &lt;ip&gt;
 Set-DnsServerZoneAging -Name contoso.local -Aging $true -NoRefreshInterval 3.00:00:00 -RefreshInterval 3.00:00:00
 Set-DnsServerScavenging -ScavengingState $true -ScavengingInterval 1.00:00:00 -ApplyOnAllZones</code></pre>
+<h3>Paste no longer works in an RDP session</h3>
+<p>If paste stops working after a reconnect (e.g. after locking with <kbd>Win</kbd>+<kbd>L</kbd> and sleep), usually
+<code>rdpclip.exe</code> in the session got stuck. Restart it in the session: in Task Manager end the process
+<em>RDP Clipboard Monitor</em> and start <code>rdpclip.exe</code> through <em>Run new task</em>, or in a command prompt in the
+session: <code>taskkill /im rdpclip.exe &amp; start rdpclip.exe</code>. If that does not help, close the tab and connect
+again.</p>
 <h3>Password is not remembered / vault asks nothing</h3>
 <p>Check that <em>Allow remembering passwords</em> is on in Options. If you no longer know the master
 password, the vault can only be emptied.</p>
@@ -412,6 +472,17 @@ password, the vault can only be emptied.</p>
   <li>Connecting fails since you set up the ACL? Check that the target PC has the tag <code>tag:rdpserver</code> and the auth key the tag <code>tag:rdpclient</code>.</li>
   <li>In <em>Address in the tailnet</em> enter the MagicDNS name or the 100.x address, not the account's e-mail address.</li>
   <li><em>Test connection</em> in File &gt; Tailscale networks shows whether the network starts.</li>
+</ul>
+<h3>WireGuard</h3>
+<ul>
+  <li>No handshake with the WireGuard server: check the endpoint and port (UDP), whether the server knows this PC's public key
+    as a peer, and whether a firewall blocks UDP to the server.</li>
+  <li>The target is not within the tunnel's AllowedIPs: the address in the tunnel is outside <em>Reachable networks</em> (AllowedIPs). Enter the
+    IP address the server has behind the tunnel, or widen the networks (on the server too).</li>
+  <li>A name does not work but the IP address does: the tunnel has no DNS server, or it does not know the name. RDCManagerX
+    deliberately never uses this PC's DNS for tunnel targets.</li>
+  <li><em>Too old for WireGuard</em>: the <code>tsbridge.dll</code> next to the program belongs to an older version; use the DLL that
+    belongs to this version (or remove it, then RDCManagerX extracts the built-in one).</li>
 </ul>
 <h3>Dynamic resolution does not work right after logon</h3>
 <p>Some servers need a moment after logon; RDCManagerX keeps retrying for about 25 seconds.</p>

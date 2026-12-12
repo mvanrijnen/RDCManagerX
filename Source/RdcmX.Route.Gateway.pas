@@ -108,8 +108,8 @@ begin
     gcmSeparate:
       begin
         aSettings.GatewayCredSharing := False;
-        aSettings.GatewayUserName := lGateway.UserName;
-        aSettings.GatewayDomain := lGateway.Domain;
+        aSettings.GatewayUserName := RdcExpandUserVariables(lGateway.UserName);
+        aSettings.GatewayDomain := RdcExpandUserVariables(lGateway.Domain);
         // Without a stored password (or when the vault stays locked) Windows asks for it itself. The password is bound
         // to id and host:port: a file that changed the host does not get it.
         lTarget := TRdcPasswordVault.GatewayTarget(lGateway.Id, lGateway.Address);
