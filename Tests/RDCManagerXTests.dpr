@@ -26,7 +26,6 @@ uses
   RdcmX.Storage.Sidecar in '..\Source\RdcmX.Storage.Sidecar.pas',
   RdcmX.Tailscale in '..\Source\RdcmX.Tailscale.pas',
   RdcmX.WireGuard in '..\Source\RdcmX.WireGuard.pas',
-  RdcmX.UpdateCheck in '..\Source\RdcmX.UpdateCheck.pas',
   RdcmX.WakeOnLan in '..\Source\RdcmX.WakeOnLan.pas',
   RdcmX.XmlTree in '..\Source\RdcmX.XmlTree.pas',
   RdcmX.Tests.AppSettings in 'RdcmX.Tests.AppSettings.pas',

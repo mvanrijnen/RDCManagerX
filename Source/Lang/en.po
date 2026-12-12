@@ -3777,7 +3777,10 @@ msgid ""
 "De configuratie is geïmporteerd. De private sleutel gaat bij OK naar de wachtwoordkluis.\r\n"
 "\r\n"
 "Verwijder het .conf-bestand daarna als het nergens anders meer nodig is: de private sleutel staat er onversleuteld in."
-msgstr "The configuration was imported. The private key goes into the password vault on OK.\r\n\r\nDelete the .conf file afterwards if it is not needed anywhere else: it holds the private key unencrypted."
+msgstr ""
+"The configuration was imported. The private key goes into the password vault on OK.\r\n"
+"\r\n"
+"Delete the .conf file afterwards if it is not needed anywhere else: it holds the private key unencrypted."
 
 #: Source/RdcmX.UI.WireGuards.pas
 msgid "Tunnel \"%s\" wordt nog gebruikt door %d route(s) in dit bestand. Kies daar eerst een andere route."
@@ -3788,7 +3791,10 @@ msgid ""
 "Deze tunnel heeft al een sleutel. Een nieuwe sleutel vervangt die; de WireGuard-server moet daarna de nieuwe publieke sleutel krijgen.\r\n"
 "\r\n"
 "Nieuwe sleutel maken?"
-msgstr "This tunnel already has a key. A new key replaces it; the WireGuard server then needs the new public key.\r\n\r\nCreate a new key?"
+msgstr ""
+"This tunnel already has a key. A new key replaces it; the WireGuard server then needs the new public key.\r\n"
+"\r\n"
+"Create a new key?"
 
 #: Source/RdcmX.UI.WireGuards.pas
 msgid "Er kon geen sleutel worden gemaakt: %s"
@@ -3832,7 +3838,11 @@ msgid ""
 "\r\n"
 "Ja: de bestaande private sleutel blijft in gebruik.\r\n"
 "Nee: de sleutel wordt gewist (maak of importeer daarna een nieuwe)."
-msgstr "The endpoint or the server public key of tunnel \"%s\" has changed.\r\n\r\nYes: the existing private key stays in use.\r\nNo: the key is removed (create or import a new one afterwards)."
+msgstr ""
+"The endpoint or the server public key of tunnel \"%s\" has changed.\r\n"
+"\r\n"
+"Yes: the existing private key stays in use.\r\n"
+"No: the key is removed (create or import a new one afterwards)."
 
 #: Source/RdcmX.UI.WireGuards.pas
 msgid "De private sleutel van tunnel \"%s\" wordt in de wachtwoordkluis opgeslagen."
@@ -3849,18 +3859,6 @@ msgstr "The preshared key of tunnel \"%s\" is stored in the password vault."
 #: Source/RdcmX.UI.WireGuards.pas
 msgid "De preshared key van tunnel \"%s\" kon niet in de wachtwoordkluis worden opgeslagen."
 msgstr "The preshared key of tunnel \"%s\" could not be stored in the password vault."
-
-#: Source/RdcmX.UpdateCheck.pas
-msgid "doorverwezen naar een onbekende server"
-msgstr "redirected to an unknown server"
-
-#: Source/RdcmX.UpdateCheck.pas
-msgid "antwoord te groot"
-msgstr "answer too large"
-
-#: Source/RdcmX.UpdateCheck.pas
-msgid "geen versie in het antwoord"
-msgstr "no version in the answer"
 
 #: Source/RdcmX.WakeOnLan.pas
 msgid "Ongeldig MAC-adres \"%s\"."

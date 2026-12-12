@@ -28,7 +28,8 @@ uses
   Winapi.CommCtrl, Winapi.Messages, Winapi.MultiMon, Winapi.Windows,
   System.Actions, System.Classes, System.DateUtils, System.Generics.Collections, System.ImageList, System.Math, System.StrUtils, System.SysUtils, System.Types, System.UITypes,
   Vcl.ActnList, Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.ImgList, Vcl.Menus, Vcl.StdCtrls, Vcl.WinXCtrls,
-  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UI.TreeView, RdcmX.UpdateCheck;
+  mvr.Core.UpdateCheck,
+  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UI.TreeView;
 
 type
   TRdcTreeShortcutKind = (tskFavoritesHeader, tskRecentHeader, tskFavorite, tskRecent, tskConnectedHeader, tskConnected);
@@ -364,7 +365,7 @@ type
     /// <summary>Asks GitHub for the latest release in a background thread; aInteractive (Help menu) always reports
     /// the result.</summary>
     procedure CheckForUpdates(aInteractive: Boolean);
-    procedure UpdateCheckFinished(aOk: Boolean; const aRelease: TRdcLatestRelease; const aError: string; aInteractive: Boolean);
+    procedure UpdateCheckFinished(aOk: Boolean; const aRelease: TReleaseInfo; const aError: string; aInteractive: Boolean);
     procedure WarnIfStartedFromDownloads;
     procedure UpdatePingTargets;
     procedure PingResultsArrived(const aResults: TArray<TRdcPingResult>);
@@ -604,10 +605,13 @@ implementation
 uses
   Winapi.ActiveX, Winapi.KnownFolders, Winapi.ShellAPI, Winapi.ShlObj,
   System.Generics.Defaults, System.IOUtils,
+  mvr.Core.Version, mvr.Win.Shell, mvr.Win.UpdateCheck,
   RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
+  // GitHub repository of the update check (version.json asset first, then the API; mvr.Core.UpdateCheck).
+  cRdcGitHubRepo: TGitHubRepo = (Owner: 'mvanrijnen'; Name: 'RDCManagerX');
 
 { Event-handlers: alleen doorverwijzen }
 
@@ -1572,9 +1576,9 @@ begin
     var
       lError: string;
       lOk: Boolean;
-      lRelease: TRdcLatestRelease;
+      lRelease: TReleaseInfo;
     begin
-      lOk := RdcFetchLatestRelease(lRelease, lError);
+      lOk := TWinUpdateCheck.FetchLatestRelease(cRdcGitHubRepo, 'RDCManagerX', lRelease, lError);
       TThread.Queue(nil,
         procedure
         begin
@@ -1584,7 +1588,7 @@ begin
     end).Start;
 end;
 
-procedure TfrmMain.UpdateCheckFinished(aOk: Boolean; const aRelease: TRdcLatestRelease; const aError: string; aInteractive: Boolean);
+procedure TfrmMain.UpdateCheckFinished(aOk: Boolean; const aRelease: TReleaseInfo; const aError: string; aInteractive: Boolean);
 var
   lCurrent: string;
 begin
@@ -1603,7 +1607,7 @@ begin
   FAppSettings.LastUpdateCheck := FormatDateTime('yyyy-mm-dd', Date);
   lCurrent := AppVersionNumber;
   TRdcLog.Write(Format('Update check: latest %s, this %s', [aRelease.Version, lCurrent]));
-  if (lCurrent <> '') and (RdcCompareVersions(aRelease.Version, lCurrent) <= 0) then
+  if (lCurrent <> '') and not TAppVersion.IsNewer(aRelease.Version, lCurrent) then
   begin
     if aInteractive then
     begin
@@ -1618,7 +1622,7 @@ begin
     Exit;
   FAppSettings.AnnouncedVersion := aRelease.Version;
   if MessageDlg(Format(_('Versie %s van RDCManagerX is beschikbaar (u hebt %s).'#13#10#13#10'De downloadpagina openen? Er wordt niets automatisch gedownload of geïnstalleerd.'), [aRelease.Version, lCurrent]), mtInformation, [mbYes, mbNo], 0, mbYes) = mrYes then
-    ShellExecute(Handle, 'open', PChar(aRelease.PageUrl), nil, nil, SW_SHOWNORMAL); // always a github.com release page (RdcParseLatestRelease)
+    TShellHelper.OpenHttpsUrl(aRelease.PageUrl); // always a github.com release page (TUpdateCheck.ParseRelease)
 end;
 
 procedure TfrmMain.CollapseAllFiles;
