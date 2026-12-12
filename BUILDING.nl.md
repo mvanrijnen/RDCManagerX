@@ -57,7 +57,7 @@ Of open `RDCManagerX.dproj` (en `Tests\RDCManagerXTests.dproj`) in de IDE.
   `NextVersion.ps1` vóór de resource-compiler, met de instellingen uit `version.config.json` (scheme `date`, counter
   `daily`): die verhoogt `BuildNumber.json` en schrijft `Source\Version.rc`. Laat "Include version
   information" uit in de projectopties, anders krijgt de exe twee versie-resources.
-- **DCU-map:** `Tools\DcuOutput.props` zet de `.dcu`-bestanden in `$(DCUFolder)\<versie>\<project>\<platform>\<config>`
+- **DCU-map:** `3thParty\mvrCommon\tools\DcuOutput.props` zet de `.dcu`-bestanden in `$(DCUFolder)\<versie>\<project>\<platform>\<config>`
   als de IDE-variabele `DCUFolder` bestaat, anders in `.\Win64\<config>\dcu`.
 - **Na de build** draait `Tools\afterbuild.cmd <config> <exe>`, als dat bestaat. In de repository is het leeg.
   Gebruik het voor een lokale kopie (bijvoorbeeld de Release-exe naar een share) en houd het buiten git met

@@ -57,7 +57,7 @@ Or open `RDCManagerX.dproj` (and `Tests\RDCManagerXTests.dproj`) in the IDE.
   `NextVersion.ps1` before the resource compiler, with the settings in `version.config.json` (scheme `date`, counter
   `daily`): it increments `BuildNumber.json` and writes `Source\Version.rc`. Leave "Include
   version information" off in the project options, otherwise the exe gets two version resources.
-- **DCU folder:** `Tools\DcuOutput.props` puts the `.dcu` files in `$(DCUFolder)\<version>\<project>\<platform>\<config>`
+- **DCU folder:** `3thParty\mvrCommon\tools\DcuOutput.props` puts the `.dcu` files in `$(DCUFolder)\<version>\<project>\<platform>\<config>`
   when the IDE variable `DCUFolder` is set, otherwise in `.\Win64\<config>\dcu`.
 - **After the build** `Tools\afterbuild.cmd <config> <exe>` runs, if present. In the repository it is empty. Use it
   for a local copy (for example the Release exe to a share) and keep it out of git with
