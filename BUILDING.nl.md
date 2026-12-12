@@ -12,7 +12,7 @@ RDCManagerX is een Delphi VCL-applicatie voor Windows x64. Alles wat hij nodig h
 | Resource | Bron | Gebouwd door |
 |---|---|---|
 | Tailscale-bridge (`TSBRIDGE`) | `Bridge\bin\Win64\tsbridge.dll.gz` via `Source\TsBridge.rc` | `Tools\build-tsbridge.cmd` |
-| Engelse teksten (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.py` (vertalen doe je zelf) |
+| Engelse teksten (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.cmd` (`i18n.py` van mvrCommon; vertalen doe je zelf) |
 | Teksten van mvrCommon (`MVR_LANG_EN`) | `3thParty\mvrCommon\lang\en.po` via `Source\Lang.rc` | mvrCommon |
 | Licht en donker thema (`VCLSTYLE`) | `3thParty\mvrCommon\styles\*.vsf` via `Source\Styles.rc` | mvrCommon |
 | Versie-informatie | `Source\Version.rc` | `NextVersion.ps1` van mvrCommon (`version.config.json`), bij elke build |
@@ -142,12 +142,13 @@ De Nederlandse teksten in de code en de DFM's zijn de bron; het Engels komt uit 
 van zichtbare teksten:
 
 ```
-python Tools\i18n.py update
+Tools\i18n.cmd update
 rem vertaal de nieuwe regels (lege msgstr) in Source\Lang\en.po
-python Tools\i18n.py check
+Tools\i18n.cmd check
 ```
 
-`check` faalt bij ontbrekende vertalingen en bij `_()`-aanroepen met een niet-constant argument. Bouw daarna de exe
+`Tools\i18n.cmd` draait `tools\i18n.py` van mvrCommon met `--code --dfm` voor dit project. `check` faalt bij
+ontbrekende vertalingen en bij `_()`-aanroepen met een niet-constant argument. Bouw daarna de exe
 opnieuw.
 
 ## Handleiding

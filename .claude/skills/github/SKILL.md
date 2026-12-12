@@ -31,7 +31,7 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
 
 - Look at the full msbuild output (do not filter it away): any error, warning or hint stops the release.
 - All tests must pass (check the test exe timestamp: it must be freshly built).
-- Also run `python Tools\i18n.py check` (all UI texts translated).
+- Also run `Tools\i18n.cmd check` (all UI texts translated).
 - The Release build also runs `Tools\afterbuild.cmd` (local deploy copy); that is expected.
 
 ## 3. Zip and installers (never the bare exe)

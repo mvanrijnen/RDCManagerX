@@ -12,7 +12,7 @@ RDCManagerX is a Delphi VCL application for Windows x64. Everything it needs is 
 | Resource | Source | Built by |
 |---|---|---|
 | Tailscale bridge (`TSBRIDGE`) | `Bridge\bin\Win64\tsbridge.dll.gz` via `Source\TsBridge.rc` | `Tools\build-tsbridge.cmd` |
-| English UI texts (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.py` (you translate) |
+| English UI texts (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.cmd` (mvrCommon `i18n.py`; you translate) |
 | mvrCommon UI texts (`MVR_LANG_EN`) | `3thParty\mvrCommon\lang\en.po` via `Source\Lang.rc` | mvrCommon |
 | Light and dark theme (`VCLSTYLE`) | `3thParty\mvrCommon\styles\*.vsf` via `Source\Styles.rc` | mvrCommon |
 | Version info | `Source\Version.rc` | mvrCommon `NextVersion.ps1` (`version.config.json`), on every build |
@@ -141,12 +141,13 @@ The Dutch texts in the code and the DFMs are the source; English comes from `Sou
 user-visible texts:
 
 ```
-python Tools\i18n.py update
+Tools\i18n.cmd update
 rem translate the new entries (empty msgstr) in Source\Lang\en.po
-python Tools\i18n.py check
+Tools\i18n.cmd check
 ```
 
-`check` fails on missing translations and on `_()` calls with a non-constant argument. Then rebuild the exe.
+`Tools\i18n.cmd` runs mvrCommon's `tools\i18n.py` with `--code --dfm` for this project. `check` fails on missing
+translations and on `_()` calls with a non-constant argument. Then rebuild the exe.
 
 ## Manual
 
