@@ -53,6 +53,7 @@ type
     FAutoLockMinutes: Integer;
     FPingIntervalSec: Integer;
     FCheckForUpdates: Boolean;
+    FSearchShowsShortcuts: Boolean;
     FLastUpdateCheck: string;
     FAnnouncedVersion: string;
     FDebugLog: Boolean;
@@ -118,6 +119,9 @@ type
     property PingIntervalSec: Integer read FPingIntervalSec write FPingIntervalSec;
     /// <summary>Once a day at startup ask GitHub for the latest release (Options; on by default).</summary>
     property CheckForUpdates: Boolean read FCheckForUpdates write FCheckForUpdates;
+    /// <summary>While searching, show the Connected, Recent and Favorites sections in full, not filtered by the
+    /// search text (Options; on by default). Off: the sections are hidden while searching.</summary>
+    property SearchShowsShortcuts: Boolean read FSearchShowsShortcuts write FSearchShowsShortcuts;
     /// <summary>Date (yyyy-mm-dd) of the last successful update check.</summary>
     property LastUpdateCheck: string read FLastUpdateCheck write FLastUpdateCheck;
     /// <summary>Newer version the user was already told about at startup (asked once per version).</summary>
@@ -182,6 +186,7 @@ begin
   FAutoLockMinutes := 15;
   FPingIntervalSec := 30;
   FCheckForUpdates := True;
+  FSearchShowsShortcuts := True;
   FFileName := TPath.Combine(TPath.Combine(GetEnvironmentVariable('APPDATA'), cAppFolder), 'settings.json');
 end;
 
@@ -323,6 +328,7 @@ begin
         FAutoLockMinutes := EnsureRange(TJSONObject(lRoot).GetValue<Integer>('autoLockMinutes', FAutoLockMinutes), 0, 1440);
         FPingIntervalSec := EnsureRange(TJSONObject(lRoot).GetValue<Integer>('pingIntervalSec', FPingIntervalSec), 5, 3600);
         FCheckForUpdates := TJSONObject(lRoot).GetValue<Boolean>('checkForUpdates', FCheckForUpdates);
+        FSearchShowsShortcuts := TJSONObject(lRoot).GetValue<Boolean>('searchShowsShortcuts', FSearchShowsShortcuts);
         FLastUpdateCheck := TJSONObject(lRoot).GetValue<string>('lastUpdateCheck', FLastUpdateCheck);
         FAnnouncedVersion := TJSONObject(lRoot).GetValue<string>('announcedVersion', FAnnouncedVersion);
         FDebugLog := TJSONObject(lRoot).GetValue<Boolean>('debugLog', FDebugLog);
@@ -492,6 +498,7 @@ begin
     lRoot.AddPair('autoLockMinutes', TJSONNumber.Create(FAutoLockMinutes));
     lRoot.AddPair('pingIntervalSec', TJSONNumber.Create(FPingIntervalSec));
     lRoot.AddPair('checkForUpdates', TJSONBool.Create(FCheckForUpdates));
+    lRoot.AddPair('searchShowsShortcuts', TJSONBool.Create(FSearchShowsShortcuts));
     lRoot.AddPair('lastUpdateCheck', FLastUpdateCheck);
     lRoot.AddPair('announcedVersion', FAnnouncedVersion);
     lRoot.AddPair('debugLog', TJSONBool.Create(FDebugLog));

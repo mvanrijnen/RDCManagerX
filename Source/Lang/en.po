@@ -674,6 +674,14 @@ msgid "Dagelijks controleren op een nieuwe versie (via GitHub)"
 msgstr "Check daily for a new version (via GitHub)"
 
 #: Source/RdcmX.UI.Options.dfm
+msgid "Bij zoeken de lijsten Verbonden, Recent en Favorieten altijd helemaal tonen, zonder filter op de zoektekst. Uit: die lijsten zijn verborgen zolang je zoekt."
+msgstr "While searching, always show the Connected, Recent and Favorites lists in full, not filtered by the search text. Off: these lists are hidden while you search."
+
+#: Source/RdcmX.UI.Options.dfm
+msgid "Bij zoeken Verbonden, Recent en Favorieten volledig tonen"
+msgstr "Show Connected, Recent and Favorites in full while searching"
+
+#: Source/RdcmX.UI.Options.dfm
 msgid "Instellingen opslaan."
 msgstr "Save settings."
 

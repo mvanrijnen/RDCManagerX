@@ -4,7 +4,7 @@ object frmOptions: TfrmOptions
   Top = 0
   BorderStyle = bsDialog
   Caption = 'Opties'
-  ClientHeight = 636
+  ClientHeight = 664
   ClientWidth = 460
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -252,9 +252,21 @@ object frmOptions: TfrmOptions
     Caption = 'Dagelijks controleren op een nieuwe versie (via GitHub)'
     TabOrder = 9
   end
+  object chkSearchShowsShortcuts: TCheckBox
+    Hint =
+      'Bij zoeken de lijsten Verbonden, Recent en Favorieten altijd hele' +
+      'maal tonen, zonder filter op de zoektekst. Uit: die lijsten zijn' +
+      ' verborgen zolang je zoekt.'
+    Left = 16
+    Top = 572
+    Width = 428
+    Height = 19
+    Caption = 'Bij zoeken Verbonden, Recent en Favorieten volledig tonen'
+    TabOrder = 10
+  end
   object pnlButtons: TPanel
     Left = 0
-    Top = 582
+    Top = 610
     Width = 460
     Height = 54
     Align = alBottom

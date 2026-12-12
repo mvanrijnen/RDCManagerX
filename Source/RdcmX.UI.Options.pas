@@ -26,6 +26,8 @@ type
     PingIntervalSec: Integer;
     /// <summary>Daily check for a newer release on GitHub.</summary>
     CheckForUpdates: Boolean;
+    /// <summary>While searching, show Connected, Recent and Favorites in full.</summary>
+    SearchShowsShortcuts: Boolean;
   end;
 
   TfrmOptions = class(TForm)
@@ -47,6 +49,7 @@ type
     lblPingInterval: TLabel;
     sePingInterval: TSpinEdit;
     chkCheckForUpdates: TCheckBox;
+    chkSearchShowsShortcuts: TCheckBox;
     pnlButtons: TPanel;
     btnOk: TButton;
     btnCancel: TButton;
@@ -139,6 +142,7 @@ begin
   seAutoLock.Value := aOptions.AutoLockMinutes;
   sePingInterval.Value := aOptions.PingIntervalSec;
   chkCheckForUpdates.Checked := aOptions.CheckForUpdates;
+  chkSearchShowsShortcuts.Checked := aOptions.SearchShowsShortcuts;
 end;
 
 procedure TfrmOptions.SaveOptions(var aOptions: TRdcOptions);
@@ -153,6 +157,7 @@ begin
   aOptions.AutoLockMinutes := seAutoLock.Value;
   aOptions.PingIntervalSec := sePingInterval.Value;
   aOptions.CheckForUpdates := chkCheckForUpdates.Checked;
+  aOptions.SearchShowsShortcuts := chkSearchShowsShortcuts.Checked;
 end;
 
 end.

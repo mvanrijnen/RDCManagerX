@@ -386,6 +386,7 @@ type
     procedure BuildTree;
     function CompareTreeNodes(aNode1, aNode2: TTreeNode): Integer;
     procedure ApplyTreeFilter;
+    procedure SelectFirstFileTreeNode;
     // Favorieten en Recent (bovenaan de boom)
     function AddShortcutSection(aHeaderKind: TRdcTreeShortcutKind; const aCaption: string; aImageIndex: Integer; const aServers: TArray<TRdcServer>; aItemKind: TRdcTreeShortcutKind; aCollapsed: Boolean): TTreeNode;
     function NewShortcutData(aKind: TRdcTreeShortcutKind; aServer: TRdcServer; aOrder: Integer): TRdcTreeShortcut;
@@ -1928,7 +1929,22 @@ begin
   FFilter := Trim(sbSearch.Text);
   BuildTree;
   SelectNode(lSelected);
-  if (tvServers.Selected = nil) and (tvServers.Items.Count > 0) then
+  if tvServers.Selected = nil then
+    SelectFirstFileTreeNode;
+end;
+
+procedure TfrmMain.SelectFirstFileTreeNode;
+var
+  lIndex: Integer;
+begin
+  // The first node of a file, not a shortcut header (Connected/Recent/Favorites may stay at the top while searching).
+  for lIndex := 0 to tvServers.Items.Count - 1 do
+    if TObject(tvServers.Items[lIndex].Data) is TRdcNode then
+    begin
+      tvServers.Items[lIndex].Selected := True;
+      Exit;
+    end;
+  if tvServers.Items.Count > 0 then
     tvServers.Items[0].Selected := True;
 end;
 
@@ -2091,8 +2107,9 @@ begin
     FConnectedHeader := nil;
     FShortcutData.Clear;
     FConnectedShown := SortedConnectedServers;
-    // Tijdens zoeken niet tonen: dan telt alleen wat overeenkomt in de bestanden.
-    if FFilter = '' then
+    // While searching the sections are shown in full, never filtered on the search text (option, on by default:
+    // user request); with the option off they are hidden and only matches in the files count.
+    if (FFilter = '') or FAppSettings.SearchShowsShortcuts then
     begin
       FFavoritesHeader := AddShortcutSection(tskFavoritesHeader, _('Favorieten'), ciFavorites, FShortcuts.FavoriteServers, tskFavorite, FFavoritesCollapsed);
       FRecentHeader := AddShortcutSection(tskRecentHeader, _('Recent'), ciRecent, FShortcuts.RecentServers, tskRecent, FRecentCollapsed);
@@ -2220,6 +2237,7 @@ begin
   lOptions.AutoLockMinutes := FAppSettings.AutoLockMinutes;
   lOptions.PingIntervalSec := FAppSettings.PingIntervalSec;
   lOptions.CheckForUpdates := FAppSettings.CheckForUpdates;
+  lOptions.SearchShowsShortcuts := FAppSettings.SearchShowsShortcuts;
   lOldTheme := lOptions.Theme;
   lOldLanguage := lOptions.Language;
   if not TfrmOptions.Execute(lOptions, FAppSettings.RememberPasswords and FVault.IsInitialized,
@@ -2234,6 +2252,7 @@ begin
   FAppSettings.AutoLockMinutes := lOptions.AutoLockMinutes;
   FAppSettings.PingIntervalSec := lOptions.PingIntervalSec;
   FAppSettings.CheckForUpdates := lOptions.CheckForUpdates;
+  FAppSettings.SearchShowsShortcuts := lOptions.SearchShowsShortcuts;
   FPinger.SetInterval(lOptions.PingIntervalSec * 1000);
   lOptions.RememberPasswords := ApplyRememberPasswordsOption(lOptions.RememberPasswords);
   FAppSettings.RememberPasswords := lOptions.RememberPasswords;
@@ -2280,9 +2299,7 @@ end;
 procedure TfrmMain.SetGroupExpanded(aTreeNode: TTreeNode; aExpanded: Boolean);
 begin
   // Uitklapstand bijhouden (RDCMan bewaart die ook), zonder het bestand als gewijzigd te markeren.
-  // Niet tijdens zoeken: dan staat alles open zonder dat de gebruiker dat koos.
-  if FFilter <> '' then
-    Exit;
+  // The shortcut headers are the user's choice, also while searching (they are not expanded by the filter).
   if ShortcutOf(aTreeNode) <> nil then
   begin
     // Kopjes Favorieten/Recent: alleen in het geheugen onthouden (zolang het programma draait).
@@ -2294,6 +2311,9 @@ begin
       FConnectedCollapsed := not aExpanded;
     Exit;
   end;
+  // Not while searching: then every group is open without the user choosing that.
+  if FFilter <> '' then
+    Exit;
   if TObject(aTreeNode.Data) is TRdcFile then
   begin
     // Hoofdknoop van een bestand: alleen in het geheugen (komt niet in het bestand).
