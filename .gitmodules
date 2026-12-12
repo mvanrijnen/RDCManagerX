@@ -1,0 +1,4 @@
+[submodule "3thParty/mvrCommon"]
+	path = 3thParty/mvrCommon
+	url = https://github.com/mvanrijnen/mvrCommon.git
+	branch = stable
