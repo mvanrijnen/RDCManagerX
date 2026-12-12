@@ -2,10 +2,10 @@
 
 uses
   // First: restricts DLL loading by name to System32 before any other unit initializes (DLL planting).
-  mvr.Win.DllSearch in '3thParty\mvrCommon\src\win\mvr.Win.DllSearch.pas',
+  mvr.Win.DllSearch,
   Vcl.Forms,
-  mvr.Core.Lang in '3thParty\mvrCommon\src\core\mvr.Core.Lang.pas',
-  mvr.UI.Theme in '3thParty\mvrCommon\src\ui\mvr.UI.Theme.pas',
+  mvr.Core.Lang,
+  mvr.UI.Theme,
   MSTSCLib_TLB in 'Source\Imports\MSTSCLib_TLB.pas',
   RdcmX.AdLdap in 'Source\RdcmX.AdLdap.pas',
   RdcmX.AdSync in 'Source\RdcmX.AdSync.pas',
