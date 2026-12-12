@@ -84,7 +84,7 @@ function RdcSessionStateText(aState: TRdcSessionState): string;
 implementation
 
 uses
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 function RdcSessionStateText(aState: TRdcSessionState): string;
 begin

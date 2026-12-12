@@ -96,7 +96,7 @@ type
 implementation
 
 uses
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 { TRdcHostArea }
 

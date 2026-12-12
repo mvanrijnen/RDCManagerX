@@ -41,7 +41,7 @@ implementation
 
 uses
   System.Classes, System.Hash,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 function RdcRiskyRedirections(aFile: TRdcFile): TArray<TRdcRedirectionFinding>;
 var

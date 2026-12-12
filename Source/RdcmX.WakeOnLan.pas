@@ -33,7 +33,7 @@ implementation
 
 uses
   Winapi.Winsock2,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 class function TRdcWakeOnLan.TryParseMac(const aText: string; out aMac: TRdcMacAddress): Boolean;
 var

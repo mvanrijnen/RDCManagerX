@@ -82,12 +82,12 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
 
 ## Language, GitHub and documentation
 
-- **UI language** (`RdcmX.Lang`, user request: everything bilingual): gettext style. The Dutch texts in code and DFMs are the msgids; English comes from `Source\Lang\en.po`, embedded as RCDATA `LANG_EN` (`Source\Lang.rc`).
+- **UI language** (`mvr.Core.Lang` from mvrCommon, user request: everything bilingual): gettext style. The Dutch texts in code and DFMs are the msgids; English comes from `Source\Lang\en.po`, embedded as RCDATA `LANG_EN` (`Source\Lang.rc`), next to `MVR_LANG_EN` (`3thParty\mvrCommon\lang\en.po`, the texts of the mvrCommon units; a translation in `LANG_EN` wins).
   - Every user-visible literal in code goes through `_('Dutch text')`; format strings too (`Format(_('%s is online (%d ms)'), [...])`). Build sentences as one `Format(_())`, not by concatenating fragments. The argument must be a constant (literals, `#nn`, `+`), otherwise the extractor cannot find it. Do not wrap log lines, keys, persisted or compared values.
   - Forms translate their DFM in `DoCreate` (`TranslateComponent(Self)`, before OnCreate). Only stored properties are translated, so action-linked controls keep following their action. The main form re-links `tbMenu.Menu` afterwards so the toolbar menu buttons pick up the translated captions.
-  - The language (`language` in `settings.json`: system/en/nl, Options dialog) is applied once at startup in the dpr (`ApplyStartupLanguage`), like the theme; a change applies at the next start. `system` = Dutch when the Windows display language is Dutch, otherwise English.
+  - The language (`language` in `settings.json`: system/en/nl, Options dialog) is applied once at startup in the dpr (`ApplyStartupSettings`), like the theme; a change applies at the next start. `system` = Dutch when the Windows display language is Dutch, otherwise English.
   - After changing UI texts: `python Tools\i18n.py update`, translate the new entries in `en.po`, and `python Tools\i18n.py check` must pass (no missing translations, no non-constant `_()` arguments). New fields and hints need an English translation too.
-  - The unit has no VCL dependency, so the console test project can use units that call `_`. Without a catalogue (tests, Dutch) `_` returns the source text.
+  - `mvr.Core.Lang` has no VCL dependency (`TranslateComponent` works through RTTI), so the console test project can use units that call `_`. Without a catalogue (tests, Dutch) `_` returns the source text.
 - **Code comments and commit messages:** new ones in English (user decision 2026-11-25). Existing Dutch comments stay; translate them only in code you are changing anyway.
 - **README:** `README.md` (English, what GitHub shows) and `README.nl.md` (Dutch), with a language switch at the top. Keep both in sync. The full build (tests, tsbridge.dll, texts, manual, release) is in `BUILDING.md`/`BUILDING.nl.md`; the README only has a short build section that links there. Update them when the build changes.
 - **GitHub Pages:** `.github/workflows/pages.yml` publishes the manual (en/nl, HTML and PDF, landing page `Docs\site\index.html` with download button, features and the screenshots from `Docs\images`) to `https://mvanrijnen.github.io/RDCManagerX/` on changes in `Docs`. `Tools\site-layout.py` lays the manual pages out like a CHM viewer (contents tree from the h2/h3 headings, top bar with language switch and PDF); the app's own copy is unchanged. Help > Online manual opens the site in the UI language.
@@ -269,16 +269,16 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
   - Clicking an empty pane makes it active.
   - A tab moves by dragging it to another tab strip or empty pane, or through the tab menu ("volgend vak").
   - Dragging within its own strip reorders it live (`ReorderDraggedTab`; it moves only once the cursor would be on the dragged tab after the move, so tabs of different widths do not flip back and forth). Tab widths fit the caption (`TRdcTabStrip.TabWidths`), and the caption is the host without domain unless a display name is set (`TabCaptionOf`).
-  - The session area colours follow the theme: `TRdcSessionPanes.ApplyColors(RdcActiveStyleIsDark)`.
+  - The session area colours follow the theme: `TRdcSessionPanes.ApplyColors(IsActiveStyleDark)`.
   - `settings.json` stores `splitMode` and `splitRatio`.
-- **Theme** (`RdcmX.UI.Theme`, View > Thema): System/Light/Dark, stored as `theme` in `settings.json`.
-  - Styles are `.vsf` files in the project folder `Styles\`, embedded via `Custom_Styles` in the dproj.
+- **Theme** (`mvr.UI.Theme` from mvrCommon, View > Thema): System/Light/Dark, stored as `theme` in `settings.json`.
+  - Styles are the `.vsf` files in `3thParty\mvrCommon\styles`, embedded as `VCLSTYLE` resources by `Source\Styles.rc` (not `Custom_Styles` in the dproj).
     - Light is "Windows11 Modern Light" (taken from the Delphi Skia4Delphi sample).
-    - Dark is "Windows11 Modern Dark" (from GetIt, `Styles\Windows11ModernDark.vsf`). "Windows10 Dark" is only the fallback. `RdcmX.UI.Theme` picks the first available style.
+    - Dark is "Windows11 Modern Dark" (from GetIt). A style that is not embedded falls back to the plain "Windows" style.
     - Light and Dark are the same Embarcadero pair (version 2.0), so they differ only in colour.
     - `Vcl.Styles` must be in a uses clause, otherwise the embedded styles are not registered.
-    - **Do not save Project Options > Appearance.** The IDE rewrites `Custom_Styles` to its own list, which drops the Styles\ entries.
-  - **`TStyleManager.SetStyle` recreates every window handle** (tested), which would kill RDP sessions. The theme is therefore set in the dpr before `CreateForm` (`ApplyStartupTheme`).
+    - **Do not save Project Options > Appearance.** The IDE would write its own `Custom_Styles` list into the dproj and embed styles twice.
+  - **`TStyleManager.SetStyle` recreates every window handle** (tested), which would kill RDP sessions. The theme is therefore set in the dpr before `CreateForm` (`ApplyStartupSettings`).
   - At runtime the theme only switches when no tabs are open; otherwise it applies at the next start. The same applies to System when Windows switches (`WM_SETTINGCHANGE` "ImmersiveColorSet").
   - The RDP host, `pnlSession` and the placeholder have `StyleElements = []`.
 - **UI tests via scripts**:

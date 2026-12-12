@@ -11,14 +11,15 @@ uses
   Winapi.Messages, Winapi.Windows,
   System.Classes, System.SysUtils, System.UITypes,
   Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.Samples.Spin, Vcl.StdCtrls,
-  RdcmX.Lang, RdcmX.UI.Theme;
+  mvr.Core.Lang,
+  mvr.UI.Theme;
 
 type
   TRdcOptions = record
     /// <summary>UI language; applies at the next start.</summary>
-    Language: TRdcLanguage;
+    Language: TUiLanguage;
     RecentServerCount: Integer;
-    Theme: TRdcTheme;
+    Theme: TUiTheme;
     AutoSave: Boolean;
     RememberPasswords: Boolean;
     AutoLockMinutes: Integer;
@@ -74,6 +75,18 @@ type
 implementation
 
 {$R *.dfm}
+
+const
+  // Order of the items in cbLanguage (the DFM): system, English, Dutch.
+  cLanguageByItem: array[0..2] of TUiLanguage = (TUiLanguage.System, TUiLanguage.English, TUiLanguage.Dutch);
+
+function LanguageItemIndex(aLanguage: TUiLanguage): Integer;
+begin
+  for Result := Low(cLanguageByItem) to High(cLanguageByItem) do
+    if cLanguageByItem[Result] = aLanguage then
+      Exit;
+  Result := 0;
+end;
 
 procedure TfrmOptions.DoCreate;
 begin
@@ -134,7 +147,7 @@ end;
 
 procedure TfrmOptions.LoadOptions(const aOptions: TRdcOptions);
 begin
-  cbLanguage.ItemIndex := Ord(aOptions.Language);
+  cbLanguage.ItemIndex := LanguageItemIndex(aOptions.Language);
   seRecentCount.Value := aOptions.RecentServerCount;
   cbTheme.ItemIndex := Ord(aOptions.Theme);
   chkAutoSave.Checked := aOptions.AutoSave;
@@ -147,11 +160,11 @@ end;
 
 procedure TfrmOptions.SaveOptions(var aOptions: TRdcOptions);
 begin
-  if cbLanguage.ItemIndex >= 0 then
-    aOptions.Language := TRdcLanguage(cbLanguage.ItemIndex);
+  if (cbLanguage.ItemIndex >= Low(cLanguageByItem)) and (cbLanguage.ItemIndex <= High(cLanguageByItem)) then
+    aOptions.Language := cLanguageByItem[cbLanguage.ItemIndex];
   aOptions.RecentServerCount := seRecentCount.Value;
   if cbTheme.ItemIndex >= 0 then
-    aOptions.Theme := TRdcTheme(cbTheme.ItemIndex);
+    aOptions.Theme := TUiTheme(cbTheme.ItemIndex);
   aOptions.AutoSave := chkAutoSave.Checked;
   aOptions.RememberPasswords := chkRememberPasswords.Checked;
   aOptions.AutoLockMinutes := seAutoLock.Value;

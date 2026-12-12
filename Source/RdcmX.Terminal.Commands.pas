@@ -117,7 +117,8 @@ implementation
 uses
   Winapi.Windows,
   System.Hash, System.IOUtils, System.NetEncoding, System.StrUtils, System.SysUtils,
-  RdcmX.Lang, RdcmX.Model;
+  mvr.Core.Lang,
+  RdcmX.Model;
 
 function RdcShellCaption(const aShell: string): string;
 begin

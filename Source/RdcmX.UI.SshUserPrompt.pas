@@ -17,7 +17,8 @@ implementation
 uses
   System.Classes, System.SysUtils, System.UITypes,
   Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.StdCtrls,
-  RdcmX.Lang, RdcmX.Terminal.Commands;
+  mvr.Core.Lang,
+  RdcmX.Terminal.Commands;
 
 type
   TRdcSshUserForm = class(TForm)

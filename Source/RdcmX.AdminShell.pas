@@ -47,7 +47,7 @@ implementation
 uses
   Winapi.ShellAPI, Winapi.Windows,
   System.JSON, System.NetEncoding, System.SysUtils,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 function RdcIsProcessElevated: Boolean;
 var

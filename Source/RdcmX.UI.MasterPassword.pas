@@ -52,7 +52,8 @@ type
 implementation
 
 uses
-  RdcmX.Credentials, RdcmX.Lang;
+  mvr.Core.Lang,
+  RdcmX.Credentials;
 
 {$R *.dfm}
 

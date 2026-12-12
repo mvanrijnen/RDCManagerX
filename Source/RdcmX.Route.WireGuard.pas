@@ -46,7 +46,8 @@ implementation
 uses
   System.SysUtils,
   mvr.Core.CallbackGuard,
-  RdcmX.Lang, RdcmX.Log, RdcmX.WireGuard;
+  mvr.Core.Lang,
+  RdcmX.Log, RdcmX.WireGuard;
 
 type
   TRdcWireGuardEndpoint = class(TRdcRouteEndpoint)

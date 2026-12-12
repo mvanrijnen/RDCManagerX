@@ -163,9 +163,9 @@ implementation
 
 uses
   System.StrUtils,
+  mvr.Core.Lang,
   mvr.Core.Url,
   mvr.Win.Shell,
-  RdcmX.Lang,
   RdcmX.Log;
 
 const

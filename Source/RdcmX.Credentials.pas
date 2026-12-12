@@ -230,7 +230,8 @@ implementation
 
 uses
   System.Hash,
-  RdcmX.Crypto, RdcmX.Lang;
+  mvr.Core.Lang,
+  RdcmX.Crypto;
 
 const
   CRED_TYPE_GENERIC = 1;

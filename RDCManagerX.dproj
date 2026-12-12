@@ -52,7 +52,6 @@
         <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
         <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
         <VerInfo_IncludeVerInfo>false</VerInfo_IncludeVerInfo>
-        <Custom_Styles>&quot;Windows11 Modern Light|VCLSTYLE|Styles\Windows11ModernLight.vsf&quot;;&quot;Windows11 Modern Dark|VCLSTYLE|Styles\Windows11ModernDark.vsf&quot;;&quot;Windows10 Dark|VCLSTYLE|Styles\Windows10Dark.vsf&quot;</Custom_Styles>
         <VerInfo_Locale>1043</VerInfo_Locale>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
@@ -90,7 +89,7 @@
         <DCCReference Include="Source\RdcmX.AppSettings.pas"/>
         <DCCReference Include="Source\RdcmX.Credentials.pas"/>
         <DCCReference Include="Source\RdcmX.Crypto.pas"/>
-        <DCCReference Include="Source\RdcmX.Lang.pas"/>
+        <DCCReference Include="3thParty\mvrCommon\src\core\mvr.Core.Lang.pas"/>
         <DCCReference Include="Source\RdcmX.Log.pas"/>
         <DCCReference Include="Source\RdcmX.Model.pas"/>
         <DCCReference Include="Source\RdcmX.SessionHost.pas"/>
@@ -161,7 +160,7 @@
         <DCCReference Include="Source\RdcmX.UI.SessionPanes.pas"/>
         <DCCReference Include="Source\RdcmX.UI.SessionWindow.pas"/>
         <DCCReference Include="Source\RdcmX.UI.TabStrip.pas"/>
-        <DCCReference Include="Source\RdcmX.UI.Theme.pas"/>
+        <DCCReference Include="3thParty\mvrCommon\src\ui\mvr.UI.Theme.pas"/>
         <DCCReference Include="Source\RdcmX.WakeOnLan.pas"/>
         <DCCReference Include="Source\RdcmX.XmlTree.pas"/>
         <RcCompile Include="Source\Version.rc">
@@ -172,6 +171,9 @@
         </RcCompile>
         <RcCompile Include="Source\Lang.rc">
             <Form>Lang.res</Form>
+        </RcCompile>
+        <RcCompile Include="Source\Styles.rc">
+            <Form>Styles.res</Form>
         </RcCompile>
         <RcCompile Include="Source\Terminal.rc">
             <Form>Terminal.res</Form>

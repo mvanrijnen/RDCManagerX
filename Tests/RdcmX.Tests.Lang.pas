@@ -1,8 +1,9 @@
 ﻿unit RdcmX.Tests.Lang;
 
 (*
-  UI language: parsing of the .po catalogue, and the real catalogue Source\Lang\en.po (found by walking up from
-  the exe, like the samples). Without an active catalogue _ returns the Dutch source text.
+  UI language (mvr.Core.Lang from mvrCommon) as RDCManagerX uses it: parsing of the .po catalogue, the real
+  catalogue Source\Lang\en.po (found by walking up from the exe, like the samples) and the settings names of the
+  language (settings.json keeps "system"/"en"/"nl"). Without an active catalogue _ returns the Dutch source text.
 *)
 
 interface
@@ -10,7 +11,7 @@ interface
 uses
   System.Generics.Collections, System.IOUtils, System.SysUtils,
   DUnitX.TestFramework,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 type
   [TestFixture]
@@ -113,11 +114,15 @@ end;
 
 procedure TLangTests.LanguageNames;
 begin
-  Assert.AreEqual(Ord(rlEnglish), Ord(RdcLanguageFromName('EN')));
-  Assert.AreEqual(Ord(rlDutch), Ord(RdcLanguageFromName('nl')));
-  Assert.AreEqual(Ord(rlSystem), Ord(RdcLanguageFromName('')));
-  Assert.AreEqual('en', ResolveLanguageCode(rlEnglish));
-  Assert.AreEqual('nl', ResolveLanguageCode(rlDutch));
+  Assert.AreEqual(Ord(TUiLanguage.English), Ord(UiLanguageFromName('EN')));
+  Assert.AreEqual(Ord(TUiLanguage.Dutch), Ord(UiLanguageFromName('nl')));
+  Assert.AreEqual(Ord(TUiLanguage.System), Ord(UiLanguageFromName('')));
+  Assert.AreEqual('en', ResolveLanguageCode(TUiLanguage.English));
+  Assert.AreEqual('nl', ResolveLanguageCode(TUiLanguage.Dutch));
+  // The values stored in settings.json by earlier versions.
+  Assert.AreEqual('system', cUiLanguageNames[TUiLanguage.System]);
+  Assert.AreEqual('en', cUiLanguageNames[TUiLanguage.English]);
+  Assert.AreEqual('nl', cUiLanguageNames[TUiLanguage.Dutch]);
 end;
 
 procedure TLangTests.RealCatalogueIsComplete;

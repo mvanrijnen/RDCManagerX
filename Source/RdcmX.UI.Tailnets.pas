@@ -126,9 +126,9 @@ type
 implementation
 
 uses
+  mvr.Core.Lang,
   mvr.Core.Url,
   mvr.Win.Shell,
-  RdcmX.Lang,
   RdcmX.Log;
 
 {$R *.dfm}

@@ -53,7 +53,8 @@ implementation
 uses
   Winapi.Windows,
   System.Classes, System.Generics.Defaults, System.StrUtils, System.SysUtils, System.Win.Registry,
-  RdcmX.Lang, RdcmX.Terminal.Commands;
+  mvr.Core.Lang,
+  RdcmX.Terminal.Commands;
 
 const
   cPuttySessionsKey = 'Software\SimonTatham\PuTTY\Sessions';

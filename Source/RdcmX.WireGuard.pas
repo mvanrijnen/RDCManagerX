@@ -55,8 +55,9 @@ implementation
 
 uses
   System.IOUtils, System.NetEncoding, System.StrUtils, System.SysUtils,
+  mvr.Core.Lang,
   mvr.Core.Url,
-  RdcmX.Lang, RdcmX.Log;
+  RdcmX.Log;
 
 procedure TRdcWgConf.Wipe;
 begin

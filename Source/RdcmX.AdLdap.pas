@@ -45,7 +45,7 @@ implementation
 uses
   Winapi.ActiveX, Winapi.Windows,
   System.Generics.Collections, System.SysUtils, System.Variants, System.Win.ComObj,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 const
   ADS_SECURE_AUTHENTICATION = $1;

@@ -78,7 +78,7 @@ implementation
 
 uses
   System.Generics.Defaults, System.Masks,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 { TRdcAdEntry }
 

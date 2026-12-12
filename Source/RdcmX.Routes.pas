@@ -152,7 +152,7 @@ implementation
 
 uses
   System.Generics.Defaults,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 { TRdcRouteEndpoint }
 

@@ -73,7 +73,6 @@
         <DCCReference Include="..\Source\RdcmX.Model.pas"/>
         <DCCReference Include="..\Source\RdcmX.AppSettings.pas"/>
         <DCCReference Include="..\Source\RdcmX.Credentials.pas"/>
-        <DCCReference Include="..\Source\RdcmX.Lang.pas"/>
         <DCCReference Include="..\Source\RdcmX.Log.pas"/>
         <DCCReference Include="..\Source\RdcmX.Ping.pas"/>
         <DCCReference Include="..\Source\RdcmX.PuttyImport.pas"/>

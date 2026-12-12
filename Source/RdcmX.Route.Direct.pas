@@ -11,7 +11,8 @@ implementation
 
 uses
   System.SysUtils,
-  RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
+  mvr.Core.Lang,
+  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
 
 type
   TRdcDirectRouteProvider = class(TRdcRouteProvider)

@@ -19,7 +19,7 @@ implementation
 uses
   System.Classes, System.SysUtils, System.UITypes,
   Vcl.CheckLst, Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms, Vcl.StdCtrls,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 function SessionText(const aSession: TRdcPuttySession): string;
 begin

@@ -148,7 +148,8 @@ type
 implementation
 
 uses
-  RdcmX.AdSync, RdcmX.Lang, RdcmX.Terminal.Commands, RdcmX.WakeOnLan;
+  mvr.Core.Lang,
+  RdcmX.AdSync, RdcmX.Terminal.Commands, RdcmX.WakeOnLan;
 
 type
   /// <summary>IRdcRouteFields on the route tab: adds a provider's fields to the page and records which route owns

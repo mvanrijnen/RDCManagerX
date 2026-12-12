@@ -4,13 +4,14 @@ uses
   // First: restricts DLL loading by name to System32 before any other unit initializes (DLL planting).
   mvr.Win.DllSearch in '3thParty\mvrCommon\src\win\mvr.Win.DllSearch.pas',
   Vcl.Forms,
+  mvr.Core.Lang in '3thParty\mvrCommon\src\core\mvr.Core.Lang.pas',
+  mvr.UI.Theme in '3thParty\mvrCommon\src\ui\mvr.UI.Theme.pas',
   MSTSCLib_TLB in 'Source\Imports\MSTSCLib_TLB.pas',
   RdcmX.AdLdap in 'Source\RdcmX.AdLdap.pas',
   RdcmX.AdSync in 'Source\RdcmX.AdSync.pas',
   RdcmX.AppSettings in 'Source\RdcmX.AppSettings.pas',
   RdcmX.Credentials in 'Source\RdcmX.Credentials.pas',
   RdcmX.Crypto in 'Source\RdcmX.Crypto.pas',
-  RdcmX.Lang in 'Source\RdcmX.Lang.pas',
   RdcmX.Log in 'Source\RdcmX.Log.pas',
   RdcmX.Model in 'Source\RdcmX.Model.pas',
   RdcmX.SessionHost in 'Source\RdcmX.SessionHost.pas',
@@ -57,7 +58,6 @@ uses
   RdcmX.UI.SessionPanes in 'Source\RdcmX.UI.SessionPanes.pas',
   RdcmX.UI.SessionWindow in 'Source\RdcmX.UI.SessionWindow.pas',
   RdcmX.UI.TabStrip in 'Source\RdcmX.UI.TabStrip.pas',
-  RdcmX.UI.Theme in 'Source\RdcmX.UI.Theme.pas',
   RdcmX.WakeOnLan in 'Source\RdcmX.WakeOnLan.pas',
   RdcmX.XmlTree in 'Source\RdcmX.XmlTree.pas';
 
@@ -66,7 +66,24 @@ uses
 {$R 'Version.res' 'Source\Version.rc'}
 {$R 'TsBridge.res' 'Source\TsBridge.rc'}
 {$R 'Lang.res' 'Source\Lang.rc'}
+{$R 'Styles.res' 'Source\Styles.rc'}
 {$R 'Terminal.res' 'Source\Terminal.rc'}
+
+/// <summary>Theme and language from the app settings, before the first window: a later style switch recreates every
+/// window (and so ends RDP sessions), and forms translate their DFM texts while loading.</summary>
+procedure ApplyStartupSettings;
+var
+  lSettings: TRdcAppSettings;
+begin
+  lSettings := TRdcAppSettings.Create;
+  try
+    lSettings.Load;
+    ApplyTheme(UiThemeFromName(lSettings.Theme));
+    SetUiLanguage(ResolveLanguageCode(UiLanguageFromName(lSettings.Language)));
+  finally
+    lSettings.Free;
+  end;
+end;
 
 begin
   {$IFDEF DEBUG}
@@ -76,10 +93,7 @@ begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   Application.Title := 'RDCManagerX';
-  // Thema vóór het eerste venster: later wisselen maakt alle vensters (en dus RDP-sessies) opnieuw aan.
-  ApplyStartupTheme;
-  // Language before the first window as well: forms translate their DFM texts while loading.
-  ApplyStartupLanguage;
+  ApplyStartupSettings;
   // Started through UAC for one local shell as administrator: only that shell's window (RdcmX.UI.AdminShell).
   if not RdcRunAdminShellIfRequested then
   begin

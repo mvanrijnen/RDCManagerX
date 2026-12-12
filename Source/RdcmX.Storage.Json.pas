@@ -63,7 +63,8 @@ implementation
 
 uses
   System.Generics.Collections,
-  RdcmX.Lang, RdcmX.Storage.Rdg;
+  mvr.Core.Lang,
+  RdcmX.Storage.Rdg;
 
 const
   cAttributePrefix = '@';

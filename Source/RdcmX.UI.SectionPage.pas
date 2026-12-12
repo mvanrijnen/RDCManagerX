@@ -122,7 +122,7 @@ type
 implementation
 
 uses
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 const
   cLeft = 12;

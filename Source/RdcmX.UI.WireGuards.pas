@@ -125,7 +125,8 @@ type
 implementation
 
 uses
-  RdcmX.Lang, RdcmX.Log, RdcmX.Tailscale, RdcmX.WireGuard;
+  mvr.Core.Lang,
+  RdcmX.Log, RdcmX.Tailscale, RdcmX.WireGuard;
 
 {$R *.dfm}
 

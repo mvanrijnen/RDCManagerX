@@ -49,7 +49,7 @@ uses
   Winapi.ActiveX, Winapi.Windows,
   System.Generics.Collections, System.Variants,
   Xml.Win.msxmldom, Xml.XMLDoc, Xml.XMLIntf,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 const
   cPasswordElement = 'password';

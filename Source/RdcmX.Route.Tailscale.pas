@@ -51,7 +51,8 @@ implementation
 uses
   System.SysUtils,
   mvr.Core.CallbackGuard,
-  RdcmX.Lang, RdcmX.Log;
+  mvr.Core.Lang,
+  RdcmX.Log;
 
 type
   TRdcTailnetEndpoint = class(TRdcRouteEndpoint)

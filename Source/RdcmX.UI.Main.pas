@@ -28,8 +28,8 @@ uses
   Winapi.CommCtrl, Winapi.Messages, Winapi.MultiMon, Winapi.Windows,
   System.Actions, System.Classes, System.DateUtils, System.Generics.Collections, System.ImageList, System.Math, System.StrUtils, System.SysUtils, System.Types, System.UITypes,
   Vcl.ActnList, Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.ImgList, Vcl.Menus, Vcl.StdCtrls, Vcl.WinXCtrls,
-  mvr.Core.CallbackGuard, mvr.Core.UpdateCheck,
-  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Lang, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.Theme, RdcmX.UI.TreeView;
+  mvr.Core.CallbackGuard, mvr.Core.Lang, mvr.Core.UpdateCheck, mvr.UI.Theme,
+  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.TreeView;
 
 type
   TRdcTreeShortcutKind = (tskFavoritesHeader, tskRecentHeader, tskFavorite, tskRecent, tskConnectedHeader, tskConnected);
@@ -409,7 +409,7 @@ type
     procedure UpdateShortcutImages(aNode: TRdcNode);
     procedure RefreshAfterRename;
     procedure ShowOptions;
-    procedure AnnounceLanguageChange(aLanguage: TRdcLanguage);
+    procedure AnnounceLanguageChange(aLanguage: TUiLanguage);
     procedure FocusSearch;
     function HandleSearchKey(aKey: Word): Boolean;
     function NodeMatchesFilter(aNode: TRdcNode): Boolean;
@@ -577,8 +577,8 @@ type
     procedure UpdateGridActions;
     procedure SessionsActivated(aSender: TObject; aServer: TRdcServer);
     // Thema
-    procedure SetTheme(aTheme: TRdcTheme);
-    procedure SwitchThemeNowOrLater(aTheme: TRdcTheme; aAnnounce: Boolean);
+    procedure SetTheme(aTheme: TUiTheme);
+    procedure SwitchThemeNowOrLater(aTheme: TUiTheme; aAnnounce: Boolean);
     procedure SystemThemeChanged;
     procedure WMSettingChange(var aMessage: TWMSettingChange); message WM_SETTINGCHANGE;
     procedure SessionsDisplayChanged(aSender: TObject; aServer: TRdcServer);
@@ -910,17 +910,17 @@ end;
 
 procedure TfrmMain.actThemeSystemExecute(Sender: TObject);
 begin
-  SetTheme(rtSystem);
+  SetTheme(TUiTheme.System);
 end;
 
 procedure TfrmMain.actThemeLightExecute(Sender: TObject);
 begin
-  SetTheme(rtLight);
+  SetTheme(TUiTheme.Light);
 end;
 
 procedure TfrmMain.actThemeDarkExecute(Sender: TObject);
 begin
-  SetTheme(rtDark);
+  SetTheme(TUiTheme.Dark);
 end;
 
 procedure TfrmMain.WMSettingChange(var aMessage: TWMSettingChange);
@@ -1072,7 +1072,7 @@ begin
   FPanes := TRdcSessionPanes.Create(pnlSession, lblPlaceholder, ilNodes, pmTabs);
   FPanes.EmptyText := _('Geen open sessies.'#13#10#13#10'Dubbelklik op een server in de boom (of selecteer hem en druk op Enter) om te verbinden.');
   FPanes.EmptyPaneText := _('Leeg vak'#13#10#13#10'Sleep een tab hierheen of klik hier en dubbelklik op een server.');
-  FPanes.ApplyColors(RdcActiveStyleIsDark);
+  FPanes.ApplyColors(IsActiveStyleDark);
   FPanes.OnActiveChanged := PanesActiveChanged;
   FPanes.OnCloseRequest := PanesCloseRequest;
   FPanes.OnLayoutChanged := PanesLayoutChanged;
@@ -2249,13 +2249,13 @@ end;
 
 procedure TfrmMain.ShowOptions;
 var
-  lOldLanguage: TRdcLanguage;
-  lOldTheme: TRdcTheme;
+  lOldLanguage: TUiLanguage;
+  lOldTheme: TUiTheme;
   lOptions: TRdcOptions;
 begin
-  lOptions.Language := RdcLanguageFromName(FAppSettings.Language);
+  lOptions.Language := UiLanguageFromName(FAppSettings.Language);
   lOptions.RecentServerCount := FAppSettings.RecentServerCount;
-  lOptions.Theme := RdcThemeFromName(FAppSettings.Theme);
+  lOptions.Theme := UiThemeFromName(FAppSettings.Theme);
   lOptions.AutoSave := FAppSettings.AutoSave;
   lOptions.RememberPasswords := FAppSettings.RememberPasswords;
   lOptions.AutoLockMinutes := FAppSettings.AutoLockMinutes;
@@ -2270,7 +2270,7 @@ begin
       ChangeMasterPassword;
     end) then
     Exit;
-  FAppSettings.Language := cRdcLanguageNames[lOptions.Language];
+  FAppSettings.Language := cUiLanguageNames[lOptions.Language];
   FAppSettings.RecentServerCount := lOptions.RecentServerCount;
   FAppSettings.AutoSave := lOptions.AutoSave;
   FAppSettings.AutoLockMinutes := lOptions.AutoLockMinutes;
@@ -2293,7 +2293,7 @@ begin
     AnnounceLanguageChange(lOptions.Language);
 end;
 
-procedure TfrmMain.AnnounceLanguageChange(aLanguage: TRdcLanguage);
+procedure TfrmMain.AnnounceLanguageChange(aLanguage: TUiLanguage);
 begin
   // The language is applied at startup only (forms translate while loading), like a theme with open sessions.
   if ResolveLanguageCode(aLanguage) <> UiLanguageCode then
@@ -3886,9 +3886,9 @@ begin
   actGridEqualize.Enabled := FPanes.IsSplit;
 end;
 
-procedure TfrmMain.SetTheme(aTheme: TRdcTheme);
+procedure TfrmMain.SetTheme(aTheme: TUiTheme);
 begin
-  FAppSettings.Theme := cRdcThemeNames[aTheme];
+  FAppSettings.Theme := cUiThemeNames[aTheme];
   FAppSettings.Save;
   SwitchThemeNowOrLater(aTheme, True);
 end;
@@ -3896,13 +3896,13 @@ end;
 procedure TfrmMain.SystemThemeChanged;
 begin
   // Windows wisselde tussen licht en donker; alleen relevant bij thema "Systeem".
-  if RdcThemeFromName(FAppSettings.Theme) = rtSystem then
-    SwitchThemeNowOrLater(rtSystem, False);
+  if UiThemeFromName(FAppSettings.Theme) = TUiTheme.System then
+    SwitchThemeNowOrLater(TUiTheme.System, False);
 end;
 
-procedure TfrmMain.SwitchThemeNowOrLater(aTheme: TRdcTheme; aAnnounce: Boolean);
+procedure TfrmMain.SwitchThemeNowOrLater(aTheme: TUiTheme; aAnnounce: Boolean);
 begin
-  // Een stijlwissel maakt alle vensters opnieuw aan; dat zou open RDP-sessies verbreken (zie RdcmX.UI.Theme).
+  // Een stijlwissel maakt alle vensters opnieuw aan; dat zou open RDP-sessies verbreken (see mvr.UI.Theme).
   if FPanes.TabCount > 0 then
   begin
     if aAnnounce then
@@ -3911,7 +3911,7 @@ begin
   end;
   if ApplyTheme(aTheme) then
   begin
-    FPanes.ApplyColors(RdcActiveStyleIsDark);
+    FPanes.ApplyColors(IsActiveStyleDark);
     RebuildImages;
     LayoutStatusBar;
   end;
@@ -4807,9 +4807,9 @@ begin
   actTabFullScreen.Enabled := (lTabServer <> nil) and (FSessions.Find(lTabServer) <> nil) and ((SessionWindowOf(lTabServer) = nil) or not SessionWindowOf(lTabServer).FullScreen);
   actTabDock.Enabled := SessionWindowOf(lTabServer) <> nil;
   UpdateGridActions;
-  actThemeSystem.Checked := RdcThemeFromName(FAppSettings.Theme) = rtSystem;
-  actThemeLight.Checked := RdcThemeFromName(FAppSettings.Theme) = rtLight;
-  actThemeDark.Checked := RdcThemeFromName(FAppSettings.Theme) = rtDark;
+  actThemeSystem.Checked := UiThemeFromName(FAppSettings.Theme) = TUiTheme.System;
+  actThemeLight.Checked := UiThemeFromName(FAppSettings.Theme) = TUiTheme.Light;
+  actThemeDark.Checked := UiThemeFromName(FAppSettings.Theme) = TUiTheme.Dark;
 end;
 
 function TfrmMain.AppVersionText: string;

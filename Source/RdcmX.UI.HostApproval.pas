@@ -19,7 +19,7 @@ implementation
 uses
   System.Classes, System.SysUtils, System.UITypes,
   Vcl.CheckLst, Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms, Vcl.StdCtrls,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 function RdcSelectApprovedHosts(const aAccount: string; const aHosts: TArray<TRdcHostRef>; const aNewFromAd: TArray<Boolean>; out aApproved: TArray<TRdcHostRef>): Boolean;
 var

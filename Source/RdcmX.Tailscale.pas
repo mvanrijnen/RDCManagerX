@@ -245,9 +245,9 @@ uses
   System.NetEncoding,
   System.StrUtils,
   System.ZLib,
+  mvr.Core.Lang,
   mvr.Core.Url,
   RdcmX.Crypto,
-  RdcmX.Lang,
   RdcmX.Log;
 
 // cTsBridgeSha256: controlesom van de tsbridge.dll die bij deze build hoort (Tools\build-tsbridge.cmd schrijft dit).

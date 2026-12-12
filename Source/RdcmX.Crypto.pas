@@ -47,7 +47,7 @@ procedure WipeBytes(var aBytes: TBytes);
 implementation
 
 uses
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 type
   NTSTATUS = Integer;

@@ -11,7 +11,8 @@ Usage (from the project folder):
   python Tools/i18n.py check    Exit code 1 when a text has no translation or _( ) has a non-constant argument.
   python Tools/i18n.py list     Prints the untranslated texts.
 
-The catalogue is embedded in the exe via Source/Lang.rc (RCDATA LANG_EN); RdcmX.Lang reads it.
+The catalogue is embedded in the exe via Source/Lang.rc (RCDATA LANG_EN); mvr.Core.Lang (mvrCommon) reads it,
+together with MVR_LANG_EN, the catalogue of the mvrCommon units.
 """
 import glob
 import os

@@ -44,7 +44,7 @@ type
 implementation
 
 uses
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 {$R *.dfm}
 

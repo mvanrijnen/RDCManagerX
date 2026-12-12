@@ -13,7 +13,8 @@ RDCManagerX is a Delphi VCL application for Windows x64. Everything it needs is 
 |---|---|---|
 | Tailscale bridge (`TSBRIDGE`) | `Bridge\bin\Win64\tsbridge.dll.gz` via `Source\TsBridge.rc` | `Tools\build-tsbridge.cmd` |
 | English UI texts (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.py` (you translate) |
-| Light and dark theme | `Styles\*.vsf` (`Custom_Styles` in the dproj) | (files in the repo) |
+| mvrCommon UI texts (`MVR_LANG_EN`) | `3thParty\mvrCommon\lang\en.po` via `Source\Lang.rc` | mvrCommon |
+| Light and dark theme (`VCLSTYLE`) | `3thParty\mvrCommon\styles\*.vsf` via `Source\Styles.rc` | mvrCommon |
 | Version info | `Source\Version.rc` | `Tools\NextVersion.ps1`, on every build |
 
 The generated files (`tsbridge.dll.gz`, the hash include, `en.po`, the manual PDFs) are committed. **A fresh clone builds
@@ -60,7 +61,7 @@ Or open `RDCManagerX.dproj` (and `Tests\RDCManagerXTests.dproj`) in the IDE.
 - **After the build** `Tools\afterbuild.cmd <config> <exe>` runs, if present. In the repository it is empty. Use it
   for a local copy (for example the Release exe to a share) and keep it out of git with
   `git update-index --skip-worktree Tools/afterbuild.cmd`. If the copy fails, the build does not fail.
-- Do not save *Project Options > Appearance* in the IDE: it rewrites the style list and drops the `Styles\` themes.
+- Do not save *Project Options > Appearance* in the IDE: the styles come from `Source\Styles.rc`, and the IDE would add its own style list to the dproj.
 - Source files are UTF-8 with BOM and CRLF line endings (except the Go sources, see below).
 
 ## The Tailscale bridge (tsbridge.dll)

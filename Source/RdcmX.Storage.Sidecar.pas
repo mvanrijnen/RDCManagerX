@@ -40,7 +40,8 @@ implementation
 
 uses
   System.Classes, System.Generics.Collections, System.JSON,
-  RdcmX.Lang, RdcmX.Storage.Json;
+  mvr.Core.Lang,
+  RdcmX.Storage.Json;
 
 const
   cSidecarExtension = '.rdcx.json';

@@ -246,8 +246,8 @@ function RdpSizeModeText(aMode: TRdpSizeMode): string;
 implementation
 
 uses
+  mvr.Core.Lang,
   RdcmX.Credentials,
-  RdcmX.Lang,
   RdcmX.Log;
 
 const

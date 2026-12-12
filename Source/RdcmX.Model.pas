@@ -870,7 +870,7 @@ implementation
 
 uses
   System.StrUtils,
-  RdcmX.Lang;
+  mvr.Core.Lang;
 
 function RdcExpandUserVariables(const aText: string): string;
 const

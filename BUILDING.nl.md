@@ -13,7 +13,8 @@ RDCManagerX is een Delphi VCL-applicatie voor Windows x64. Alles wat hij nodig h
 |---|---|---|
 | Tailscale-bridge (`TSBRIDGE`) | `Bridge\bin\Win64\tsbridge.dll.gz` via `Source\TsBridge.rc` | `Tools\build-tsbridge.cmd` |
 | Engelse teksten (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.py` (vertalen doe je zelf) |
-| Licht en donker thema | `Styles\*.vsf` (`Custom_Styles` in de dproj) | (bestanden in de repo) |
+| Teksten van mvrCommon (`MVR_LANG_EN`) | `3thParty\mvrCommon\lang\en.po` via `Source\Lang.rc` | mvrCommon |
+| Licht en donker thema (`VCLSTYLE`) | `3thParty\mvrCommon\styles\*.vsf` via `Source\Styles.rc` | mvrCommon |
 | Versie-informatie | `Source\Version.rc` | `Tools\NextVersion.ps1`, bij elke build |
 
 De gegenereerde bestanden (`tsbridge.dll.gz`, de hash-include, `en.po`, de PDF's van de handleiding) staan in git. **Een verse clone
@@ -60,8 +61,8 @@ Of open `RDCManagerX.dproj` (en `Tests\RDCManagerXTests.dproj`) in de IDE.
 - **Na de build** draait `Tools\afterbuild.cmd <config> <exe>`, als dat bestaat. In de repository is het leeg.
   Gebruik het voor een lokale kopie (bijvoorbeeld de Release-exe naar een share) en houd het buiten git met
   `git update-index --skip-worktree Tools/afterbuild.cmd`. Mislukt de kopie, dan faalt de build niet.
-- Sla *Project Options > Appearance* in de IDE niet op: dat herschrijft de lijst met stijlen en laat de thema's uit
-  `Styles\` vallen.
+- Sla *Project Options > Appearance* in de IDE niet op: de stijlen komen uit `Source\Styles.rc`, en de IDE zou er
+  een eigen lijst met stijlen in de dproj bij zetten.
 - Bronbestanden zijn UTF-8 met BOM en CRLF-regeleinden (behalve de Go-bronnen, zie hieronder).
 
 ## De Tailscale-bridge (tsbridge.dll)

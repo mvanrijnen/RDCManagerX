@@ -43,7 +43,8 @@ function RdcRunAdminShellIfRequested: Boolean;
 implementation
 
 uses
-  RdcmX.Lang, RdcmX.Terminal.Commands;
+  mvr.Core.Lang,
+  RdcmX.Terminal.Commands;
 
 function RdcRunAdminShellIfRequested: Boolean;
 var

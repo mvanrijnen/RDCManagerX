@@ -13,7 +13,8 @@ implementation
 
 uses
   System.SysUtils,
-  RdcmX.Credentials, RdcmX.Lang, RdcmX.Log, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
+  mvr.Core.Lang,
+  RdcmX.Credentials, RdcmX.Log, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
 
 type
   TRdcGatewayRouteProvider = class(TRdcRouteProvider)

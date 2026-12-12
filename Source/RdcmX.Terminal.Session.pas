@@ -76,7 +76,8 @@ uses
   Winapi.ActiveX, Winapi.WebView2,
   System.JSON, System.NetEncoding,
   Vcl.Clipbrd,
-  RdcmX.Lang, RdcmX.WebView2;
+  mvr.Core.Lang,
+  RdcmX.WebView2;
 
 const
   // Another program (rdpclip, a clipboard manager) may hold the clipboard open for a moment.
