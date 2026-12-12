@@ -5,14 +5,16 @@
 # downloads: that is the number of update checks). Upload it with the zip.
 # Prints the SHA-256 of the zip and of the exe for the release notes.
 # The exe is signed first when a certificate is configured (Tools\sign.ps1); the hashes are of the signed files.
+# Version check and version.json come from mvrCommon's tools\Release.psm1.
 param([string]$Root = (Join-Path $PSScriptRoot '..'))
 
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path $Root).Path
+Import-Module (Join-Path $Root '3thParty\mvrCommon\tools\Release.psm1') -Force
 $exe = Join-Path $Root 'Win64\Release\RDCManagerX.exe'
 if (-not (Test-Path $exe)) { throw "No Release build found: $exe" }
 
-$version = (Get-Item $exe).VersionInfo.FileVersion
+$version = Get-ExeVersion -Path $exe -Pattern '^\d{4}\.\d{2}\.\d{2}\.\d{3}$'
 # Sign before packing (no-op without a configured certificate); an exe that already has a valid signature is kept.
 if ((& (Join-Path $PSScriptRoot 'sign.ps1') -IsConfigured) -eq 'yes' -and (Get-AuthenticodeSignature $exe).Status -ne 'Valid') {
   & (Join-Path $PSScriptRoot 'sign.ps1') $exe
@@ -29,11 +31,8 @@ Remove-Item $zip -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $zip -CompressionLevel Optimal
 Remove-Item $staging -Recurse -Force
 
-# Same fields as the GitHub API answer, so the app parses both the same way (RdcParseLatestRelease).
-$versionJson = Join-Path $Root 'Win64\Release\version.json'
-$tag = "v$version"
-$json = '{"tag_name":"' + $tag + '","html_url":"https://github.com/mvanrijnen/RDCManagerX/releases/tag/' + $tag + '"}'
-[IO.File]::WriteAllText($versionJson, $json, (New-Object Text.UTF8Encoding($false)))
+# Same fields as the GitHub API answer, so the app parses both the same way (TUpdateCheck.ParseRelease).
+$versionJson = New-VersionJson -Repo 'mvanrijnen/RDCManagerX' -Version $version -OutputDir (Join-Path $Root 'Win64\Release')
 
 Write-Output "Zip:     $zip"
 Write-Output "Asset:   $versionJson"

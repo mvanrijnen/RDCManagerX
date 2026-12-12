@@ -10,24 +10,20 @@
 # With a configured certificate (Tools\sign.ps1) the exe, the setup.exe with its uninstaller and the msi are signed.
 # tsbridge.dll stays unsigned on purpose: the exe pins it by SHA-256 and the tsbridge workflow checks a reproducible
 # build; WebView2Loader.dll is signed by Microsoft.
+# Version check, MSI version, tool lookup and the license RTF come from mvrCommon's tools\Release.psm1.
 param([string]$Root = (Join-Path $PSScriptRoot '..'))
 
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path $Root).Path
+Import-Module (Join-Path $Root '3thParty\mvrCommon\tools\Release.psm1') -Force
 $release = Join-Path $Root 'Win64\Release'
 $exe = Join-Path $release 'RDCManagerX.exe'
 if (-not (Test-Path $exe)) { throw "No Release build found: $exe" }
-$version = (Get-Item $exe).VersionInfo.FileVersion
-if ($version -notmatch '^(\d{4})\.(\d{2})\.(\d{2})\.(\d{3})$') { throw "Unexpected version: $version" }
-# MSI: major <= 255, minor <= 255, build <= 65535.
-$msiVersion = '{0}.{1}.{2}' -f ([int]$Matches[1] - 2000), [int]$Matches[2], ([int]$Matches[3] * 1000 + [int]$Matches[4])
+$version = Get-ExeVersion -Path $exe -Pattern '^\d{4}\.\d{2}\.\d{2}\.\d{3}$'
+# MSI version yy.mm.(dd*1000+xxx): the build counter restarts every day (version.config.json "counter": "daily").
+$msiVersion = ConvertTo-MsiVersion -Version $version -DailyCounter
 
-function Find-Tool([string]$name, [string[]]$candidates) {
-  foreach ($c in $candidates) { if ($c -and (Test-Path $c)) { return $c } }
-  $cmd = Get-Command $name -ErrorAction SilentlyContinue
-  if ($cmd) { return $cmd.Source }
-  throw "$name not found (see the header of this script)"
-}
+# Find-Tool throws when a tool is missing: see the header of this script for how to install it.
 $iscc = Find-Tool 'ISCC.exe' @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe")
 $wix = Find-Tool 'wix.exe' @("$env:USERPROFILE\.dotnet\tools\wix.exe")
 $wixVersion = (& $wix --version)
@@ -63,9 +59,7 @@ foreach ($pin in @(@('tsbridge.dll', 'Source\RdcmX.TsBridgeHash.inc', 'cTsBridge
 }
 
 # License page of the MSI (RTF from LICENSE).
-$rtf = Join-Path $stage 'License.rtf'
-$body = (Get-Content -Raw (Join-Path $Root 'LICENSE')).Replace('\', '\\').Replace('{', '\{').Replace('}', '\}') -replace "`r?`n", "\par`r`n"
-[IO.File]::WriteAllText($rtf, "{\rtf1\ansi\deff0{\fonttbl{\f0 Segoe UI;}}\fs18`r`n$body}", [Text.Encoding]::ASCII)
+$rtf = ConvertTo-LicenseRtf -LicenseFile (Join-Path $Root 'LICENSE') -OutputFile (Join-Path $stage 'License.rtf')
 
 $icon = Join-Path $Root 'RDCManagerX.ico'
 $setup = Join-Path $release "RDCManagerX-$version-setup.exe"
