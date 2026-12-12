@@ -125,7 +125,10 @@ type
 implementation
 
 uses
-  RdcmX.Lang, RdcmX.NetSafety;
+  mvr.Core.Url,
+  mvr.Win.Shell,
+  RdcmX.Lang,
+  RdcmX.Log;
 
 {$R *.dfm}
 
@@ -537,7 +540,7 @@ begin
     aMessage := _('De control URL moet met https:// beginnen (http:// alleen naar localhost): anders kan de auth key onderweg worden onderschept.');
     Exit;
   end;
-  if (aEdit.Def.LocalAddress <> '') and not RdcIsValidLoopbackAddress(aEdit.Def.LocalAddress) then
+  if (aEdit.Def.LocalAddress <> '') and not TUrl.IsLoopbackIPv4(aEdit.Def.LocalAddress) then
   begin
     aControl := edtLocalAddress;
     aMessage := _('Het lokale adres moet een loopback-adres zijn (127.x.x.x), bijv. 127.0.0.2.');
@@ -772,8 +775,9 @@ begin
     if lStatus.AuthUrl <> FAuthUrlOpened then
     begin
       FAuthUrlOpened := lStatus.AuthUrl;
-      if not RdcOpenAuthUrl(lStatus.AuthUrl) then
+      if not TShellHelper.OpenHttpsUrl(lStatus.AuthUrl) then
       begin
+        TRdcLog.Write('Login-URL geweigerd (geen https-adres).');
         StopTest(_('De control server gaf een ongeldig login-adres (geen https); niet geopend.'));
         Exit;
       end;

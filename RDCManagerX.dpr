@@ -28,7 +28,6 @@ uses
   RdcmX.UI.WireGuards in 'Source\RdcmX.UI.WireGuards.pas' {frmWireGuards},
   RdcmX.UI.HostApproval in 'Source\RdcmX.UI.HostApproval.pas',
   RdcmX.Rdp.Session in 'Source\RdcmX.Rdp.Session.pas',
-  RdcmX.NetSafety in 'Source\RdcmX.NetSafety.pas',
   RdcmX.Routes in 'Source\RdcmX.Routes.pas',
   RdcmX.Route.Direct in 'Source\RdcmX.Route.Direct.pas',
   RdcmX.Route.Gateway in 'Source\RdcmX.Route.Gateway.pas',

@@ -163,9 +163,10 @@ implementation
 
 uses
   System.StrUtils,
+  mvr.Core.Url,
+  mvr.Win.Shell,
   RdcmX.Lang,
-  RdcmX.Log,
-  RdcmX.NetSafety;
+  RdcmX.Log;
 
 const
   WM_RDCX_FREE_PENDING = WM_USER + 10;
@@ -394,7 +395,7 @@ var
 begin
   lEndpoint := aRoute.Endpoint;
   // Whatever the route says: the session only connects to a loopback forward on this PC.
-  if not RdcIsValidLoopbackAddress(lEndpoint.LocalAddress) or (lEndpoint.Port <= 0) or (lEndpoint.Port > 65535) then
+  if not TUrl.IsLoopbackIPv4(lEndpoint.LocalAddress) or (lEndpoint.Port <= 0) or (lEndpoint.Port > 65535) then
   begin
     TRdcLog.Write(Format('Route-eindpunt geweigerd: %s:%d is geen loopback-adres', [lEndpoint.LocalAddress, lEndpoint.Port]));
     aSession.PrepareFailed(Format(_('De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan.'), [lEndpoint.LocalAddress, lEndpoint.Port]));
@@ -447,7 +448,7 @@ var
   lSession: TRdcTerminalSession;
 begin
   lEndpoint := aRoute.Endpoint;
-  if not RdcIsValidLoopbackAddress(lEndpoint.LocalAddress) or (lEndpoint.Port <= 0) or (lEndpoint.Port > 65535) then
+  if not TUrl.IsLoopbackIPv4(lEndpoint.LocalAddress) or (lEndpoint.Port <= 0) or (lEndpoint.Port > 65535) then
   begin
     TRdcLog.Write(Format('Route-eindpunt geweigerd: %s:%d is geen loopback-adres', [lEndpoint.LocalAddress, lEndpoint.Port]));
     aSession.PrepareFailed(Format(_('De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan.'), [lEndpoint.LocalAddress, lEndpoint.Port]));
@@ -530,8 +531,10 @@ begin
       if (lUrl = '') or (lUrl = lPair.Value.Endpoint.LoginUrlOpened) then
         Continue;
       lPair.Value.Endpoint.LoginUrlOpened := lUrl;
-      if RdcOpenAuthUrl(lUrl) then
-        lPair.Key.Host.StatusText := lPair.Value.Endpoint.LoginStatusText(lUrl);
+      if TShellHelper.OpenHttpsUrl(lUrl) then
+        lPair.Key.Host.StatusText := lPair.Value.Endpoint.LoginStatusText(lUrl)
+      else
+        TRdcLog.Write('Login-URL geweigerd (geen https-adres).');
     end;
   if not lPending then
     FLoginTimer.Enabled := False;

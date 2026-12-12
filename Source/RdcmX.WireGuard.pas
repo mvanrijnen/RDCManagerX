@@ -55,7 +55,8 @@ implementation
 
 uses
   System.IOUtils, System.NetEncoding, System.StrUtils, System.SysUtils,
-  RdcmX.Lang, RdcmX.Log, RdcmX.NetSafety;
+  mvr.Core.Url,
+  RdcmX.Lang, RdcmX.Log;
 
 procedure TRdcWgConf.Wipe;
 begin
@@ -339,7 +340,7 @@ end;
 function RdcWgLocalAddress(aDef: TRdcWireGuardDef): string;
 begin
   Result := Trim(aDef.LocalAddress);
-  if (Result <> '') and not RdcIsValidLoopbackAddress(Result) then
+  if (Result <> '') and not TUrl.IsLoopbackIPv4(Result) then
   begin
     TRdcLog.Write(Format('WireGuard-tunnel "%s": lokaal adres "%s" is geen loopback-adres; %s gebruikt', [aDef.Name, Result, cTsDefaultLocalAddress]));
     Result := '';

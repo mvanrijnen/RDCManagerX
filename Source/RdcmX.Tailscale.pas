@@ -256,10 +256,10 @@ uses
   System.NetEncoding,
   System.StrUtils,
   System.ZLib,
+  mvr.Core.Url,
   RdcmX.Crypto,
   RdcmX.Lang,
-  RdcmX.Log,
-  RdcmX.NetSafety;
+  RdcmX.Log;
 
 // cTsBridgeSha256: controlesom van de tsbridge.dll die bij deze build hoort (Tools\build-tsbridge.cmd schrijft dit).
 {$I 'RdcmX.TsBridgeHash.inc'}
@@ -283,14 +283,14 @@ begin
   lUrl := Trim(aUrl);
   if lUrl = '' then
     Exit(True);
-  if RdcHasUnsafeUrlChars(lUrl) or (Pos('@', lUrl) > 0) then
+  if TUrl.HasUnsafeChars(lUrl) or (Pos('@', lUrl) > 0) then
     Exit(False);
   if lUrl.StartsWith('https://', True) then
-    Exit(RdcUrlHost(Copy(lUrl, 9, MaxInt)) <> '');
+    Exit(TUrl.Host(lUrl) <> '');
   if lUrl.StartsWith('http://', True) then
   begin
-    lHost := RdcUrlHost(Copy(lUrl, 8, MaxInt));
-    Exit((lHost = 'localhost') or RdcIsValidLoopbackAddress(lHost));
+    lHost := TUrl.Host(lUrl);
+    Exit((lHost = 'localhost') or TUrl.IsLoopbackIPv4(lHost));
   end;
   Result := False;
 end;
@@ -344,7 +344,7 @@ begin
   // Het bestand kan gemanipuleerd zijn: alleen een loopback-adres, anders zou de tunnel voor het hele netwerk
   // openstaan. (De bridge controleert dit ook.)
   Result := Trim(aDef.LocalAddress);
-  if (Result <> '') and not RdcIsValidLoopbackAddress(Result) then
+  if (Result <> '') and not TUrl.IsLoopbackIPv4(Result) then
   begin
     TRdcLog.Write(Format('Tailscale-netwerk "%s": lokaal adres "%s" is geen loopback-adres; %s gebruikt', [aDef.Name, Result, cTsDefaultLocalAddress]));
     Result := '';

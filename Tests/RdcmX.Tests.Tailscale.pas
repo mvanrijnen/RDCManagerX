@@ -12,9 +12,10 @@ uses
   System.Generics.Collections,
   System.SysUtils,
   DUnitX.TestFramework,
+  mvr.Core.Url,
+  mvr.Win.Shell,
   RdcmX.Credentials,
   RdcmX.Model,
-  RdcmX.NetSafety,
   RdcmX.Tailscale;
 
 type
@@ -513,18 +514,18 @@ begin
   Assert.IsFalse(RdcIsValidControlUrl('https://user@evil.com'));
   Assert.IsFalse(RdcIsValidControlUrl('file:///c:/x'));
   Assert.IsFalse(RdcIsValidControlUrl('hs.example.com'));
-  Assert.IsFalse(RdcIsValidLoopbackAddress('0.0.0.0'));
-  Assert.IsFalse(RdcIsValidLoopbackAddress('127.0.0'));
-  Assert.IsFalse(RdcIsValidLoopbackAddress('127.0.0.256'));
-  Assert.IsTrue(RdcIsValidLoopbackAddress('127.0.0.2'));
+  Assert.IsFalse(TUrl.IsLoopbackIPv4('0.0.0.0'));
+  Assert.IsFalse(TUrl.IsLoopbackIPv4('127.0.0'));
+  Assert.IsFalse(TUrl.IsLoopbackIPv4('127.0.0.256'));
+  Assert.IsTrue(TUrl.IsLoopbackIPv4('127.0.0.2'));
   Assert.IsFalse(RdcIsValidNodeHostName('-x'));
   Assert.IsFalse(RdcIsValidNodeHostName('X'));
   Assert.IsTrue(RdcIsValidNodeHostName('rdpclient-pc1'));
   // Alleen https-login-URL's worden geopend (anders kan ShellExecute een programma starten).
-  Assert.IsFalse(RdcOpenAuthUrl('C:\Windows\System32\calc.exe'));
-  Assert.IsFalse(RdcOpenAuthUrl('file:///C:/Windows/System32/calc.exe'));
-  Assert.IsFalse(RdcOpenAuthUrl('http://login.tailscale.com/a/x'));
-  Assert.IsFalse(RdcOpenAuthUrl('https://login.tailscale.com/a/x" & calc'));
+  Assert.IsFalse(TShellHelper.OpenHttpsUrl('C:\Windows\System32\calc.exe'));
+  Assert.IsFalse(TShellHelper.OpenHttpsUrl('file:///C:/Windows/System32/calc.exe'));
+  Assert.IsFalse(TShellHelper.OpenHttpsUrl('http://login.tailscale.com/a/x'));
+  Assert.IsFalse(TShellHelper.OpenHttpsUrl('https://login.tailscale.com/a/x" & calc'));
 end;
 
 initialization

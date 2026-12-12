@@ -14,10 +14,10 @@
     connects there. The endpoint lives until the session is released, so a reconnect reuses it (same Key).
 
   What the core enforces, whatever a provider does:
-  - The endpoint address must be a loopback address (RdcIsValidLoopbackAddress), otherwise the connection fails.
+  - The endpoint address must be a loopback address (TUrl.IsLoopbackIPv4, mvr.Core.Url), otherwise the connection fails.
   - With a password from the vault the authentication level is never 0: 1 for routes to the server itself, at least
     2 for local endpoints (TRdcPasswordVault.AuthenticationLevelFor).
-  - Login URLs are opened only when they are https (RdcOpenAuthUrl).
+  - Login URLs are opened only when they are https (TShellHelper.OpenHttpsUrl, mvr.Win.Shell).
   - Secrets reach a provider only through IRdcSecretAccess; providers never write files or settings themselves.
 
   Writing a new provider:
