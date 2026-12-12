@@ -206,7 +206,7 @@
     <Import Project="Tools\DcuOutput.props" Condition="Exists('Tools\DcuOutput.props')"/>
     <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
     <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')"/>
-    <Import Project="Tools\Version.targets" Condition="Exists('Tools\Version.targets')"/>
+    <Import Project="3thParty\mvrCommon\tools\Version.targets" Condition="Exists('3thParty\mvrCommon\tools\Version.targets')"/>
     <PropertyGroup Condition="'$(Config)'=='Debug' And '$(Platform)'=='Win64'">
         <PreBuildEvent/>
         <PreBuildEventIgnoreExitCode>False</PreBuildEventIgnoreExitCode>

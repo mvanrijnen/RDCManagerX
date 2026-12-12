@@ -15,7 +15,7 @@ RDCManagerX is a Delphi VCL application for Windows x64. Everything it needs is 
 | English UI texts (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.py` (you translate) |
 | mvrCommon UI texts (`MVR_LANG_EN`) | `3thParty\mvrCommon\lang\en.po` via `Source\Lang.rc` | mvrCommon |
 | Light and dark theme (`VCLSTYLE`) | `3thParty\mvrCommon\styles\*.vsf` via `Source\Styles.rc` | mvrCommon |
-| Version info | `Source\Version.rc` | `Tools\NextVersion.ps1`, on every build |
+| Version info | `Source\Version.rc` | mvrCommon `NextVersion.ps1` (`version.config.json`), on every build |
 
 The generated files (`tsbridge.dll.gz`, the hash include, `en.po`, the manual PDFs) are committed. **A fresh clone builds
 with Delphi alone**; the other tools are only needed when you change the part they build.
@@ -53,8 +53,9 @@ Or open `RDCManagerX.dproj` (and `Tests\RDCManagerXTests.dproj`) in the IDE.
   (`RDCManagerX.exe+$offset`) and stack. The Release build also writes `Win64\Release\RDCManagerX.map`; keep it
   with that build (it stays local and is never part of a release) and resolve the log with
   `python Tools\map-lookup.py Win64\Release\RDCManagerX.map debug.log`.
-- **Version number** `yyyy.mm.dd.xxx` (xxx = build of the day). `Tools\Version.targets` runs `Tools\NextVersion.ps1`
-  before the resource compiler: it increments `BuildNumber.json` and writes `Source\Version.rc`. Leave "Include
+- **Version number** `yyyy.mm.dd.xxx` (xxx = build of the day). mvrCommon's `tools\Version.targets` runs its
+  `NextVersion.ps1` before the resource compiler, with the settings in `version.config.json` (scheme `date`, counter
+  `daily`): it increments `BuildNumber.json` and writes `Source\Version.rc`. Leave "Include
   version information" off in the project options, otherwise the exe gets two version resources.
 - **DCU folder:** `Tools\DcuOutput.props` puts the `.dcu` files in `$(DCUFolder)\<version>\<project>\<platform>\<config>`
   when the IDE variable `DCUFolder` is set, otherwise in `.\Win64\<config>\dcu`.

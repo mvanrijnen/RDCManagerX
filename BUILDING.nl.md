@@ -15,7 +15,7 @@ RDCManagerX is een Delphi VCL-applicatie voor Windows x64. Alles wat hij nodig h
 | Engelse teksten (`LANG_EN`) | `Source\Lang\en.po` via `Source\Lang.rc` | `Tools\i18n.py` (vertalen doe je zelf) |
 | Teksten van mvrCommon (`MVR_LANG_EN`) | `3thParty\mvrCommon\lang\en.po` via `Source\Lang.rc` | mvrCommon |
 | Licht en donker thema (`VCLSTYLE`) | `3thParty\mvrCommon\styles\*.vsf` via `Source\Styles.rc` | mvrCommon |
-| Versie-informatie | `Source\Version.rc` | `Tools\NextVersion.ps1`, bij elke build |
+| Versie-informatie | `Source\Version.rc` | `NextVersion.ps1` van mvrCommon (`version.config.json`), bij elke build |
 
 De gegenereerde bestanden (`tsbridge.dll.gz`, de hash-include, `en.po`, de PDF's van de handleiding) staan in git. **Een verse clone
 bouwt met alleen Delphi**; de andere tools heb je pas nodig als je het onderdeel wijzigt dat ze bouwen.
@@ -53,8 +53,9 @@ Of open `RDCManagerX.dproj` (en `Tests\RDCManagerXTests.dproj`) in de IDE.
   stack. De Release-build schrijft ook `Win64\Release\RDCManagerX.map`; bewaar die bij die build (hij blijft lokaal
   en hoort nooit bij een release) en vertaal het log met
   `python Tools\map-lookup.py Win64\Release\RDCManagerX.map debug.log`.
-- **Versienummer** `jjjj.mm.dd.xxx` (xxx = build van de dag). `Tools\Version.targets` draait `Tools\NextVersion.ps1`
-  vóór de resource-compiler: die verhoogt `BuildNumber.json` en schrijft `Source\Version.rc`. Laat "Include version
+- **Versienummer** `jjjj.mm.dd.xxx` (xxx = build van de dag). `tools\Version.targets` van mvrCommon draait zijn
+  `NextVersion.ps1` vóór de resource-compiler, met de instellingen uit `version.config.json` (scheme `date`, counter
+  `daily`): die verhoogt `BuildNumber.json` en schrijft `Source\Version.rc`. Laat "Include version
   information" uit in de projectopties, anders krijgt de exe twee versie-resources.
 - **DCU-map:** `Tools\DcuOutput.props` zet de `.dcu`-bestanden in `$(DCUFolder)\<versie>\<project>\<platform>\<config>`
   als de IDE-variabele `DCUFolder` bestaat, anders in `.\Win64\<config>\dcu`.

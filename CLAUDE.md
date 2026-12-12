@@ -69,8 +69,8 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
   - Use `$(MSBuildProjectDirectory)\$(Platform)\$(Config)` in build events, not `$(OUTPUTPATH)`: that macro is still empty at evaluation time in a command-line msbuild.
 - DCU output for all builds: `$(DCUFolder)\$(ProductVersion)\$(ProjectName)\$(Platform)\$(Config)`, set by `Tools\DcuOutput.props` (imported by both dprojs). From the command line it reads DCUFolder from the IDE registry and ProductVersion from `$(BDS)`; without DCUFolder it falls back to `.\$(Platform)\$(Config)\dcu`.
 - Version scheme `yyyy.mm.dd.xxx` (no semantic versioning; xxx = build number of the day, zero-padded, restarting at 001 each day).
-  - `Tools\Version.targets`, imported by the dproj, runs `Tools\NextVersion.ps1` before `BrccCompile`. A PreBuildEvent is too late because it runs after the resource compile.
-  - The script increments `BuildNumber.json` and generates `Source\Version.rc` (VERSIONINFO), which is linked via `{$R 'Version.res' 'Source\Version.rc'}`.
+  - mvrCommon's `3thParty\mvrCommon\tools\Version.targets`, imported by the dproj, runs its `NextVersion.ps1` before `BrccCompile`. A PreBuildEvent is too late because it runs after the resource compile.
+  - Settings in `version.config.json` (scheme `date`, counter `daily`, rcFile `Source\Version.rc`, language 0413; keep the scheme and the daily counter). The script increments `BuildNumber.json` and generates `Source\Version.rc` (VERSIONINFO), which is linked via `{$R 'Version.res' 'Source\Version.rc'}`.
   - `VerInfo_IncludeVerInfo` is false, otherwise there are two version resources. Do not turn it back on in the project options.
   - The status bar shows the version far right (`AppVersionText`/`LayoutStatusBar`).
 - App icon: `RDCManagerX.ico` (`Icon_MainIcon`). It is generated with System.Drawing: 16-128 px as DIB, 256 px as PNG, and simpler shapes at 24 px and below. `RDCManagerX.res` is regenerated on every build.
