@@ -603,7 +603,7 @@ implementation
 {$R *.dfm}
 
 uses
-  Winapi.ActiveX, Winapi.KnownFolders, Winapi.ShellAPI, Winapi.ShlObj,
+  Winapi.ShellAPI,
   System.Generics.Defaults, System.IOUtils,
   mvr.Core.Version, mvr.Win.Shell, mvr.Win.UpdateCheck,
   RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
@@ -1156,23 +1156,11 @@ begin
 end;
 
 procedure TfrmMain.WarnIfStartedFromDownloads;
-var
-  lDownloads: string;
-  lExeFolder: string;
-  lPath: PWideChar;
 begin
   // Static imports of the Delphi RTL/VCL (version.dll, winspool.drv, wtsapi32.dll) are still looked up in the
   // exe's folder first; a Downloads folder may contain such a planted DLL (security review). Advise a folder of
   // its own.
-  if Failed(SHGetKnownFolderPath(FOLDERID_Downloads, 0, 0, lPath)) then
-    Exit;
-  try
-    lDownloads := IncludeTrailingPathDelimiter(string(lPath));
-  finally
-    CoTaskMemFree(lPath);
-  end;
-  lExeFolder := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
-  if lExeFolder.StartsWith(lDownloads, True) then
+  if TShellHelper.IsRunningFromDownloads then
     MessageDlg(_('RDCManagerX draait vanuit de map Downloads. Zet de exe liever in een eigen map (bijv. %LOCALAPPDATA%\Programs\RDCManagerX): in Downloads kunnen andere gedownloade bestanden, zoals een kwaadaardige DLL, worden meegeladen.'), mtWarning, [mbOK], 0);
 end;
 
