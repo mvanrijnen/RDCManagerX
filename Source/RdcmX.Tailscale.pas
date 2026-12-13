@@ -239,14 +239,13 @@ function RdcIsValidControlUrl(const aUrl: string): Boolean;
 implementation
 
 uses
-  System.Hash,
   System.IOUtils,
   System.JSON,
   System.NetEncoding,
   System.StrUtils,
-  System.ZLib,
   mvr.Core.Lang,
   mvr.Core.Url,
+  mvr.Win.PinnedDll,
   RdcmX.Crypto,
   RdcmX.Log;
 
@@ -581,133 +580,15 @@ begin
   FreeAndNil(FLock);
 end;
 
-function FileSha256(aHandle: THandle): string;
-var
-  lStream: THandleStream;
-begin
-  lStream := THandleStream.Create(aHandle);
-  try
-    lStream.Position := 0;
-    Result := LowerCase(THashSHA2.GetHashString(lStream, THashSHA2.TSHA2Version.SHA256));
-  finally
-    lStream.Free;
-  end;
-end;
-
 const
   cTsBridgeResource = 'TSBRIDGE';
-  // LoadLibraryEx flag (Windows 8+, not in Winapi.Windows of Delphi 12): resolve the module's imports from System32 only.
-  LOAD_LIBRARY_SEARCH_SYSTEM32 = $00000800;
-
-function HasEmbeddedBridge: Boolean;
-begin
-  Result := FindResource(HInstance, cTsBridgeResource, RT_RCDATA) <> 0;
-end;
-
-function EmbeddedBridgePath: string;
-begin
-  // Per versie (hash) een eigen bestand: meerdere RDCManagerX-versies naast elkaar storen elkaar niet.
-  Result := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'bin'), Format('tsbridge-%s.dll', [Copy(cTsBridgeSha256, 1, 16)]));
-end;
-
-function FileHasBridgeHash(const aPath: string): Boolean;
-var
-  lStream: TFileStream;
-begin
-  Result := False;
-  if not TFile.Exists(aPath) then
-    Exit;
-  try
-    lStream := TFileStream.Create(aPath, fmOpenRead or fmShareDenyWrite);
-    try
-      Result := SameText(LowerCase(THashSHA2.GetHashString(lStream, THashSHA2.TSHA2Version.SHA256)), cTsBridgeSha256);
-    finally
-      lStream.Free;
-    end;
-  except
-    Result := False;
-  end;
-end;
-
-procedure CleanupOldBridges(const aKeep: string);
-var
-  lFile: string;
-begin
-  // Uitgepakte DLL's van eerdere versies: weg (lukt niet als een andere RDCManagerX hem gebruikt; dan later).
-  for lFile in TDirectory.GetFiles(ExtractFilePath(aKeep), 'tsbridge-*') do
-    if not SameText(lFile, aKeep) then
-      try
-        TFile.Delete(lFile);
-      except
-        // in gebruik
-      end;
-end;
-
-function ExtractEmbeddedBridge(const aPath: string; out aError: string): Boolean;
-var
-  lBuffer: TBytes;
-  lCount: Integer;
-  lInput: TZDecompressionStream;
-  lOutput: TFileStream;
-  lResource: TResourceStream;
-  lTemp: string;
-begin
-  aError := '';
-  Result := FileHasBridgeHash(aPath);
-  if Result then
-    Exit;
-  try
-    TDirectory.CreateDirectory(ExtractFilePath(aPath));
-    lTemp := aPath + '.' + TGUID.NewGuid.ToString + '.tmp';
-    lResource := TResourceStream.Create(HInstance, cTsBridgeResource, RT_RCDATA);
-    try
-      lInput := TZDecompressionStream.Create(lResource, 15 + 16); // gzip
-      try
-        lOutput := TFileStream.Create(lTemp, fmCreate or fmShareExclusive);
-        try
-          SetLength(lBuffer, 1024 * 1024);
-          repeat
-            lCount := lInput.Read(lBuffer[0], Length(lBuffer));
-            if lCount > 0 then
-              lOutput.WriteBuffer(lBuffer[0], lCount);
-          until lCount <= 0;
-        finally
-          lOutput.Free;
-        end;
-      finally
-        lInput.Free;
-      end;
-    finally
-      lResource.Free;
-    end;
-    if not MoveFileEx(PChar(lTemp), PChar(aPath), MOVEFILE_REPLACE_EXISTING) then
-    begin
-      aError := SysErrorMessage(GetLastError);
-      DeleteFile(lTemp);
-      // Een andere RDCManagerX kan hem net hebben uitgepakt (en geladen): dan is dat bestand goed.
-      Exit(FileHasBridgeHash(aPath));
-    end;
-    CleanupOldBridges(aPath);
-    Result := True;
-  except
-    on E: Exception do
-    begin
-      aError := E.Message;
-      if (lTemp <> '') and TFile.Exists(lTemp) then
-        DeleteFile(lTemp);
-      Result := False;
-    end;
-  end;
-end;
 
 class procedure TRdcTsBridge.EnsureLoaded;
 var
-  lEmbedded: Boolean;
   lError: string;
-  lFile: THandle;
-  lHash: string;
   lModule: HMODULE;
   lPath: string;
+  lSpec: TPinnedDllSpec;
 
   function Bind(const aName: string): Pointer;
   begin
@@ -722,58 +603,21 @@ begin
     if FLoaded then
       Exit;
     FLoaded := True;
-    // Installed next to the exe (setup.exe/MSI, Program Files): that copy when it belongs to this build, so nothing is
-    // extracted to the profile. The hash is checked again below while the file is held open.
-    lPath := ExtractFilePath(ParamStr(0)) + cTsBridgeDll;
-    lEmbedded := not FileHasBridgeHash(lPath) and HasEmbeddedBridge;
-    if lEmbedded then
-    begin
-      // Ingebouwd in de exe: uitpakken naar het profiel (alleen als het daar nog niet goed staat).
-      lPath := EmbeddedBridgePath;
-      if not ExtractEmbeddedBridge(lPath, lError) then
-      begin
-        FLoadError := Format(_('De ingebouwde %s kon niet worden uitgepakt naar %s: %s'), [cTsBridgeDll, ExtractFilePath(lPath), lError]);
-        Exit;
-      end;
-    end
-    else
-    begin
-      // Installed, or without the resource (test project): only next to the exe (never a DLL from the search path).
-      if not FileExists(lPath) then
-      begin
-        FLoadError := Format(_('%s staat niet naast RDCManagerX.exe; verbinden via Tailscale is niet beschikbaar.'), [cTsBridgeDll]);
-        Exit;
-      end;
-    end;
-    // Integriteit: alleen de DLL die bij deze build hoort (controlesom in de exe). Het bestand blijft geopend zonder
-    // schrijf-/verwijderdeling tot hij geladen is, zodat hij tussen controle en laden niet vervangen kan worden.
-    lFile := CreateFile(PChar(lPath), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    if lFile = INVALID_HANDLE_VALUE then
-    begin
-      FLoadError := Format(_('%s kon niet worden geopend: %s'), [cTsBridgeDll, SysErrorMessage(GetLastError)]);
-      Exit;
-    end;
-    try
-      lHash := FileSha256(lFile);
-      if (cTsBridgeSha256 = '') or not SameText(lHash, cTsBridgeSha256) then
-      begin
-        if lEmbedded then
-          FLoadError := Format(_('De uitgepakte %s is tussentijds gewijzigd (controlesom klopt niet); verbinden via Tailscale is uitgeschakeld. Start RDCManagerX opnieuw.'), [cTsBridgeDll])
-        else
-          FLoadError := Format(_('%s hoort niet bij deze versie van RDCManagerX (controlesom klopt niet); verbinden via Tailscale is uitgeschakeld. Zet de tsbridge.dll van dezelfde build ernaast.'), [cTsBridgeDll]);
-        TRdcLog.Write(Format('tsbridge.dll geweigerd: SHA-256 %s, verwacht %s', [lHash, cTsBridgeSha256]));
-        Exit;
-      end;
-      // The DLL itself by full path (hash-pinned above); its imports (kernel32 and the UCRT API sets) from System32
-      // only. LOAD_WITH_ALTERED_SEARCH_PATH would look in the DLL's own folder first, which the user can write to,
-      // so a planted dependency there would load outside the hash pin.
-      lModule := LoadLibraryEx(PChar(lPath), 0, LOAD_LIBRARY_SEARCH_SYSTEM32);
-    finally
-      CloseHandle(lFile);
-    end;
+    // mvr.Win.PinnedDll: the copy next to the exe when it belongs to this build (setup.exe/MSI, Program Files),
+    // otherwise the embedded gzip resource extracted to %LOCALAPPDATA%\RDCManagerX\bin\tsbridge-<hash16>.dll. The
+    // SHA-256 (cTsBridgeSha256, written by Tools\build-tsbridge.cmd) is checked while the file is held open, and its
+    // imports (kernel32, the UCRT API sets) come from System32 only.
+    lSpec := Default(TPinnedDllSpec);
+    lSpec.Resource := cTsBridgeResource;
+    lSpec.BaseName := 'tsbridge';
+    lSpec.Sha256 := cTsBridgeSha256;
+    lSpec.AppName := 'RDCManagerX';
+    lSpec.Compression := TPinnedDllCompression.Gzip;
+    lModule := TPinnedDll.Load(lSpec, lPath, lError);
     if lModule = 0 then
     begin
-      FLoadError := Format(_('%s kon niet worden geladen: %s'), [cTsBridgeDll, SysErrorMessage(GetLastError)]);
+      FLoadError := Format(_('%s kon niet worden geladen; verbinden via Tailscale en WireGuard is niet beschikbaar: %s'), [cTsBridgeDll, lError]);
+      TRdcLog.Write('tsbridge.dll niet geladen: ' + lError);
       Exit;
     end;
     try
@@ -792,7 +636,7 @@ begin
       @GTsWgGenerateKey := GetProcAddress(lModule, 'TsWgGenerateKey');
       @GTsWgPublicKey := GetProcAddress(lModule, 'TsWgPublicKey');
       FAvailable := True;
-      TRdcLog.Write('tsbridge.dll geladen, versie ' + Version);
+      TRdcLog.Write('tsbridge.dll geladen: ' + lPath + ', versie ' + Version);
     except
       on E: ETsBridge do
         FLoadError := E.Message;

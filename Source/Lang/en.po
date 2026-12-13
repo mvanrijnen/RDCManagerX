@@ -115,10 +115,6 @@ msgstr "%s contains no <file> element."
 msgid "%s heeft schemaVersion %s; alleen schemaVersion 3 (RDCMan 2.7 en nieuwer) wordt ondersteund."
 msgstr "%s has schemaVersion %s; only schemaVersion 3 (RDCMan 2.7 and newer) is supported."
 
-#: RdcmX.Tailscale
-msgid "%s hoort niet bij deze versie van RDCManagerX (controlesom klopt niet); verbinden via Tailscale is uitgeschakeld. Zet de tsbridge.dll van dezelfde build ernaast."
-msgstr "%s does not belong to this version of RDCManagerX (checksum does not match); connecting via Tailscale is disabled. Put the tsbridge.dll of the same build next to it."
-
 #: RdcmX.Terminal.Session
 msgid "%s is afgesloten met code %d."
 msgstr "%s exited with code %d."
@@ -160,12 +156,8 @@ msgid "%s is online (%d ms)"
 msgstr "%s is online (%d ms)"
 
 #: RdcmX.Tailscale
-msgid "%s kon niet worden geladen: %s"
-msgstr "%s could not be loaded: %s"
-
-#: RdcmX.Tailscale
-msgid "%s kon niet worden geopend: %s"
-msgstr "%s could not be opened: %s"
+msgid "%s kon niet worden geladen; verbinden via Tailscale en WireGuard is niet beschikbaar: %s"
+msgstr "%s could not be loaded; connecting through Tailscale and WireGuard is not available: %s"
 
 #: RdcmX.Terminal.Session
 msgid "%s kon niet worden gestart: %s"
@@ -188,10 +180,6 @@ msgstr ""
 "%s is in a separate window.\r\n"
 "\r\n"
 "Click the tab to show the window, or choose \"Dock in main window\" in the tab menu."
-
-#: RdcmX.Tailscale
-msgid "%s staat niet naast RDCManagerX.exe; verbinden via Tailscale is niet beschikbaar."
-msgstr "%s is not next to RDCManagerX.exe; connecting via Tailscale is not available."
 
 #: RdcmX.Routes
 msgid "%s via gateway %s"
@@ -855,10 +843,6 @@ msgstr "Delete the selected tunnel (only when no route refers to it any more). T
 msgid "De handleiding op de website openen (altijd de nieuwste versie)"
 msgstr "Open the manual on the website (always the latest version)"
 
-#: RdcmX.Tailscale
-msgid "De ingebouwde %s kon niet worden uitgepakt naar %s: %s"
-msgstr "The embedded %s could not be extracted to %s: %s"
-
 #: RdcmX.UI.Properties
 msgid "De inhoud van een venster tonen terwijl u het versleept, in plaats van alleen de rand."
 msgstr "Show the contents of a window while you drag it, instead of only its outline."
@@ -1068,10 +1052,6 @@ msgstr "The two new master passwords do not match."
 #: RdcmX.UI.Properties
 msgid "De UDP-poort moet een getal tussen 1 en 65535 zijn (meestal 9 of 7)."
 msgstr "The UDP port must be a number between 1 and 65535 (usually 9 or 7)."
-
-#: RdcmX.Tailscale
-msgid "De uitgepakte %s is tussentijds gewijzigd (controlesom klopt niet); verbinden via Tailscale is uitgeschakeld. Start RDCManagerX opnieuw."
-msgstr "The extracted %s was changed in the meantime (checksum does not match); connecting via Tailscale is disabled. Restart RDCManagerX."
 
 #: RdcmX.Route.WireGuard
 msgid "De WireGuard-tunnel \"%s\" kon niet worden gestart: %s"
