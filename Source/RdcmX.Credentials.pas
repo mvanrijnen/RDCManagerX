@@ -49,11 +49,11 @@ type
   TRdcHostRef = record
     Key: string;
     Display: string;
-    class function Create(const aKey, aDisplay: string): TRdcHostRef; static;
+    class function Create(const AKey, ADisplay: string): TRdcHostRef; static;
   end;
 
   /// <summary>Asks whether the remembered password may be used for these not yet approved hosts (default: no).</summary>
-  TRdcApproveHostsFunc = reference to function(const aMissing: TArray<TRdcHostRef>): Boolean;
+  TRdcApproveHostsFunc = reference to function(const AMissing: TArray<TRdcHostRef>): Boolean;
 
   /// <summary>Outcome of ChangeMasterPassword. crStoreError: nothing changed (a read/write failed, or another instance
   /// is changing it). crInconsistent: copying and rolling back both failed; the vault is locked, the next start
@@ -66,11 +66,11 @@ type
   /// <summary>Opslag van binaire items op doelnaam (Windows Referentiebeheer, of in het geheugen voor tests).</summary>
   IRdcBlobStore = interface
     ['{6B8E0F55-3A3B-4C51-9C55-2E2C2E7E1A01}']
-    function Read(const aTarget: string; out aData: TBytes): Boolean;
-    function Write(const aTarget, aUserName: string; const aData: TBytes): Boolean;
-    procedure Delete(const aTarget: string);
-    /// <summary>Alle doelnamen die met aPrefix beginnen.</summary>
-    function Targets(const aPrefix: string): TArray<string>;
+    function Read(const ATarget: string; out AData: TBytes): Boolean;
+    function Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
+    procedure Delete(const ATarget: string);
+    /// <summary>Alle doelnamen die met APrefix beginnen.</summary>
+    function Targets(const APrefix: string): TArray<string>;
   end;
 
   /// <summary>Toegang tot de kluis voor andere schermen (beheer van Tailscale-netwerken en gateways); het
@@ -79,21 +79,21 @@ type
     ['{0E7E6C3A-5B7D-4F44-9D3C-7A1E2B9C4D10}']
     /// <summary>True als geheimen bewaard kunnen worden ("Wachtwoorden onthouden" aan en een kluis aanwezig).</summary>
     function CanStoreSecrets: Boolean;
-    function HasSecret(const aTarget: string): Boolean;
-    /// <summary>Ontgrendelt zo nodig (aReason in de vraag om het hoofdwachtwoord). False als er niets is of bij annuleren.</summary>
-    function LoadSecret(const aTarget, aReason: string; out aSecret: string): Boolean;
-    function SaveSecret(const aTarget, aAccount, aSecret, aReason: string): Boolean;
-    procedure DeleteSecret(const aTarget: string);
-    /// <summary>Alle geheimen waarvan de doelnaam met aPrefix begint (bijv. alles van één netwerk).</summary>
-    procedure DeleteSecretsWithPrefix(const aPrefix: string);
+    function HasSecret(const ATarget: string): Boolean;
+    /// <summary>Ontgrendelt zo nodig (AReason in de vraag om het hoofdwachtwoord). False als er niets is of bij annuleren.</summary>
+    function LoadSecret(const ATarget, AReason: string; out ASecret: string): Boolean;
+    function SaveSecret(const ATarget, AAccount, ASecret, AReason: string): Boolean;
+    procedure DeleteSecret(const ATarget: string);
+    /// <summary>Alle geheimen waarvan de doelnaam met APrefix begint (bijv. alles van één netwerk).</summary>
+    procedure DeleteSecretsWithPrefix(const APrefix: string);
   end;
 
   TRdcWindowsBlobStore = class(TInterfacedObject, IRdcBlobStore)
   public
-    function Read(const aTarget: string; out aData: TBytes): Boolean;
-    function Write(const aTarget, aUserName: string; const aData: TBytes): Boolean;
-    procedure Delete(const aTarget: string);
-    function Targets(const aPrefix: string): TArray<string>;
+    function Read(const ATarget: string; out AData: TBytes): Boolean;
+    function Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
+    procedure Delete(const ATarget: string);
+    function Targets(const APrefix: string): TArray<string>;
   end;
 
   TRdcPasswordVault = class
@@ -105,105 +105,105 @@ type
     FLastChangeResult: TRdcChangeResult;
     class var FChangeMutexName: string;
     class constructor CreateClass;
-    function DeriveAndCheck(const aMasterPassword: string; out aKey: TBytes): Boolean;
-    function KeyMatchesStore(const aKey: TBytes): Boolean;
-    function WriteItem(const aKey: TBytes; const aTarget, aAccount: string; const aData: TBytes): Boolean;
-    function BuildVaultItem(const aKey: TBytes; const aSalt: TBytes; aIterations: Cardinal): TBytes;
-    function WriteVaultItem(const aKey: TBytes; const aSalt: TBytes; aIterations: Cardinal): Boolean;
-    function SealPassword(const aKey: TBytes; const aTarget, aPassword: string): TBytes;
-    function SealBytes(const aKey: TBytes; const aTarget: string; const aPlain: TBytes): TBytes;
-    function OpenBytes(const aKey: TBytes; const aTarget: string; const aData: TBytes; out aPlain: TBytes): Boolean;
-    function OpenPassword(const aKey: TBytes; const aTarget: string; const aData: TBytes; out aPassword: string): Boolean;
-    function OpenAccount(const aTarget: string; out aPassword: string; out aHostKeys: TArray<string>): Boolean;
-    function SealAccount(const aTarget, aAccount, aPassword: string; const aHostKeys: TArray<string>): Boolean;
+    function DeriveAndCheck(const AMasterPassword: string; out AKey: TBytes): Boolean;
+    function KeyMatchesStore(const AKey: TBytes): Boolean;
+    function WriteItem(const AKey: TBytes; const ATarget, AAccount: string; const AData: TBytes): Boolean;
+    function BuildVaultItem(const AKey: TBytes; const ASalt: TBytes; AIterations: Cardinal): TBytes;
+    function WriteVaultItem(const AKey: TBytes; const ASalt: TBytes; AIterations: Cardinal): Boolean;
+    function SealPassword(const AKey: TBytes; const ATarget, APassword: string): TBytes;
+    function SealBytes(const AKey: TBytes; const ATarget: string; const APlain: TBytes): TBytes;
+    function OpenBytes(const AKey: TBytes; const ATarget: string; const AData: TBytes; out APlain: TBytes): Boolean;
+    function OpenPassword(const AKey: TBytes; const ATarget: string; const AData: TBytes; out APassword: string): Boolean;
+    function OpenAccount(const ATarget: string; out APassword: string; out AHostKeys: TArray<string>): Boolean;
+    function SealAccount(const ATarget, AAccount, APassword: string; const AHostKeys: TArray<string>): Boolean;
     function StagedTargets: TArray<string>;
     function CommitStaged: Boolean;
     procedure DeleteStaged;
     procedure RecoverInterruptedChange;
     procedure RecoverStaging;
-    function DoChangeMasterPassword(const aOldMasterPassword, aNewMasterPassword: string): TRdcChangeResult;
+    function DoChangeMasterPassword(const AOldMasterPassword, ANewMasterPassword: string): TRdcChangeResult;
     function PasswordTargets: TArray<string>;
     function UseKey: TBytes;
-    procedure ReleaseKey(var aKey: TBytes);
-    procedure SetKey(var aKey: TBytes);
+    procedure ReleaseKey(var AKey: TBytes);
+    procedure SetKey(var AKey: TBytes);
   public
-    /// <summary>aIterations: PBKDF2-rondes voor een NIEUWE kluis (tests gebruiken minder).
+    /// <summary>AIterations: PBKDF2-rondes voor een NIEUWE kluis (tests gebruiken minder).
     /// Finishes or discards a master password change that was interrupted (see ChangeMasterPassword).</summary>
-    constructor Create(const aStore: IRdcBlobStore; aIterations: Cardinal = 0);
+    constructor Create(const AStore: IRdcBlobStore; AIterations: Cardinal = 0);
     destructor Destroy; override;
     /// <summary>Doelnaam voor dit account op deze server: per account, lokale accounts per server.</summary>
-    class function TargetFor(const aServerHost, aDomain, aUserName: string): string; static;
+    class function TargetFor(const AServerHost, ADomain, AUserName: string): string; static;
     /// <summary>Doelnamen voor de geheimen van Tailscale-netwerken en gateways. De definities staan in het bestand,
     /// de geheimen alleen hier, op id ÉN gebonden aan de server waarvoor ze gelden (control URL resp. gateway
     /// host:poort, als hash in de naam). Een (gemanipuleerd) bestand met hetzelfde id maar een andere server vindt
     /// het geheim dus niet en kan het niet naar een vreemde server laten sturen.</summary>
-    class function TailnetAuthKeyTarget(const aTailnetId, aControlUrl: string): string; static;
-    class function TailnetStateKeyTarget(const aTailnetId, aControlUrl: string): string; static;
-    class function TailnetTargetPrefix(const aTailnetId: string): string; static;
+    class function TailnetAuthKeyTarget(const ATailnetId, AControlUrl: string): string; static;
+    class function TailnetStateKeyTarget(const ATailnetId, AControlUrl: string): string; static;
+    class function TailnetTargetPrefix(const ATailnetId: string): string; static;
     /// <summary>Key for client-side settings of a tailnet (id + hash of the control URL), as for its secrets: a file
     /// with the same id but another control server does not get them.</summary>
-    class function TailnetBindingKey(const aTailnetId, aControlUrl: string): string; static;
-    class function GatewayTarget(const aGatewayId, aGatewayAddress: string): string; static;
-    class function GatewayTargetPrefix(const aGatewayId: string): string; static;
+    class function TailnetBindingKey(const ATailnetId, AControlUrl: string): string; static;
+    class function GatewayTarget(const AGatewayId, AGatewayAddress: string): string; static;
+    class function GatewayTargetPrefix(const AGatewayId: string): string; static;
     /// <summary>The private key and preshared key of a WireGuard tunnel: bound to id, endpoint and the server's public
     /// key, so a file that keeps the id but points to another server does not get them.</summary>
-    class function WireGuardKeyTarget(const aId, aEndpoint, aServerPublicKey: string): string; static;
-    class function WireGuardPskTarget(const aId, aEndpoint, aServerPublicKey: string): string; static;
-    class function WireGuardTargetPrefix(const aId: string): string; static;
+    class function WireGuardKeyTarget(const AId, AEndpoint, AServerPublicKey: string): string; static;
+    class function WireGuardPskTarget(const AId, AEndpoint, AServerPublicKey: string): string; static;
+    class function WireGuardTargetPrefix(const AId: string): string; static;
     /// <summary>Approval keys for the hosts an account password goes to: the RDP server on route Direct or Gateway,
     /// the device in a tailnet (its MagicDNS FQDN as resolved by the bridge, bound to the control server (hash of the
     /// normalized control URL) and the tailnet's MagicDNS suffix: another tailnet with the same names is another key,
     /// also on the same control server, and a Headscale server that claims the same suffix as well), and
     /// a server reached through an RD Gateway: the gateway sees the connection whatever credSharing says, so the
     /// combination gateway + server is a host of its own.</summary>
-    class function DirectHostKey(const aHost: string): string; static;
-    class function TailnetHostKey(const aControlUrl, aTailnetSuffix, aDeviceFqdn: string): string; static;
-    class function ViaGatewayHostKey(const aGatewayAddress, aHost: string): string; static;
+    class function DirectHostKey(const AHost: string): string; static;
+    class function TailnetHostKey(const AControlUrl, ATailnetSuffix, ADeviceFqdn: string): string; static;
+    class function ViaGatewayHostKey(const AGatewayAddress, AHost: string): string; static;
     /// <summary>A server reached through a WireGuard tunnel: bound to the tunnel server's public key (only the holder
     /// of its private key completes the handshake) and the target address inside the tunnel.</summary>
-    class function WireGuardHostKey(const aServerPublicKey, aTargetIp: string): string; static;
+    class function WireGuardHostKey(const AServerPublicKey, ATargetIp: string): string; static;
     /// <summary>AuthenticationLevel to use (0 = connect without warning, 1 = do not connect when server
     /// authentication fails, 2 = warn). With a password from the vault: a route that connects to the server itself
-    /// (Direct, Gateway) always 1, whatever the file says; a route that connects to a local forward (aLocalEndpoint:
+    /// (Direct, Gateway) always 1, whatever the file says; a route that connects to a local forward (ALocalEndpoint:
     /// Tailscale and other tunnel routes) at least 2 (the connection goes to 127.0.0.x, so the certificate name never
     /// matches; the route restricts the target itself). A typed password keeps the file's level.</summary>
-    class function AuthenticationLevelFor(aLevel: Cardinal; aFromVault, aLocalEndpoint: Boolean): Cardinal; static;
+    class function AuthenticationLevelFor(ALevel: Cardinal; AFromVault, ALocalEndpoint: Boolean): Cardinal; static;
     /// <summary>Control URL zoals die voor de binding telt (kleine letters, zonder / aan het eind; leeg = Tailscale).</summary>
-    class function NormalizeControlUrl(const aControlUrl: string): string; static;
+    class function NormalizeControlUrl(const AControlUrl: string): string; static;
     /// <summary>Heeft het hoofdwachtwoord voldoende lengte?</summary>
-    class function IsStrongEnough(const aMasterPassword: string): Boolean; static;
-    /// <summary>Is aMasterPassword usable as master password? At least cRdcMinMasterPasswordLength characters, and
+    class function IsStrongEnough(const AMasterPassword: string): Boolean; static;
+    /// <summary>Is AMasterPassword usable as master password? At least cRdcMinMasterPasswordLength characters, and
     /// not an obvious pattern: few different characters, a repeated block, a keyboard or alphabet run, or a common
     /// word with only digits and punctuation around it. No composition rules (they make passwords predictable, not
-    /// stronger). aReason: why not (UI text).</summary>
-    class function CheckMasterPassword(const aMasterPassword: string; out aReason: string): Boolean; static;
+    /// stronger). AReason: why not (UI text).</summary>
+    class function CheckMasterPassword(const AMasterPassword: string; out AReason: string): Boolean; static;
     function IsInitialized: Boolean;
     function IsUnlocked: Boolean;
     /// <summary>Nieuwe kluis met dit hoofdwachtwoord; bestaande items (ook van een oude kluis) worden gewist. Ontgrendelt.</summary>
-    function Initialize(const aMasterPassword: string): Boolean;
+    function Initialize(const AMasterPassword: string): Boolean;
     /// <summary>False bij een verkeerd hoofdwachtwoord.</summary>
-    function Unlock(const aMasterPassword: string): Boolean;
+    function Unlock(const AMasterPassword: string): Boolean;
     procedure Lock;
     /// <summary>Is er een wachtwoord voor deze doelnaam (zonder te ontsleutelen)?</summary>
-    function HasPassword(const aTarget: string): Boolean;
+    function HasPassword(const ATarget: string): Boolean;
     /// <summary>Vereist een ontgrendelde kluis. False als er niets is of het item niet te ontsleutelen is.</summary>
-    function TryLoad(const aTarget: string; out aPassword: string): Boolean;
+    function TryLoad(const ATarget: string; out APassword: string): Boolean;
     /// <summary>Vereist een ontgrendelde kluis.</summary>
-    function Save(const aTarget, aAccount, aPassword: string): Boolean;
+    function Save(const ATarget, AAccount, APassword: string): Boolean;
     /// <summary>Saves an account password the user typed for these hosts: they are approved, together with the hosts
     /// approved before (if the existing item is readable). Requires an unlocked vault.</summary>
-    function SaveAccount(const aTarget, aAccount, aPassword: string; const aHosts: TArray<TRdcHostRef>): Boolean;
-    /// <summary>The hosts in aHosts that are not approved for this item yet (all of them for an old item).
+    function SaveAccount(const ATarget, AAccount, APassword: string; const AHosts: TArray<TRdcHostRef>): Boolean;
+    /// <summary>The hosts in AHosts that are not approved for this item yet (all of them for an old item).
     /// Requires an unlocked vault; empty when there is no readable item.</summary>
-    function MissingHosts(const aTarget: string; const aHosts: TArray<TRdcHostRef>): TArray<TRdcHostRef>;
+    function MissingHosts(const ATarget: string; const AHosts: TArray<TRdcHostRef>): TArray<TRdcHostRef>;
     /// <summary>Adds hosts to the approval list. Requires an unlocked vault.</summary>
-    function ApproveHosts(const aTarget, aAccount: string; const aHosts: TArray<TRdcHostRef>): Boolean;
-    /// <summary>The account password for these hosts. Hosts not approved yet are offered to aAsk once (all in one
+    function ApproveHosts(const ATarget, AAccount: string; const AHosts: TArray<TRdcHostRef>): Boolean;
+    /// <summary>The account password for these hosts. Hosts not approved yet are offered to AAsk once (all in one
     /// question); approved ones are added to the list, declined means rlrDeclined and no password.</summary>
-    function LoadApproved(const aTarget, aAccount: string; const aHosts: TArray<TRdcHostRef>; const aAsk: TRdcApproveHostsFunc; out aPassword: string): TRdcLoadResult;
-    procedure Delete(const aTarget: string);
-    /// <summary>Alle items waarvan de doelnaam met aPrefix begint (nooit de kluis zelf).</summary>
-    procedure DeleteByPrefix(const aPrefix: string);
+    function LoadApproved(const ATarget, AAccount: string; const AHosts: TArray<TRdcHostRef>; const AAsk: TRdcApproveHostsFunc; out APassword: string): TRdcLoadResult;
+    procedure Delete(const ATarget: string);
+    /// <summary>Alle items waarvan de doelnaam met APrefix begint (nooit de kluis zelf).</summary>
+    procedure DeleteByPrefix(const APrefix: string);
     /// <summary>Aantal onthouden wachtwoorden.</summary>
     function Count: Integer;
     /// <summary>Kluis en alle wachtwoorden verwijderen; vergrendelt. Geeft het aantal verwijderde wachtwoorden.</summary>
@@ -213,7 +213,7 @@ type
     /// Two phases: every item is first re-encrypted under a staging name (any failure: staging removed, old vault
     /// untouched); then the new vault item is written (the commit point) and the staged items are copied over the
     /// real ones. A crash after the commit point is finished by RecoverInterruptedChange at the next start.</summary>
-    function ChangeMasterPassword(const aOldMasterPassword, aNewMasterPassword: string): Boolean;
+    function ChangeMasterPassword(const AOldMasterPassword, ANewMasterPassword: string): Boolean;
     /// <summary>Tijdstip van het laatste gebruik (voor automatisch vergrendelen).</summary>
     property LastUse: TDateTime read FLastUse;
     /// <summary>Why the last ChangeMasterPassword returned False.</summary>
@@ -224,7 +224,7 @@ type
   end;
 
 /// <summary>Inhoud van een string (bijv. een wachtwoord) overschrijven en de string leegmaken.</summary>
-procedure WipeString(var aValue: string);
+procedure WipeString(var AValue: string);
 
 implementation
 
@@ -265,178 +265,178 @@ type
   TCredentialArray = array[0..(MaxInt div SizeOf(PCredentialW)) - 1] of PCredentialW;
   PCredentialArray = ^TCredentialArray;
 
-function CredWriteW(aCredential: PCredentialW; aFlags: DWORD): BOOL; stdcall; external advapi32 name 'CredWriteW';
-function CredReadW(aTargetName: PWideChar; aType: DWORD; aFlags: DWORD; out aCredential: PCredentialW): BOOL; stdcall; external advapi32 name 'CredReadW';
-function CredDeleteW(aTargetName: PWideChar; aType: DWORD; aFlags: DWORD): BOOL; stdcall; external advapi32 name 'CredDeleteW';
-function CredEnumerateW(aFilter: PWideChar; aFlags: DWORD; out aCount: DWORD; out aCredentials: PCredentialArray): BOOL; stdcall; external advapi32 name 'CredEnumerateW';
-procedure CredFree(aBuffer: Pointer); stdcall; external advapi32 name 'CredFree';
+function CredWriteW(ACredential: PCredentialW; AFlags: DWORD): BOOL; stdcall; external advapi32 name 'CredWriteW';
+function CredReadW(ATargetName: PWideChar; AType: DWORD; AFlags: DWORD; out ACredential: PCredentialW): BOOL; stdcall; external advapi32 name 'CredReadW';
+function CredDeleteW(ATargetName: PWideChar; AType: DWORD; AFlags: DWORD): BOOL; stdcall; external advapi32 name 'CredDeleteW';
+function CredEnumerateW(AFilter: PWideChar; AFlags: DWORD; out ACount: DWORD; out ACredentials: PCredentialArray): BOOL; stdcall; external advapi32 name 'CredEnumerateW';
+procedure CredFree(ABuffer: Pointer); stdcall; external advapi32 name 'CredFree';
 
-procedure WipeString(var aValue: string);
+procedure WipeString(var AValue: string);
 begin
-  if aValue = '' then
+  if AValue = '' then
     Exit;
-  UniqueString(aValue);
-  FillChar(PChar(aValue)^, Length(aValue) * SizeOf(Char), 0);
-  aValue := '';
+  UniqueString(AValue);
+  FillChar(PChar(AValue)^, Length(AValue) * SizeOf(Char), 0);
+  AValue := '';
 end;
 
-function ShortHostName(const aHost: string): string;
+function ShortHostName(const AHost: string): string;
 var
   lDot: Integer;
 begin
-  Result := Trim(aHost);
+  Result := Trim(AHost);
   lDot := Pos('.', Result);
   if lDot > 0 then
     Result := Copy(Result, 1, lDot - 1);
 end;
 
-function Utf8(const aText: string): TBytes;
+function Utf8(const AText: string): TBytes;
 begin
-  Result := TEncoding.UTF8.GetBytes(aText);
+  Result := TEncoding.UTF8.GetBytes(AText);
 end;
 
 const
   cAccountPayloadMarker = 0;
   cAccountPayloadVersion = 2;
 
-procedure AppendBytes(var aBuffer: TBytes; const aData: TBytes);
+procedure AppendBytes(var ABuffer: TBytes; const AData: TBytes);
 var
   lLength: Cardinal;
   lOffset: Integer;
 begin
-  lLength := Length(aData);
-  lOffset := Length(aBuffer);
-  SetLength(aBuffer, lOffset + SizeOf(Cardinal) + Integer(lLength));
-  Move(lLength, aBuffer[lOffset], SizeOf(Cardinal));
+  lLength := Length(AData);
+  lOffset := Length(ABuffer);
+  SetLength(ABuffer, lOffset + SizeOf(Cardinal) + Integer(lLength));
+  Move(lLength, ABuffer[lOffset], SizeOf(Cardinal));
   if lLength > 0 then
-    Move(aData[0], aBuffer[lOffset + SizeOf(Cardinal)], lLength);
+    Move(AData[0], ABuffer[lOffset + SizeOf(Cardinal)], lLength);
 end;
 
-function ReadBytes(const aBuffer: TBytes; var aOffset: Integer; out aData: TBytes): Boolean;
+function ReadBytes(const ABuffer: TBytes; var AOffset: Integer; out AData: TBytes): Boolean;
 var
   lLength: Cardinal;
 begin
-  aData := nil;
-  Result := aOffset + SizeOf(Cardinal) <= Length(aBuffer);
+  AData := nil;
+  Result := AOffset + SizeOf(Cardinal) <= Length(ABuffer);
   if not Result then
     Exit;
-  Move(aBuffer[aOffset], lLength, SizeOf(Cardinal));
-  Inc(aOffset, SizeOf(Cardinal));
-  Result := Int64(aOffset) + lLength <= Length(aBuffer);
+  Move(ABuffer[AOffset], lLength, SizeOf(Cardinal));
+  Inc(AOffset, SizeOf(Cardinal));
+  Result := Int64(AOffset) + lLength <= Length(ABuffer);
   if Result then
   begin
-    aData := Copy(aBuffer, aOffset, lLength);
-    Inc(aOffset, lLength);
+    AData := Copy(ABuffer, AOffset, lLength);
+    Inc(AOffset, lLength);
   end;
 end;
 
-function EncodeAccountPayload(const aPassword: string; const aHostKeys: TArray<string>): TBytes;
+function EncodeAccountPayload(const APassword: string; const AHostKeys: TArray<string>): TBytes;
 var
   lCount: Cardinal;
   lKey: string;
   lPassword: TBytes;
 begin
   Result := TBytes.Create(cAccountPayloadMarker, cAccountPayloadVersion);
-  lPassword := TEncoding.UTF8.GetBytes(aPassword);
+  lPassword := TEncoding.UTF8.GetBytes(APassword);
   try
     AppendBytes(Result, lPassword);
   finally
     WipeBytes(lPassword);
   end;
-  lCount := Length(aHostKeys);
+  lCount := Length(AHostKeys);
   SetLength(Result, Length(Result) + SizeOf(Cardinal));
   Move(lCount, Result[Length(Result) - SizeOf(Cardinal)], SizeOf(Cardinal));
-  for lKey in aHostKeys do
+  for lKey in AHostKeys do
     AppendBytes(Result, TEncoding.UTF8.GetBytes(lKey));
 end;
 
-function DecodeAccountPayload(const aPlain: TBytes; out aPassword: string; out aHostKeys: TArray<string>): Boolean;
+function DecodeAccountPayload(const APlain: TBytes; out APassword: string; out AHostKeys: TArray<string>): Boolean;
 var
   lCount: Cardinal;
   lData: TBytes;
   lIndex: Cardinal;
   lOffset: Integer;
 begin
-  aPassword := '';
-  aHostKeys := [];
+  APassword := '';
+  AHostKeys := [];
   Result := False;
   try
-    if (Length(aPlain) < 2) or (aPlain[0] <> cAccountPayloadMarker) then
+    if (Length(APlain) < 2) or (APlain[0] <> cAccountPayloadMarker) then
     begin
       // Old item: the whole payload is the password, nothing approved yet.
-      aPassword := TEncoding.UTF8.GetString(aPlain);
-      Exit(aPassword <> '');
+      APassword := TEncoding.UTF8.GetString(APlain);
+      Exit(APassword <> '');
     end;
-    if aPlain[1] <> cAccountPayloadVersion then
+    if APlain[1] <> cAccountPayloadVersion then
       Exit;
     lOffset := 2;
-    if not ReadBytes(aPlain, lOffset, lData) then
+    if not ReadBytes(APlain, lOffset, lData) then
       Exit;
-    aPassword := TEncoding.UTF8.GetString(lData);
+    APassword := TEncoding.UTF8.GetString(lData);
     WipeBytes(lData);
-    if lOffset + SizeOf(Cardinal) > Length(aPlain) then
+    if lOffset + SizeOf(Cardinal) > Length(APlain) then
       Exit;
-    Move(aPlain[lOffset], lCount, SizeOf(Cardinal));
+    Move(APlain[lOffset], lCount, SizeOf(Cardinal));
     Inc(lOffset, SizeOf(Cardinal));
     if lCount > 10000 then
       Exit;
     for lIndex := 1 to lCount do
     begin
-      if not ReadBytes(aPlain, lOffset, lData) then
+      if not ReadBytes(APlain, lOffset, lData) then
         Exit;
-      aHostKeys := aHostKeys + [TEncoding.UTF8.GetString(lData)];
+      AHostKeys := AHostKeys + [TEncoding.UTF8.GetString(lData)];
     end;
-    Result := aPassword <> '';
+    Result := APassword <> '';
   finally
     // A payload that breaks off halfway must not leave the password behind.
     if not Result then
     begin
-      WipeString(aPassword);
-      aHostKeys := [];
+      WipeString(APassword);
+      AHostKeys := [];
     end;
   end;
 end;
 
-function ContainsKey(const aKeys: TArray<string>; const aKey: string): Boolean;
+function ContainsKey(const AKeys: TArray<string>; const AKey: string): Boolean;
 var
   lKey: string;
 begin
-  for lKey in aKeys do
-    if SameText(lKey, aKey) then
+  for lKey in AKeys do
+    if SameText(lKey, AKey) then
       Exit(True);
   Result := False;
 end;
 
 { TRdcHostRef }
 
-class function TRdcHostRef.Create(const aKey, aDisplay: string): TRdcHostRef;
+class function TRdcHostRef.Create(const AKey, ADisplay: string): TRdcHostRef;
 begin
-  Result.Key := aKey;
-  Result.Display := aDisplay;
+  Result.Key := AKey;
+  Result.Display := ADisplay;
 end;
 
-function TargetAad(const aTarget: string): TBytes;
+function TargetAad(const ATarget: string): TBytes;
 begin
   // Referentiebeheer vergelijkt doelnamen zonder hoofdlettergevoeligheid (en Enumerate kan een andere schrijfwijze
   // teruggeven): de AAD is daarom de doelnaam in kleine letters.
-  Result := Utf8(LowerCase(aTarget));
+  Result := Utf8(LowerCase(ATarget));
 end;
 
 { TRdcWindowsBlobStore }
 
-function TRdcWindowsBlobStore.Read(const aTarget: string; out aData: TBytes): Boolean;
+function TRdcWindowsBlobStore.Read(const ATarget: string; out AData: TBytes): Boolean;
 var
   lCredential: PCredentialW;
 begin
-  aData := nil;
-  Result := CredReadW(PWideChar(aTarget), CRED_TYPE_GENERIC, 0, lCredential);
+  AData := nil;
+  Result := CredReadW(PWideChar(ATarget), CRED_TYPE_GENERIC, 0, lCredential);
   if not Result then
     Exit;
   try
-    SetLength(aData, lCredential.CredentialBlobSize);
+    SetLength(AData, lCredential.CredentialBlobSize);
     if lCredential.CredentialBlobSize > 0 then
     begin
-      Move(lCredential.CredentialBlob^, aData[0], lCredential.CredentialBlobSize);
+      Move(lCredential.CredentialBlob^, AData[0], lCredential.CredentialBlobSize);
       FillChar(lCredential.CredentialBlob^, lCredential.CredentialBlobSize, 0);
     end;
   finally
@@ -444,35 +444,35 @@ begin
   end;
 end;
 
-function TRdcWindowsBlobStore.Write(const aTarget, aUserName: string; const aData: TBytes): Boolean;
+function TRdcWindowsBlobStore.Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
 var
   lCredential: TCredentialW;
 begin
   FillChar(lCredential, SizeOf(lCredential), 0);
   lCredential.CredType := CRED_TYPE_GENERIC;
-  lCredential.TargetName := PWideChar(aTarget);
+  lCredential.TargetName := PWideChar(ATarget);
   lCredential.Comment := PWideChar(cComment);
-  lCredential.CredentialBlobSize := Length(aData);
-  if Length(aData) > 0 then
-    lCredential.CredentialBlob := @aData[0];
+  lCredential.CredentialBlobSize := Length(AData);
+  if Length(AData) > 0 then
+    lCredential.CredentialBlob := @AData[0];
   lCredential.Persist := CRED_PERSIST_LOCAL_MACHINE;
-  lCredential.UserName := PWideChar(aUserName);
+  lCredential.UserName := PWideChar(AUserName);
   Result := CredWriteW(@lCredential, 0);
 end;
 
-procedure TRdcWindowsBlobStore.Delete(const aTarget: string);
+procedure TRdcWindowsBlobStore.Delete(const ATarget: string);
 begin
-  CredDeleteW(PWideChar(aTarget), CRED_TYPE_GENERIC, 0);
+  CredDeleteW(PWideChar(ATarget), CRED_TYPE_GENERIC, 0);
 end;
 
-function TRdcWindowsBlobStore.Targets(const aPrefix: string): TArray<string>;
+function TRdcWindowsBlobStore.Targets(const APrefix: string): TArray<string>;
 var
   lCount: DWORD;
   lCredentials: PCredentialArray;
   lIndex: Integer;
 begin
   Result := [];
-  if not CredEnumerateW(PWideChar(aPrefix + '*'), 0, lCount, lCredentials) then
+  if not CredEnumerateW(PWideChar(APrefix + '*'), 0, lCount, lCredentials) then
     Exit;
   try
     for lIndex := 0 to Integer(lCount) - 1 do
@@ -484,7 +484,7 @@ end;
 
 { TRdcPasswordVault }
 
-function ConvertSidToStringSidW(aSid: PSID; out aStringSid: PWideChar): BOOL; stdcall; external advapi32 name 'ConvertSidToStringSidW';
+function ConvertSidToStringSidW(ASid: PSID; out AStringSid: PWideChar): BOOL; stdcall; external advapi32 name 'ConvertSidToStringSidW';
 
 function CurrentUserSid: string;
 var
@@ -527,14 +527,14 @@ begin
     FChangeMutexName := 'Local\RDCManagerX.VaultChange';
 end;
 
-constructor TRdcPasswordVault.Create(const aStore: IRdcBlobStore; aIterations: Cardinal);
+constructor TRdcPasswordVault.Create(const AStore: IRdcBlobStore; AIterations: Cardinal);
 begin
   inherited Create;
-  FStore := aStore;
-  if aIterations = 0 then
+  FStore := AStore;
+  if AIterations = 0 then
     FIterations := cVaultIterations
   else
-    FIterations := aIterations;
+    FIterations := AIterations;
   RecoverInterruptedChange;
 end;
 
@@ -544,108 +544,108 @@ begin
   inherited Destroy;
 end;
 
-class function TRdcPasswordVault.TargetFor(const aServerHost, aDomain, aUserName: string): string;
+class function TRdcPasswordVault.TargetFor(const AServerHost, ADomain, AUserName: string): string;
 var
   lDomain: string;
   lUser: string;
 begin
-  lDomain := Trim(aDomain);
-  lUser := Trim(aUserName);
+  lDomain := Trim(ADomain);
+  lUser := Trim(AUserName);
   if Pos('@', lUser) > 0 then
     Result := cTargetPrefix + 'account:' + LowerCase(lUser)
-  else if (lDomain = '') or (lDomain = '.') or SameText(lDomain, ShortHostName(aServerHost)) or SameText(lDomain, Trim(aServerHost)) then
-    Result := cTargetPrefix + 'server:' + LowerCase(Trim(aServerHost)) + ':' + LowerCase(lUser)
+  else if (lDomain = '') or (lDomain = '.') or SameText(lDomain, ShortHostName(AServerHost)) or SameText(lDomain, Trim(AServerHost)) then
+    Result := cTargetPrefix + 'server:' + LowerCase(Trim(AServerHost)) + ':' + LowerCase(lUser)
   else
     Result := cTargetPrefix + 'account:' + LowerCase(lDomain + '\' + lUser);
 end;
 
-function BindingHash(const aValue: string): string;
+function BindingHash(const AValue: string): string;
 begin
   // Eerste 16 hex-tekens van SHA-256: genoeg om servers te onderscheiden, kort genoeg voor een doelnaam.
-  Result := Copy(THashSHA2.GetHashString(aValue, THashSHA2.TSHA2Version.SHA256), 1, 16);
+  Result := Copy(THashSHA2.GetHashString(AValue, THashSHA2.TSHA2Version.SHA256), 1, 16);
 end;
 
-class function TRdcPasswordVault.NormalizeControlUrl(const aControlUrl: string): string;
+class function TRdcPasswordVault.NormalizeControlUrl(const AControlUrl: string): string;
 begin
-  Result := LowerCase(Trim(aControlUrl));
+  Result := LowerCase(Trim(AControlUrl));
   while Result.EndsWith('/') do
     Result := Copy(Result, 1, Length(Result) - 1);
 end;
 
-class function TRdcPasswordVault.TailnetTargetPrefix(const aTailnetId: string): string;
+class function TRdcPasswordVault.TailnetTargetPrefix(const ATailnetId: string): string;
 begin
-  Result := cTargetPrefix + 'tailnet:' + LowerCase(Trim(aTailnetId)) + ':';
+  Result := cTargetPrefix + 'tailnet:' + LowerCase(Trim(ATailnetId)) + ':';
 end;
 
-class function TRdcPasswordVault.TailnetBindingKey(const aTailnetId, aControlUrl: string): string;
+class function TRdcPasswordVault.TailnetBindingKey(const ATailnetId, AControlUrl: string): string;
 begin
-  Result := LowerCase(Trim(aTailnetId)) + ':' + BindingHash(NormalizeControlUrl(aControlUrl));
+  Result := LowerCase(Trim(ATailnetId)) + ':' + BindingHash(NormalizeControlUrl(AControlUrl));
 end;
 
-class function TRdcPasswordVault.TailnetAuthKeyTarget(const aTailnetId, aControlUrl: string): string;
+class function TRdcPasswordVault.TailnetAuthKeyTarget(const ATailnetId, AControlUrl: string): string;
 begin
-  Result := TailnetTargetPrefix(aTailnetId) + BindingHash(NormalizeControlUrl(aControlUrl)) + ':authkey';
+  Result := TailnetTargetPrefix(ATailnetId) + BindingHash(NormalizeControlUrl(AControlUrl)) + ':authkey';
 end;
 
-class function TRdcPasswordVault.TailnetStateKeyTarget(const aTailnetId, aControlUrl: string): string;
+class function TRdcPasswordVault.TailnetStateKeyTarget(const ATailnetId, AControlUrl: string): string;
 begin
-  Result := TailnetTargetPrefix(aTailnetId) + BindingHash(NormalizeControlUrl(aControlUrl)) + ':statekey';
+  Result := TailnetTargetPrefix(ATailnetId) + BindingHash(NormalizeControlUrl(AControlUrl)) + ':statekey';
 end;
 
-class function TRdcPasswordVault.GatewayTargetPrefix(const aGatewayId: string): string;
+class function TRdcPasswordVault.GatewayTargetPrefix(const AGatewayId: string): string;
 begin
-  Result := cTargetPrefix + 'gateway:' + LowerCase(Trim(aGatewayId)) + ':';
+  Result := cTargetPrefix + 'gateway:' + LowerCase(Trim(AGatewayId)) + ':';
 end;
 
-class function TRdcPasswordVault.GatewayTarget(const aGatewayId, aGatewayAddress: string): string;
+class function TRdcPasswordVault.GatewayTarget(const AGatewayId, AGatewayAddress: string): string;
 begin
-  Result := GatewayTargetPrefix(aGatewayId) + BindingHash(LowerCase(Trim(aGatewayAddress)));
+  Result := GatewayTargetPrefix(AGatewayId) + BindingHash(LowerCase(Trim(AGatewayAddress)));
 end;
 
-class function TRdcPasswordVault.WireGuardTargetPrefix(const aId: string): string;
+class function TRdcPasswordVault.WireGuardTargetPrefix(const AId: string): string;
 begin
-  Result := cTargetPrefix + 'wireguard:' + LowerCase(Trim(aId)) + ':';
+  Result := cTargetPrefix + 'wireguard:' + LowerCase(Trim(AId)) + ':';
 end;
 
-class function TRdcPasswordVault.WireGuardKeyTarget(const aId, aEndpoint, aServerPublicKey: string): string;
+class function TRdcPasswordVault.WireGuardKeyTarget(const AId, AEndpoint, AServerPublicKey: string): string;
 begin
   // The public key is case-sensitive base64: not lowercased.
-  Result := WireGuardTargetPrefix(aId) + BindingHash(LowerCase(Trim(aEndpoint)) + '|' + Trim(aServerPublicKey)) + ':privatekey';
+  Result := WireGuardTargetPrefix(AId) + BindingHash(LowerCase(Trim(AEndpoint)) + '|' + Trim(AServerPublicKey)) + ':privatekey';
 end;
 
-class function TRdcPasswordVault.WireGuardPskTarget(const aId, aEndpoint, aServerPublicKey: string): string;
+class function TRdcPasswordVault.WireGuardPskTarget(const AId, AEndpoint, AServerPublicKey: string): string;
 begin
-  Result := WireGuardTargetPrefix(aId) + BindingHash(LowerCase(Trim(aEndpoint)) + '|' + Trim(aServerPublicKey)) + ':psk';
+  Result := WireGuardTargetPrefix(AId) + BindingHash(LowerCase(Trim(AEndpoint)) + '|' + Trim(AServerPublicKey)) + ':psk';
 end;
 
-class function TRdcPasswordVault.WireGuardHostKey(const aServerPublicKey, aTargetIp: string): string;
+class function TRdcPasswordVault.WireGuardHostKey(const AServerPublicKey, ATargetIp: string): string;
 begin
-  Result := 'wg:' + BindingHash(Trim(aServerPublicKey)) + ':' + LowerCase(Trim(aTargetIp));
+  Result := 'wg:' + BindingHash(Trim(AServerPublicKey)) + ':' + LowerCase(Trim(ATargetIp));
 end;
 
-class function TRdcPasswordVault.DirectHostKey(const aHost: string): string;
+class function TRdcPasswordVault.DirectHostKey(const AHost: string): string;
 begin
-  Result := 'host:' + LowerCase(Trim(aHost));
+  Result := 'host:' + LowerCase(Trim(AHost));
 end;
 
-class function TRdcPasswordVault.TailnetHostKey(const aControlUrl, aTailnetSuffix, aDeviceFqdn: string): string;
+class function TRdcPasswordVault.TailnetHostKey(const AControlUrl, ATailnetSuffix, ADeviceFqdn: string): string;
 begin
   // 'ts3:' so approvals of older keys are asked once again. The control URL hash is in it because a foreign file can
   // point to its own Headscale server, which can claim any MagicDNS suffix and device name (third security review).
-  Result := 'ts3:' + BindingHash(NormalizeControlUrl(aControlUrl)) + ':' + LowerCase(Trim(aTailnetSuffix).Trim(['.'])) + ':' + LowerCase(Trim(aDeviceFqdn).Trim(['.']));
+  Result := 'ts3:' + BindingHash(NormalizeControlUrl(AControlUrl)) + ':' + LowerCase(Trim(ATailnetSuffix).Trim(['.'])) + ':' + LowerCase(Trim(ADeviceFqdn).Trim(['.']));
 end;
 
-class function TRdcPasswordVault.ViaGatewayHostKey(const aGatewayAddress, aHost: string): string;
+class function TRdcPasswordVault.ViaGatewayHostKey(const AGatewayAddress, AHost: string): string;
 begin
-  Result := 'via:' + LowerCase(Trim(aGatewayAddress)) + '|' + LowerCase(Trim(aHost));
+  Result := 'via:' + LowerCase(Trim(AGatewayAddress)) + '|' + LowerCase(Trim(AHost));
 end;
 
-class function TRdcPasswordVault.AuthenticationLevelFor(aLevel: Cardinal; aFromVault, aLocalEndpoint: Boolean): Cardinal;
+class function TRdcPasswordVault.AuthenticationLevelFor(ALevel: Cardinal; AFromVault, ALocalEndpoint: Boolean): Cardinal;
 begin
-  Result := aLevel;
-  if not aFromVault then
+  Result := ALevel;
+  if not AFromVault then
     Exit;
-  if aLocalEndpoint then
+  if ALocalEndpoint then
   begin
     if Result = 0 then
       Result := 2;
@@ -654,38 +654,38 @@ begin
     Result := 1;
 end;
 
-class function TRdcPasswordVault.IsStrongEnough(const aMasterPassword: string): Boolean;
+class function TRdcPasswordVault.IsStrongEnough(const AMasterPassword: string): Boolean;
 var
   lReason: string;
 begin
-  Result := CheckMasterPassword(aMasterPassword, lReason);
+  Result := CheckMasterPassword(AMasterPassword, lReason);
 end;
 
-function DistinctChars(const aText: string): Integer;
+function DistinctChars(const AText: string): Integer;
 var
   lChar: Char;
   lSeen: string;
 begin
   lSeen := '';
-  for lChar in aText do
+  for lChar in AText do
     if Pos(lChar, lSeen) = 0 then
       lSeen := lSeen + lChar;
   Result := Length(lSeen);
 end;
 
-function IsRepeatedBlock(const aText: string): Boolean;
+function IsRepeatedBlock(const AText: string): Boolean;
 var
   lBlock: Integer;
   lIndex: Integer;
   lSame: Boolean;
 begin
   // "Welkom01Welkom01", "abcabcabcabc": the text is one shorter block over and over.
-  for lBlock := 1 to Length(aText) div 2 do
-    if Length(aText) mod lBlock = 0 then
+  for lBlock := 1 to Length(AText) div 2 do
+    if Length(AText) mod lBlock = 0 then
     begin
       lSame := True;
-      for lIndex := lBlock + 1 to Length(aText) do
-        if aText[lIndex] <> aText[lIndex - lBlock] then
+      for lIndex := lBlock + 1 to Length(AText) do
+        if AText[lIndex] <> AText[lIndex - lBlock] then
         begin
           lSame := False;
           Break;
@@ -696,7 +696,7 @@ begin
   Result := False;
 end;
 
-function IsMostlyRun(const aText: string): Boolean;
+function IsMostlyRun(const AText: string): Boolean;
 const
   cRuns: array[0..3] of string = ('abcdefghijklmnopqrstuvwxyz', '01234567890', 'qwertyuiopasdfghjklzxcvbnm', 'azertyuiopqsdfghjklmwxcvbn');
 var
@@ -710,7 +710,7 @@ begin
   // "1234567890123456", "qwertyuiopasdfgh", "zyxwvuts...": most neighbouring characters are next to each other in
   // the alphabet, the digits or a keyboard row (both directions).
   lAlnum := '';
-  for lChar in LowerCase(aText) do
+  for lChar in LowerCase(AText) do
     if CharInSet(lChar, ['a'..'z', '0'..'9']) then
       lAlnum := lAlnum + lChar;
   if Length(lAlnum) < 2 then
@@ -729,7 +729,7 @@ begin
   Result := lSteps * 10 >= (Length(lAlnum) - 1) * 7;
 end;
 
-function IsCommonWordWithPadding(const aText: string): Boolean;
+function IsCommonWordWithPadding(const AText: string): Boolean;
 const
   cWords: array[0..13] of string = ('wachtwoord', 'hoofdwachtwoord', 'password', 'masterpassword', 'welkom', 'welcome',
     'geheim', 'secret', 'rdcmanagerx', 'rdcmanager', 'administrator', 'admin', 'letmein', 'qwerty');
@@ -740,7 +740,7 @@ var
 begin
   // "Wachtwoord2026!!!", "P@ssword12345678" after removing digits and punctuation (and the usual @/$/0 for a/s/o).
   lLetters := '';
-  for lChar in LowerCase(aText) do
+  for lChar in LowerCase(AText) do
     case lChar of
       'a'..'z': lLetters := lLetters + lChar;
       '@': lLetters := lLetters + 'a';
@@ -752,18 +752,18 @@ begin
   Result := False;
 end;
 
-class function TRdcPasswordVault.CheckMasterPassword(const aMasterPassword: string; out aReason: string): Boolean;
+class function TRdcPasswordVault.CheckMasterPassword(const AMasterPassword: string; out AReason: string): Boolean;
 begin
-  aReason := '';
-  if Length(aMasterPassword) < cRdcMinMasterPasswordLength then
-    aReason := Format(_('Het hoofdwachtwoord moet minimaal %d tekens lang zijn.'), [cRdcMinMasterPasswordLength])
-  else if (DistinctChars(aMasterPassword) < 6) or IsRepeatedBlock(aMasterPassword) then
-    aReason := _('Het hoofdwachtwoord herhaalt steeds dezelfde tekens. Kies iets minder voorspelbaars, bijvoorbeeld een zin van een paar woorden.')
-  else if IsMostlyRun(aMasterPassword) then
-    aReason := _('Het hoofdwachtwoord is een reeks van het toetsenbord of het alfabet. Kies iets minder voorspelbaars, bijvoorbeeld een zin van een paar woorden.')
-  else if IsCommonWordWithPadding(aMasterPassword) then
-    aReason := _('Het hoofdwachtwoord is een veelgebruikt woord met cijfers of tekens erbij. Kies iets minder voorspelbaars, bijvoorbeeld een zin van een paar woorden.');
-  Result := aReason = '';
+  AReason := '';
+  if Length(AMasterPassword) < cRdcMinMasterPasswordLength then
+    AReason := Format(_('Het hoofdwachtwoord moet minimaal %d tekens lang zijn.'), [cRdcMinMasterPasswordLength])
+  else if (DistinctChars(AMasterPassword) < 6) or IsRepeatedBlock(AMasterPassword) then
+    AReason := _('Het hoofdwachtwoord herhaalt steeds dezelfde tekens. Kies iets minder voorspelbaars, bijvoorbeeld een zin van een paar woorden.')
+  else if IsMostlyRun(AMasterPassword) then
+    AReason := _('Het hoofdwachtwoord is een reeks van het toetsenbord of het alfabet. Kies iets minder voorspelbaars, bijvoorbeeld een zin van een paar woorden.')
+  else if IsCommonWordWithPadding(AMasterPassword) then
+    AReason := _('Het hoofdwachtwoord is een veelgebruikt woord met cijfers of tekens erbij. Kies iets minder voorspelbaars, bijvoorbeeld een zin van een paar woorden.');
+  Result := AReason = '';
 end;
 
 function TRdcPasswordVault.IsInitialized: Boolean;
@@ -778,11 +778,11 @@ begin
   Result := Length(FKey) = cRdcKeySize;
 end;
 
-procedure TRdcPasswordVault.SetKey(var aKey: TBytes);
+procedure TRdcPasswordVault.SetKey(var AKey: TBytes);
 begin
   Lock;
-  FKey := Copy(aKey);
-  WipeBytes(aKey);
+  FKey := Copy(AKey);
+  WipeBytes(AKey);
   TRdcCrypto.ProtectMemory(FKey);
   FLastUse := Now;
 end;
@@ -795,9 +795,9 @@ begin
   FLastUse := Now;
 end;
 
-procedure TRdcPasswordVault.ReleaseKey(var aKey: TBytes);
+procedure TRdcPasswordVault.ReleaseKey(var AKey: TBytes);
 begin
-  WipeBytes(aKey);
+  WipeBytes(AKey);
 end;
 
 procedure TRdcPasswordVault.Lock;
@@ -805,35 +805,35 @@ begin
   WipeBytes(FKey);
 end;
 
-function TRdcPasswordVault.BuildVaultItem(const aKey: TBytes; const aSalt: TBytes; aIterations: Cardinal): TBytes;
+function TRdcPasswordVault.BuildVaultItem(const AKey: TBytes; const ASalt: TBytes; AIterations: Cardinal): TBytes;
 var
   lSealed: TBytes;
 begin
-  lSealed := TRdcCrypto.Encrypt(aKey, Utf8(cVaultCheckText), Utf8(cRdcVaultTarget));
+  lSealed := TRdcCrypto.Encrypt(AKey, Utf8(cVaultCheckText), Utf8(cRdcVaultTarget));
   SetLength(Result, 1 + SizeOf(Cardinal) + cRdcSaltSize + Length(lSealed));
   Result[0] := cFormatVersion;
-  Move(aIterations, Result[1], SizeOf(Cardinal));
-  Move(aSalt[0], Result[1 + SizeOf(Cardinal)], cRdcSaltSize);
+  Move(AIterations, Result[1], SizeOf(Cardinal));
+  Move(ASalt[0], Result[1 + SizeOf(Cardinal)], cRdcSaltSize);
   Move(lSealed[0], Result[1 + SizeOf(Cardinal) + cRdcSaltSize], Length(lSealed));
 end;
 
-function TRdcPasswordVault.WriteVaultItem(const aKey: TBytes; const aSalt: TBytes; aIterations: Cardinal): Boolean;
+function TRdcPasswordVault.WriteVaultItem(const AKey: TBytes; const ASalt: TBytes; AIterations: Cardinal): Boolean;
 begin
-  Result := FStore.Write(cRdcVaultTarget, 'RDCManagerX', BuildVaultItem(aKey, aSalt, aIterations));
+  Result := FStore.Write(cRdcVaultTarget, 'RDCManagerX', BuildVaultItem(AKey, ASalt, AIterations));
 end;
 
-function TRdcPasswordVault.KeyMatchesStore(const aKey: TBytes): Boolean;
+function TRdcPasswordVault.KeyMatchesStore(const AKey: TBytes): Boolean;
 var
   lCheck: TBytes;
   lData: TBytes;
 begin
   // Cheap check (no PBKDF2): does the vault item in the store still belong to this key?
   Result := FStore.Read(cRdcVaultTarget, lData) and (Length(lData) >= 1 + SizeOf(Cardinal) + cRdcSaltSize + cRdcNonceSize + cRdcTagSize) and (lData[0] = cFormatVersion)
-    and TRdcCrypto.TryDecrypt(aKey, Copy(lData, 1 + SizeOf(Cardinal) + cRdcSaltSize, MaxInt), Utf8(cRdcVaultTarget), lCheck)
+    and TRdcCrypto.TryDecrypt(AKey, Copy(lData, 1 + SizeOf(Cardinal) + cRdcSaltSize, MaxInt), Utf8(cRdcVaultTarget), lCheck)
     and (TEncoding.UTF8.GetString(lCheck) = cVaultCheckText);
 end;
 
-function TRdcPasswordVault.DeriveAndCheck(const aMasterPassword: string; out aKey: TBytes): Boolean;
+function TRdcPasswordVault.DeriveAndCheck(const AMasterPassword: string; out AKey: TBytes): Boolean;
 var
   lCheck: TBytes;
   lData: TBytes;
@@ -841,57 +841,57 @@ var
   lSalt: TBytes;
   lSealed: TBytes;
 begin
-  aKey := nil;
+  AKey := nil;
   Result := False;
   if not FStore.Read(cRdcVaultTarget, lData) or (Length(lData) < 1 + SizeOf(Cardinal) + cRdcSaltSize + cRdcNonceSize + cRdcTagSize) or (lData[0] <> cFormatVersion) then
     Exit;
   Move(lData[1], lIterations, SizeOf(Cardinal));
   lSalt := Copy(lData, 1 + SizeOf(Cardinal), cRdcSaltSize);
   lSealed := Copy(lData, 1 + SizeOf(Cardinal) + cRdcSaltSize, MaxInt);
-  aKey := TRdcCrypto.DeriveKey(aMasterPassword, lSalt, lIterations);
-  Result := TRdcCrypto.TryDecrypt(aKey, lSealed, Utf8(cRdcVaultTarget), lCheck) and (TEncoding.UTF8.GetString(lCheck) = cVaultCheckText);
+  AKey := TRdcCrypto.DeriveKey(AMasterPassword, lSalt, lIterations);
+  Result := TRdcCrypto.TryDecrypt(AKey, lSealed, Utf8(cRdcVaultTarget), lCheck) and (TEncoding.UTF8.GetString(lCheck) = cVaultCheckText);
   if not Result then
-    WipeBytes(aKey);
+    WipeBytes(AKey);
 end;
 
-function TRdcPasswordVault.SealBytes(const aKey: TBytes; const aTarget: string; const aPlain: TBytes): TBytes;
+function TRdcPasswordVault.SealBytes(const AKey: TBytes; const ATarget: string; const APlain: TBytes): TBytes;
 var
   lSealed: TBytes;
 begin
-  lSealed := TRdcCrypto.Encrypt(aKey, aPlain, TargetAad(aTarget));
+  lSealed := TRdcCrypto.Encrypt(AKey, APlain, TargetAad(ATarget));
   SetLength(Result, 1 + Length(lSealed));
   Result[0] := cFormatVersion;
   Move(lSealed[0], Result[1], Length(lSealed));
 end;
 
-function TRdcPasswordVault.OpenBytes(const aKey: TBytes; const aTarget: string; const aData: TBytes; out aPlain: TBytes): Boolean;
+function TRdcPasswordVault.OpenBytes(const AKey: TBytes; const ATarget: string; const AData: TBytes; out APlain: TBytes): Boolean;
 begin
-  aPlain := nil;
-  Result := (Length(aData) > 1) and (aData[0] = cFormatVersion) and TRdcCrypto.TryDecrypt(aKey, Copy(aData, 1, MaxInt), TargetAad(aTarget), aPlain);
+  APlain := nil;
+  Result := (Length(AData) > 1) and (AData[0] = cFormatVersion) and TRdcCrypto.TryDecrypt(AKey, Copy(AData, 1, MaxInt), TargetAad(ATarget), APlain);
 end;
 
-function TRdcPasswordVault.SealPassword(const aKey: TBytes; const aTarget, aPassword: string): TBytes;
+function TRdcPasswordVault.SealPassword(const AKey: TBytes; const ATarget, APassword: string): TBytes;
 var
   lPlain: TBytes;
 begin
-  lPlain := Utf8(aPassword);
+  lPlain := Utf8(APassword);
   try
-    Result := SealBytes(aKey, aTarget, lPlain);
+    Result := SealBytes(AKey, ATarget, lPlain);
   finally
     WipeBytes(lPlain);
   end;
 end;
 
-function TRdcPasswordVault.OpenPassword(const aKey: TBytes; const aTarget: string; const aData: TBytes; out aPassword: string): Boolean;
+function TRdcPasswordVault.OpenPassword(const AKey: TBytes; const ATarget: string; const AData: TBytes; out APassword: string): Boolean;
 var
   lHostKeys: TArray<string>;
   lPlain: TBytes;
 begin
-  aPassword := '';
-  Result := OpenBytes(aKey, aTarget, aData, lPlain);
+  APassword := '';
+  Result := OpenBytes(AKey, ATarget, AData, lPlain);
   if Result then
   begin
-    Result := DecodeAccountPayload(lPlain, aPassword, lHostKeys);
+    Result := DecodeAccountPayload(lPlain, APassword, lHostKeys);
     WipeBytes(lPlain);
   end;
 end;
@@ -947,7 +947,7 @@ begin
   Result := CreateMutex(nil, False, PChar(TRdcPasswordVault.ChangeMutexName));
 end;
 
-function TRdcPasswordVault.WriteItem(const aKey: TBytes; const aTarget, aAccount: string; const aData: TBytes): Boolean;
+function TRdcPasswordVault.WriteItem(const AKey: TBytes; const ATarget, AAccount: string; const AData: TBytes): Boolean;
 const
   cWaitMs = 10000;
 var
@@ -965,8 +965,8 @@ begin
     if not (lWait in [WAIT_OBJECT_0, WAIT_ABANDONED]) then
       Exit;
     try
-      if KeyMatchesStore(aKey) then
-        Result := FStore.Write(aTarget, aAccount, aData)
+      if KeyMatchesStore(AKey) then
+        Result := FStore.Write(ATarget, AAccount, AData)
       else
         Lock; // the master password was changed elsewhere: unlock again with the new one
     finally
@@ -1020,17 +1020,17 @@ begin
     DeleteStaged;
 end;
 
-function TRdcPasswordVault.Initialize(const aMasterPassword: string): Boolean;
+function TRdcPasswordVault.Initialize(const AMasterPassword: string): Boolean;
 var
   lKey: TBytes;
   lSalt: TBytes;
 begin
-  if not IsStrongEnough(aMasterPassword) then
+  if not IsStrongEnough(AMasterPassword) then
     Exit(False);
   // Oude items (ook van een eerdere kluis) zijn met de nieuwe sleutel toch niet te openen.
   Reset;
   lSalt := TRdcCrypto.RandomBytes(cRdcSaltSize);
-  lKey := TRdcCrypto.DeriveKey(aMasterPassword, lSalt, FIterations);
+  lKey := TRdcCrypto.DeriveKey(AMasterPassword, lSalt, FIterations);
   try
     Result := WriteVaultItem(lKey, lSalt, FIterations);
     if Result then
@@ -1040,186 +1040,186 @@ begin
   end;
 end;
 
-function TRdcPasswordVault.Unlock(const aMasterPassword: string): Boolean;
+function TRdcPasswordVault.Unlock(const AMasterPassword: string): Boolean;
 var
   lKey: TBytes;
 begin
-  Result := DeriveAndCheck(aMasterPassword, lKey);
+  Result := DeriveAndCheck(AMasterPassword, lKey);
   if Result then
     SetKey(lKey);
 end;
 
-function TRdcPasswordVault.HasPassword(const aTarget: string): Boolean;
+function TRdcPasswordVault.HasPassword(const ATarget: string): Boolean;
 var
   lData: TBytes;
 begin
-  Result := FStore.Read(aTarget, lData) and (Length(lData) > 1) and (lData[0] = cFormatVersion);
+  Result := FStore.Read(ATarget, lData) and (Length(lData) > 1) and (lData[0] = cFormatVersion);
   WipeBytes(lData);
 end;
 
-function TRdcPasswordVault.TryLoad(const aTarget: string; out aPassword: string): Boolean;
+function TRdcPasswordVault.TryLoad(const ATarget: string; out APassword: string): Boolean;
 var
   lData: TBytes;
   lKey: TBytes;
 begin
-  aPassword := '';
-  if not IsUnlocked or not FStore.Read(aTarget, lData) then
+  APassword := '';
+  if not IsUnlocked or not FStore.Read(ATarget, lData) then
     Exit(False);
   lKey := UseKey;
   try
-    Result := OpenPassword(lKey, aTarget, lData, aPassword);
+    Result := OpenPassword(lKey, ATarget, lData, APassword);
   finally
     ReleaseKey(lKey);
     WipeBytes(lData);
   end;
 end;
 
-function TRdcPasswordVault.Save(const aTarget, aAccount, aPassword: string): Boolean;
+function TRdcPasswordVault.Save(const ATarget, AAccount, APassword: string): Boolean;
 var
   lKey: TBytes;
 begin
-  if not IsUnlocked or (aPassword = '') then
+  if not IsUnlocked or (APassword = '') then
     Exit(False);
   lKey := UseKey;
   try
-    Result := WriteItem(lKey, aTarget, aAccount, SealPassword(lKey, aTarget, aPassword));
+    Result := WriteItem(lKey, ATarget, AAccount, SealPassword(lKey, ATarget, APassword));
   finally
     ReleaseKey(lKey);
   end;
 end;
 
-function TRdcPasswordVault.OpenAccount(const aTarget: string; out aPassword: string; out aHostKeys: TArray<string>): Boolean;
+function TRdcPasswordVault.OpenAccount(const ATarget: string; out APassword: string; out AHostKeys: TArray<string>): Boolean;
 var
   lData: TBytes;
   lKey: TBytes;
   lPlain: TBytes;
 begin
-  aPassword := '';
-  aHostKeys := [];
-  if not IsUnlocked or not FStore.Read(aTarget, lData) then
+  APassword := '';
+  AHostKeys := [];
+  if not IsUnlocked or not FStore.Read(ATarget, lData) then
     Exit(False);
   lKey := UseKey;
   try
-    Result := OpenBytes(lKey, aTarget, lData, lPlain) and DecodeAccountPayload(lPlain, aPassword, aHostKeys);
+    Result := OpenBytes(lKey, ATarget, lData, lPlain) and DecodeAccountPayload(lPlain, APassword, AHostKeys);
   finally
     WipeBytes(lPlain);
     ReleaseKey(lKey);
   end;
 end;
 
-function TRdcPasswordVault.SealAccount(const aTarget, aAccount, aPassword: string; const aHostKeys: TArray<string>): Boolean;
+function TRdcPasswordVault.SealAccount(const ATarget, AAccount, APassword: string; const AHostKeys: TArray<string>): Boolean;
 var
   lKey: TBytes;
   lPlain: TBytes;
 begin
-  if not IsUnlocked or (aPassword = '') then
+  if not IsUnlocked or (APassword = '') then
     Exit(False);
   lKey := UseKey;
-  lPlain := EncodeAccountPayload(aPassword, aHostKeys);
+  lPlain := EncodeAccountPayload(APassword, AHostKeys);
   try
-    Result := WriteItem(lKey, aTarget, aAccount, SealBytes(lKey, aTarget, lPlain));
+    Result := WriteItem(lKey, ATarget, AAccount, SealBytes(lKey, ATarget, lPlain));
   finally
     WipeBytes(lPlain);
     ReleaseKey(lKey);
   end;
 end;
 
-function TRdcPasswordVault.SaveAccount(const aTarget, aAccount, aPassword: string; const aHosts: TArray<TRdcHostRef>): Boolean;
+function TRdcPasswordVault.SaveAccount(const ATarget, AAccount, APassword: string; const AHosts: TArray<TRdcHostRef>): Boolean;
 var
   lHost: TRdcHostRef;
   lKeys: TArray<string>;
   lOldPassword: string;
 begin
-  if not IsUnlocked or (aPassword = '') then
+  if not IsUnlocked or (APassword = '') then
     Exit(False);
-  if not OpenAccount(aTarget, lOldPassword, lKeys) then
+  if not OpenAccount(ATarget, lOldPassword, lKeys) then
     lKeys := [];
   WipeString(lOldPassword);
-  for lHost in aHosts do
+  for lHost in AHosts do
     if not ContainsKey(lKeys, lHost.Key) then
       lKeys := lKeys + [LowerCase(lHost.Key)];
-  Result := SealAccount(aTarget, aAccount, aPassword, lKeys);
+  Result := SealAccount(ATarget, AAccount, APassword, lKeys);
 end;
 
-function TRdcPasswordVault.MissingHosts(const aTarget: string; const aHosts: TArray<TRdcHostRef>): TArray<TRdcHostRef>;
+function TRdcPasswordVault.MissingHosts(const ATarget: string; const AHosts: TArray<TRdcHostRef>): TArray<TRdcHostRef>;
 var
   lHost: TRdcHostRef;
   lKeys: TArray<string>;
   lPassword: string;
 begin
   Result := [];
-  if not OpenAccount(aTarget, lPassword, lKeys) then
+  if not OpenAccount(ATarget, lPassword, lKeys) then
     Exit;
   WipeString(lPassword);
-  for lHost in aHosts do
+  for lHost in AHosts do
     if not ContainsKey(lKeys, lHost.Key) then
       Result := Result + [lHost];
 end;
 
-function TRdcPasswordVault.ApproveHosts(const aTarget, aAccount: string; const aHosts: TArray<TRdcHostRef>): Boolean;
+function TRdcPasswordVault.ApproveHosts(const ATarget, AAccount: string; const AHosts: TArray<TRdcHostRef>): Boolean;
 var
   lHost: TRdcHostRef;
   lKeys: TArray<string>;
   lPassword: string;
 begin
-  if not OpenAccount(aTarget, lPassword, lKeys) then
+  if not OpenAccount(ATarget, lPassword, lKeys) then
     Exit(False);
   try
-    for lHost in aHosts do
+    for lHost in AHosts do
       if not ContainsKey(lKeys, lHost.Key) then
         lKeys := lKeys + [LowerCase(lHost.Key)];
-    Result := SealAccount(aTarget, aAccount, lPassword, lKeys);
+    Result := SealAccount(ATarget, AAccount, lPassword, lKeys);
   finally
     WipeString(lPassword);
   end;
 end;
 
-function TRdcPasswordVault.LoadApproved(const aTarget, aAccount: string; const aHosts: TArray<TRdcHostRef>; const aAsk: TRdcApproveHostsFunc; out aPassword: string): TRdcLoadResult;
+function TRdcPasswordVault.LoadApproved(const ATarget, AAccount: string; const AHosts: TArray<TRdcHostRef>; const AAsk: TRdcApproveHostsFunc; out APassword: string): TRdcLoadResult;
 var
   lHost: TRdcHostRef;
   lKeys: TArray<string>;
   lMissing: TArray<TRdcHostRef>;
 begin
-  if not OpenAccount(aTarget, aPassword, lKeys) then
+  if not OpenAccount(ATarget, APassword, lKeys) then
     Exit(rlrNone);
   // No host to bind to (e.g. a tailnet device without MagicDNS name): never released, the user types it.
-  if Length(aHosts) = 0 then
+  if Length(AHosts) = 0 then
   begin
-    WipeString(aPassword);
+    WipeString(APassword);
     Exit(rlrDeclined);
   end;
   lMissing := [];
-  for lHost in aHosts do
+  for lHost in AHosts do
     if not ContainsKey(lKeys, lHost.Key) then
       lMissing := lMissing + [lHost];
   if Length(lMissing) = 0 then
     Exit(rlrLoaded);
   // Never without a question: a file can name any host for this account.
-  if not Assigned(aAsk) or not aAsk(lMissing) then
+  if not Assigned(AAsk) or not AAsk(lMissing) then
   begin
-    WipeString(aPassword);
+    WipeString(APassword);
     Exit(rlrDeclined);
   end;
   for lHost in lMissing do
     lKeys := lKeys + [LowerCase(lHost.Key)];
-  SealAccount(aTarget, aAccount, aPassword, lKeys);
+  SealAccount(ATarget, AAccount, APassword, lKeys);
   Result := rlrLoaded;
 end;
 
-procedure TRdcPasswordVault.Delete(const aTarget: string);
+procedure TRdcPasswordVault.Delete(const ATarget: string);
 begin
-  FStore.Delete(aTarget);
+  FStore.Delete(ATarget);
 end;
 
-procedure TRdcPasswordVault.DeleteByPrefix(const aPrefix: string);
+procedure TRdcPasswordVault.DeleteByPrefix(const APrefix: string);
 var
   lTarget: string;
 begin
   // Alleen eigen items, en nooit de kluis zelf.
-  if not aPrefix.StartsWith(cTargetPrefix, True) or (Length(aPrefix) <= Length(cTargetPrefix)) then
+  if not APrefix.StartsWith(cTargetPrefix, True) or (Length(APrefix) <= Length(cTargetPrefix)) then
     Exit;
-  for lTarget in FStore.Targets(aPrefix) do
-    if lTarget.StartsWith(aPrefix, True) and not SameText(lTarget, cRdcVaultTarget) then
+  for lTarget in FStore.Targets(APrefix) do
+    if lTarget.StartsWith(APrefix, True) and not SameText(lTarget, cRdcVaultTarget) then
       FStore.Delete(lTarget);
 end;
 
@@ -1243,7 +1243,7 @@ begin
   DeleteStaged;
 end;
 
-function TRdcPasswordVault.ChangeMasterPassword(const aOldMasterPassword, aNewMasterPassword: string): Boolean;
+function TRdcPasswordVault.ChangeMasterPassword(const AOldMasterPassword, ANewMasterPassword: string): Boolean;
 const
   cWaitMs = 10000;
 var
@@ -1260,7 +1260,7 @@ begin
     if not (lWait in [WAIT_OBJECT_0, WAIT_ABANDONED]) then
       Exit(False);
     try
-      FLastChangeResult := DoChangeMasterPassword(aOldMasterPassword, aNewMasterPassword);
+      FLastChangeResult := DoChangeMasterPassword(AOldMasterPassword, ANewMasterPassword);
     finally
       ReleaseMutex(lMutex);
     end;
@@ -1270,7 +1270,7 @@ begin
   Result := FLastChangeResult = crOk;
 end;
 
-function TRdcPasswordVault.DoChangeMasterPassword(const aOldMasterPassword, aNewMasterPassword: string): TRdcChangeResult;
+function TRdcPasswordVault.DoChangeMasterPassword(const AOldMasterPassword, ANewMasterPassword: string): TRdcChangeResult;
 var
   lCommitted: Boolean;
   lData: TBytes;
@@ -1285,7 +1285,7 @@ var
   lSalt: TBytes;
   lTargets: TArray<string>;
 begin
-  if not IsStrongEnough(aNewMasterPassword) or not DeriveAndCheck(aOldMasterPassword, lOldKey) then
+  if not IsStrongEnough(ANewMasterPassword) or not DeriveAndCheck(AOldMasterPassword, lOldKey) then
     Exit(crWrongPassword);
   Result := crStoreError;
   lCommitted := False;
@@ -1308,7 +1308,7 @@ begin
         lPlain[lIndex] := nil;
     end;
     lSalt := TRdcCrypto.RandomBytes(cRdcSaltSize);
-    lNewKey := TRdcCrypto.DeriveKey(aNewMasterPassword, lSalt, FIterations);
+    lNewKey := TRdcCrypto.DeriveKey(ANewMasterPassword, lSalt, FIterations);
     lNewVault := BuildVaultItem(lNewKey, lSalt, FIterations);
 
     // Phase 1: stage everything; any failed write leaves the vault as it was.

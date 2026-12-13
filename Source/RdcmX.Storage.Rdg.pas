@@ -33,14 +33,14 @@ type
 
   TRdcRdgFormat = class abstract
   public
-    /// <summary>Leest een .rdg; aFileName is alleen voor meldingen.</summary>
-    class function Read(const aBytes: TBytes; const aFileName: string = ''): TRdcFile; static;
-    class function Write(aFile: TRdcFile): TBytes; static;
+    /// <summary>Leest een .rdg; AFileName is alleen voor meldingen.</summary>
+    class function Read(const ABytes: TBytes; const AFileName: string = ''): TRdcFile; static;
+    class function Write(AFile: TRdcFile): TBytes; static;
     /// <summary>Bouwt de XML-boom die Write wegschrijft (voor tests en conversie).</summary>
-    class function BuildXml(aFile: TRdcFile): TRdcXmlNode; static;
-    /// <summary>XML-bytes naar elementboom; aFormat krijgt de gedetecteerde opmaak.</summary>
-    class function ParseXml(const aBytes: TBytes; out aFormat: TRdcXmlFormat): TRdcXmlNode; static;
-    class function ParseXmlText(const aText: string): TRdcXmlNode; static;
+    class function BuildXml(AFile: TRdcFile): TRdcXmlNode; static;
+    /// <summary>XML-bytes naar elementboom; AFormat krijgt de gedetecteerde opmaak.</summary>
+    class function ParseXml(const ABytes: TBytes; out AFormat: TRdcXmlFormat): TRdcXmlNode; static;
+    class function ParseXmlText(const AText: string): TRdcXmlNode; static;
   end;
 
 implementation
@@ -56,22 +56,22 @@ const
 
 { XML inlezen }
 
-function ConvertElement(const aNode: IXMLNode): TRdcXmlNode;
+function ConvertElement(const ANode: IXMLNode): TRdcXmlNode;
 var
   lChild: IXMLNode;
   lHasElements: Boolean;
   lIndex: Integer;
   lText: string;
 begin
-  Result := TRdcXmlNode.Create(aNode.NodeName);
+  Result := TRdcXmlNode.Create(ANode.NodeName);
   try
-    for lIndex := 0 to aNode.AttributeNodes.Count - 1 do
-      Result.SetAttribute(aNode.AttributeNodes[lIndex].NodeName, VarToStr(aNode.AttributeNodes[lIndex].NodeValue));
+    for lIndex := 0 to ANode.AttributeNodes.Count - 1 do
+      Result.SetAttribute(ANode.AttributeNodes[lIndex].NodeName, VarToStr(ANode.AttributeNodes[lIndex].NodeValue));
     lText := '';
     lHasElements := False;
-    for lIndex := 0 to aNode.ChildNodes.Count - 1 do
+    for lIndex := 0 to ANode.ChildNodes.Count - 1 do
     begin
-      lChild := aNode.ChildNodes[lIndex];
+      lChild := ANode.ChildNodes[lIndex];
       case lChild.NodeType of
         ntElement:
           begin
@@ -93,7 +93,7 @@ begin
   end;
 end;
 
-function DetectFormat(const aBytes: TBytes; out aText: string): TRdcXmlFormat;
+function DetectFormat(const ABytes: TBytes; out AText: string): TRdcXmlFormat;
 var
   lBomLength: Integer;
   lDeclarationEnd: Integer;
@@ -102,37 +102,37 @@ var
 begin
   Result := TRdcXmlFormat.RdcmanDefault;
   lBomLength := 0;
-  Result.HasBom := (Length(aBytes) >= 3) and (aBytes[0] = $EF) and (aBytes[1] = $BB) and (aBytes[2] = $BF);
+  Result.HasBom := (Length(ABytes) >= 3) and (ABytes[0] = $EF) and (ABytes[1] = $BB) and (ABytes[2] = $BF);
   if Result.HasBom then
     lBomLength := 3;
-  aText := TEncoding.UTF8.GetString(aBytes, lBomLength, Length(aBytes) - lBomLength);
+  AText := TEncoding.UTF8.GetString(ABytes, lBomLength, Length(ABytes) - lBomLength);
 
-  if Pos(#13#10, aText) > 0 then
+  if Pos(#13#10, AText) > 0 then
     Result.LineBreak := #13#10
-  else if Pos(#10, aText) > 0 then
+  else if Pos(#10, AText) > 0 then
     Result.LineBreak := #10;
-  Result.TrailingLineBreak := aText.EndsWith(#10);
+  Result.TrailingLineBreak := AText.EndsWith(#10);
 
   Result.Declaration := '';
-  if aText.StartsWith('<?xml') then
+  if AText.StartsWith('<?xml') then
   begin
-    lDeclarationEnd := Pos('?>', aText);
+    lDeclarationEnd := Pos('?>', AText);
     if lDeclarationEnd > 0 then
-      Result.Declaration := Copy(aText, 1, lDeclarationEnd + 1);
+      Result.Declaration := Copy(AText, 1, lDeclarationEnd + 1);
   end;
 
   // Inspringing: witruimte vóór het eerste kind-element van de root (derde regel bij een declaratie).
-  lPos := Pos(Result.LineBreak + '<', aText);
+  lPos := Pos(Result.LineBreak + '<', AText);
   if lPos > 0 then
   begin
-    lLineStart := Pos(Result.LineBreak, aText, lPos + Length(Result.LineBreak));
+    lLineStart := Pos(Result.LineBreak, AText, lPos + Length(Result.LineBreak));
     if lLineStart > 0 then
     begin
       lPos := lLineStart + Length(Result.LineBreak);
       Result.Indent := '';
-      while (lPos <= Length(aText)) and CharInSet(aText[lPos], [' ', #9]) do
+      while (lPos <= Length(AText)) and CharInSet(AText[lPos], [' ', #9]) do
       begin
-        Result.Indent := Result.Indent + aText[lPos];
+        Result.Indent := Result.Indent + AText[lPos];
         Inc(lPos);
       end;
       if Result.Indent = '' then
@@ -141,7 +141,7 @@ begin
   end;
 end;
 
-function ParseDocument(const aText: string): TRdcXmlNode;
+function ParseDocument(const AText: string): TRdcXmlNode;
 var
   lComInitialized: Boolean;
   lDocument: IXMLDocument;
@@ -150,7 +150,7 @@ begin
   try
     lDocument := TXMLDocument.Create(nil);
     lDocument.ParseOptions := [poPreserveWhiteSpace];
-    lDocument.LoadFromXML(aText);
+    lDocument.LoadFromXML(AText);
     lDocument.Active := True;
     if lDocument.DocumentElement = nil then
       raise ERdcFormatError.Create(_('Leeg XML-document.'));
@@ -162,20 +162,20 @@ begin
   end;
 end;
 
-class function TRdcRdgFormat.ParseXml(const aBytes: TBytes; out aFormat: TRdcXmlFormat): TRdcXmlNode;
+class function TRdcRdgFormat.ParseXml(const ABytes: TBytes; out AFormat: TRdcXmlFormat): TRdcXmlNode;
 var
   lText: string;
 begin
-  aFormat := DetectFormat(aBytes, lText);
+  AFormat := DetectFormat(ABytes, lText);
   // De declaratie noemt encoding="utf-8"; LoadFromXML krijgt al gedecodeerde tekst, dus declaratie weglaten.
-  if aFormat.Declaration <> '' then
-    lText := Copy(lText, Length(aFormat.Declaration) + 1, MaxInt);
+  if AFormat.Declaration <> '' then
+    lText := Copy(lText, Length(AFormat.Declaration) + 1, MaxInt);
   Result := ParseDocument(lText);
 end;
 
-class function TRdcRdgFormat.ParseXmlText(const aText: string): TRdcXmlNode;
+class function TRdcRdgFormat.ParseXmlText(const AText: string): TRdcXmlNode;
 begin
-  Result := ParseDocument(aText);
+  Result := ParseDocument(AText);
 end;
 
 { Model opbouwen }
@@ -185,49 +185,49 @@ type
   private
     FFile: TRdcFile;
     FFileName: string;
-    procedure CopyElementInto(aTarget, aSource: TRdcXmlNode);
-    procedure ReadList(aList: TRdcNodeRefList; aElement: TRdcXmlNode; aPaths: TList<TPair<TRdcNodeRefList, string>>);
-    procedure ReadNodeContent(aNode: TRdcNode; aElement: TRdcXmlNode);
-    procedure ReadProfiles(aElement: TRdcXmlNode);
-    procedure StripPasswords(aElement: TRdcXmlNode; const aContext: string);
+    procedure CopyElementInto(ATarget, ASource: TRdcXmlNode);
+    procedure ReadList(AList: TRdcNodeRefList; AElement: TRdcXmlNode; APaths: TList<TPair<TRdcNodeRefList, string>>);
+    procedure ReadNodeContent(ANode: TRdcNode; AElement: TRdcXmlNode);
+    procedure ReadProfiles(AElement: TRdcXmlNode);
+    procedure StripPasswords(AElement: TRdcXmlNode; const AContext: string);
   public
-    function Read(aRoot: TRdcXmlNode; const aFormat: TRdcXmlFormat; const aFileName: string): TRdcFile;
+    function Read(ARoot: TRdcXmlNode; const AFormat: TRdcXmlFormat; const AFileName: string): TRdcFile;
   end;
 
-procedure TRdgReader.CopyElementInto(aTarget, aSource: TRdcXmlNode);
+procedure TRdgReader.CopyElementInto(ATarget, ASource: TRdcXmlNode);
 var
   lChild: TRdcXmlNode;
 begin
-  aTarget.Attributes.Clear;
-  aTarget.Attributes.AddRange(aSource.Attributes);
-  aTarget.Children.Clear;
-  for lChild in aSource.Children do
-    aTarget.AddChild(lChild.Clone);
-  aTarget.Text := aSource.Text;
+  ATarget.Attributes.Clear;
+  ATarget.Attributes.AddRange(ASource.Attributes);
+  ATarget.Children.Clear;
+  for lChild in ASource.Children do
+    ATarget.AddChild(lChild.Clone);
+  ATarget.Text := ASource.Text;
 end;
 
-procedure TRdgReader.StripPasswords(aElement: TRdcXmlNode; const aContext: string);
+procedure TRdgReader.StripPasswords(AElement: TRdcXmlNode; const AContext: string);
 var
   lPassword: TRdcXmlNode;
 begin
-  lPassword := aElement.FindChild(cPasswordElement);
+  lPassword := AElement.FindChild(cPasswordElement);
   if (lPassword <> nil) and (lPassword.Text <> '') then
   begin
     lPassword.Text := '';
-    FFile.Warnings.Add(Format(_('Opgeslagen wachtwoord genegeerd bij %s; RDCManX slaat geen wachtwoorden op en schrijft het niet terug.'), [aContext]));
+    FFile.Warnings.Add(Format(_('Opgeslagen wachtwoord genegeerd bij %s; RDCManX slaat geen wachtwoorden op en schrijft het niet terug.'), [AContext]));
   end;
 end;
 
-procedure TRdgReader.ReadProfiles(aElement: TRdcXmlNode);
+procedure TRdgReader.ReadProfiles(AElement: TRdcXmlNode);
 var
   lChild: TRdcXmlNode;
   lElement: TRdcXmlNode;
   lProfile: TRdcCredentialProfile;
 begin
-  lElement := TRdcXmlNode.Create(aElement.Name);
-  lElement.Attributes.AddRange(aElement.Attributes);
+  lElement := TRdcXmlNode.Create(AElement.Name);
+  lElement.Attributes.AddRange(AElement.Attributes);
   FFile.ProfilesElement := lElement;
-  for lChild in aElement.Children do
+  for lChild in AElement.Children do
   begin
     if lChild.Name <> TRdcCredentialProfile.XmlName then
     begin
@@ -242,7 +242,7 @@ begin
   end;
 end;
 
-procedure TRdgReader.ReadNodeContent(aNode: TRdcNode; aElement: TRdcXmlNode);
+procedure TRdgReader.ReadNodeContent(ANode: TRdcNode; AElement: TRdcXmlNode);
 var
   lAnchorName: string;
   lAnchorNode: TRdcNode;
@@ -251,12 +251,12 @@ var
   lSection: TRdcSettingsGroup;
   lUnknown: TRdcUnknownElement;
 begin
-  aNode.ElementAttributes.Attributes.AddRange(aElement.Attributes);
+  ANode.ElementAttributes.Attributes.AddRange(AElement.Attributes);
   lAnchorName := '';
   lAnchorNode := nil;
-  for lChild in aElement.Children do
+  for lChild in AElement.Children do
   begin
-    if (aNode is TRdcFile) and (lChild.Name = 'credentialsProfiles') then
+    if (ANode is TRdcFile) and (lChild.Name = 'credentialsProfiles') then
     begin
       ReadProfiles(lChild);
       lAnchorName := lChild.Name;
@@ -265,30 +265,30 @@ begin
     end;
     if lChild.Name = 'properties' then
     begin
-      CopyElementInto(aNode.Properties, lChild);
+      CopyElementInto(ANode.Properties, lChild);
       lAnchorName := lChild.Name;
       lAnchorNode := nil;
       Continue;
     end;
-    lSection := aNode.Settings.FindByXmlName(lChild.Name);
+    lSection := ANode.Settings.FindByXmlName(lChild.Name);
     if (lSection <> nil) and lSection.InRdg then
     begin
       lSection.ReplaceNode(lChild.Clone);
       // Ontbrekende sectie = overerven; aanwezig met inherit="None" (of zonder attribuut) = eigen waarden.
       lSection.Inherit := lChild.HasAttribute('inherit') and not SameText(lChild.GetAttribute('inherit'), cRdcInheritNone);
       if (lSection is TRdcLogonCredentials) or (lSection is TRdcGatewaySettings) then
-        StripPasswords(lSection.Node, '"' + aNode.Caption + '" (' + lChild.Name + ')');
+        StripPasswords(lSection.Node, '"' + ANode.Caption + '" (' + lChild.Name + ')');
       lAnchorName := lChild.Name;
       lAnchorNode := nil;
       Continue;
     end;
-    if (aNode is TRdcGroup) and ((lChild.Name = 'group') or (lChild.Name = 'server')) then
+    if (ANode is TRdcGroup) and ((lChild.Name = 'group') or (lChild.Name = 'server')) then
     begin
       if lChild.Name = 'group' then
         lChildNode := TRdcGroup.Create('')
       else
         lChildNode := TRdcServer.Create('');
-      TRdcGroup(aNode).Add(lChildNode);
+      TRdcGroup(ANode).Add(lChildNode);
       ReadNodeContent(lChildNode, lChild);
       lAnchorName := '';
       lAnchorNode := lChildNode;
@@ -299,20 +299,20 @@ begin
     lUnknown.Element := lChild.Clone;
     lUnknown.AnchorName := lAnchorName;
     lUnknown.AnchorNode := lAnchorNode;
-    aNode.Unknown.Add(lUnknown);
+    ANode.Unknown.Add(lUnknown);
   end;
 end;
 
-procedure TRdgReader.ReadList(aList: TRdcNodeRefList; aElement: TRdcXmlNode; aPaths: TList<TPair<TRdcNodeRefList, string>>);
+procedure TRdgReader.ReadList(AList: TRdcNodeRefList; AElement: TRdcXmlNode; APaths: TList<TPair<TRdcNodeRefList, string>>);
 var
   lChild: TRdcXmlNode;
 begin
-  aList.Present := True;
-  for lChild in aElement.Children do
-    aPaths.Add(TPair<TRdcNodeRefList, string>.Create(aList, lChild.Text));
+  AList.Present := True;
+  for lChild in AElement.Children do
+    APaths.Add(TPair<TRdcNodeRefList, string>.Create(AList, lChild.Text));
 end;
 
-function TRdgReader.Read(aRoot: TRdcXmlNode; const aFormat: TRdcXmlFormat; const aFileName: string): TRdcFile;
+function TRdgReader.Read(ARoot: TRdcXmlNode; const AFormat: TRdcXmlFormat; const AFileName: string): TRdcFile;
 var
   lAnchorName: string;
   lChild: TRdcXmlNode;
@@ -323,21 +323,21 @@ var
   lSchemaVersion: Integer;
   lUnknown: TRdcUnknownElement;
 begin
-  FFileName := aFileName;
-  if aRoot.Name <> 'RDCMan' then
-    raise ERdcFormatError.CreateFmt(_('%s is geen RDCMan-bestand (root-element <%s>).'), [aFileName, aRoot.Name]);
-  lSchemaVersion := StrToIntDef(aRoot.GetAttribute('schemaVersion'), 0);
+  FFileName := AFileName;
+  if ARoot.Name <> 'RDCMan' then
+    raise ERdcFormatError.CreateFmt(_('%s is geen RDCMan-bestand (root-element <%s>).'), [AFileName, ARoot.Name]);
+  lSchemaVersion := StrToIntDef(ARoot.GetAttribute('schemaVersion'), 0);
   if lSchemaVersion < 3 then
-    raise ERdcFormatError.CreateFmt(_('%s heeft schemaVersion %s; alleen schemaVersion 3 (RDCMan 2.7 en nieuwer) wordt ondersteund.'), [aFileName, aRoot.GetAttribute('schemaVersion')]);
+    raise ERdcFormatError.CreateFmt(_('%s heeft schemaVersion %s; alleen schemaVersion 3 (RDCMan 2.7 en nieuwer) wordt ondersteund.'), [AFileName, ARoot.GetAttribute('schemaVersion')]);
 
   FFile := TRdcFile.Create('');
   lPaths := TList<TPair<TRdcNodeRefList, string>>.Create;
   try
     try
-      FFile.XmlFormat := aFormat;
+      FFile.XmlFormat := AFormat;
       FFile.Format := ffRdg;
       FFile.RootElement.Attributes.Clear;
-      FFile.RootElement.Attributes.AddRange(aRoot.Attributes);
+      FFile.RootElement.Attributes.AddRange(ARoot.Attributes);
       // Lijsten die niet in het bestand staan, ook niet terugschrijven.
       FFile.Connected.Present := False;
       FFile.Favorites.Present := False;
@@ -345,7 +345,7 @@ begin
 
       lFileFound := False;
       lAnchorName := '';
-      for lChild in aRoot.Children do
+      for lChild in ARoot.Children do
       begin
         if (lChild.Name = 'file') and not lFileFound then
         begin
@@ -368,7 +368,7 @@ begin
         lAnchorName := lChild.Name;
       end;
       if not lFileFound then
-        raise ERdcFormatError.CreateFmt(_('%s bevat geen <file>-element.'), [aFileName]);
+        raise ERdcFormatError.CreateFmt(_('%s bevat geen <file>-element.'), [AFileName]);
 
       // Paden pas herleiden als de hele boom staat.
       for lPair in lPaths do
@@ -389,16 +389,16 @@ begin
   end;
 end;
 
-class function TRdcRdgFormat.Read(const aBytes: TBytes; const aFileName: string): TRdcFile;
+class function TRdcRdgFormat.Read(const ABytes: TBytes; const AFileName: string): TRdcFile;
 var
   lFormat: TRdcXmlFormat;
   lReader: TRdgReader;
   lRoot: TRdcXmlNode;
 begin
-  lRoot := ParseXml(aBytes, lFormat);
+  lRoot := ParseXml(ABytes, lFormat);
   lReader := TRdgReader.Create;
   try
-    Result := lReader.Read(lRoot, lFormat, aFileName);
+    Result := lReader.Read(lRoot, lFormat, AFileName);
   finally
     lReader.Free;
     lRoot.Free;
@@ -410,36 +410,36 @@ end;
 type
   TRdgWriter = class
   private
-    procedure EmitUnknown(aTarget: TRdcXmlNode; aUnknown: TObjectList<TRdcUnknownElement>; const aAnchorName: string; aAnchorNode: TRdcNode; aEmitted: TList<TRdcUnknownElement>);
-    function BuildNode(aNode: TRdcNode; const aElementName: string): TRdcXmlNode;
-    function BuildList(const aName: string; aList: TRdcNodeRefList): TRdcXmlNode;
-    procedure ClearPassword(aElement: TRdcXmlNode);
+    procedure EmitUnknown(ATarget: TRdcXmlNode; AUnknown: TObjectList<TRdcUnknownElement>; const AAnchorName: string; AAnchorNode: TRdcNode; AEmitted: TList<TRdcUnknownElement>);
+    function BuildNode(ANode: TRdcNode; const AElementName: string): TRdcXmlNode;
+    function BuildList(const AName: string; AList: TRdcNodeRefList): TRdcXmlNode;
+    procedure ClearPassword(AElement: TRdcXmlNode);
   public
-    function Build(aFile: TRdcFile): TRdcXmlNode;
+    function Build(AFile: TRdcFile): TRdcXmlNode;
   end;
 
-procedure TRdgWriter.ClearPassword(aElement: TRdcXmlNode);
+procedure TRdgWriter.ClearPassword(AElement: TRdcXmlNode);
 var
   lPassword: TRdcXmlNode;
 begin
-  lPassword := aElement.FindChild(cPasswordElement);
+  lPassword := AElement.FindChild(cPasswordElement);
   if lPassword <> nil then
     lPassword.Text := '';
 end;
 
-procedure TRdgWriter.EmitUnknown(aTarget: TRdcXmlNode; aUnknown: TObjectList<TRdcUnknownElement>; const aAnchorName: string; aAnchorNode: TRdcNode; aEmitted: TList<TRdcUnknownElement>);
+procedure TRdgWriter.EmitUnknown(ATarget: TRdcXmlNode; AUnknown: TObjectList<TRdcUnknownElement>; const AAnchorName: string; AAnchorNode: TRdcNode; AEmitted: TList<TRdcUnknownElement>);
 var
   lUnknown: TRdcUnknownElement;
 begin
-  for lUnknown in aUnknown do
-    if not aEmitted.Contains(lUnknown) and (lUnknown.AnchorNode = aAnchorNode) and ((aAnchorNode <> nil) or (lUnknown.AnchorName = aAnchorName)) then
+  for lUnknown in AUnknown do
+    if not AEmitted.Contains(lUnknown) and (lUnknown.AnchorNode = AAnchorNode) and ((AAnchorNode <> nil) or (lUnknown.AnchorName = AAnchorName)) then
     begin
-      aTarget.AddChild(lUnknown.Element.Clone);
-      aEmitted.Add(lUnknown);
+      ATarget.AddChild(lUnknown.Element.Clone);
+      AEmitted.Add(lUnknown);
     end;
 end;
 
-function TRdgWriter.BuildNode(aNode: TRdcNode; const aElementName: string): TRdcXmlNode;
+function TRdgWriter.BuildNode(ANode: TRdcNode; const AElementName: string): TRdcXmlNode;
 var
   lChild: TRdcNode;
   lEmitted: TList<TRdcUnknownElement>;
@@ -451,15 +451,15 @@ var
   lSectionElement: TRdcXmlNode;
   lUnknown: TRdcUnknownElement;
 begin
-  Result := TRdcXmlNode.Create(aElementName);
-  Result.Attributes.AddRange(aNode.ElementAttributes.Attributes);
+  Result := TRdcXmlNode.Create(AElementName);
+  Result.Attributes.AddRange(ANode.ElementAttributes.Attributes);
   lEmitted := TList<TRdcUnknownElement>.Create;
   try
-    EmitUnknown(Result, aNode.Unknown, '', nil, lEmitted);
+    EmitUnknown(Result, ANode.Unknown, '', nil, lEmitted);
 
-    if aNode is TRdcFile then
+    if ANode is TRdcFile then
     begin
-      lFile := TRdcFile(aNode);
+      lFile := TRdcFile(ANode);
       if (lFile.ProfilesElement <> nil) or (lFile.Profiles.Count > 0) then
       begin
         lProfiles := Result.AddChild('credentialsProfiles');
@@ -470,14 +470,14 @@ begin
           lSectionElement := lProfiles.AddChild(lProfile.Node.Clone);
           ClearPassword(lSectionElement);
         end;
-        EmitUnknown(Result, aNode.Unknown, 'credentialsProfiles', nil, lEmitted);
+        EmitUnknown(Result, ANode.Unknown, 'credentialsProfiles', nil, lEmitted);
       end;
     end;
 
-    Result.AddChild(aNode.Properties.Clone);
-    EmitUnknown(Result, aNode.Unknown, 'properties', nil, lEmitted);
+    Result.AddChild(ANode.Properties.Clone);
+    EmitUnknown(Result, ANode.Unknown, 'properties', nil, lEmitted);
 
-    for lSection in aNode.Settings.Groups do
+    for lSection in ANode.Settings.Groups do
     begin
       if not lSection.InRdg or lSection.Inherit then
         Continue;
@@ -493,22 +493,22 @@ begin
       end;
       ClearPassword(lSectionElement);
       Result.AddChild(lSectionElement);
-      EmitUnknown(Result, aNode.Unknown, lSection.XmlName, nil, lEmitted);
+      EmitUnknown(Result, ANode.Unknown, lSection.XmlName, nil, lEmitted);
     end;
 
-    if aNode is TRdcGroup then
-      for lIndex := 0 to TRdcGroup(aNode).Count - 1 do
+    if ANode is TRdcGroup then
+      for lIndex := 0 to TRdcGroup(ANode).Count - 1 do
       begin
-        lChild := TRdcGroup(aNode)[lIndex];
+        lChild := TRdcGroup(ANode)[lIndex];
         if lChild is TRdcGroup then
           Result.AddChild(BuildNode(lChild, 'group'))
         else
           Result.AddChild(BuildNode(lChild, 'server'));
-        EmitUnknown(Result, aNode.Unknown, '', lChild, lEmitted);
+        EmitUnknown(Result, ANode.Unknown, '', lChild, lEmitted);
       end;
 
     // Onbekende elementen waarvan het anker niet meer bestaat (bijv. sectie nu overgeërfd): achteraan.
-    for lUnknown in aNode.Unknown do
+    for lUnknown in ANode.Unknown do
       if not lEmitted.Contains(lUnknown) then
         Result.AddChild(lUnknown.Element.Clone);
   finally
@@ -516,26 +516,26 @@ begin
   end;
 end;
 
-function TRdgWriter.BuildList(const aName: string; aList: TRdcNodeRefList): TRdcXmlNode;
+function TRdgWriter.BuildList(const AName: string; AList: TRdcNodeRefList): TRdcXmlNode;
 var
   lIndex: Integer;
 begin
-  Result := TRdcXmlNode.Create(aName);
-  for lIndex := 0 to aList.Count - 1 do
-    Result.AddChild('server', aList.CurrentPath(lIndex));
+  Result := TRdcXmlNode.Create(AName);
+  for lIndex := 0 to AList.Count - 1 do
+    Result.AddChild('server', AList.CurrentPath(lIndex));
 end;
 
-function TRdgWriter.Build(aFile: TRdcFile): TRdcXmlNode;
+function TRdgWriter.Build(AFile: TRdcFile): TRdcXmlNode;
 var
   lEmitted: TList<TRdcUnknownElement>;
   lUnknown: TRdcUnknownElement;
 
-  procedure EmitRoot(const aAnchor: string);
+  procedure EmitRoot(const AAnchor: string);
   var
     lItem: TRdcUnknownElement;
   begin
-    for lItem in aFile.RootUnknown do
-      if not lEmitted.Contains(lItem) and (lItem.AnchorName = aAnchor) then
+    for lItem in AFile.RootUnknown do
+      if not lEmitted.Contains(lItem) and (lItem.AnchorName = AAnchor) then
       begin
         Result.AddChild(lItem.Element.Clone);
         lEmitted.Add(lItem);
@@ -546,26 +546,26 @@ begin
   Result := TRdcXmlNode.Create('RDCMan');
   lEmitted := TList<TRdcUnknownElement>.Create;
   try
-    Result.Attributes.AddRange(aFile.RootElement.Attributes);
+    Result.Attributes.AddRange(AFile.RootElement.Attributes);
     EmitRoot('');
-    Result.AddChild(BuildNode(aFile, 'file'));
+    Result.AddChild(BuildNode(AFile, 'file'));
     EmitRoot('file');
-    if aFile.Connected.Present or (aFile.Connected.Count > 0) then
+    if AFile.Connected.Present or (AFile.Connected.Count > 0) then
     begin
-      Result.AddChild(BuildList('connected', aFile.Connected));
+      Result.AddChild(BuildList('connected', AFile.Connected));
       EmitRoot('connected');
     end;
-    if aFile.Favorites.Present or (aFile.Favorites.Count > 0) then
+    if AFile.Favorites.Present or (AFile.Favorites.Count > 0) then
     begin
-      Result.AddChild(BuildList('favorites', aFile.Favorites));
+      Result.AddChild(BuildList('favorites', AFile.Favorites));
       EmitRoot('favorites');
     end;
-    if aFile.RecentlyUsed.Present or (aFile.RecentlyUsed.Count > 0) then
+    if AFile.RecentlyUsed.Present or (AFile.RecentlyUsed.Count > 0) then
     begin
-      Result.AddChild(BuildList('recentlyUsed', aFile.RecentlyUsed));
+      Result.AddChild(BuildList('recentlyUsed', AFile.RecentlyUsed));
       EmitRoot('recentlyUsed');
     end;
-    for lUnknown in aFile.RootUnknown do
+    for lUnknown in AFile.RootUnknown do
       if not lEmitted.Contains(lUnknown) then
         Result.AddChild(lUnknown.Element.Clone);
   finally
@@ -573,25 +573,25 @@ begin
   end;
 end;
 
-class function TRdcRdgFormat.BuildXml(aFile: TRdcFile): TRdcXmlNode;
+class function TRdcRdgFormat.BuildXml(AFile: TRdcFile): TRdcXmlNode;
 var
   lWriter: TRdgWriter;
 begin
   lWriter := TRdgWriter.Create;
   try
-    Result := lWriter.Build(aFile);
+    Result := lWriter.Build(AFile);
   finally
     lWriter.Free;
   end;
 end;
 
-class function TRdcRdgFormat.Write(aFile: TRdcFile): TBytes;
+class function TRdcRdgFormat.Write(AFile: TRdcFile): TBytes;
 var
   lRoot: TRdcXmlNode;
 begin
-  lRoot := BuildXml(aFile);
+  lRoot := BuildXml(AFile);
   try
-    Result := TRdcXmlWriter.DocumentBytes(lRoot, aFile.XmlFormat);
+    Result := TRdcXmlWriter.DocumentBytes(lRoot, AFile.XmlFormat);
   finally
     lRoot.Free;
   end;

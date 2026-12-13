@@ -9,7 +9,7 @@
     and validates them again (RdcShellLaunch): it never trusts what it was given.
   - It loads no files, no vault and no settings besides theme and language.
   - Every start shows a UAC prompt; when RDCManagerX already runs elevated the shell simply opens in a tab.
-  - A RunAsAdmin shell from a file needs approval on this PC (RdcShellApprovalKey with aAdmin), like a start command.
+  - A RunAsAdmin shell from a file needs approval on this PC (RdcShellApprovalKey with AAdmin), like a start command.
   - WebView2 refuses a user data folder that an unelevated process uses at the same time, so an elevated process uses
     its own folder (RdcmX.WebView2).
   No VCL: tested in Tests\RdcmX.Tests.Terminal.pas.
@@ -33,14 +33,14 @@ const
 /// <summary>True when this process runs with an elevated (administrator) token.</summary>
 function RdcIsProcessElevated: Boolean;
 /// <summary>The command-line argument for the elevated instance.</summary>
-function RdcAdminShellArgument(const aRequest: TRdcAdminShellRequest): string;
+function RdcAdminShellArgument(const ARequest: TRdcAdminShellRequest): string;
 /// <summary>Reads an argument made by RdcAdminShellArgument; False when it is not one or is damaged.</summary>
-function RdcParseAdminShellArgument(const aArgument: string; out aRequest: TRdcAdminShellRequest): Boolean;
+function RdcParseAdminShellArgument(const AArgument: string; out ARequest: TRdcAdminShellRequest): Boolean;
 /// <summary>The request on this process's command line, if any.</summary>
-function RdcAdminShellRequested(out aRequest: TRdcAdminShellRequest): Boolean;
-/// <summary>Starts this exe elevated for aRequest (UAC prompt, owned by aOwnerWindow). False with aError on failure;
-/// aError is empty when the user said No to the UAC prompt.</summary>
-function RdcStartAdminShell(const aRequest: TRdcAdminShellRequest; aOwnerWindow: THandle; out aError: string): Boolean;
+function RdcAdminShellRequested(out ARequest: TRdcAdminShellRequest): Boolean;
+/// <summary>Starts this exe elevated for ARequest (UAC prompt, owned by AOwnerWindow). False with AError on failure;
+/// AError is empty when the user said No to the UAC prompt.</summary>
+function RdcStartAdminShell(const ARequest: TRdcAdminShellRequest; AOwnerWindow: THandle; out AError: string): Boolean;
 
 implementation
 
@@ -67,16 +67,16 @@ begin
   end;
 end;
 
-function RdcAdminShellArgument(const aRequest: TRdcAdminShellRequest): string;
+function RdcAdminShellArgument(const ARequest: TRdcAdminShellRequest): string;
 var
   lJson: TJSONObject;
 begin
   lJson := TJSONObject.Create;
   try
-    lJson.AddPair('shell', aRequest.Shell);
-    lJson.AddPair('command', aRequest.Command);
-    lJson.AddPair('folder', aRequest.Folder);
-    lJson.AddPair('caption', aRequest.Caption);
+    lJson.AddPair('shell', ARequest.Shell);
+    lJson.AddPair('command', ARequest.Command);
+    lJson.AddPair('folder', ARequest.Folder);
+    lJson.AddPair('caption', ARequest.Caption);
     // base64url: no spaces, quotes or slashes, so the value survives the command line as one argument.
     Result := cRdcAdminShellSwitch + TNetEncoding.Base64URL.EncodeBytesToString(TEncoding.UTF8.GetBytes(lJson.ToJSON));
   finally
@@ -84,16 +84,16 @@ begin
   end;
 end;
 
-function RdcParseAdminShellArgument(const aArgument: string; out aRequest: TRdcAdminShellRequest): Boolean;
+function RdcParseAdminShellArgument(const AArgument: string; out ARequest: TRdcAdminShellRequest): Boolean;
 var
   lJson: TJSONValue;
   lText: string;
 begin
   Result := False;
-  aRequest := Default(TRdcAdminShellRequest);
-  if not SameText(Copy(aArgument, 1, Length(cRdcAdminShellSwitch)), cRdcAdminShellSwitch) then
+  ARequest := Default(TRdcAdminShellRequest);
+  if not SameText(Copy(AArgument, 1, Length(cRdcAdminShellSwitch)), cRdcAdminShellSwitch) then
     Exit;
-  lText := Copy(aArgument, Length(cRdcAdminShellSwitch) + 1, MaxInt);
+  lText := Copy(AArgument, Length(cRdcAdminShellSwitch) + 1, MaxInt);
   if (lText = '') or (Length(lText) > 16000) then
     Exit;
   try
@@ -104,41 +104,41 @@ begin
   try
     if not (lJson is TJSONObject) then
       Exit;
-    aRequest.Shell := TJSONObject(lJson).GetValue<string>('shell', '');
-    aRequest.Command := TJSONObject(lJson).GetValue<string>('command', '');
-    aRequest.Folder := TJSONObject(lJson).GetValue<string>('folder', '');
-    aRequest.Caption := TJSONObject(lJson).GetValue<string>('caption', '');
-    Result := aRequest.Shell <> '';
+    ARequest.Shell := TJSONObject(lJson).GetValue<string>('shell', '');
+    ARequest.Command := TJSONObject(lJson).GetValue<string>('command', '');
+    ARequest.Folder := TJSONObject(lJson).GetValue<string>('folder', '');
+    ARequest.Caption := TJSONObject(lJson).GetValue<string>('caption', '');
+    Result := ARequest.Shell <> '';
   finally
     lJson.Free;
   end;
 end;
 
-function RdcAdminShellRequested(out aRequest: TRdcAdminShellRequest): Boolean;
+function RdcAdminShellRequested(out ARequest: TRdcAdminShellRequest): Boolean;
 var
   lIndex: Integer;
 begin
   for lIndex := 1 to ParamCount do
-    if RdcParseAdminShellArgument(ParamStr(lIndex), aRequest) then
+    if RdcParseAdminShellArgument(ParamStr(lIndex), ARequest) then
       Exit(True);
-  aRequest := Default(TRdcAdminShellRequest);
+  ARequest := Default(TRdcAdminShellRequest);
   Result := False;
 end;
 
-function RdcStartAdminShell(const aRequest: TRdcAdminShellRequest; aOwnerWindow: THandle; out aError: string): Boolean;
+function RdcStartAdminShell(const ARequest: TRdcAdminShellRequest; AOwnerWindow: THandle; out AError: string): Boolean;
 var
   lCode: DWORD;
   lExe: string;
   lInfo: TShellExecuteInfo;
   lParameters: string;
 begin
-  aError := '';
+  AError := '';
   lExe := ParamStr(0);
-  lParameters := RdcAdminShellArgument(aRequest);
+  lParameters := RdcAdminShellArgument(ARequest);
   FillChar(lInfo, SizeOf(lInfo), 0);
   lInfo.cbSize := SizeOf(lInfo);
   lInfo.fMask := SEE_MASK_NOASYNC or SEE_MASK_FLAG_NO_UI;
-  lInfo.Wnd := aOwnerWindow;
+  lInfo.Wnd := AOwnerWindow;
   lInfo.lpVerb := 'runas';
   lInfo.lpFile := PChar(lExe);
   lInfo.lpParameters := PChar(lParameters);
@@ -148,7 +148,7 @@ begin
     Exit;
   lCode := GetLastError;
   if lCode <> ERROR_CANCELLED then
-    aError := Format(_('Starten als administrator is mislukt: %s'), [SysErrorMessage(lCode)]);
+    AError := Format(_('Starten als administrator is mislukt: %s'), [SysErrorMessage(lCode)]);
 end;
 
 end.

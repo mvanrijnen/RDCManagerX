@@ -38,8 +38,8 @@ type
     Name: string;
     DnsHostName: string;
     Disabled: Boolean;
-    class function Ou(const aDn, aName: string): TRdcAdEntry; static;
-    class function Computer(const aDn, aName, aDnsHostName: string; aDisabled: Boolean = False): TRdcAdEntry; static;
+    class function Ou(const ADn, AName: string): TRdcAdEntry; static;
+    class function Computer(const ADn, AName, ADnsHostName: string; ADisabled: Boolean = False): TRdcAdEntry; static;
   end;
 
   TRdcAdSyncResult = record
@@ -58,21 +58,21 @@ type
     SkippedNames: TArray<string>;
   end;
 
-/// <summary>Is aHost usable as a server name from AD? A single label (computer name) or a DNS name of host name
+/// <summary>Is AHost usable as a server name from AD? A single label (computer name) or a DNS name of host name
 /// characters (a-z, 0-9, -, .; labels of 1..63, no leading/trailing -), without port or spaces, ending with the
-/// domain of aOuDn or one of aSuffixes. aReason explains a refusal.</summary>
-function RdcAdCheckHostName(const aHost, aOuDn: string; const aSuffixes: TArray<string>; out aReason: string): Boolean;
+/// domain of AOuDn or one of ASuffixes. AReason explains a refusal.</summary>
+function RdcAdCheckHostName(const AHost, AOuDn: string; const ASuffixes: TArray<string>; out AReason: string): Boolean;
 
-/// <summary>Is aFilter usable as name filter (empty, or a valid wildcard mask; e.g. "[a" is not)?</summary>
-function RdcAdIsValidNameFilter(const aFilter: string): Boolean;
+/// <summary>Is AFilter usable as name filter (empty, or a valid wildcard mask; e.g. "[a" is not)?</summary>
+function RdcAdIsValidNameFilter(const AFilter: string): Boolean;
 
 /// <summary>DN without its first RDN ("OU=a,OU=b,DC=x" -> "OU=b,DC=x"); escaped commas (\,) are respected.</summary>
-function RdcAdParentDn(const aDn: string): string;
+function RdcAdParentDn(const ADn: string): string;
 /// <summary>DN for comparisons: lower case, no spaces around unescaped commas and equals signs.</summary>
-function RdcAdNormalizeDn(const aDn: string): string;
-/// <summary>Applies the entries to aGroup (which must have its own AD link). aIsBusy: servers that must not be
-/// removed (open session). aBeforeRemove: called before a node is removed (favorites, tree).</summary>
-function RdcAdSync(aGroup: TRdcGroup; const aEntries: TArray<TRdcAdEntry>; const aIsBusy: TFunc<TRdcServer, Boolean>; const aBeforeRemove: TProc<TRdcNode>): TRdcAdSyncResult;
+function RdcAdNormalizeDn(const ADn: string): string;
+/// <summary>Applies the entries to AGroup (which must have its own AD link). AIsBusy: servers that must not be
+/// removed (open session). ABeforeRemove: called before a node is removed (favorites, tree).</summary>
+function RdcAdSync(AGroup: TRdcGroup; const AEntries: TArray<TRdcAdEntry>; const AIsBusy: TFunc<TRdcServer, Boolean>; const ABeforeRemove: TProc<TRdcNode>): TRdcAdSyncResult;
 
 implementation
 
@@ -82,52 +82,52 @@ uses
 
 { TRdcAdEntry }
 
-class function TRdcAdEntry.Ou(const aDn, aName: string): TRdcAdEntry;
+class function TRdcAdEntry.Ou(const ADn, AName: string): TRdcAdEntry;
 begin
   Result := Default(TRdcAdEntry);
   Result.Kind := aekOu;
-  Result.Dn := aDn;
-  Result.Name := aName;
+  Result.Dn := ADn;
+  Result.Name := AName;
 end;
 
-class function TRdcAdEntry.Computer(const aDn, aName, aDnsHostName: string; aDisabled: Boolean): TRdcAdEntry;
+class function TRdcAdEntry.Computer(const ADn, AName, ADnsHostName: string; ADisabled: Boolean): TRdcAdEntry;
 begin
   Result := Default(TRdcAdEntry);
   Result.Kind := aekComputer;
-  Result.Dn := aDn;
-  Result.Name := aName;
-  Result.DnsHostName := aDnsHostName;
-  Result.Disabled := aDisabled;
+  Result.Dn := ADn;
+  Result.Name := AName;
+  Result.DnsHostName := ADnsHostName;
+  Result.Disabled := ADisabled;
 end;
 
-function FirstUnescapedComma(const aDn: string): Integer;
+function FirstUnescapedComma(const ADn: string): Integer;
 var
   lIndex: Integer;
 begin
   lIndex := 1;
-  while lIndex <= Length(aDn) do
+  while lIndex <= Length(ADn) do
   begin
-    if aDn[lIndex] = '\' then
+    if ADn[lIndex] = '\' then
       Inc(lIndex) // skip the escaped character
-    else if aDn[lIndex] = ',' then
+    else if ADn[lIndex] = ',' then
       Exit(lIndex);
     Inc(lIndex);
   end;
   Result := 0;
 end;
 
-function RdcAdParentDn(const aDn: string): string;
+function RdcAdParentDn(const ADn: string): string;
 var
   lComma: Integer;
 begin
-  lComma := FirstUnescapedComma(aDn);
+  lComma := FirstUnescapedComma(ADn);
   if lComma = 0 then
     Result := ''
   else
-    Result := Trim(Copy(aDn, lComma + 1, MaxInt));
+    Result := Trim(Copy(ADn, lComma + 1, MaxInt));
 end;
 
-function RdcAdNormalizeDn(const aDn: string): string;
+function RdcAdNormalizeDn(const ADn: string): string;
 var
   lBuilder: TStringBuilder;
   lChar: Char;
@@ -136,12 +136,12 @@ begin
   lBuilder := TStringBuilder.Create;
   try
     lIndex := 1;
-    while lIndex <= Length(aDn) do
+    while lIndex <= Length(ADn) do
     begin
-      lChar := aDn[lIndex];
-      if (lChar = '\') and (lIndex < Length(aDn)) then
+      lChar := ADn[lIndex];
+      if (lChar = '\') and (lIndex < Length(ADn)) then
       begin
-        lBuilder.Append(lChar).Append(aDn[lIndex + 1]);
+        lBuilder.Append(lChar).Append(ADn[lIndex + 1]);
         Inc(lIndex, 2);
         Continue;
       end;
@@ -152,7 +152,7 @@ begin
           lBuilder.Length := lBuilder.Length - 1;
         lBuilder.Append(lChar);
         Inc(lIndex);
-        while (lIndex <= Length(aDn)) and (aDn[lIndex] = ' ') do
+        while (lIndex <= Length(ADn)) and (ADn[lIndex] = ' ') do
           Inc(lIndex);
         Continue;
       end;
@@ -165,12 +165,12 @@ begin
   end;
 end;
 
-function DnDepth(const aDn: string): Integer;
+function DnDepth(const ADn: string): Integer;
 var
   lRest: string;
 begin
   Result := 0;
-  lRest := aDn;
+  lRest := ADn;
   while lRest <> '' do
   begin
     Inc(Result);
@@ -178,32 +178,32 @@ begin
   end;
 end;
 
-procedure CollectSynced(aGroup: TRdcGroup; aMap: TDictionary<string, TRdcNode>);
+procedure CollectSynced(AGroup: TRdcGroup; AMap: TDictionary<string, TRdcNode>);
 var
   lChild: TRdcNode;
   lIndex: Integer;
 begin
-  for lIndex := 0 to aGroup.Count - 1 do
+  for lIndex := 0 to AGroup.Count - 1 do
   begin
-    lChild := aGroup[lIndex];
+    lChild := AGroup[lIndex];
     // Another AD group inside: its own refresh owns everything below it.
     if (lChild is TRdcGroup) and lChild.Settings.Ad.IsLinked then
       Continue;
     if lChild.Settings.AdItem.Dn <> '' then
-      aMap.AddOrSetValue(RdcAdNormalizeDn(lChild.Settings.AdItem.Dn), lChild);
+      AMap.AddOrSetValue(RdcAdNormalizeDn(lChild.Settings.AdItem.Dn), lChild);
     if lChild is TRdcGroup then
-      CollectSynced(TRdcGroup(lChild), aMap);
+      CollectSynced(TRdcGroup(lChild), AMap);
   end;
 end;
 
-function RdcAdIsValidNameFilter(const aFilter: string): Boolean;
+function RdcAdIsValidNameFilter(const AFilter: string): Boolean;
 var
   lMask: TMask;
 begin
-  if Trim(aFilter) = '' then
+  if Trim(AFilter) = '' then
     Exit(True);
   try
-    lMask := TMask.Create(aFilter);
+    lMask := TMask.Create(AFilter);
     try
       lMask.Matches('test'); // the pattern is parsed here
     finally
@@ -216,12 +216,12 @@ begin
   end;
 end;
 
-function DomainOfDn(const aDn: string): string;
+function DomainOfDn(const ADn: string): string;
 var
   lPart: string;
 begin
   Result := '';
-  for lPart in RdcAdNormalizeDn(aDn).Split([',']) do
+  for lPart in RdcAdNormalizeDn(ADn).Split([',']) do
     if lPart.StartsWith('dc=') then
     begin
       if Result <> '' then
@@ -230,28 +230,28 @@ begin
     end;
 end;
 
-function OnlyChars(const aText: string; const aChars: TSysCharSet): Boolean;
+function OnlyChars(const AText: string; const AChars: TSysCharSet): Boolean;
 var
   lChar: Char;
 begin
-  Result := aText <> '';
-  for lChar in aText do
-    if not CharInSet(lChar, aChars) then
+  Result := AText <> '';
+  for lChar in AText do
+    if not CharInSet(lChar, AChars) then
       Exit(False);
 end;
 
-function IsNumericHost(const aHost: string): Boolean;
+function IsNumericHost(const AHost: string): Boolean;
 var
   lLabel: string;
 begin
-  // As inet_addr reads it (aHost in lower case): every label decimal, or hexadecimal with 0x.
-  for lLabel in aHost.Split(['.']) do
+  // As inet_addr reads it (AHost in lower case): every label decimal, or hexadecimal with 0x.
+  for lLabel in AHost.Split(['.']) do
     if not OnlyChars(lLabel, ['0'..'9']) and not (lLabel.StartsWith('0x') and OnlyChars(Copy(lLabel, 3, MaxInt), ['0'..'9', 'a'..'f'])) then
       Exit(False);
   Result := True;
 end;
 
-function RdcAdCheckHostName(const aHost, aOuDn: string; const aSuffixes: TArray<string>; out aReason: string): Boolean;
+function RdcAdCheckHostName(const AHost, AOuDn: string; const ASuffixes: TArray<string>; out AReason: string): Boolean;
 var
   lAllowed: TArray<string>;
   lChar: Char;
@@ -259,60 +259,60 @@ var
   lLabel: string;
   lSuffix: string;
 begin
-  aReason := '';
-  lHost := LowerCase(aHost);
+  AReason := '';
+  lHost := LowerCase(AHost);
   Result := False;
   if (lHost = '') or (Length(lHost) > 253) then
   begin
-    aReason := _('ongeldige lengte');
+    AReason := _('ongeldige lengte');
     Exit;
   end;
   for lChar in lHost do
     if not CharInSet(lChar, ['a'..'z', '0'..'9', '-', '.']) then
     begin
-      aReason := Format(_('ongeldig teken "%s"'), [lChar]);
+      AReason := Format(_('ongeldig teken "%s"'), [lChar]);
       Exit;
     end;
   for lLabel in lHost.Split(['.']) do
     if (lLabel = '') or (Length(lLabel) > 63) or lLabel.StartsWith('-') or lLabel.EndsWith('-') then
     begin
-      aReason := _('ongeldige naamopbouw');
+      AReason := _('ongeldige naamopbouw');
       Exit;
     end;
   // Only numeric labels (12345, 10.1.2.3, 0x7f000001): Windows reads that as an IP address, not as a name.
   if IsNumericHost(lHost) then
   begin
-    aReason := _('alleen cijfers (wordt als IP-adres gelezen)');
+    AReason := _('alleen cijfers (wordt als IP-adres gelezen)');
     Exit;
   end;
   if not lHost.Contains('.') then
     Exit(True); // computer name: resolved with this PC's own DNS suffixes
-  lAllowed := aSuffixes;
-  if DomainOfDn(aOuDn) <> '' then
-    lAllowed := lAllowed + [DomainOfDn(aOuDn)];
+  lAllowed := ASuffixes;
+  if DomainOfDn(AOuDn) <> '' then
+    lAllowed := lAllowed + [DomainOfDn(AOuDn)];
   for lSuffix in lAllowed do
     if (lSuffix <> '') and lHost.EndsWith('.' + LowerCase(lSuffix)) then
       Exit(True);
-  aReason := _('DNS-naam buiten het domein van de OU en de toegestane suffixen');
+  AReason := _('DNS-naam buiten het domein van de OU en de toegestane suffixen');
 end;
 
-function HostOf(const aEntry: TRdcAdEntry): string;
+function HostOf(const AEntry: TRdcAdEntry): string;
 begin
-  Result := Trim(aEntry.DnsHostName);
+  Result := Trim(AEntry.DnsHostName);
   if Result = '' then
-    Result := Trim(aEntry.Name);
+    Result := Trim(AEntry.Name);
 end;
 
-function IncludedComputer(const aEntry: TRdcAdEntry; aConfig: TRdcxAdSettings): Boolean;
+function IncludedComputer(const AEntry: TRdcAdEntry; AConfig: TRdcxAdSettings): Boolean;
 var
   lReason: string;
 begin
-  Result := (aEntry.Kind = aekComputer) and not (aConfig.SkipDisabled and aEntry.Disabled)
-    and ((aConfig.NameFilter = '') or MatchesMask(aEntry.Name, aConfig.NameFilter))
-    and RdcAdCheckHostName(HostOf(aEntry), aConfig.OuDn, aConfig.DnsSuffixes, lReason);
+  Result := (AEntry.Kind = aekComputer) and not (AConfig.SkipDisabled and AEntry.Disabled)
+    and ((AConfig.NameFilter = '') or MatchesMask(AEntry.Name, AConfig.NameFilter))
+    and RdcAdCheckHostName(HostOf(AEntry), AConfig.OuDn, AConfig.DnsSuffixes, lReason);
 end;
 
-function RdcAdSync(aGroup: TRdcGroup; const aEntries: TArray<TRdcAdEntry>; const aIsBusy: TFunc<TRdcServer, Boolean>; const aBeforeRemove: TProc<TRdcNode>): TRdcAdSyncResult;
+function RdcAdSync(AGroup: TRdcGroup; const AEntries: TArray<TRdcAdEntry>; const AIsBusy: TFunc<TRdcServer, Boolean>; const ABeforeRemove: TProc<TRdcNode>): TRdcAdSyncResult;
 var
   lBase: string;
   lConfig: TRdcxAdSettings;
@@ -332,32 +332,32 @@ var
   lSeen: TDictionary<TRdcNode, Boolean>;
   lServer: TRdcServer;
 
-  function ParentGroupFor(const aDn: string): TRdcGroup;
+  function ParentGroupFor(const ADn: string): TRdcGroup;
   var
     lParentKey: string;
   begin
-    Result := aGroup;
+    Result := AGroup;
     if not lConfig.SubOus then
       Exit;
-    lParentKey := RdcAdNormalizeDn(RdcAdParentDn(aDn));
+    lParentKey := RdcAdNormalizeDn(RdcAdParentDn(ADn));
     if lParentKey <> lBase then
       lOuGroups.TryGetValue(lParentKey, Result);
     if Result = nil then
-      Result := aGroup;
+      Result := AGroup;
   end;
 
-  procedure PlaceIn(aNode: TRdcNode; aTarget: TRdcGroup);
+  procedure PlaceIn(ANode: TRdcNode; ATarget: TRdcGroup);
   begin
-    if aNode.Parent <> aTarget then
+    if ANode.Parent <> ATarget then
     begin
-      aTarget.MoveHere(aNode);
+      ATarget.MoveHere(ANode);
       Inc(Result.Updated);
     end;
   end;
 
 begin
   Result := Default(TRdcAdSyncResult);
-  lConfig := aGroup.Settings.Ad;
+  lConfig := AGroup.Settings.Ad;
   // A filter from the file that is not a valid mask would raise on the main thread, and matching nothing would
   // remove every synced server: change nothing.
   if not RdcAdIsValidNameFilter(lConfig.NameFilter) then
@@ -373,10 +373,10 @@ begin
   lGroups := TList<TRdcGroup>.Create;
   lFilled := TDictionary<string, Boolean>.Create;
   try
-    CollectSynced(aGroup, lExisting);
+    CollectSynced(AGroup, lExisting);
 
     // OUs that hold an included computer, directly or deeper: only those become groups.
-    for lEntry in aEntries do
+    for lEntry in AEntries do
       if IncludedComputer(lEntry, lConfig) then
       begin
         lParentDn := RdcAdParentDn(lEntry.Dn);
@@ -390,13 +390,13 @@ begin
     // OUs first, parents before children.
     if lConfig.SubOus then
     begin
-      for lEntry in aEntries do
+      for lEntry in AEntries do
         if (lEntry.Kind = aekOu) and (RdcAdNormalizeDn(lEntry.Dn) <> lBase) and lFilled.ContainsKey(RdcAdNormalizeDn(lEntry.Dn)) then
           lOus.Add(lEntry);
       lOus.Sort(TComparer<TRdcAdEntry>.Construct(
-        function(const aLeft, aRight: TRdcAdEntry): Integer
+        function(const ALeft, ARight: TRdcAdEntry): Integer
         begin
-          Result := DnDepth(aLeft.Dn) - DnDepth(aRight.Dn);
+          Result := DnDepth(ALeft.Dn) - DnDepth(ARight.Dn);
         end));
       for lEntry in lOus do
       begin
@@ -423,7 +423,7 @@ begin
       end;
     end;
 
-    for lEntry in aEntries do
+    for lEntry in AEntries do
     begin
       if (lEntry.Kind <> aekComputer) or (lConfig.SkipDisabled and lEntry.Disabled)
         or ((lConfig.NameFilter <> '') and not MatchesMask(lEntry.Name, lConfig.NameFilter)) then
@@ -466,12 +466,12 @@ begin
       begin
         if lNode is TRdcServer then
         begin
-          if Assigned(aIsBusy) and aIsBusy(TRdcServer(lNode)) then
+          if Assigned(AIsBusy) and AIsBusy(TRdcServer(lNode)) then
             Inc(Result.Kept)
           else
           begin
-            if Assigned(aBeforeRemove) then
-              aBeforeRemove(lNode);
+            if Assigned(ABeforeRemove) then
+              ABeforeRemove(lNode);
             Result.RemovedNames := Result.RemovedNames + [TRdcServer(lNode).Name];
             lNode.Parent.Delete(lNode);
             Inc(Result.Removed);
@@ -481,15 +481,15 @@ begin
           lGroups.Add(TRdcGroup(lNode));
       end;
     lGroups.Sort(TComparer<TRdcGroup>.Construct(
-      function(const aLeft, aRight: TRdcGroup): Integer
+      function(const ALeft, ARight: TRdcGroup): Integer
       begin
-        Result := DnDepth(aRight.Settings.AdItem.Dn) - DnDepth(aLeft.Settings.AdItem.Dn);
+        Result := DnDepth(ARight.Settings.AdItem.Dn) - DnDepth(ALeft.Settings.AdItem.Dn);
       end));
     for lGroup in lGroups do
       if lGroup.Count = 0 then
       begin
-        if Assigned(aBeforeRemove) then
-          aBeforeRemove(lGroup);
+        if Assigned(ABeforeRemove) then
+          ABeforeRemove(lGroup);
         lGroup.Parent.Delete(lGroup);
         Inc(Result.Removed);
       end

@@ -63,13 +63,13 @@ type
     procedure UpdateMasterPasswordButton;
     procedure ChangeMasterPassword;
     procedure FocusFirstField;
-    procedure LoadOptions(const aOptions: TRdcOptions);
-    procedure SaveOptions(var aOptions: TRdcOptions);
+    procedure LoadOptions(const AOptions: TRdcOptions);
+    procedure SaveOptions(var AOptions: TRdcOptions);
   protected
     procedure DoCreate; override;
   public
-    /// <summary>aChangeMasterPassword: wijzigt het hoofdwachtwoord (knop; alleen als de kluis bestaat).</summary>
-    class function Execute(var aOptions: TRdcOptions; aVaultExists: Boolean; const aChangeMasterPassword: TProc): Boolean; static;
+    /// <summary>AChangeMasterPassword: wijzigt het hoofdwachtwoord (knop; alleen als de kluis bestaat).</summary>
+    class function Execute(var AOptions: TRdcOptions; AVaultExists: Boolean; const AChangeMasterPassword: TProc): Boolean; static;
   end;
 
 implementation
@@ -80,10 +80,10 @@ const
   // Order of the items in cbLanguage (the DFM): system, English, Dutch.
   cLanguageByItem: array[0..2] of TUiLanguage = (TUiLanguage.System, TUiLanguage.English, TUiLanguage.Dutch);
 
-function LanguageItemIndex(aLanguage: TUiLanguage): Integer;
+function LanguageItemIndex(ALanguage: TUiLanguage): Integer;
 begin
   for Result := Low(cLanguageByItem) to High(cLanguageByItem) do
-    if cLanguageByItem[Result] = aLanguage then
+    if cLanguageByItem[Result] = ALanguage then
       Exit;
   Result := 0;
 end;
@@ -95,19 +95,19 @@ begin
   inherited;
 end;
 
-class function TfrmOptions.Execute(var aOptions: TRdcOptions; aVaultExists: Boolean; const aChangeMasterPassword: TProc): Boolean;
+class function TfrmOptions.Execute(var AOptions: TRdcOptions; AVaultExists: Boolean; const AChangeMasterPassword: TProc): Boolean;
 var
   lForm: TfrmOptions;
 begin
   lForm := TfrmOptions.Create(Application);
   try
-    lForm.FVaultExists := aVaultExists;
-    lForm.FChangeMasterPassword := aChangeMasterPassword;
-    lForm.LoadOptions(aOptions);
+    lForm.FVaultExists := AVaultExists;
+    lForm.FChangeMasterPassword := AChangeMasterPassword;
+    lForm.LoadOptions(AOptions);
     lForm.UpdateMasterPasswordButton;
     Result := lForm.ShowModal = mrOk;
     if Result then
-      lForm.SaveOptions(aOptions);
+      lForm.SaveOptions(AOptions);
   finally
     lForm.Free;
   end;
@@ -145,32 +145,32 @@ begin
   ActiveControl := cbLanguage;
 end;
 
-procedure TfrmOptions.LoadOptions(const aOptions: TRdcOptions);
+procedure TfrmOptions.LoadOptions(const AOptions: TRdcOptions);
 begin
-  cbLanguage.ItemIndex := LanguageItemIndex(aOptions.Language);
-  seRecentCount.Value := aOptions.RecentServerCount;
-  cbTheme.ItemIndex := Ord(aOptions.Theme);
-  chkAutoSave.Checked := aOptions.AutoSave;
-  chkRememberPasswords.Checked := aOptions.RememberPasswords;
-  seAutoLock.Value := aOptions.AutoLockMinutes;
-  sePingInterval.Value := aOptions.PingIntervalSec;
-  chkCheckForUpdates.Checked := aOptions.CheckForUpdates;
-  chkSearchShowsShortcuts.Checked := aOptions.SearchShowsShortcuts;
+  cbLanguage.ItemIndex := LanguageItemIndex(AOptions.Language);
+  seRecentCount.Value := AOptions.RecentServerCount;
+  cbTheme.ItemIndex := Ord(AOptions.Theme);
+  chkAutoSave.Checked := AOptions.AutoSave;
+  chkRememberPasswords.Checked := AOptions.RememberPasswords;
+  seAutoLock.Value := AOptions.AutoLockMinutes;
+  sePingInterval.Value := AOptions.PingIntervalSec;
+  chkCheckForUpdates.Checked := AOptions.CheckForUpdates;
+  chkSearchShowsShortcuts.Checked := AOptions.SearchShowsShortcuts;
 end;
 
-procedure TfrmOptions.SaveOptions(var aOptions: TRdcOptions);
+procedure TfrmOptions.SaveOptions(var AOptions: TRdcOptions);
 begin
   if (cbLanguage.ItemIndex >= Low(cLanguageByItem)) and (cbLanguage.ItemIndex <= High(cLanguageByItem)) then
-    aOptions.Language := cLanguageByItem[cbLanguage.ItemIndex];
-  aOptions.RecentServerCount := seRecentCount.Value;
+    AOptions.Language := cLanguageByItem[cbLanguage.ItemIndex];
+  AOptions.RecentServerCount := seRecentCount.Value;
   if cbTheme.ItemIndex >= 0 then
-    aOptions.Theme := TUiTheme(cbTheme.ItemIndex);
-  aOptions.AutoSave := chkAutoSave.Checked;
-  aOptions.RememberPasswords := chkRememberPasswords.Checked;
-  aOptions.AutoLockMinutes := seAutoLock.Value;
-  aOptions.PingIntervalSec := sePingInterval.Value;
-  aOptions.CheckForUpdates := chkCheckForUpdates.Checked;
-  aOptions.SearchShowsShortcuts := chkSearchShowsShortcuts.Checked;
+    AOptions.Theme := TUiTheme(cbTheme.ItemIndex);
+  AOptions.AutoSave := chkAutoSave.Checked;
+  AOptions.RememberPasswords := chkRememberPasswords.Checked;
+  AOptions.AutoLockMinutes := seAutoLock.Value;
+  AOptions.PingIntervalSec := sePingInterval.Value;
+  AOptions.CheckForUpdates := chkCheckForUpdates.Checked;
+  AOptions.SearchShowsShortcuts := chkSearchShowsShortcuts.Checked;
 end;
 
 end.

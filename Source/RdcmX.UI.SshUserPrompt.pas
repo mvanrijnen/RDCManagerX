@@ -9,8 +9,8 @@
 
 interface
 
-/// <summary>False on Cancel. aUserName is validated (RdcSshIsValidUser).</summary>
-function RdcAskSshUserName(const aCaption, aHost: string; out aUserName: string; out aRemember: Boolean): Boolean;
+/// <summary>False on Cancel. AUserName is validated (RdcSshIsValidUser).</summary>
+function RdcAskSshUserName(const ACaption, AHost: string; out AUserName: string; out ARemember: Boolean): Boolean;
 
 implementation
 
@@ -24,19 +24,19 @@ type
   TRdcSshUserForm = class(TForm)
   private
     FEdit: TEdit;
-    procedure FormCloseQuery(aSender: TObject; var aCanClose: Boolean);
+    procedure FormCloseQuery(ASender: TObject; var ACanClose: Boolean);
   end;
 
-procedure TRdcSshUserForm.FormCloseQuery(aSender: TObject; var aCanClose: Boolean);
+procedure TRdcSshUserForm.FormCloseQuery(ASender: TObject; var ACanClose: Boolean);
 begin
   if (ModalResult <> mrOk) or RdcSshIsValidUser(Trim(FEdit.Text)) then
     Exit;
-  aCanClose := False;
+  ACanClose := False;
   MessageDlg(_('Ongeldige gebruikersnaam: alleen letters, cijfers en . _ - @ \ (geen spaties).'), mtWarning, [mbOK], 0);
   FEdit.SetFocus;
 end;
 
-function RdcAskSshUserName(const aCaption, aHost: string; out aUserName: string; out aRemember: Boolean): Boolean;
+function RdcAskSshUserName(const ACaption, AHost: string; out AUserName: string; out ARemember: Boolean): Boolean;
 var
   lCancel: TButton;
   lForm: TRdcSshUserForm;
@@ -45,11 +45,11 @@ var
   lRemember: TCheckBox;
   lTop: Integer;
 begin
-  aUserName := '';
-  aRemember := False;
+  AUserName := '';
+  ARemember := False;
   lForm := TRdcSshUserForm.CreateNew(Application);
   try
-    lForm.Caption := Format(_('SSH: %s'), [aCaption]);
+    lForm.Caption := Format(_('SSH: %s'), [ACaption]);
     lForm.Position := poMainFormCenter;
     lForm.BorderStyle := bsDialog;
     lForm.Font.Name := 'Segoe UI';
@@ -63,7 +63,7 @@ begin
     lInfo.Parent := lForm;
     lInfo.WordWrap := True;
     lInfo.SetBounds(lForm.ScaleValue(12), lTop, lForm.ScaleValue(376), lForm.ScaleValue(32));
-    lInfo.Caption := Format(_('Aanmelden als (gebruikersnaam op %s):'), [aHost]);
+    lInfo.Caption := Format(_('Aanmelden als (gebruikersnaam op %s):'), [AHost]);
     Inc(lTop, lForm.ScaleValue(36));
 
     lForm.FEdit := TEdit.Create(lForm);
@@ -99,8 +99,8 @@ begin
     Result := lForm.ShowModal = mrOk;
     if Result then
     begin
-      aUserName := Trim(lForm.FEdit.Text);
-      aRemember := lRemember.Checked;
+      AUserName := Trim(lForm.FEdit.Text);
+      ARemember := lRemember.Checked;
     end;
   finally
     lForm.Free;

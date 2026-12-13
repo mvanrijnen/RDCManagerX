@@ -25,7 +25,7 @@
   - Own values live in the rdcmxRoute section (TRdcxRouteSettings.Values[...]); prefix element names with the id.
   - Fields: DescribeFields adds them to the route tab; they are only enabled when this route is chosen.
   - For a tunnel: override UsesLocalEndpoint, EndpointKey and CreateEndpoint, and derive the endpoint from
-    TRdcRouteEndpoint. Open runs asynchronously and must call aDone on the main thread.
+    TRdcRouteEndpoint. Open runs asynchronously and must call ADone on the main thread.
   - Register in the initialization: TRdcRouteRegistry.Register(TMyRouteProvider.Create).
   - Every user-visible text through _(); run Tools\i18n.py update and translate en.po.
 *)
@@ -49,16 +49,16 @@ type
   /// gatewaySettings for Direct). Every field needs a hint (tooltip). Element names are unique on the tab.</summary>
   IRdcRouteFields = interface
     ['{6B1D8E52-3C4A-4F0B-9E2D-71A5C3B8D604}']
-    procedure UseSection(aClass: TRdcSettingsGroupClass);
-    procedure AddCheck(const aElement, aCaption, aHint: string);
-    procedure AddText(const aElement, aCaption, aHint: string);
-    procedure AddChoice(const aElement, aCaption: string; const aValues, aCaptions: array of string; const aHint: string);
+    procedure UseSection(AClass: TRdcSettingsGroupClass);
+    procedure AddCheck(const AElement, ACaption, AHint: string);
+    procedure AddText(const AElement, ACaption, AHint: string);
+    procedure AddChoice(const AElement, ACaption: string; const AValues, ACaptions: array of string; const AHint: string);
     /// <summary>Explanation under the fields.</summary>
-    procedure AddHint(const aText: string);
+    procedure AddHint(const AText: string);
   end;
 
-  /// <summary>aSuccess False: aError says why (shown in the tab).</summary>
-  TRdcEndpointDone = reference to procedure(aSuccess: Boolean; const aError: string);
+  /// <summary>ASuccess False: AError says why (shown in the tab).</summary>
+  TRdcEndpointDone = reference to procedure(ASuccess: Boolean; const AError: string);
 
   /// <summary>Local forward of one session (route with UsesLocalEndpoint). Created by the provider, owned by the
   /// session manager; the destructor releases the forward and whatever the route started.</summary>
@@ -70,26 +70,26 @@ type
     FLocalAddress: string;
     FPort: Integer;
   public
-    constructor Create(const aKey: string);
-    /// <summary>Starts the route. aDone is called once, on the main thread, unless the endpoint is freed first.</summary>
-    procedure Open(const aDone: TRdcEndpointDone); virtual; abstract;
+    constructor Create(const AKey: string);
+    /// <summary>Starts the route. ADone is called once, on the main thread, unless the endpoint is freed first.</summary>
+    procedure Open(const ADone: TRdcEndpointDone); virtual; abstract;
     /// <summary>Reuse for a reconnect: does the route still run (False = make a new endpoint)?</summary>
     function IsAlive: Boolean; virtual;
     /// <summary>Reuse for a reconnect: is the target still reachable through this endpoint?</summary>
-    function Revalidate(out aError: string): Boolean; virtual;
+    function Revalidate(out AError: string): Boolean; virtual;
     /// <summary>Where the password goes, now that the route has resolved the target (DefersCredentials).</summary>
     function CredentialContext: TRdcCredentialContext; virtual;
     /// <summary>Status text in the tab while the route opens.</summary>
     function OpeningText: string; virtual;
     /// <summary>Status text while connecting ('' = the default "Verbinden met ..."), from the session's display name.</summary>
-    function StatusName(const aDisplayName: string): string; virtual;
+    function StatusName(const ADisplayName: string): string; virtual;
     /// <summary>While opening: an URL the user has to log in at (interactive login), else ''.</summary>
     function PendingLoginUrl: string; virtual;
-    /// <summary>Status text shown in the tab after the core opened aUrl in the browser.</summary>
-    function LoginStatusText(const aUrl: string): string; virtual;
-    /// <summary>Also let child process aPid (ssh.exe in a terminal tab, started suspended) use the forward; the
+    /// <summary>Status text shown in the tab after the core opened AUrl in the browser.</summary>
+    function LoginStatusText(const AUrl: string): string; virtual;
+    /// <summary>Also let child process APid (ssh.exe in a terminal tab, started suspended) use the forward; the
     /// default refuses (a route that cannot serve terminal tabs).</summary>
-    function AllowProcess(aPid: Cardinal; out aError: string): Boolean; virtual;
+    function AllowProcess(APid: Cardinal; out AError: string): Boolean; virtual;
     /// <summary>The login URL the core already opened (it opens each URL once).</summary>
     property LoginUrlOpened: string read FLoginUrlOpened write FLoginUrlOpened;
     /// <summary>Identity of the endpoint (provider id + target); equal key = reusable.</summary>
@@ -114,17 +114,17 @@ type
     /// <summary>Ask the credentials only once the endpoint is ready (the vault binding needs what the route resolved).
     /// Only with UsesLocalEndpoint.</summary>
     function DefersCredentials: Boolean; virtual;
-    /// <summary>Fields on the route tab. aFile: the file of the node (its definitions, for choice lists), or nil.</summary>
-    procedure DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields); virtual;
+    /// <summary>Fields on the route tab. AFile: the file of the node (its definitions, for choice lists), or nil.</summary>
+    procedure DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields); virtual;
     /// <summary>Where the password goes on this route, from the model only (no vault, no prompts).</summary>
-    function CredentialContext(aServer: TRdcServer): TRdcCredentialContext; virtual;
-    /// <summary>Adjusts the RDP settings for this route (gateway). False with aError: the route cannot be used.</summary>
-    function ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean; virtual;
-    /// <summary>UsesLocalEndpoint: key of the endpoint aServer needs (to reuse an existing one). False with aError
+    function CredentialContext(AServer: TRdcServer): TRdcCredentialContext; virtual;
+    /// <summary>Adjusts the RDP settings for this route (gateway). False with AError: the route cannot be used.</summary>
+    function ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean; virtual;
+    /// <summary>UsesLocalEndpoint: key of the endpoint AServer needs (to reuse an existing one). False with AError
     /// when the route is not usable (definition missing, invalid address).</summary>
-    function EndpointKey(aServer: TRdcServer; aPort: Integer; out aKey, aError: string): Boolean; virtual;
-    /// <summary>UsesLocalEndpoint: new endpoint for aServer, not opened yet. nil with aError when it cannot be made.</summary>
-    function CreateEndpoint(aServer: TRdcServer; aPort: Integer; const aSecrets: IRdcSecretAccess; out aError: string): TRdcRouteEndpoint; virtual;
+    function EndpointKey(AServer: TRdcServer; APort: Integer; out AKey, AError: string): Boolean; virtual;
+    /// <summary>UsesLocalEndpoint: new endpoint for AServer, not opened yet. nil with AError when it cannot be made.</summary>
+    function CreateEndpoint(AServer: TRdcServer; APort: Integer; const ASecrets: IRdcSecretAccess; out AError: string): TRdcRouteEndpoint; virtual;
   end;
 
   TRdcRouteRegistry = class
@@ -133,20 +133,20 @@ type
   public
     class destructor Destroy;
     /// <summary>Takes ownership. A second provider with the same id raises.</summary>
-    class procedure Register(aProvider: TRdcRouteProvider); static;
-    class function Find(const aId: string): TRdcRouteProvider; static;
+    class procedure Register(AProvider: TRdcRouteProvider); static;
+    class function Find(const AId: string): TRdcRouteProvider; static;
     /// <summary>All providers, by SortOrder and then caption.</summary>
     class function Providers: TArray<TRdcRouteProvider>; static;
   end;
 
-/// <summary>Provider of aServer's effective route; nil with aError when the route is unknown (a file from a newer
+/// <summary>Provider of AServer's effective route; nil with AError when the route is unknown (a file from a newer
 /// version, or a route that is not built in). Never falls back to Direct: the file meant another way.</summary>
-function RdcRouteProviderOf(aServer: TRdcServer; out aError: string): TRdcRouteProvider;
+function RdcRouteProviderOf(AServer: TRdcServer; out AError: string): TRdcRouteProvider;
 /// <summary>Context for a connection straight to the server (Direct, Gateway and the default).</summary>
-function RdcDirectCredentialContext(aServer: TRdcServer): TRdcCredentialContext;
-/// <summary>Adds the host "aServer via gateway aGatewayAddress": every gateway in the path counts, also without
+function RdcDirectCredentialContext(AServer: TRdcServer): TRdcCredentialContext;
+/// <summary>Adds the host "AServer via gateway AGatewayAddress": every gateway in the path counts, also without
 /// credSharing, because the connection to the server runs through it.</summary>
-procedure RdcAddGatewayHost(var aContext: TRdcCredentialContext; aServer: TRdcServer; const aGatewayAddress: string);
+procedure RdcAddGatewayHost(var AContext: TRdcCredentialContext; AServer: TRdcServer; const AGatewayAddress: string);
 
 implementation
 
@@ -156,10 +156,10 @@ uses
 
 { TRdcRouteEndpoint }
 
-constructor TRdcRouteEndpoint.Create(const aKey: string);
+constructor TRdcRouteEndpoint.Create(const AKey: string);
 begin
   inherited Create;
-  FKey := aKey;
+  FKey := AKey;
 end;
 
 function TRdcRouteEndpoint.IsAlive: Boolean;
@@ -172,9 +172,9 @@ begin
   Result := _('Route openen...');
 end;
 
-function TRdcRouteEndpoint.Revalidate(out aError: string): Boolean;
+function TRdcRouteEndpoint.Revalidate(out AError: string): Boolean;
 begin
-  aError := '';
+  AError := '';
   Result := True;
 end;
 
@@ -184,7 +184,7 @@ begin
   Result.HostText := '';
 end;
 
-function TRdcRouteEndpoint.StatusName(const aDisplayName: string): string;
+function TRdcRouteEndpoint.StatusName(const ADisplayName: string): string;
 begin
   Result := '';
 end;
@@ -194,14 +194,14 @@ begin
   Result := '';
 end;
 
-function TRdcRouteEndpoint.LoginStatusText(const aUrl: string): string;
+function TRdcRouteEndpoint.LoginStatusText(const AUrl: string): string;
 begin
-  Result := Format(_('Inloggen: de login-pagina is in de browser geopend.'#13#10#13#10'%s'), [aUrl]);
+  Result := Format(_('Inloggen: de login-pagina is in de browser geopend.'#13#10#13#10'%s'), [AUrl]);
 end;
 
-function TRdcRouteEndpoint.AllowProcess(aPid: Cardinal; out aError: string): Boolean;
+function TRdcRouteEndpoint.AllowProcess(APid: Cardinal; out AError: string): Boolean;
 begin
-  aError := _('Deze route ondersteunt geen terminaltabbladen.');
+  AError := _('Deze route ondersteunt geen terminaltabbladen.');
   Result := False;
 end;
 
@@ -227,32 +227,32 @@ begin
   Result := False;
 end;
 
-procedure TRdcRouteProvider.DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields);
+procedure TRdcRouteProvider.DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields);
 begin
   // No own fields.
 end;
 
-function TRdcRouteProvider.CredentialContext(aServer: TRdcServer): TRdcCredentialContext;
+function TRdcRouteProvider.CredentialContext(AServer: TRdcServer): TRdcCredentialContext;
 begin
-  Result := RdcDirectCredentialContext(aServer);
+  Result := RdcDirectCredentialContext(AServer);
 end;
 
-function TRdcRouteProvider.ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean;
+function TRdcRouteProvider.ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean;
 begin
-  aError := '';
+  AError := '';
   Result := True;
 end;
 
-function TRdcRouteProvider.EndpointKey(aServer: TRdcServer; aPort: Integer; out aKey, aError: string): Boolean;
+function TRdcRouteProvider.EndpointKey(AServer: TRdcServer; APort: Integer; out AKey, AError: string): Boolean;
 begin
-  aKey := '';
-  aError := Format(_('De route "%s" heeft geen lokaal eindpunt.'), [Caption]);
+  AKey := '';
+  AError := Format(_('De route "%s" heeft geen lokaal eindpunt.'), [Caption]);
   Result := False;
 end;
 
-function TRdcRouteProvider.CreateEndpoint(aServer: TRdcServer; aPort: Integer; const aSecrets: IRdcSecretAccess; out aError: string): TRdcRouteEndpoint;
+function TRdcRouteProvider.CreateEndpoint(AServer: TRdcServer; APort: Integer; const ASecrets: IRdcSecretAccess; out AError: string): TRdcRouteEndpoint;
 begin
-  aError := Format(_('De route "%s" heeft geen lokaal eindpunt.'), [Caption]);
+  AError := Format(_('De route "%s" heeft geen lokaal eindpunt.'), [Caption]);
   Result := nil;
 end;
 
@@ -263,25 +263,25 @@ begin
   FreeAndNil(FProviders);
 end;
 
-class procedure TRdcRouteRegistry.Register(aProvider: TRdcRouteProvider);
+class procedure TRdcRouteRegistry.Register(AProvider: TRdcRouteProvider);
 begin
   if FProviders = nil then
     FProviders := TObjectList<TRdcRouteProvider>.Create(True);
-  if Find(aProvider.Id) <> nil then
+  if Find(AProvider.Id) <> nil then
   begin
-    aProvider.Free;
+    AProvider.Free;
     raise EArgumentException.Create('Route provider registered twice');
   end;
-  FProviders.Add(aProvider);
+  FProviders.Add(AProvider);
 end;
 
-class function TRdcRouteRegistry.Find(const aId: string): TRdcRouteProvider;
+class function TRdcRouteRegistry.Find(const AId: string): TRdcRouteProvider;
 var
   lProvider: TRdcRouteProvider;
 begin
   if FProviders <> nil then
     for lProvider in FProviders do
-      if SameText(lProvider.Id, aId) then
+      if SameText(lProvider.Id, AId) then
         Exit(lProvider);
   Result := nil;
 end;
@@ -292,34 +292,34 @@ begin
     Exit(nil);
   Result := FProviders.ToArray;
   TArray.Sort<TRdcRouteProvider>(Result, TComparer<TRdcRouteProvider>.Construct(
-    function(const aLeft, aRight: TRdcRouteProvider): Integer
+    function(const ALeft, ARight: TRdcRouteProvider): Integer
     begin
-      Result := aLeft.SortOrder - aRight.SortOrder;
+      Result := ALeft.SortOrder - ARight.SortOrder;
       if Result = 0 then
-        Result := CompareText(aLeft.Caption, aRight.Caption);
+        Result := CompareText(ALeft.Caption, ARight.Caption);
     end));
 end;
 
-function RdcRouteProviderOf(aServer: TRdcServer; out aError: string): TRdcRouteProvider;
+function RdcRouteProviderOf(AServer: TRdcServer; out AError: string): TRdcRouteProvider;
 var
   lId: string;
 begin
-  aError := '';
-  lId := aServer.EffectiveRoute.RouteId;
+  AError := '';
+  lId := AServer.EffectiveRoute.RouteId;
   Result := TRdcRouteRegistry.Find(lId);
   if Result = nil then
-    aError := Format(_('De route "%s" is onbekend in deze versie van RDCManagerX. Kies in Eigenschappen > Route een andere route.'), [lId]);
+    AError := Format(_('De route "%s" is onbekend in deze versie van RDCManagerX. Kies in Eigenschappen > Route een andere route.'), [lId]);
 end;
 
-function RdcDirectCredentialContext(aServer: TRdcServer): TRdcCredentialContext;
+function RdcDirectCredentialContext(AServer: TRdcServer): TRdcCredentialContext;
 begin
-  Result.HostText := aServer.Name;
-  Result.Hosts := [TRdcHostRef.Create(TRdcPasswordVault.DirectHostKey(aServer.Name), aServer.Name)];
+  Result.HostText := AServer.Name;
+  Result.Hosts := [TRdcHostRef.Create(TRdcPasswordVault.DirectHostKey(AServer.Name), AServer.Name)];
 end;
 
-procedure RdcAddGatewayHost(var aContext: TRdcCredentialContext; aServer: TRdcServer; const aGatewayAddress: string);
+procedure RdcAddGatewayHost(var AContext: TRdcCredentialContext; AServer: TRdcServer; const AGatewayAddress: string);
 begin
-  aContext.Hosts := aContext.Hosts + [TRdcHostRef.Create(TRdcPasswordVault.ViaGatewayHostKey(aGatewayAddress, aServer.Name), Format(_('%s via gateway %s'), [aServer.Name, aGatewayAddress]))];
+  AContext.Hosts := AContext.Hosts + [TRdcHostRef.Create(TRdcPasswordVault.ViaGatewayHostKey(AGatewayAddress, AServer.Name), Format(_('%s via gateway %s'), [AServer.Name, AGatewayAddress]))];
 end;
 
 end.

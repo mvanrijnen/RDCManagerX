@@ -91,36 +91,36 @@ type
     FTestGuard: ICallbackGuard;
     FAuthUrlOpened: string;
     procedure LoadTailnets;
-    procedure FillList(aSelect: TRdcTailnetEdit);
-    procedure UpdateListItem(aItem: TListItem);
+    procedure FillList(ASelect: TRdcTailnetEdit);
+    procedure UpdateListItem(AItem: TListItem);
     function SelectedEdit: TRdcTailnetEdit;
     procedure ShowSelected;
     procedure StoreFields;
     procedure AddTailnet;
     procedure DeleteSelectedTailnet;
     procedure ClearSelectedAuthKey;
-    function UniqueName(const aBase: string): string;
-    function ValidateEdit(aEdit: TRdcTailnetEdit; out aControl: TWinControl; out aMessage: string): Boolean;
+    function UniqueName(const ABase: string): string;
+    function ValidateEdit(AEdit: TRdcTailnetEdit; out AControl: TWinControl; out AMessage: string): Boolean;
     function ValidateAll: Boolean;
     function SaveSecrets: Boolean;
     procedure ApplyToFile;
     procedure ApplyOptions;
-    procedure DeleteLocalData(const aId: string; aForce: Boolean);
-    function ControlUrlChanged(aEdit: TRdcTailnetEdit): Boolean;
+    procedure DeleteLocalData(const AId: string; AForce: Boolean);
+    function ControlUrlChanged(AEdit: TRdcTailnetEdit): Boolean;
     function IsTesting: Boolean;
     procedure ToggleTest;
     procedure StartTest;
-    procedure StopTest(const aText: string);
+    procedure StopTest(const AText: string);
     procedure ShowTestProgress;
-    procedure TestFinished(aSuccess: Boolean; const aError: string);
+    procedure TestFinished(ASuccess: Boolean; const AError: string);
     procedure UpdateButtons;
   protected
     /// <summary>Translates the DFM texts after loading, before OnCreate.</summary>
     procedure DoCreate; override;
   public
-    /// <summary>True als er iets gewijzigd is (en toegepast op het bestand). aIdInUseElsewhere: staat dit id ook
+    /// <summary>True als er iets gewijzigd is (en toegepast op het bestand). AIdInUseElsewhere: staat dit id ook
     /// in een ander open bestand (dan de geheimen bij verwijderen laten staan).</summary>
-    class function Execute(aFile: TRdcFile; const aSecrets: IRdcSecretAccess; aManager: TRdcTailnetManager; aSettings: TRdcAppSettings; const aIdInUseElsewhere: TFunc<string, Boolean>): Boolean; static;
+    class function Execute(AFile: TRdcFile; const ASecrets: IRdcSecretAccess; AManager: TRdcTailnetManager; ASettings: TRdcAppSettings; const AIdInUseElsewhere: TFunc<string, Boolean>): Boolean; static;
   end;
 
 implementation
@@ -150,17 +150,17 @@ end;
 
 { TfrmTailnets }
 
-class function TfrmTailnets.Execute(aFile: TRdcFile; const aSecrets: IRdcSecretAccess; aManager: TRdcTailnetManager; aSettings: TRdcAppSettings; const aIdInUseElsewhere: TFunc<string, Boolean>): Boolean;
+class function TfrmTailnets.Execute(AFile: TRdcFile; const ASecrets: IRdcSecretAccess; AManager: TRdcTailnetManager; ASettings: TRdcAppSettings; const AIdInUseElsewhere: TFunc<string, Boolean>): Boolean;
 var
   lForm: TfrmTailnets;
 begin
   lForm := TfrmTailnets.Create(Application);
   try
-    lForm.FFile := aFile;
-    lForm.FSecrets := aSecrets;
-    lForm.FManager := aManager;
-    lForm.FSettings := aSettings;
-    lForm.FIdInUseElsewhere := aIdInUseElsewhere;
+    lForm.FFile := AFile;
+    lForm.FSecrets := ASecrets;
+    lForm.FManager := AManager;
+    lForm.FSettings := ASettings;
+    lForm.FIdInUseElsewhere := AIdInUseElsewhere;
     lForm.LoadTailnets;
     Result := (lForm.ShowModal = mrOk) and lForm.FChanged;
     if Result then
@@ -265,7 +265,7 @@ begin
     lblTestStatus.Caption := TRdcTsBridge.LoadError;
 end;
 
-procedure TfrmTailnets.FillList(aSelect: TRdcTailnetEdit);
+procedure TfrmTailnets.FillList(ASelect: TRdcTailnetEdit);
 var
   lEdit: TRdcTailnetEdit;
   lItem: TListItem;
@@ -282,7 +282,7 @@ begin
       lItem.SubItems.Add('');
       lItem.SubItems.Add('');
       UpdateListItem(lItem);
-      if lEdit = aSelect then
+      if lEdit = ASelect then
         lItem.Selected := True;
     end;
   finally
@@ -294,26 +294,26 @@ begin
   ShowSelected;
 end;
 
-procedure TfrmTailnets.UpdateListItem(aItem: TListItem);
+procedure TfrmTailnets.UpdateListItem(AItem: TListItem);
 var
   lEdit: TRdcTailnetEdit;
 begin
-  lEdit := TRdcTailnetEdit(aItem.Data);
-  aItem.Caption := lEdit.Def.Name;
+  lEdit := TRdcTailnetEdit(AItem.Data);
+  AItem.Caption := lEdit.Def.Name;
   if lEdit.Def.NodeHostName <> '' then
-    aItem.SubItems[0] := lEdit.Def.NodeHostName
+    AItem.SubItems[0] := lEdit.Def.NodeHostName
   else
-    aItem.SubItems[0] := RdcDefaultTailnetHostName;
+    AItem.SubItems[0] := RdcDefaultTailnetHostName;
   if lEdit.Def.Ephemeral then
-    aItem.SubItems[1] := _('ja')
+    AItem.SubItems[1] := _('ja')
   else
-    aItem.SubItems[1] := _('nee');
+    AItem.SubItems[1] := _('nee');
   if lEdit.NewAuthKey <> '' then
-    aItem.SubItems[2] := _('nieuw')
+    AItem.SubItems[2] := _('nieuw')
   else if lEdit.HasStoredAuthKey and not lEdit.ClearAuthKey and not ControlUrlChanged(lEdit) then
-    aItem.SubItems[2] := _('in de kluis')
+    AItem.SubItems[2] := _('in de kluis')
   else
-    aItem.SubItems[2] := _('geen (browser)');
+    AItem.SubItems[2] := _('geen (browser)');
 end;
 
 function TfrmTailnets.SelectedEdit: TRdcTailnetEdit;
@@ -420,14 +420,14 @@ begin
   FChanged := True;
 end;
 
-function TfrmTailnets.UniqueName(const aBase: string): string;
+function TfrmTailnets.UniqueName(const ABase: string): string;
 var
   lEdit: TRdcTailnetEdit;
   lNumber: Integer;
   lUsed: Boolean;
 begin
   lNumber := 1;
-  Result := aBase;
+  Result := ABase;
   repeat
     lUsed := False;
     for lEdit in FEdits do
@@ -436,7 +436,7 @@ begin
     if lUsed then
     begin
       Inc(lNumber);
-      Result := Format('%s %d', [aBase, lNumber]);
+      Result := Format('%s %d', [ABase, lNumber]);
     end;
   until not lUsed;
 end;
@@ -504,53 +504,53 @@ begin
   UpdateListItem(lvTailnets.Selected);
 end;
 
-function TfrmTailnets.ValidateEdit(aEdit: TRdcTailnetEdit; out aControl: TWinControl; out aMessage: string): Boolean;
+function TfrmTailnets.ValidateEdit(AEdit: TRdcTailnetEdit; out AControl: TWinControl; out AMessage: string): Boolean;
 var
   lOther: TRdcTailnetEdit;
 begin
   Result := False;
-  aControl := nil;
-  if aEdit.Def.Name = '' then
+  AControl := nil;
+  if AEdit.Def.Name = '' then
   begin
-    aControl := edtName;
-    aMessage := _('Elk netwerk moet een naam hebben.');
+    AControl := edtName;
+    AMessage := _('Elk netwerk moet een naam hebben.');
     Exit;
   end;
   for lOther in FEdits do
-    if (lOther <> aEdit) and SameText(lOther.Def.Name, aEdit.Def.Name) then
+    if (lOther <> AEdit) and SameText(lOther.Def.Name, AEdit.Def.Name) then
     begin
-      aControl := edtName;
-      aMessage := Format(_('Er zijn twee netwerken met de naam "%s".'), [aEdit.Def.Name]);
+      AControl := edtName;
+      AMessage := Format(_('Er zijn twee netwerken met de naam "%s".'), [AEdit.Def.Name]);
       Exit;
     end;
-  if (aEdit.Def.NodeHostName <> '') and not RdcIsValidNodeHostName(aEdit.Def.NodeHostName) then
+  if (AEdit.Def.NodeHostName <> '') and not RdcIsValidNodeHostName(AEdit.Def.NodeHostName) then
   begin
-    aControl := edtNodeHost;
-    aMessage := _('De naam in het tailnet mag alleen kleine letters, cijfers en streepjes bevatten (max. 63 tekens, niet beginnen of eindigen met een streepje).');
+    AControl := edtNodeHost;
+    AMessage := _('De naam in het tailnet mag alleen kleine letters, cijfers en streepjes bevatten (max. 63 tekens, niet beginnen of eindigen met een streepje).');
     Exit;
   end;
-  if (aEdit.NewAuthKey <> '') and not aEdit.NewAuthKey.StartsWith('tskey-') then
+  if (AEdit.NewAuthKey <> '') and not AEdit.NewAuthKey.StartsWith('tskey-') then
   begin
-    aControl := edtAuthKey;
-    aMessage := _('Een auth key begint met "tskey-" (bijv. tskey-auth-...).');
+    AControl := edtAuthKey;
+    AMessage := _('Een auth key begint met "tskey-" (bijv. tskey-auth-...).');
     Exit;
   end;
-  if not RdcIsValidControlUrl(aEdit.Def.ControlUrl) then
+  if not RdcIsValidControlUrl(AEdit.Def.ControlUrl) then
   begin
-    aControl := edtControlUrl;
-    aMessage := _('De control URL moet met https:// beginnen (http:// alleen naar localhost): anders kan de auth key onderweg worden onderschept.');
+    AControl := edtControlUrl;
+    AMessage := _('De control URL moet met https:// beginnen (http:// alleen naar localhost): anders kan de auth key onderweg worden onderschept.');
     Exit;
   end;
-  if (aEdit.Def.LocalAddress <> '') and not TUrl.IsLoopbackIPv4(aEdit.Def.LocalAddress) then
+  if (AEdit.Def.LocalAddress <> '') and not TUrl.IsLoopbackIPv4(AEdit.Def.LocalAddress) then
   begin
-    aControl := edtLocalAddress;
-    aMessage := _('Het lokale adres moet een loopback-adres zijn (127.x.x.x), bijv. 127.0.0.2.');
+    AControl := edtLocalAddress;
+    AMessage := _('Het lokale adres moet een loopback-adres zijn (127.x.x.x), bijv. 127.0.0.2.');
     Exit;
   end;
-  if (aEdit.NewAuthKey <> '') and not FSecrets.CanStoreSecrets then
+  if (AEdit.NewAuthKey <> '') and not FSecrets.CanStoreSecrets then
   begin
-    aControl := edtAuthKey;
-    aMessage := _('Een auth key kan alleen in de wachtwoordkluis worden bewaard. Zet "Wachtwoorden onthouden" aan in Opties, of laat het veld leeg (dan log je in via de browser).');
+    AControl := edtAuthKey;
+    AMessage := _('Een auth key kan alleen in de wachtwoordkluis worden bewaard. Zet "Wachtwoorden onthouden" aan in Opties, of laat het veld leeg (dan log je in via de browser).');
     Exit;
   end;
   Result := True;
@@ -575,9 +575,9 @@ begin
   Result := True;
 end;
 
-function TfrmTailnets.ControlUrlChanged(aEdit: TRdcTailnetEdit): Boolean;
+function TfrmTailnets.ControlUrlChanged(AEdit: TRdcTailnetEdit): Boolean;
 begin
-  Result := not aEdit.IsNew and (TRdcPasswordVault.NormalizeControlUrl(aEdit.Def.ControlUrl) <> TRdcPasswordVault.NormalizeControlUrl(aEdit.OriginalControlUrl));
+  Result := not AEdit.IsNew and (TRdcPasswordVault.NormalizeControlUrl(AEdit.Def.ControlUrl) <> TRdcPasswordVault.NormalizeControlUrl(AEdit.OriginalControlUrl));
 end;
 
 function TfrmTailnets.SaveSecrets: Boolean;
@@ -621,14 +621,14 @@ begin
   Result := True;
 end;
 
-procedure TfrmTailnets.DeleteLocalData(const aId: string; aForce: Boolean);
+procedure TfrmTailnets.DeleteLocalData(const AId: string; AForce: Boolean);
 var
   lDir: string;
 begin
-  if not aForce and Assigned(FIdInUseElsewhere) and FIdInUseElsewhere(aId) then
+  if not AForce and Assigned(FIdInUseElsewhere) and FIdInUseElsewhere(AId) then
     Exit;
-  FSecrets.DeleteSecretsWithPrefix(TRdcPasswordVault.TailnetTargetPrefix(aId));
-  lDir := RdcTailnetDir(aId);
+  FSecrets.DeleteSecretsWithPrefix(TRdcPasswordVault.TailnetTargetPrefix(AId));
+  lDir := RdcTailnetDir(AId);
   try
     if TDirectory.Exists(lDir) then
       TDirectory.Delete(lDir, True);
@@ -665,13 +665,13 @@ end;
 
 procedure TfrmTailnets.ApplyOptions;
 
-  procedure RemoveId(aList: TStringList; const aId: string);
+  procedure RemoveId(AList: TStringList; const AId: string);
   var
     lIndex: Integer;
   begin
-    for lIndex := aList.Count - 1 downto 0 do
-      if aList[lIndex].StartsWith(LowerCase(Trim(aId)) + ':', True) then
-        aList.Delete(lIndex);
+    for lIndex := AList.Count - 1 downto 0 do
+      if AList[lIndex].StartsWith(LowerCase(Trim(AId)) + ':', True) then
+        AList.Delete(lIndex);
   end;
 
 var
@@ -756,10 +756,10 @@ begin
   UpdateButtons;
   // Acquire wist lConfig (geheimen) na gebruik.
   FManager.Acquire(lConfig,
-    procedure(aSuccess: Boolean; const aError: string)
+    procedure(ASuccess: Boolean; const AError: string)
     begin
       if lGuard.IsValid then
-        TestFinished(aSuccess, aError);
+        TestFinished(ASuccess, AError);
     end);
   tmrTest.Enabled := True;
 end;
@@ -789,27 +789,27 @@ begin
     lblTestStatus.Caption := Format(_('Verbinden met het tailnet... (%s)'), [lStatus.State]);
 end;
 
-procedure TfrmTailnets.TestFinished(aSuccess: Boolean; const aError: string);
+procedure TfrmTailnets.TestFinished(ASuccess: Boolean; const AError: string);
 var
   lStatus: TRdcTailnetStatus;
   lText: string;
 begin
   if not IsTesting then
     Exit;
-  if aSuccess and FManager.TryStatus(FTestId, lStatus) then
+  if ASuccess and FManager.TryStatus(FTestId, lStatus) then
   begin
     lText := Format(_('Verbonden. Adres in het tailnet: %s'), [string.Join(', ', lStatus.IPs)]);
     if lStatus.DnsName <> '' then
       lText := lText + #13#10 + Format(_('Naam: %s'), [lStatus.DnsName]);
   end
-  else if aSuccess then
+  else if ASuccess then
     lText := _('Verbonden.')
   else
-    lText := Format(_('Niet gelukt: %s'), [aError]);
+    lText := Format(_('Niet gelukt: %s'), [AError]);
   StopTest(lText);
 end;
 
-procedure TfrmTailnets.StopTest(const aText: string);
+procedure TfrmTailnets.StopTest(const AText: string);
 var
   lId: string;
 begin
@@ -822,8 +822,8 @@ begin
   // Weer vrijgeven: het netwerk sluit als geen sessie het gebruikt (een lopende start wordt afgebroken).
   if lId <> '' then
     FManager.Release(lId);
-  if aText <> '' then
-    lblTestStatus.Caption := aText;
+  if AText <> '' then
+    lblTestStatus.Caption := AText;
   if not (csDestroying in ComponentState) then
     UpdateButtons;
 end;

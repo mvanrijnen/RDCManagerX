@@ -333,7 +333,7 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
 - Uses clauses grouped in this order: `Winapi.*`, `System.*`, `Xml.*` (right after System), `Data.*`, `FireDAC.*`, `Vcl.*`, `FMX.*`, third-party, own shared libraries, project units. Sort each group alphabetically (case-insensitive).
 - Always use full namespaced unit names.
 - Do not wrap lines at 80 chars; long lines are fine.
-- Prefix locals with `l`, fields with `F` and parameters with `a`.
+- Prefix locals with `l`, fields with `F` and parameters with `A`.
 - Keep event handlers thin: click events, `OnExecute` of actions, form events and other handlers contain hardly any code. They only call a named procedure or function (for example `actDeleteExecute` → `DeleteSelectedNode`).
 - Access ActiveX interfaces only through `Supports(...)`.
 - No modal dialogs from RDP events.

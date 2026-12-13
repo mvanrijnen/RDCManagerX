@@ -29,20 +29,20 @@ type
 
   TRdcCrypto = class abstract
   public
-    class function RandomBytes(aCount: Integer): TBytes; static;
+    class function RandomBytes(ACount: Integer): TBytes; static;
     /// <summary>PBKDF2-HMAC-SHA256.</summary>
-    class function DeriveKey(const aPassword: string; const aSalt: TBytes; aIterations: Cardinal; aKeySize: Integer = cRdcKeySize): TBytes; static;
+    class function DeriveKey(const APassword: string; const ASalt: TBytes; AIterations: Cardinal; AKeySize: Integer = cRdcKeySize): TBytes; static;
     /// <summary>AES-256-GCM. Resultaat: nonce (12) + tag (16) + versleutelde data.</summary>
-    class function Encrypt(const aKey, aPlain, aAssociatedData: TBytes): TBytes; static;
-    /// <summary>Omgekeerde van Encrypt. False bij een verkeerde sleutel, verkeerde aAssociatedData of geknoei.</summary>
-    class function TryDecrypt(const aKey, aSealed, aAssociatedData: TBytes; out aPlain: TBytes): Boolean; static;
+    class function Encrypt(const AKey, APlain, AAssociatedData: TBytes): TBytes; static;
+    /// <summary>Omgekeerde van Encrypt. False bij een verkeerde sleutel, verkeerde AAssociatedData of geknoei.</summary>
+    class function TryDecrypt(const AKey, ASealed, AAssociatedData: TBytes; out APlain: TBytes): Boolean; static;
     /// <summary>Buffer in het geheugen versleutelen/ontsleutelen (alleen binnen dit proces); lengte veelvoud van 16.</summary>
-    class procedure ProtectMemory(var aBuffer: TBytes); static;
-    class procedure UnprotectMemory(var aBuffer: TBytes); static;
+    class procedure ProtectMemory(var ABuffer: TBytes); static;
+    class procedure UnprotectMemory(var ABuffer: TBytes); static;
   end;
 
 /// <summary>Inhoud overschrijven en leegmaken.</summary>
-procedure WipeBytes(var aBytes: TBytes);
+procedure WipeBytes(var ABytes: TBytes);
 
 implementation
 
@@ -95,17 +95,17 @@ function CryptProtectMemory(pDataIn: Pointer; cbDataIn: DWORD; dwFlags: DWORD): 
 function CryptUnprotectMemory(pDataIn: Pointer; cbDataIn: DWORD; dwFlags: DWORD): BOOL; stdcall; external 'crypt32.dll' delayed;
 {$WARN SYMBOL_PLATFORM ON}
 
-procedure Check(aStatus: NTSTATUS; const aWhat: string);
+procedure Check(AStatus: NTSTATUS; const AWhat: string);
 begin
-  if aStatus <> STATUS_SUCCESS then
-    raise ERdcCryptoError.CreateFmt(_('%s mislukt (status $%.8x)'), [aWhat, Cardinal(aStatus)]);
+  if AStatus <> STATUS_SUCCESS then
+    raise ERdcCryptoError.CreateFmt(_('%s mislukt (status $%.8x)'), [AWhat, Cardinal(AStatus)]);
 end;
 
-procedure WipeBytes(var aBytes: TBytes);
+procedure WipeBytes(var ABytes: TBytes);
 begin
-  if Length(aBytes) > 0 then
-    FillChar(aBytes[0], Length(aBytes), 0);
-  aBytes := nil;
+  if Length(ABytes) > 0 then
+    FillChar(ABytes[0], Length(ABytes), 0);
+  ABytes := nil;
 end;
 
 function OpenAesGcm: BCRYPT_HANDLE;
@@ -121,34 +121,34 @@ begin
   end;
 end;
 
-function PointerOrNil(const aBytes: TBytes): PByte;
+function PointerOrNil(const ABytes: TBytes): PByte;
 begin
-  if Length(aBytes) > 0 then
-    Result := @aBytes[0]
+  if Length(ABytes) > 0 then
+    Result := @ABytes[0]
   else
     Result := nil;
 end;
 
 { TRdcCrypto }
 
-class function TRdcCrypto.RandomBytes(aCount: Integer): TBytes;
+class function TRdcCrypto.RandomBytes(ACount: Integer): TBytes;
 begin
-  SetLength(Result, aCount);
-  if aCount > 0 then
-    Check(BCryptGenRandom(nil, @Result[0], aCount, BCRYPT_USE_SYSTEM_PREFERRED_RNG), _('Willekeurige bytes'));
+  SetLength(Result, ACount);
+  if ACount > 0 then
+    Check(BCryptGenRandom(nil, @Result[0], ACount, BCRYPT_USE_SYSTEM_PREFERRED_RNG), _('Willekeurige bytes'));
 end;
 
-class function TRdcCrypto.DeriveKey(const aPassword: string; const aSalt: TBytes; aIterations: Cardinal; aKeySize: Integer): TBytes;
+class function TRdcCrypto.DeriveKey(const APassword: string; const ASalt: TBytes; AIterations: Cardinal; AKeySize: Integer): TBytes;
 var
   lAlgorithm: BCRYPT_HANDLE;
   lPassword: TBytes;
 begin
-  SetLength(Result, aKeySize);
-  lPassword := TEncoding.UTF8.GetBytes(aPassword);
+  SetLength(Result, AKeySize);
+  lPassword := TEncoding.UTF8.GetBytes(APassword);
   try
     Check(BCryptOpenAlgorithmProvider(lAlgorithm, 'SHA256', nil, BCRYPT_ALG_HANDLE_HMAC_FLAG), _('HMAC-SHA256 openen'));
     try
-      Check(BCryptDeriveKeyPBKDF2(lAlgorithm, PointerOrNil(lPassword), Length(lPassword), PointerOrNil(aSalt), Length(aSalt), aIterations, @Result[0], aKeySize, 0), 'PBKDF2');
+      Check(BCryptDeriveKeyPBKDF2(lAlgorithm, PointerOrNil(lPassword), Length(lPassword), PointerOrNil(ASalt), Length(ASalt), AIterations, @Result[0], AKeySize, 0), 'PBKDF2');
     finally
       BCryptCloseAlgorithmProvider(lAlgorithm, 0);
     end;
@@ -157,7 +157,7 @@ begin
   end;
 end;
 
-class function TRdcCrypto.Encrypt(const aKey, aPlain, aAssociatedData: TBytes): TBytes;
+class function TRdcCrypto.Encrypt(const AKey, APlain, AAssociatedData: TBytes): TBytes;
 var
   lAlgorithm: BCRYPT_HANDLE;
   lAuthInfo: TBCryptAuthInfo;
@@ -165,25 +165,25 @@ var
   lNonce: TBytes;
   lResultSize: ULONG;
 begin
-  if Length(aKey) <> cRdcKeySize then
+  if Length(AKey) <> cRdcKeySize then
     raise ERdcCryptoError.Create(_('Ongeldige sleutellengte'));
   lNonce := RandomBytes(cRdcNonceSize);
-  SetLength(Result, cRdcNonceSize + cRdcTagSize + Length(aPlain));
+  SetLength(Result, cRdcNonceSize + cRdcTagSize + Length(APlain));
   Move(lNonce[0], Result[0], cRdcNonceSize);
   lAlgorithm := OpenAesGcm;
   try
-    Check(BCryptGenerateSymmetricKey(lAlgorithm, lKey, nil, 0, @aKey[0], Length(aKey), 0), _('Sleutel aanmaken'));
+    Check(BCryptGenerateSymmetricKey(lAlgorithm, lKey, nil, 0, @AKey[0], Length(AKey), 0), _('Sleutel aanmaken'));
     try
       FillChar(lAuthInfo, SizeOf(lAuthInfo), 0);
       lAuthInfo.cbSize := SizeOf(lAuthInfo);
       lAuthInfo.dwInfoVersion := BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION;
       lAuthInfo.pbNonce := @Result[0];
       lAuthInfo.cbNonce := cRdcNonceSize;
-      lAuthInfo.pbAuthData := PointerOrNil(aAssociatedData);
-      lAuthInfo.cbAuthData := Length(aAssociatedData);
+      lAuthInfo.pbAuthData := PointerOrNil(AAssociatedData);
+      lAuthInfo.cbAuthData := Length(AAssociatedData);
       lAuthInfo.pbTag := @Result[cRdcNonceSize];
       lAuthInfo.cbTag := cRdcTagSize;
-      Check(BCryptEncrypt(lKey, PointerOrNil(aPlain), Length(aPlain), @lAuthInfo, nil, 0, PByte(@Result[0]) + cRdcNonceSize + cRdcTagSize, Length(aPlain), lResultSize, 0), _('Versleutelen'));
+      Check(BCryptEncrypt(lKey, PointerOrNil(APlain), Length(APlain), @lAuthInfo, nil, 0, PByte(@Result[0]) + cRdcNonceSize + cRdcTagSize, Length(APlain), lResultSize, 0), _('Versleutelen'));
     finally
       BCryptDestroyKey(lKey);
     end;
@@ -192,7 +192,7 @@ begin
   end;
 end;
 
-class function TRdcCrypto.TryDecrypt(const aKey, aSealed, aAssociatedData: TBytes; out aPlain: TBytes): Boolean;
+class function TRdcCrypto.TryDecrypt(const AKey, ASealed, AAssociatedData: TBytes; out APlain: TBytes): Boolean;
 var
   lAlgorithm: BCRYPT_HANDLE;
   lAuthInfo: TBCryptAuthInfo;
@@ -202,26 +202,26 @@ var
   lStatus: NTSTATUS;
   lTag: TBytes;
 begin
-  aPlain := nil;
-  if (Length(aKey) <> cRdcKeySize) or (Length(aSealed) < cRdcNonceSize + cRdcTagSize) then
+  APlain := nil;
+  if (Length(AKey) <> cRdcKeySize) or (Length(ASealed) < cRdcNonceSize + cRdcTagSize) then
     Exit(False);
-  lCipherSize := Length(aSealed) - cRdcNonceSize - cRdcTagSize;
-  SetLength(aPlain, lCipherSize);
-  lTag := Copy(aSealed, cRdcNonceSize, cRdcTagSize);
+  lCipherSize := Length(ASealed) - cRdcNonceSize - cRdcTagSize;
+  SetLength(APlain, lCipherSize);
+  lTag := Copy(ASealed, cRdcNonceSize, cRdcTagSize);
   lAlgorithm := OpenAesGcm;
   try
-    Check(BCryptGenerateSymmetricKey(lAlgorithm, lKey, nil, 0, @aKey[0], Length(aKey), 0), _('Sleutel aanmaken'));
+    Check(BCryptGenerateSymmetricKey(lAlgorithm, lKey, nil, 0, @AKey[0], Length(AKey), 0), _('Sleutel aanmaken'));
     try
       FillChar(lAuthInfo, SizeOf(lAuthInfo), 0);
       lAuthInfo.cbSize := SizeOf(lAuthInfo);
       lAuthInfo.dwInfoVersion := BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO_VERSION;
-      lAuthInfo.pbNonce := @aSealed[0];
+      lAuthInfo.pbNonce := @ASealed[0];
       lAuthInfo.cbNonce := cRdcNonceSize;
-      lAuthInfo.pbAuthData := PointerOrNil(aAssociatedData);
-      lAuthInfo.cbAuthData := Length(aAssociatedData);
+      lAuthInfo.pbAuthData := PointerOrNil(AAssociatedData);
+      lAuthInfo.cbAuthData := Length(AAssociatedData);
       lAuthInfo.pbTag := @lTag[0];
       lAuthInfo.cbTag := cRdcTagSize;
-      lStatus := BCryptDecrypt(lKey, PByte(@aSealed[0]) + cRdcNonceSize + cRdcTagSize, lCipherSize, @lAuthInfo, nil, 0, PointerOrNil(aPlain), lCipherSize, lResultSize, 0);
+      lStatus := BCryptDecrypt(lKey, PByte(@ASealed[0]) + cRdcNonceSize + cRdcTagSize, lCipherSize, @lAuthInfo, nil, 0, PointerOrNil(APlain), lCipherSize, lResultSize, 0);
     finally
       BCryptDestroyKey(lKey);
     end;
@@ -231,23 +231,23 @@ begin
   Result := lStatus = STATUS_SUCCESS;
   if not Result then
   begin
-    WipeBytes(aPlain);
+    WipeBytes(APlain);
     if lStatus <> STATUS_AUTH_TAG_MISMATCH then
       Check(lStatus, _('Ontsleutelen'));
   end;
 end;
 
-class procedure TRdcCrypto.ProtectMemory(var aBuffer: TBytes);
+class procedure TRdcCrypto.ProtectMemory(var ABuffer: TBytes);
 begin
-  if Length(aBuffer) mod CRYPTPROTECTMEMORY_BLOCK_SIZE <> 0 then
+  if Length(ABuffer) mod CRYPTPROTECTMEMORY_BLOCK_SIZE <> 0 then
     raise ERdcCryptoError.Create(_('Buffer moet een veelvoud van 16 bytes zijn'));
-  if (Length(aBuffer) > 0) and not CryptProtectMemory(@aBuffer[0], Length(aBuffer), CRYPTPROTECTMEMORY_SAME_PROCESS) then
+  if (Length(ABuffer) > 0) and not CryptProtectMemory(@ABuffer[0], Length(ABuffer), CRYPTPROTECTMEMORY_SAME_PROCESS) then
     RaiseLastOSError;
 end;
 
-class procedure TRdcCrypto.UnprotectMemory(var aBuffer: TBytes);
+class procedure TRdcCrypto.UnprotectMemory(var ABuffer: TBytes);
 begin
-  if (Length(aBuffer) > 0) and not CryptUnprotectMemory(@aBuffer[0], Length(aBuffer), CRYPTPROTECTMEMORY_SAME_PROCESS) then
+  if (Length(ABuffer) > 0) and not CryptUnprotectMemory(@ABuffer[0], Length(ABuffer), CRYPTPROTECTMEMORY_SAME_PROCESS) then
     RaiseLastOSError;
 end;
 

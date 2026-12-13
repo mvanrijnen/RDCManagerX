@@ -19,8 +19,8 @@ type
     FOutput: TBytes;
     FExitCode: Cardinal;
     FExited: Boolean;
-    procedure PtyOutput(aSender: TObject; const aData: TBytes);
-    procedure PtyExit(aSender: TObject; aExitCode: Cardinal);
+    procedure PtyOutput(ASender: TObject; const AData: TBytes);
+    procedure PtyExit(ASender: TObject; AExitCode: Cardinal);
   public
     [Test]
     procedure ProtocolDefaultsToRdp;
@@ -161,14 +161,14 @@ begin
   end;
 end;
 
-procedure TTerminalTests.PtyOutput(aSender: TObject; const aData: TBytes);
+procedure TTerminalTests.PtyOutput(ASender: TObject; const AData: TBytes);
 begin
-  FOutput := FOutput + aData;
+  FOutput := FOutput + AData;
 end;
 
-procedure TTerminalTests.PtyExit(aSender: TObject; aExitCode: Cardinal);
+procedure TTerminalTests.PtyExit(ASender: TObject; AExitCode: Cardinal);
 begin
-  FExitCode := aExitCode;
+  FExitCode := AExitCode;
   FExited := True;
 end;
 
@@ -308,13 +308,13 @@ begin
   end;
 end;
 
-function SshOptions(const aHost: string; aPort: Integer; const aUser, aIdentity, aJump: string): TRdcSshOptions;
+function SshOptions(const AHost: string; APort: Integer; const AUser, AIdentity, AJump: string): TRdcSshOptions;
 begin
-  Result.Host := aHost;
-  Result.Port := aPort;
-  Result.UserName := aUser;
-  Result.IdentityFile := aIdentity;
-  Result.JumpHost := aJump;
+  Result.Host := AHost;
+  Result.Port := APort;
+  Result.UserName := AUser;
+  Result.IdentityFile := AIdentity;
+  Result.JumpHost := AJump;
 end;
 
 procedure TTerminalTests.SshCommandLine;
@@ -586,10 +586,10 @@ begin
   end;
 end;
 
-function PsOptions(const aHost: string): TRdcPsRemotingOptions;
+function PsOptions(const AHost: string): TRdcPsRemotingOptions;
 begin
   Result := Default(TRdcPsRemotingOptions);
-  Result.Host := aHost;
+  Result.Host := AHost;
   Result.UseSsl := True;
   Result.Port := 5986;
   Result.Authentication := cRdcPsAuthDefault;
@@ -652,30 +652,30 @@ begin
   Assert.IsFalse(RdcPsRemotingScript(lOptions, lScript, lError), 'port');
 end;
 
-function PuttyReader(const aValues: array of string): TRdcPuttyValueReader;
+function PuttyReader(const AValues: array of string): TRdcPuttyValueReader;
 var
   lValues: TArray<string>;
   lIndex: Integer;
 begin
-  SetLength(lValues, Length(aValues));
-  for lIndex := 0 to High(aValues) do
-    lValues[lIndex] := aValues[lIndex];
+  SetLength(lValues, Length(AValues));
+  for lIndex := 0 to High(AValues) do
+    lValues[lIndex] := AValues[lIndex];
   Result :=
-    function(const aName: string; out aFound: Boolean): string
+    function(const AName: string; out AFound: Boolean): string
     var
       lPos: Integer;
     begin
       lPos := 0;
       while lPos < High(lValues) do
       begin
-        if SameText(lValues[lPos], aName) then
+        if SameText(lValues[lPos], AName) then
         begin
-          aFound := True;
+          AFound := True;
           Exit(lValues[lPos + 1]);
         end;
         Inc(lPos, 2);
       end;
-      aFound := False;
+      AFound := False;
       Result := '';
     end;
 end;

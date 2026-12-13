@@ -33,8 +33,8 @@ type
   public
     constructor Create;
     destructor Destroy; override;
-    function Find(const aName: string; out aLogon: string): Boolean;
-    procedure Store(const aName, aLogon: string);
+    function Find(const AName: string; out ALogon: string): Boolean;
+    procedure Store(const AName, ALogon: string);
     function Names: TArray<string>;
   end;
 
@@ -51,15 +51,15 @@ begin
   inherited Destroy;
 end;
 
-function TFakeLocalProfiles.Find(const aName: string; out aLogon: string): Boolean;
+function TFakeLocalProfiles.Find(const AName: string; out ALogon: string): Boolean;
 begin
-  Result := FList.IndexOfName(aName) >= 0;
-  aLogon := FList.Values[aName];
+  Result := FList.IndexOfName(AName) >= 0;
+  ALogon := FList.Values[AName];
 end;
 
-procedure TFakeLocalProfiles.Store(const aName, aLogon: string);
+procedure TFakeLocalProfiles.Store(const AName, ALogon: string);
 begin
-  FList.Values[aName] := aLogon;
+  FList.Values[AName] := ALogon;
 end;
 
 function TFakeLocalProfiles.Names: TArray<string>;

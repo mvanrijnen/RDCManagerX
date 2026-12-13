@@ -33,23 +33,23 @@ type
   end;
 
 /// <summary>Comma or space separated list, trimmed, without empty entries.</summary>
-function RdcWgSplitList(const aText: string): TArray<string>;
+function RdcWgSplitList(const AText: string): TArray<string>;
 /// <summary>32 bytes of standard base64 (a WireGuard key).</summary>
-function RdcWgIsValidKey(const aKey: string): Boolean;
+function RdcWgIsValidKey(const AKey: string): Boolean;
 /// <summary>host:port or [IPv6]:port; host from a safe character set, not starting with "-".</summary>
-function RdcWgIsValidEndpoint(const aEndpoint: string): Boolean;
+function RdcWgIsValidEndpoint(const AEndpoint: string): Boolean;
 /// <summary>IPv4/IPv6 address, optionally with /prefix.</summary>
-function RdcWgIsValidCidr(const aText: string; aNeedPrefix: Boolean): Boolean;
+function RdcWgIsValidCidr(const AText: string; ANeedPrefix: Boolean): Boolean;
 /// <summary>Checks a definition (not the secrets); False with a reason.</summary>
-function RdcWgCheckDef(aDef: TRdcWireGuardDef; out aError: string): Boolean;
+function RdcWgCheckDef(ADef: TRdcWireGuardDef; out AError: string): Boolean;
 /// <summary>Reads a wg-quick .conf. Only the first [Peer] is used (a route needs one server); False with a reason.</summary>
-function RdcWgParseConf(const aText: string; out aConf: TRdcWgConf; out aError: string): Boolean;
+function RdcWgParseConf(const AText: string; out AConf: TRdcWgConf; out AError: string): Boolean;
 /// <summary>Id of the tunnel in TRdcTailnetManager (shared with the Tailscale networks, so prefixed).</summary>
-function RdcWgManagerId(const aDefId: string): string;
-/// <summary>The bridge config for aDef, with the keys from the vault; False with aError (no key, vault locked).</summary>
-function RdcBuildWireGuardConfig(aDef: TRdcWireGuardDef; const aSecrets: IRdcSecretAccess; out aConfig: TRdcTailnetConfig; out aError: string): Boolean;
+function RdcWgManagerId(const ADefId: string): string;
+/// <summary>The bridge config for ADef, with the keys from the vault; False with AError (no key, vault locked).</summary>
+function RdcBuildWireGuardConfig(ADef: TRdcWireGuardDef; const ASecrets: IRdcSecretAccess; out AConfig: TRdcTailnetConfig; out AError: string): Boolean;
 /// <summary>The loopback address of the forwards (a non-loopback value from the file is ignored).</summary>
-function RdcWgLocalAddress(aDef: TRdcWireGuardDef): string;
+function RdcWgLocalAddress(ADef: TRdcWireGuardDef): string;
 
 implementation
 
@@ -65,23 +65,23 @@ begin
   WipeString(PresharedKey);
 end;
 
-function RdcWgSplitList(const aText: string): TArray<string>;
+function RdcWgSplitList(const AText: string): TArray<string>;
 var
   lPart: string;
 begin
   Result := [];
-  for lPart in aText.Split([',', ' ', ';', #9, #13, #10]) do
+  for lPart in AText.Split([',', ' ', ';', #9, #13, #10]) do
     if Trim(lPart) <> '' then
       Result := Result + [Trim(lPart)];
 end;
 
-function RdcWgIsValidKey(const aKey: string): Boolean;
+function RdcWgIsValidKey(const AKey: string): Boolean;
 var
   lBytes: TBytes;
   lChar: Char;
   lKey: string;
 begin
-  lKey := Trim(aKey);
+  lKey := Trim(AKey);
   if Length(lKey) <> 44 then
     Exit(False);
   for lChar in lKey do
@@ -97,24 +97,24 @@ begin
     FillChar(lBytes[0], Length(lBytes), 0);
 end;
 
-function IsHostChars(const aHost: string): Boolean;
+function IsHostChars(const AHost: string): Boolean;
 var
   lChar: Char;
 begin
-  Result := aHost <> '';
-  for lChar in aHost do
+  Result := AHost <> '';
+  for lChar in AHost do
     if not CharInSet(lChar, ['A'..'Z', 'a'..'z', '0'..'9', '.', '-', '_', ':']) then
       Exit(False);
 end;
 
-function RdcWgIsValidEndpoint(const aEndpoint: string): Boolean;
+function RdcWgIsValidEndpoint(const AEndpoint: string): Boolean;
 var
   lColon: Integer;
   lHost: string;
   lPort: Integer;
   lText: string;
 begin
-  lText := Trim(aEndpoint);
+  lText := Trim(AEndpoint);
   if lText.StartsWith('[') then
   begin
     lColon := Pos(']:', lText);
@@ -134,13 +134,13 @@ begin
   Result := IsHostChars(lHost) and not lHost.StartsWith('-') and (lPort >= 1) and (lPort <= 65535);
 end;
 
-function IsIPv4(const aText: string): Boolean;
+function IsIPv4(const AText: string): Boolean;
 var
   lPart: string;
   lParts: TArray<string>;
   lValue: Integer;
 begin
-  lParts := aText.Split(['.']);
+  lParts := AText.Split(['.']);
   if Length(lParts) <> 4 then
     Exit(False);
   for lPart in lParts do
@@ -154,29 +154,29 @@ begin
   Result := True;
 end;
 
-function IsIPv6(const aText: string): Boolean;
+function IsIPv6(const AText: string): Boolean;
 var
   lChar: Char;
 begin
   // Rough check (the bridge parses it exactly): hex digits and colons, at least two colons.
-  Result := (aText <> '') and (Length(aText) <= 45) and (aText.CountChar(':') >= 2);
-  for lChar in aText do
+  Result := (AText <> '') and (Length(AText) <= 45) and (AText.CountChar(':') >= 2);
+  for lChar in AText do
     if not CharInSet(lChar, ['0'..'9', 'a'..'f', 'A'..'F', ':', '.']) then
       Exit(False);
 end;
 
-function RdcWgIsValidCidr(const aText: string; aNeedPrefix: Boolean): Boolean;
+function RdcWgIsValidCidr(const AText: string; ANeedPrefix: Boolean): Boolean;
 var
   lAddress: string;
   lBits: Integer;
   lSlash: Integer;
   lText: string;
 begin
-  lText := Trim(aText);
+  lText := Trim(AText);
   lSlash := Pos('/', lText);
   if lSlash = 0 then
   begin
-    if aNeedPrefix then
+    if ANeedPrefix then
       Exit(False);
     Exit(IsIPv4(lText) or IsIPv6(lText));
   end;
@@ -190,61 +190,61 @@ begin
     Result := False;
 end;
 
-function CheckList(const aText, aWhat: string; aNeedPrefix, aRequired: Boolean; out aError: string): Boolean;
+function CheckList(const AText, AWhat: string; ANeedPrefix, ARequired: Boolean; out AError: string): Boolean;
 var
   lItem: string;
   lItems: TArray<string>;
 begin
-  aError := '';
-  lItems := RdcWgSplitList(aText);
-  if aRequired and (Length(lItems) = 0) then
+  AError := '';
+  lItems := RdcWgSplitList(AText);
+  if ARequired and (Length(lItems) = 0) then
   begin
-    aError := Format(_('Vul %s in.'), [aWhat]);
+    AError := Format(_('Vul %s in.'), [AWhat]);
     Exit(False);
   end;
   for lItem in lItems do
-    if not RdcWgIsValidCidr(lItem, aNeedPrefix) then
+    if not RdcWgIsValidCidr(lItem, ANeedPrefix) then
     begin
-      aError := Format(_('"%s" is geen geldig adres of bereik (%s).'), [lItem, aWhat]);
+      AError := Format(_('"%s" is geen geldig adres of bereik (%s).'), [lItem, AWhat]);
       Exit(False);
     end;
   Result := True;
 end;
 
-function RdcWgCheckDef(aDef: TRdcWireGuardDef; out aError: string): Boolean;
+function RdcWgCheckDef(ADef: TRdcWireGuardDef; out AError: string): Boolean;
 begin
   Result := False;
-  if not RdcWgIsValidEndpoint(aDef.Endpoint) then
+  if not RdcWgIsValidEndpoint(ADef.Endpoint) then
   begin
-    aError := Format(_('Endpoint "%s" is ongeldig: gebruik host:poort, bijv. vpn.example.com:51820.'), [aDef.Endpoint]);
+    AError := Format(_('Endpoint "%s" is ongeldig: gebruik host:poort, bijv. vpn.example.com:51820.'), [ADef.Endpoint]);
     Exit;
   end;
-  if not RdcWgIsValidKey(aDef.ServerPublicKey) then
+  if not RdcWgIsValidKey(ADef.ServerPublicKey) then
   begin
-    aError := _('De publieke sleutel van de server is ongeldig (44 tekens base64).');
+    AError := _('De publieke sleutel van de server is ongeldig (44 tekens base64).');
     Exit;
   end;
-  if not CheckList(aDef.Addresses, _('het eigen tunneladres'), False, True, aError) then
+  if not CheckList(ADef.Addresses, _('het eigen tunneladres'), False, True, AError) then
     Exit;
-  if not CheckList(aDef.AllowedIPs, _('AllowedIPs'), True, True, aError) then
+  if not CheckList(ADef.AllowedIPs, _('AllowedIPs'), True, True, AError) then
     Exit;
-  if not CheckList(aDef.Dns, _('de DNS-server'), False, False, aError) then
+  if not CheckList(ADef.Dns, _('de DNS-server'), False, False, AError) then
     Exit;
-  if (aDef.KeepAlive < 0) or (aDef.KeepAlive > 3600) then
+  if (ADef.KeepAlive < 0) or (ADef.KeepAlive > 3600) then
   begin
-    aError := _('Keepalive moet tussen 0 en 3600 seconden liggen.');
+    AError := _('Keepalive moet tussen 0 en 3600 seconden liggen.');
     Exit;
   end;
-  if (aDef.Mtu <> 0) and ((aDef.Mtu < 1280) or (aDef.Mtu > 9000)) then
+  if (ADef.Mtu <> 0) and ((ADef.Mtu < 1280) or (ADef.Mtu > 9000)) then
   begin
-    aError := _('MTU moet 0 (standaard) of tussen 1280 en 9000 zijn.');
+    AError := _('MTU moet 0 (standaard) of tussen 1280 en 9000 zijn.');
     Exit;
   end;
-  aError := '';
+  AError := '';
   Result := True;
 end;
 
-function RdcWgParseConf(const aText: string; out aConf: TRdcWgConf; out aError: string): Boolean;
+function RdcWgParseConf(const AText: string; out AConf: TRdcWgConf; out AError: string): Boolean;
 var
   lEqual: Integer;
   lKey: string;
@@ -253,30 +253,30 @@ var
   lSection: string;
   lValue: string;
 
-  procedure Append(var aList: string; const aItem: string);
+  procedure Append(var AList: string; const AItem: string);
   begin
-    if aList = '' then
-      aList := aItem
+    if AList = '' then
+      AList := AItem
     else
-      aList := aList + ', ' + aItem;
+      AList := AList + ', ' + AItem;
   end;
 
-  procedure AppendDns(const aItems: string);
+  procedure AppendDns(const AItems: string);
   var
     lItem: string;
   begin
     // wg-quick also allows search domains in DNS: only the addresses are used.
-    for lItem in RdcWgSplitList(aItems) do
+    for lItem in RdcWgSplitList(AItems) do
       if RdcWgIsValidCidr(lItem, False) then
-        Append(aConf.Dns, lItem);
+        Append(AConf.Dns, lItem);
   end;
 
 begin
-  aConf := Default(TRdcWgConf);
-  aError := '';
+  AConf := Default(TRdcWgConf);
+  AError := '';
   lSection := '';
   lPeers := 0;
-  for lLine in aText.Split([#10]) do
+  for lLine in AText.Split([#10]) do
   begin
     lValue := Trim(lLine);
     if (lValue = '') or lValue.StartsWith('#') or lValue.StartsWith(';') then
@@ -296,97 +296,97 @@ begin
     if lSection = '[interface]' then
     begin
       if lKey = 'privatekey' then
-        aConf.PrivateKey := lValue
+        AConf.PrivateKey := lValue
       else if lKey = 'address' then
-        Append(aConf.Addresses, lValue)
+        Append(AConf.Addresses, lValue)
       else if lKey = 'dns' then
         AppendDns(lValue)
       else if lKey = 'mtu' then
-        aConf.Mtu := StrToIntDef(lValue, 0);
+        AConf.Mtu := StrToIntDef(lValue, 0);
     end
     else if (lSection = '[peer]') and (lPeers = 1) then
     begin
       if lKey = 'publickey' then
-        aConf.PublicKey := lValue
+        AConf.PublicKey := lValue
       else if lKey = 'presharedkey' then
-        aConf.PresharedKey := lValue
+        AConf.PresharedKey := lValue
       else if lKey = 'endpoint' then
-        aConf.Endpoint := lValue
+        AConf.Endpoint := lValue
       else if lKey = 'allowedips' then
-        Append(aConf.AllowedIPs, lValue)
+        Append(AConf.AllowedIPs, lValue)
       else if lKey = 'persistentkeepalive' then
-        aConf.KeepAlive := StrToIntDef(lValue, 0);
+        AConf.KeepAlive := StrToIntDef(lValue, 0);
     end;
   end;
   if lPeers = 0 then
-    aError := _('Het bestand bevat geen [Peer]-sectie.')
-  else if not RdcWgIsValidKey(aConf.PrivateKey) then
-    aError := _('Het bestand bevat geen geldige PrivateKey in [Interface].')
-  else if not RdcWgIsValidKey(aConf.PublicKey) then
-    aError := _('Het bestand bevat geen geldige PublicKey in [Peer].')
-  else if (aConf.PresharedKey <> '') and not RdcWgIsValidKey(aConf.PresharedKey) then
-    aError := _('De PresharedKey in het bestand is ongeldig.')
-  else if aConf.Endpoint = '' then
-    aError := _('Het bestand bevat geen Endpoint in [Peer]; zonder endpoint kan RDCManagerX de server niet bereiken.');
-  Result := aError = '';
+    AError := _('Het bestand bevat geen [Peer]-sectie.')
+  else if not RdcWgIsValidKey(AConf.PrivateKey) then
+    AError := _('Het bestand bevat geen geldige PrivateKey in [Interface].')
+  else if not RdcWgIsValidKey(AConf.PublicKey) then
+    AError := _('Het bestand bevat geen geldige PublicKey in [Peer].')
+  else if (AConf.PresharedKey <> '') and not RdcWgIsValidKey(AConf.PresharedKey) then
+    AError := _('De PresharedKey in het bestand is ongeldig.')
+  else if AConf.Endpoint = '' then
+    AError := _('Het bestand bevat geen Endpoint in [Peer]; zonder endpoint kan RDCManagerX de server niet bereiken.');
+  Result := AError = '';
   if not Result then
-    aConf.Wipe;
+    AConf.Wipe;
 end;
 
-function RdcWgManagerId(const aDefId: string): string;
+function RdcWgManagerId(const ADefId: string): string;
 begin
-  Result := 'wg:' + LowerCase(Trim(aDefId));
+  Result := 'wg:' + LowerCase(Trim(ADefId));
 end;
 
-function RdcWgLocalAddress(aDef: TRdcWireGuardDef): string;
+function RdcWgLocalAddress(ADef: TRdcWireGuardDef): string;
 begin
-  Result := Trim(aDef.LocalAddress);
+  Result := Trim(ADef.LocalAddress);
   if (Result <> '') and not TUrl.IsLoopbackIPv4(Result) then
   begin
-    TRdcLog.Write(Format('WireGuard-tunnel "%s": lokaal adres "%s" is geen loopback-adres; %s gebruikt', [aDef.Name, Result, cTsDefaultLocalAddress]));
+    TRdcLog.Write(Format('WireGuard-tunnel "%s": lokaal adres "%s" is geen loopback-adres; %s gebruikt', [ADef.Name, Result, cTsDefaultLocalAddress]));
     Result := '';
   end;
   if Result = '' then
     Result := cTsDefaultLocalAddress;
 end;
 
-function RdcBuildWireGuardConfig(aDef: TRdcWireGuardDef; const aSecrets: IRdcSecretAccess; out aConfig: TRdcTailnetConfig; out aError: string): Boolean;
+function RdcBuildWireGuardConfig(ADef: TRdcWireGuardDef; const ASecrets: IRdcSecretAccess; out AConfig: TRdcTailnetConfig; out AError: string): Boolean;
 var
   lPskTarget: string;
   lReason: string;
   lTarget: string;
 begin
-  aConfig := Default(TRdcTailnetConfig);
-  if not RdcWgCheckDef(aDef, aError) then
+  AConfig := Default(TRdcTailnetConfig);
+  if not RdcWgCheckDef(ADef, AError) then
     Exit(False);
-  aConfig.Id := RdcWgManagerId(aDef.Id);
-  aConfig.Kind := cRdcTunnelWireGuard;
-  aConfig.WgPeerPublicKey := Trim(aDef.ServerPublicKey);
-  aConfig.WgEndpoint := Trim(aDef.Endpoint);
-  aConfig.WgAddresses := RdcWgSplitList(aDef.Addresses);
-  aConfig.WgAllowedIPs := RdcWgSplitList(aDef.AllowedIPs);
-  aConfig.WgDns := RdcWgSplitList(aDef.Dns);
-  aConfig.WgKeepAlive := aDef.KeepAlive;
-  aConfig.WgMtu := aDef.Mtu;
+  AConfig.Id := RdcWgManagerId(ADef.Id);
+  AConfig.Kind := cRdcTunnelWireGuard;
+  AConfig.WgPeerPublicKey := Trim(ADef.ServerPublicKey);
+  AConfig.WgEndpoint := Trim(ADef.Endpoint);
+  AConfig.WgAddresses := RdcWgSplitList(ADef.Addresses);
+  AConfig.WgAllowedIPs := RdcWgSplitList(ADef.AllowedIPs);
+  AConfig.WgDns := RdcWgSplitList(ADef.Dns);
+  AConfig.WgKeepAlive := ADef.KeepAlive;
+  AConfig.WgMtu := ADef.Mtu;
   if TRdcLog.Enabled then
-    aConfig.LogFile := TPath.Combine(ExtractFilePath(TRdcLog.FileName), Format('wireguard-%s.log', [ExtractFileName(RdcTailnetDir(aDef.Id))]));
-  lReason := Format(_('WireGuard-tunnel "%s" gebruikt de sleutel uit de wachtwoordkluis.'), [aDef.Name]);
-  lTarget := TRdcPasswordVault.WireGuardKeyTarget(aDef.Id, aDef.Endpoint, aDef.ServerPublicKey);
-  if not aSecrets.HasSecret(lTarget) then
+    AConfig.LogFile := TPath.Combine(ExtractFilePath(TRdcLog.FileName), Format('wireguard-%s.log', [ExtractFileName(RdcTailnetDir(ADef.Id))]));
+  lReason := Format(_('WireGuard-tunnel "%s" gebruikt de sleutel uit de wachtwoordkluis.'), [ADef.Name]);
+  lTarget := TRdcPasswordVault.WireGuardKeyTarget(ADef.Id, ADef.Endpoint, ADef.ServerPublicKey);
+  if not ASecrets.HasSecret(lTarget) then
   begin
-    aError := Format(_('WireGuard-tunnel "%s" heeft op deze pc nog geen private sleutel (of het endpoint of de publieke sleutel van de server is veranderd). Maak of importeer er een via Bestand > WireGuard-tunnels.'), [aDef.Name]);
+    AError := Format(_('WireGuard-tunnel "%s" heeft op deze pc nog geen private sleutel (of het endpoint of de publieke sleutel van de server is veranderd). Maak of importeer er een via Bestand > WireGuard-tunnels.'), [ADef.Name]);
     Exit(False);
   end;
-  if not aSecrets.LoadSecret(lTarget, lReason, aConfig.WgPrivateKey) then
+  if not ASecrets.LoadSecret(lTarget, lReason, AConfig.WgPrivateKey) then
   begin
-    aError := _('De private sleutel in de wachtwoordkluis kon niet worden gelezen: het hoofdwachtwoord is niet ingevoerd, of "Wachtwoorden onthouden" staat uit (Bestand > Opties).');
+    AError := _('De private sleutel in de wachtwoordkluis kon niet worden gelezen: het hoofdwachtwoord is niet ingevoerd, of "Wachtwoorden onthouden" staat uit (Bestand > Opties).');
     Exit(False);
   end;
-  lPskTarget := TRdcPasswordVault.WireGuardPskTarget(aDef.Id, aDef.Endpoint, aDef.ServerPublicKey);
-  if aSecrets.HasSecret(lPskTarget) and not aSecrets.LoadSecret(lPskTarget, lReason, aConfig.WgPresharedKey) then
+  lPskTarget := TRdcPasswordVault.WireGuardPskTarget(ADef.Id, ADef.Endpoint, ADef.ServerPublicKey);
+  if ASecrets.HasSecret(lPskTarget) and not ASecrets.LoadSecret(lPskTarget, lReason, AConfig.WgPresharedKey) then
   begin
-    aConfig.Wipe;
-    aError := _('De preshared key in de wachtwoordkluis kon niet worden gelezen.');
+    AConfig.Wipe;
+    AError := _('De preshared key in de wachtwoordkluis kon niet worden gelezen.');
     Exit(False);
   end;
   Result := True;

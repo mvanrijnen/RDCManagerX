@@ -54,21 +54,21 @@ type
     FChanged: Boolean;
     FLoading: Boolean;
     procedure LoadProfiles;
-    procedure FillList(aSelect: TRdcProfileEdit);
-    procedure UpdateListItem(aItem: TListItem);
+    procedure FillList(ASelect: TRdcProfileEdit);
+    procedure UpdateListItem(AItem: TListItem);
     function SelectedEdit: TRdcProfileEdit;
     procedure ShowSelected;
     procedure StoreFields;
     procedure AddProfile;
     procedure DeleteSelectedProfile;
-    function UniqueName(const aBase: string): string;
+    function UniqueName(const ABase: string): string;
     function ValidateProfiles: Boolean;
     procedure ApplyToFile;
   protected
     procedure DoCreate; override;
   public
     /// <summary>True als er iets gewijzigd is (en toegepast op het bestand).</summary>
-    class function Execute(aFile: TRdcFile): Boolean; static;
+    class function Execute(AFile: TRdcFile): Boolean; static;
   end;
 
 implementation
@@ -85,13 +85,13 @@ begin
   inherited;
 end;
 
-class function TfrmProfiles.Execute(aFile: TRdcFile): Boolean;
+class function TfrmProfiles.Execute(AFile: TRdcFile): Boolean;
 var
   lForm: TfrmProfiles;
 begin
   lForm := TfrmProfiles.Create(Application);
   try
-    lForm.FFile := aFile;
+    lForm.FFile := AFile;
     lForm.LoadProfiles;
     Result := (lForm.ShowModal = mrOk) and lForm.FChanged;
     if Result then
@@ -162,7 +162,7 @@ begin
     FillList(nil);
 end;
 
-procedure TfrmProfiles.FillList(aSelect: TRdcProfileEdit);
+procedure TfrmProfiles.FillList(ASelect: TRdcProfileEdit);
 var
   lEdit: TRdcProfileEdit;
   lItem: TListItem;
@@ -178,7 +178,7 @@ begin
       lItem.SubItems.Add('');
       lItem.SubItems.Add('');
       UpdateListItem(lItem);
-      if lEdit = aSelect then
+      if lEdit = ASelect then
         lItem.Selected := True;
     end;
   finally
@@ -190,14 +190,14 @@ begin
   ShowSelected;
 end;
 
-procedure TfrmProfiles.UpdateListItem(aItem: TListItem);
+procedure TfrmProfiles.UpdateListItem(AItem: TListItem);
 var
   lEdit: TRdcProfileEdit;
 begin
-  lEdit := TRdcProfileEdit(aItem.Data);
-  aItem.Caption := lEdit.ProfileName;
-  aItem.SubItems[0] := lEdit.UserName;
-  aItem.SubItems[1] := lEdit.Domain;
+  lEdit := TRdcProfileEdit(AItem.Data);
+  AItem.Caption := lEdit.ProfileName;
+  AItem.SubItems[0] := lEdit.UserName;
+  AItem.SubItems[1] := lEdit.Domain;
 end;
 
 function TfrmProfiles.SelectedEdit: TRdcProfileEdit;
@@ -252,14 +252,14 @@ begin
   FChanged := True;
 end;
 
-function TfrmProfiles.UniqueName(const aBase: string): string;
+function TfrmProfiles.UniqueName(const ABase: string): string;
 var
   lEdit: TRdcProfileEdit;
   lNumber: Integer;
   lUsed: Boolean;
 begin
   lNumber := 1;
-  Result := aBase;
+  Result := ABase;
   repeat
     lUsed := False;
     for lEdit in FEdits do
@@ -268,7 +268,7 @@ begin
     if lUsed then
     begin
       Inc(lNumber);
-      Result := Format('%s %d', [aBase, lNumber]);
+      Result := Format('%s %d', [ABase, lNumber]);
     end;
   until not lUsed;
 end;

@@ -29,11 +29,11 @@ type
     FailReadTarget: string;
     constructor Create;
     destructor Destroy; override;
-    function Read(const aTarget: string; out aData: TBytes): Boolean;
-    function Write(const aTarget, aUserName: string; const aData: TBytes): Boolean;
-    procedure Delete(const aTarget: string);
-    function Targets(const aPrefix: string): TArray<string>;
-    function Contains(const aText: string): Boolean;
+    function Read(const ATarget: string; out AData: TBytes): Boolean;
+    function Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
+    procedure Delete(const ATarget: string);
+    function Targets(const APrefix: string): TArray<string>;
+    function Contains(const AText: string): Boolean;
   end;
 
   [TestFixture]
@@ -111,12 +111,12 @@ const
   cTargetA = 'RDCManagerX:account:corp\beheer';
   cTargetB = 'RDCManagerX:server:srv01:admin';
 
-function HexOf(const aBytes: TBytes): string;
+function HexOf(const ABytes: TBytes): string;
 var
   lByte: Byte;
 begin
   Result := '';
-  for lByte in aBytes do
+  for lByte in ABytes do
     Result := Result + IntToHex(lByte, 2);
   Result := LowerCase(Result);
 end;
@@ -135,19 +135,19 @@ begin
   inherited;
 end;
 
-function TMemoryBlobStore.Read(const aTarget: string; out aData: TBytes): Boolean;
+function TMemoryBlobStore.Read(const ATarget: string; out AData: TBytes): Boolean;
 begin
-  if (FailReadTarget <> '') and SameText(aTarget, FailReadTarget) then
+  if (FailReadTarget <> '') and SameText(ATarget, FailReadTarget) then
   begin
-    aData := nil;
+    AData := nil;
     Exit(False);
   end;
-  Result := FItems.TryGetValue(LowerCase(aTarget), aData);
+  Result := FItems.TryGetValue(LowerCase(ATarget), AData);
   if Result then
-    aData := Copy(aData);
+    AData := Copy(AData);
 end;
 
-function TMemoryBlobStore.Write(const aTarget, aUserName: string; const aData: TBytes): Boolean;
+function TMemoryBlobStore.Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
 begin
   Inc(FWriteCount);
   if (FailAt > 0) and (FWriteCount = FailAt) then
@@ -159,26 +159,26 @@ begin
   for var lFail in FailAlso do
     if lFail = FWriteCount then
       Exit(False);
-  FItems.AddOrSetValue(LowerCase(aTarget), Copy(aData));
+  FItems.AddOrSetValue(LowerCase(ATarget), Copy(AData));
   Result := True;
 end;
 
-procedure TMemoryBlobStore.Delete(const aTarget: string);
+procedure TMemoryBlobStore.Delete(const ATarget: string);
 begin
-  FItems.Remove(LowerCase(aTarget));
+  FItems.Remove(LowerCase(ATarget));
 end;
 
-function TMemoryBlobStore.Targets(const aPrefix: string): TArray<string>;
+function TMemoryBlobStore.Targets(const APrefix: string): TArray<string>;
 var
   lKey: string;
 begin
   Result := nil;
   for lKey in FItems.Keys do
-    if lKey.StartsWith(LowerCase(aPrefix)) then
+    if lKey.StartsWith(LowerCase(APrefix)) then
       Result := Result + [lKey];
 end;
 
-function TMemoryBlobStore.Contains(const aText: string): Boolean;
+function TMemoryBlobStore.Contains(const AText: string): Boolean;
 var
   lData: TBytes;
   lHex: string;
@@ -187,7 +187,7 @@ begin
   for lData in FItems.Values do
   begin
     lHex := HexOf(lData);
-    Result := Result or lHex.Contains(HexOf(TEncoding.UTF8.GetBytes(aText))) or lHex.Contains(HexOf(TEncoding.Unicode.GetBytes(aText)));
+    Result := Result or lHex.Contains(HexOf(TEncoding.UTF8.GetBytes(AText))) or lHex.Contains(HexOf(TEncoding.Unicode.GetBytes(AText)));
   end;
 end;
 
@@ -353,7 +353,7 @@ begin
   end;
 end;
 
-function MasterThatOpensAll(const aStore: IRdcBlobStore): string;
+function MasterThatOpensAll(const AStore: IRdcBlobStore): string;
 var
   lA: string;
   lB: string;
@@ -362,7 +362,7 @@ var
 begin
   // Which master password opens the vault AND both items? '' = none (items and vault key out of step).
   Result := '';
-  lVault := TRdcPasswordVault.Create(aStore, cIterations); // also runs the recovery of an interrupted change
+  lVault := TRdcPasswordVault.Create(AStore, cIterations); // also runs the recovery of an interrupted change
   try
     for lMaster in [cMaster, 'Nieuw-Hoofdwachtwoord'] do
       if lVault.Unlock(lMaster) and lVault.TryLoad(cTargetA, lA) and lVault.TryLoad(cTargetB, lB) and (lA = 'S3cret!') and (lB = 'Ander!') then
@@ -460,11 +460,11 @@ begin
   Assert.IsTrue(FVault.SaveAccount(cTargetA, 'corp\beheer', 'S3cret!', [HostA]));
   lAsked := 0;
   lAnswer := False;
-  lAsk := function(const aMissing: TArray<TRdcHostRef>): Boolean
+  lAsk := function(const AMissing: TArray<TRdcHostRef>): Boolean
     begin
       Inc(lAsked);
-      Assert.AreEqual(Integer(1), Integer(Length(aMissing)));
-      Assert.AreEqual(HostB.Key, aMissing[0].Key);
+      Assert.AreEqual(Integer(1), Integer(Length(AMissing)));
+      Assert.AreEqual(HostB.Key, AMissing[0].Key);
       Result := lAnswer;
     end;
   // A file pointing the same account at another host: asked, and No gives no password.
@@ -489,7 +489,7 @@ begin
   FVault.Initialize(cMaster);
   FVault.SaveAccount(cTargetA, 'corp\beheer', 'S3cret!', [HostA]);
   Assert.AreEqual(rlrLoaded, FVault.LoadApproved(cTargetA, 'corp\beheer', [HostA],
-    function(const aMissing: TArray<TRdcHostRef>): Boolean
+    function(const AMissing: TArray<TRdcHostRef>): Boolean
     begin
       Assert.Fail('asked for an approved host');
       Result := False;
@@ -516,7 +516,7 @@ begin
   Assert.AreEqual(Integer(1), Integer(Length(FVault.MissingHosts(cTargetA, [HostA]))));
   lAsked := 0;
   Assert.AreEqual(rlrLoaded, FVault.LoadApproved(cTargetA, 'corp\beheer', [HostA],
-    function(const aMissing: TArray<TRdcHostRef>): Boolean
+    function(const AMissing: TArray<TRdcHostRef>): Boolean
     begin
       Inc(lAsked);
       Result := True;
@@ -539,10 +539,10 @@ begin
   FVault.SaveAccount(cTargetA, 'corp\beheer', 'S3cret!', [HostA]);
   lGateway := TRdcHostRef.Create(TRdcPasswordVault.ViaGatewayHostKey('gw.aanvaller.tld:443', 'srv01.corp.local'), 'gw');
   Assert.AreEqual(rlrDeclined, FVault.LoadApproved(cTargetA, 'corp\beheer', [HostA, lGateway],
-    function(const aMissing: TArray<TRdcHostRef>): Boolean
+    function(const AMissing: TArray<TRdcHostRef>): Boolean
     begin
-      Assert.AreEqual(Integer(1), Integer(Length(aMissing)));
-      Assert.AreEqual(lGateway.Key, aMissing[0].Key);
+      Assert.AreEqual(Integer(1), Integer(Length(AMissing)));
+      Assert.AreEqual(lGateway.Key, AMissing[0].Key);
       Result := False;
     end, lPassword));
   Assert.AreEqual('', lPassword);
@@ -559,7 +559,7 @@ begin
   FVault.Initialize(cMaster);
   FVault.SaveAccount(cTargetA, 'corp\beheer', 'S3cret!', [HostA]);
   Assert.AreEqual(rlrDeclined, FVault.LoadApproved(cTargetA, 'corp\beheer', [],
-    function(const aMissing: TArray<TRdcHostRef>): Boolean
+    function(const AMissing: TArray<TRdcHostRef>): Boolean
     begin
       Result := True;
     end, lPassword));
@@ -733,11 +733,11 @@ begin
   lViaEvil := TRdcHostRef.Create(TRdcPasswordVault.ViaGatewayHostKey('gw.evil.tld', 'srv01.corp.local'), 'srv01 via gw.evil.tld');
   FVault.Initialize(cMaster);
   FVault.SaveAccount(cTargetA, 'corp\beheer', 'S3cret!', [lServer, lViaCorp]);
-  lAsk := function(const aMissing: TArray<TRdcHostRef>): Boolean
+  lAsk := function(const AMissing: TArray<TRdcHostRef>): Boolean
     var
       lHost: TRdcHostRef;
     begin
-      for lHost in aMissing do
+      for lHost in AMissing do
         lAsked := lAsked + [lHost.Key];
       Result := False;
     end;

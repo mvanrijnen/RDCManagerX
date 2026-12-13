@@ -11,8 +11,8 @@ interface
 uses
   RdcmX.Credentials;
 
-/// <summary>False on Cancel. aApproved: the checked hosts (may be empty).</summary>
-function RdcSelectApprovedHosts(const aAccount: string; const aHosts: TArray<TRdcHostRef>; const aNewFromAd: TArray<Boolean>; out aApproved: TArray<TRdcHostRef>): Boolean;
+/// <summary>False on Cancel. AApproved: the checked hosts (may be empty).</summary>
+function RdcSelectApprovedHosts(const AAccount: string; const AHosts: TArray<TRdcHostRef>; const ANewFromAd: TArray<Boolean>; out AApproved: TArray<TRdcHostRef>): Boolean;
 
 implementation
 
@@ -21,7 +21,7 @@ uses
   Vcl.CheckLst, Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms, Vcl.StdCtrls,
   mvr.Core.Lang;
 
-function RdcSelectApprovedHosts(const aAccount: string; const aHosts: TArray<TRdcHostRef>; const aNewFromAd: TArray<Boolean>; out aApproved: TArray<TRdcHostRef>): Boolean;
+function RdcSelectApprovedHosts(const AAccount: string; const AHosts: TArray<TRdcHostRef>; const ANewFromAd: TArray<Boolean>; out AApproved: TArray<TRdcHostRef>): Boolean;
 var
   lButtons: TPanel;
   lCancel: TButton;
@@ -32,7 +32,7 @@ var
   lOk: TButton;
   lText: string;
 begin
-  aApproved := [];
+  AApproved := [];
   lForm := TForm.CreateNew(Application);
   try
     lForm.Caption := _('Onthouden wachtwoord gebruiken');
@@ -49,7 +49,7 @@ begin
     lInfo.Align := alTop;
     lInfo.AlignWithMargins := True;
     lInfo.WordWrap := True;
-    lInfo.Caption := Format(_('Op welke hosts mag het onthouden wachtwoord voor %s gebruikt worden? Vink alleen hosts aan die u vertrouwt; het antwoord wordt onthouden. Voor de andere typt u het wachtwoord zelf in.'), [aAccount]);
+    lInfo.Caption := Format(_('Op welke hosts mag het onthouden wachtwoord voor %s gebruikt worden? Vink alleen hosts aan die u vertrouwt; het antwoord wordt onthouden. Voor de andere typt u het wachtwoord zelf in.'), [AAccount]);
 
     lButtons := TPanel.Create(lForm);
     lButtons.Parent := lForm;
@@ -77,10 +77,10 @@ begin
     lList.Parent := lForm;
     lList.Align := alClient;
     lList.AlignWithMargins := True;
-    for lIndex := 0 to High(aHosts) do
+    for lIndex := 0 to High(AHosts) do
     begin
-      lText := aHosts[lIndex].Display;
-      if (lIndex <= High(aNewFromAd)) and aNewFromAd[lIndex] then
+      lText := AHosts[lIndex].Display;
+      if (lIndex <= High(ANewFromAd)) and ANewFromAd[lIndex] then
         lText := Format(_('%s  (nieuw uit Active Directory)'), [lText]);
       lList.Items.Add(lText);
       lList.Checked[lIndex] := False; // never approved by default
@@ -88,9 +88,9 @@ begin
 
     Result := lForm.ShowModal = mrOk;
     if Result then
-      for lIndex := 0 to High(aHosts) do
+      for lIndex := 0 to High(AHosts) do
         if lList.Checked[lIndex] then
-          aApproved := aApproved + [aHosts[lIndex]];
+          AApproved := AApproved + [AHosts[lIndex]];
   finally
     lForm.Free;
   end;

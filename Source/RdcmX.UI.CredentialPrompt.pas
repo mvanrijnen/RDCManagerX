@@ -36,9 +36,9 @@ type
   protected
     procedure DoCreate; override;
   public
-    /// <summary>aShowRemember: vinkje "Wachtwoord onthouden" tonen (Opties); aRemember: begin- en eindstand daarvan.
-    /// aRememberUser: "Gebruikersnaam en domein onthouden" (start and end state).</summary>
-    class function Execute(const aServerCaption: string; var aUserName, aDomain: string; out aPassword: string; aShowRemember: Boolean; var aRemember, aRememberUser: Boolean): Boolean; static;
+    /// <summary>AShowRemember: vinkje "Wachtwoord onthouden" tonen (Opties); ARemember: begin- en eindstand daarvan.
+    /// ARememberUser: "Gebruikersnaam en domein onthouden" (start and end state).</summary>
+    class function Execute(const AServerCaption: string; var AUserName, ADomain: string; out APassword: string; AShowRemember: Boolean; var ARemember, ARememberUser: Boolean): Boolean; static;
   end;
 
 implementation
@@ -55,33 +55,33 @@ begin
   inherited;
 end;
 
-class function TfrmCredentialPrompt.Execute(const aServerCaption: string; var aUserName, aDomain: string; out aPassword: string; aShowRemember: Boolean; var aRemember, aRememberUser: Boolean): Boolean;
+class function TfrmCredentialPrompt.Execute(const AServerCaption: string; var AUserName, ADomain: string; out APassword: string; AShowRemember: Boolean; var ARemember, ARememberUser: Boolean): Boolean;
 var
   lForm: TfrmCredentialPrompt;
 begin
-  aPassword := '';
+  APassword := '';
   lForm := TfrmCredentialPrompt.Create(Application);
   try
-    lForm.lblInfo.Caption := Format(_('Verbinden met %s'), [aServerCaption]);
-    lForm.edtUser.Text := aUserName;
-    lForm.edtDomain.Text := aDomain;
-    lForm.chkRemember.Visible := aShowRemember;
-    lForm.chkRemember.Checked := aRemember;
-    lForm.chkRememberUser.Checked := aRememberUser;
-    if not aShowRemember then
+    lForm.lblInfo.Caption := Format(_('Verbinden met %s'), [AServerCaption]);
+    lForm.edtUser.Text := AUserName;
+    lForm.edtDomain.Text := ADomain;
+    lForm.chkRemember.Visible := AShowRemember;
+    lForm.chkRemember.Checked := ARemember;
+    lForm.chkRememberUser.Checked := ARememberUser;
+    if not AShowRemember then
       lForm.ClientHeight := lForm.ClientHeight - (lForm.chkRemember.Top - lForm.chkRememberUser.Top);
-    if aShowRemember then
+    if AShowRemember then
       lForm.lblHint.Caption := _('Onthouden: versleuteld in Windows Referentiebeheer, nooit in het bestand.')
     else
       lForm.lblHint.Caption := _('Het wachtwoord wordt niet opgeslagen.');
     Result := lForm.ShowModal = mrOk;
     if Result then
     begin
-      aUserName := Trim(lForm.edtUser.Text);
-      aDomain := Trim(lForm.edtDomain.Text);
-      aPassword := lForm.edtPassword.Text;
-      aRemember := aShowRemember and lForm.chkRemember.Checked;
-      aRememberUser := lForm.chkRememberUser.Checked;
+      AUserName := Trim(lForm.edtUser.Text);
+      ADomain := Trim(lForm.edtDomain.Text);
+      APassword := lForm.edtPassword.Text;
+      ARemember := AShowRemember and lForm.chkRemember.Checked;
+      ARememberUser := lForm.chkRememberUser.Checked;
     end;
     lForm.edtPassword.Text := '';
   finally

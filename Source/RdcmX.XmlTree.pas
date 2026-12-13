@@ -33,22 +33,22 @@ type
     FAttributes: TList<TRdcXmlAttribute>;
     FChildren: TObjectList<TRdcXmlNode>;
   public
-    constructor Create(const aName: string; const aText: string = '');
+    constructor Create(const AName: string; const AText: string = '');
     destructor Destroy; override;
     function Clone: TRdcXmlNode;
-    function AddChild(const aName: string; const aText: string = ''): TRdcXmlNode; overload;
-    function AddChild(aNode: TRdcXmlNode): TRdcXmlNode; overload;
-    function InsertChild(aIndex: Integer; aNode: TRdcXmlNode): TRdcXmlNode;
-    function FindChild(const aName: string): TRdcXmlNode;
-    function IndexOfChild(const aName: string): Integer;
-    procedure RemoveChild(const aName: string);
-    function ChildText(const aName: string; const aDefault: string = ''): string;
-    function HasAttribute(const aName: string): Boolean;
-    function GetAttribute(const aName: string; const aDefault: string = ''): string;
-    procedure SetAttribute(const aName, aValue: string);
-    procedure RemoveAttribute(const aName: string);
+    function AddChild(const AName: string; const AText: string = ''): TRdcXmlNode; overload;
+    function AddChild(ANode: TRdcXmlNode): TRdcXmlNode; overload;
+    function InsertChild(AIndex: Integer; ANode: TRdcXmlNode): TRdcXmlNode;
+    function FindChild(const AName: string): TRdcXmlNode;
+    function IndexOfChild(const AName: string): Integer;
+    procedure RemoveChild(const AName: string);
+    function ChildText(const AName: string; const ADefault: string = ''): string;
+    function HasAttribute(const AName: string): Boolean;
+    function GetAttribute(const AName: string; const ADefault: string = ''): string;
+    procedure SetAttribute(const AName, AValue: string);
+    procedure RemoveAttribute(const AName: string);
     /// <summary>Diepe vergelijking (naam, attributen in volgorde, tekst, kinderen in volgorde).</summary>
-    function IsEqual(aOther: TRdcXmlNode): Boolean;
+    function IsEqual(AOther: TRdcXmlNode): Boolean;
     property Attributes: TList<TRdcXmlAttribute> read FAttributes;
     property Children: TObjectList<TRdcXmlNode> read FChildren;
     property Name: string read FName write FName;
@@ -68,28 +68,28 @@ type
 
   TRdcXmlWriter = class abstract
   public
-    class function EscapeText(const aValue: string): string; static;
-    class function EscapeAttribute(const aValue: string): string; static;
-    /// <summary>Volledig document: declaratie + root, ingesprongen volgens aFormat (zonder BOM; die is voor de bytes).</summary>
-    class function DocumentText(aRoot: TRdcXmlNode; const aFormat: TRdcXmlFormat): string; static;
+    class function EscapeText(const AValue: string): string; static;
+    class function EscapeAttribute(const AValue: string): string; static;
+    /// <summary>Volledig document: declaratie + root, ingesprongen volgens AFormat (zonder BOM; die is voor de bytes).</summary>
+    class function DocumentText(ARoot: TRdcXmlNode; const AFormat: TRdcXmlFormat): string; static;
     /// <summary>Eén element zonder inspringing of regeleinden (voor opslag als tekst, bijv. in JSON).</summary>
-    class function CompactText(aNode: TRdcXmlNode): string; static;
-    /// <summary>Bytes voor het bestand, inclusief BOM indien aFormat.HasBom.</summary>
-    class function DocumentBytes(aRoot: TRdcXmlNode; const aFormat: TRdcXmlFormat): TBytes; static;
+    class function CompactText(ANode: TRdcXmlNode): string; static;
+    /// <summary>Bytes voor het bestand, inclusief BOM indien AFormat.HasBom.</summary>
+    class function DocumentBytes(ARoot: TRdcXmlNode; const AFormat: TRdcXmlFormat): TBytes; static;
   end;
 
-/// <summary>Zet aValue als tekst van kind-element aName; ontbreekt dat, dan wordt het ingevoegd op de plek die aOrder voorschrijft.</summary>
-procedure SetChildTextOrdered(aParent: TRdcXmlNode; const aName, aValue: string; const aOrder: array of string);
+/// <summary>Zet AValue als tekst van kind-element AName; ontbreekt dat, dan wordt het ingevoegd op de plek die AOrder voorschrijft.</summary>
+procedure SetChildTextOrdered(AParent: TRdcXmlNode; const AName, AValue: string; const AOrder: array of string);
 
 implementation
 
 { TRdcXmlNode }
 
-constructor TRdcXmlNode.Create(const aName: string; const aText: string);
+constructor TRdcXmlNode.Create(const AName: string; const AText: string);
 begin
   inherited Create;
-  FName := aName;
-  FText := aText;
+  FName := AName;
+  FText := AText;
   FAttributes := TList<TRdcXmlAttribute>.Create;
   FChildren := TObjectList<TRdcXmlNode>.Create(True);
 end;
@@ -111,121 +111,121 @@ begin
     Result.FChildren.Add(lChild.Clone);
 end;
 
-function TRdcXmlNode.AddChild(const aName: string; const aText: string): TRdcXmlNode;
+function TRdcXmlNode.AddChild(const AName: string; const AText: string): TRdcXmlNode;
 begin
-  Result := AddChild(TRdcXmlNode.Create(aName, aText));
+  Result := AddChild(TRdcXmlNode.Create(AName, AText));
 end;
 
-function TRdcXmlNode.AddChild(aNode: TRdcXmlNode): TRdcXmlNode;
+function TRdcXmlNode.AddChild(ANode: TRdcXmlNode): TRdcXmlNode;
 begin
-  FChildren.Add(aNode);
-  Result := aNode;
+  FChildren.Add(ANode);
+  Result := ANode;
 end;
 
-function TRdcXmlNode.InsertChild(aIndex: Integer; aNode: TRdcXmlNode): TRdcXmlNode;
+function TRdcXmlNode.InsertChild(AIndex: Integer; ANode: TRdcXmlNode): TRdcXmlNode;
 begin
-  FChildren.Insert(aIndex, aNode);
-  Result := aNode;
+  FChildren.Insert(AIndex, ANode);
+  Result := ANode;
 end;
 
-function TRdcXmlNode.IndexOfChild(const aName: string): Integer;
+function TRdcXmlNode.IndexOfChild(const AName: string): Integer;
 begin
   for Result := 0 to FChildren.Count - 1 do
-    if FChildren[Result].FName = aName then
+    if FChildren[Result].FName = AName then
       Exit;
   Result := -1;
 end;
 
-function TRdcXmlNode.FindChild(const aName: string): TRdcXmlNode;
+function TRdcXmlNode.FindChild(const AName: string): TRdcXmlNode;
 var
   lIndex: Integer;
 begin
-  lIndex := IndexOfChild(aName);
+  lIndex := IndexOfChild(AName);
   if lIndex >= 0 then
     Result := FChildren[lIndex]
   else
     Result := nil;
 end;
 
-procedure TRdcXmlNode.RemoveChild(const aName: string);
+procedure TRdcXmlNode.RemoveChild(const AName: string);
 var
   lIndex: Integer;
 begin
-  lIndex := IndexOfChild(aName);
+  lIndex := IndexOfChild(AName);
   if lIndex >= 0 then
     FChildren.Delete(lIndex);
 end;
 
-function TRdcXmlNode.ChildText(const aName: string; const aDefault: string): string;
+function TRdcXmlNode.ChildText(const AName: string; const ADefault: string): string;
 var
   lChild: TRdcXmlNode;
 begin
-  lChild := FindChild(aName);
+  lChild := FindChild(AName);
   if lChild <> nil then
     Result := lChild.FText
   else
-    Result := aDefault;
+    Result := ADefault;
 end;
 
-function TRdcXmlNode.HasAttribute(const aName: string): Boolean;
+function TRdcXmlNode.HasAttribute(const AName: string): Boolean;
 var
   lAttribute: TRdcXmlAttribute;
 begin
   for lAttribute in FAttributes do
-    if lAttribute.Name = aName then
+    if lAttribute.Name = AName then
       Exit(True);
   Result := False;
 end;
 
-function TRdcXmlNode.GetAttribute(const aName: string; const aDefault: string): string;
+function TRdcXmlNode.GetAttribute(const AName: string; const ADefault: string): string;
 var
   lAttribute: TRdcXmlAttribute;
 begin
   for lAttribute in FAttributes do
-    if lAttribute.Name = aName then
+    if lAttribute.Name = AName then
       Exit(lAttribute.Value);
-  Result := aDefault;
+  Result := ADefault;
 end;
 
-procedure TRdcXmlNode.SetAttribute(const aName, aValue: string);
+procedure TRdcXmlNode.SetAttribute(const AName, AValue: string);
 var
   lAttribute: TRdcXmlAttribute;
   lIndex: Integer;
 begin
   for lIndex := 0 to FAttributes.Count - 1 do
-    if FAttributes[lIndex].Name = aName then
+    if FAttributes[lIndex].Name = AName then
     begin
       lAttribute := FAttributes[lIndex];
-      lAttribute.Value := aValue;
+      lAttribute.Value := AValue;
       FAttributes[lIndex] := lAttribute;
       Exit;
     end;
-  lAttribute.Name := aName;
-  lAttribute.Value := aValue;
+  lAttribute.Name := AName;
+  lAttribute.Value := AValue;
   FAttributes.Add(lAttribute);
 end;
 
-procedure TRdcXmlNode.RemoveAttribute(const aName: string);
+procedure TRdcXmlNode.RemoveAttribute(const AName: string);
 var
   lIndex: Integer;
 begin
   for lIndex := FAttributes.Count - 1 downto 0 do
-    if FAttributes[lIndex].Name = aName then
+    if FAttributes[lIndex].Name = AName then
       FAttributes.Delete(lIndex);
 end;
 
-function TRdcXmlNode.IsEqual(aOther: TRdcXmlNode): Boolean;
+function TRdcXmlNode.IsEqual(AOther: TRdcXmlNode): Boolean;
 var
   lIndex: Integer;
 begin
-  Result := (aOther <> nil) and (FName = aOther.FName) and (FText = aOther.FText) and (FAttributes.Count = aOther.FAttributes.Count) and (FChildren.Count = aOther.FChildren.Count);
+  Result := (AOther <> nil) and (FName = AOther.FName) and (FText = AOther.FText) and (FAttributes.Count = AOther.FAttributes.Count) and (FChildren.Count = AOther.FChildren.Count);
   if not Result then
     Exit;
   for lIndex := 0 to FAttributes.Count - 1 do
-    if (FAttributes[lIndex].Name <> aOther.FAttributes[lIndex].Name) or (FAttributes[lIndex].Value <> aOther.FAttributes[lIndex].Value) then
+    if (FAttributes[lIndex].Name <> AOther.FAttributes[lIndex].Name) or (FAttributes[lIndex].Value <> AOther.FAttributes[lIndex].Value) then
       Exit(False);
   for lIndex := 0 to FChildren.Count - 1 do
-    if not FChildren[lIndex].IsEqual(aOther.FChildren[lIndex]) then
+    if not FChildren[lIndex].IsEqual(AOther.FChildren[lIndex]) then
       Exit(False);
 end;
 
@@ -242,15 +242,15 @@ end;
 
 { TRdcXmlWriter }
 
-class function TRdcXmlWriter.EscapeText(const aValue: string): string;
+class function TRdcXmlWriter.EscapeText(const AValue: string): string;
 var
   lBuilder: TStringBuilder;
   lChar: Char;
 begin
   // Zoals de .NET XmlWriter: &, < en > in tekst.
-  lBuilder := TStringBuilder.Create(Length(aValue) + 8);
+  lBuilder := TStringBuilder.Create(Length(AValue) + 8);
   try
-    for lChar in aValue do
+    for lChar in AValue do
       case lChar of
         '&': lBuilder.Append('&amp;');
         '<': lBuilder.Append('&lt;');
@@ -264,12 +264,12 @@ begin
   end;
 end;
 
-class function TRdcXmlWriter.EscapeAttribute(const aValue: string): string;
+class function TRdcXmlWriter.EscapeAttribute(const AValue: string): string;
 begin
-  Result := StringReplace(EscapeText(aValue), '"', '&quot;', [rfReplaceAll]);
+  Result := StringReplace(EscapeText(AValue), '"', '&quot;', [rfReplaceAll]);
 end;
 
-procedure WriteNode(aBuilder: TStringBuilder; aNode: TRdcXmlNode; aLevel: Integer; const aFormat: TRdcXmlFormat; aPretty: Boolean);
+procedure WriteNode(ABuilder: TStringBuilder; ANode: TRdcXmlNode; ALevel: Integer; const AFormat: TRdcXmlFormat; APretty: Boolean);
 var
   lAttribute: TRdcXmlAttribute;
   lChild: TRdcXmlNode;
@@ -277,71 +277,71 @@ var
   lIndex: Integer;
 begin
   lIndent := '';
-  if aPretty then
-    for lIndex := 1 to aLevel do
-      lIndent := lIndent + aFormat.Indent;
-  aBuilder.Append(lIndent).Append('<').Append(aNode.Name);
-  for lAttribute in aNode.Attributes do
-    aBuilder.Append(' ').Append(lAttribute.Name).Append('="').Append(TRdcXmlWriter.EscapeAttribute(lAttribute.Value)).Append('"');
+  if APretty then
+    for lIndex := 1 to ALevel do
+      lIndent := lIndent + AFormat.Indent;
+  ABuilder.Append(lIndent).Append('<').Append(ANode.Name);
+  for lAttribute in ANode.Attributes do
+    ABuilder.Append(' ').Append(lAttribute.Name).Append('="').Append(TRdcXmlWriter.EscapeAttribute(lAttribute.Value)).Append('"');
 
-  if (aNode.Children.Count = 0) and (aNode.Text = '') then
+  if (ANode.Children.Count = 0) and (ANode.Text = '') then
   begin
-    aBuilder.Append(' />');
+    ABuilder.Append(' />');
     Exit;
   end;
-  aBuilder.Append('>');
-  aBuilder.Append(TRdcXmlWriter.EscapeText(aNode.Text));
-  if aNode.Children.Count > 0 then
+  ABuilder.Append('>');
+  ABuilder.Append(TRdcXmlWriter.EscapeText(ANode.Text));
+  if ANode.Children.Count > 0 then
   begin
-    for lChild in aNode.Children do
+    for lChild in ANode.Children do
     begin
-      if aPretty then
-        aBuilder.Append(aFormat.LineBreak);
-      WriteNode(aBuilder, lChild, aLevel + 1, aFormat, aPretty);
+      if APretty then
+        ABuilder.Append(AFormat.LineBreak);
+      WriteNode(ABuilder, lChild, ALevel + 1, AFormat, APretty);
     end;
-    if aPretty then
-      aBuilder.Append(aFormat.LineBreak).Append(lIndent);
+    if APretty then
+      ABuilder.Append(AFormat.LineBreak).Append(lIndent);
   end;
-  aBuilder.Append('</').Append(aNode.Name).Append('>');
+  ABuilder.Append('</').Append(ANode.Name).Append('>');
 end;
 
-class function TRdcXmlWriter.DocumentText(aRoot: TRdcXmlNode; const aFormat: TRdcXmlFormat): string;
+class function TRdcXmlWriter.DocumentText(ARoot: TRdcXmlNode; const AFormat: TRdcXmlFormat): string;
 var
   lBuilder: TStringBuilder;
 begin
   lBuilder := TStringBuilder.Create;
   try
-    if aFormat.Declaration <> '' then
-      lBuilder.Append(aFormat.Declaration).Append(aFormat.LineBreak);
-    WriteNode(lBuilder, aRoot, 0, aFormat, True);
-    if aFormat.TrailingLineBreak then
-      lBuilder.Append(aFormat.LineBreak);
+    if AFormat.Declaration <> '' then
+      lBuilder.Append(AFormat.Declaration).Append(AFormat.LineBreak);
+    WriteNode(lBuilder, ARoot, 0, AFormat, True);
+    if AFormat.TrailingLineBreak then
+      lBuilder.Append(AFormat.LineBreak);
     Result := lBuilder.ToString;
   finally
     lBuilder.Free;
   end;
 end;
 
-class function TRdcXmlWriter.CompactText(aNode: TRdcXmlNode): string;
+class function TRdcXmlWriter.CompactText(ANode: TRdcXmlNode): string;
 var
   lBuilder: TStringBuilder;
 begin
   lBuilder := TStringBuilder.Create;
   try
-    WriteNode(lBuilder, aNode, 0, TRdcXmlFormat.RdcmanDefault, False);
+    WriteNode(lBuilder, ANode, 0, TRdcXmlFormat.RdcmanDefault, False);
     Result := lBuilder.ToString;
   finally
     lBuilder.Free;
   end;
 end;
 
-class function TRdcXmlWriter.DocumentBytes(aRoot: TRdcXmlNode; const aFormat: TRdcXmlFormat): TBytes;
+class function TRdcXmlWriter.DocumentBytes(ARoot: TRdcXmlNode; const AFormat: TRdcXmlFormat): TBytes;
 var
   lBody: TBytes;
   lPreamble: TBytes;
 begin
-  lBody := TEncoding.UTF8.GetBytes(DocumentText(aRoot, aFormat));
-  if aFormat.HasBom then
+  lBody := TEncoding.UTF8.GetBytes(DocumentText(ARoot, AFormat));
+  if AFormat.HasBom then
   begin
     lPreamble := TEncoding.UTF8.GetPreamble;
     Result := lPreamble + lBody;
@@ -350,7 +350,7 @@ begin
     Result := lBody;
 end;
 
-procedure SetChildTextOrdered(aParent: TRdcXmlNode; const aName, aValue: string; const aOrder: array of string);
+procedure SetChildTextOrdered(AParent: TRdcXmlNode; const AName, AValue: string; const AOrder: array of string);
 var
   lChild: TRdcXmlNode;
   lIndex: Integer;
@@ -358,36 +358,36 @@ var
   lOrderIndex: Integer;
   lOwnOrder: Integer;
 
-  function OrderOf(const aElementName: string): Integer;
+  function OrderOf(const AElementName: string): Integer;
   var
     lI: Integer;
   begin
-    for lI := Low(aOrder) to High(aOrder) do
-      if aOrder[lI] = aElementName then
+    for lI := Low(AOrder) to High(AOrder) do
+      if AOrder[lI] = AElementName then
         Exit(lI);
     Result := MaxInt;
   end;
 
 begin
-  lChild := aParent.FindChild(aName);
+  lChild := AParent.FindChild(AName);
   if lChild <> nil then
   begin
-    lChild.Text := aValue;
+    lChild.Text := AValue;
     Exit;
   end;
-  // Invoegen vóór het eerste bestaande element dat volgens aOrder later komt.
-  lOwnOrder := OrderOf(aName);
-  lInsertAt := aParent.Children.Count;
-  for lIndex := 0 to aParent.Children.Count - 1 do
+  // Invoegen vóór het eerste bestaande element dat volgens AOrder later komt.
+  lOwnOrder := OrderOf(AName);
+  lInsertAt := AParent.Children.Count;
+  for lIndex := 0 to AParent.Children.Count - 1 do
   begin
-    lOrderIndex := OrderOf(aParent.Children[lIndex].Name);
+    lOrderIndex := OrderOf(AParent.Children[lIndex].Name);
     if (lOrderIndex <> MaxInt) and (lOrderIndex > lOwnOrder) then
     begin
       lInsertAt := lIndex;
       Break;
     end;
   end;
-  aParent.InsertChild(lInsertAt, TRdcXmlNode.Create(aName, aValue));
+  AParent.InsertChild(lInsertAt, TRdcXmlNode.Create(AName, AValue));
 end;
 
 end.

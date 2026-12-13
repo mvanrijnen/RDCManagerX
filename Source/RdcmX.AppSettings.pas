@@ -74,7 +74,7 @@ type
     FShellCommandApprovals: TStringList;
     FLocalProfiles: TStringList;
     FSnapshot: TDictionary<string, string>; // sleutel -> JSON zoals bij laden/laatste opslaan
-    procedure MigrateSplitMode(const aSplitMode: string; aSplitRatio: Double);
+    procedure MigrateSplitMode(const ASplitMode: string; ASplitRatio: Double);
     function BuildJson: TJSONObject;
     procedure TakeSnapshot;
   public
@@ -84,10 +84,10 @@ type
     /// <summary>Schrijft alleen de instellingen die sinds Load (of de vorige Save) in deze sessie veranderd zijn,
     /// in het bestand zoals het nu op schijf staat. Niets veranderd: niets schrijven.</summary>
     procedure Save;
-    procedure AddRecent(const aFileName: string);
+    procedure AddRecent(const AFileName: string);
     /// <summary>Layout voor deze monitorconfiguratie, anders de laatst gebruikte (Valid = False als er niets is).</summary>
-    function GetLayout(const aMonitorKey: string): TRdcWindowLayout;
-    procedure SetLayout(const aMonitorKey: string; const aLayout: TRdcWindowLayout);
+    function GetLayout(const AMonitorKey: string): TRdcWindowLayout;
+    procedure SetLayout(const AMonitorKey: string; const ALayout: TRdcWindowLayout);
     /// <summary>Pad van settings.json (instelbaar voor tests).</summary>
     property FileName: string read FFileName write FFileName;
     property OpenFiles: TStringList read FOpenFiles;
@@ -143,9 +143,9 @@ type
     /// never in a file: a shared file only names the profile (issue #4). Saved as the object "localProfiles".</summary>
     property LocalProfiles: TStringList read FLocalProfiles;
     /// <summary>Adds an approval key (keeps the newest cMaxAcceptedRedirections).</summary>
-    procedure ApproveShellCommand(const aKey: string);
+    procedure ApproveShellCommand(const AKey: string);
     /// <summary>Adds a fingerprint (keeps the newest cMaxAcceptedRedirections).</summary>
-    procedure AcceptRedirections(const aFingerprint: string);
+    procedure AcceptRedirections(const AFingerprint: string);
   end;
 
 /// <summary>The setting debugLog, read once at startup in the dpr (before the first window, like the theme).</summary>
@@ -211,48 +211,48 @@ begin
   inherited Destroy;
 end;
 
-procedure ReadList(aRoot: TJSONObject; const aKey: string; aList: TStringList);
+procedure ReadList(ARoot: TJSONObject; const AKey: string; AList: TStringList);
 var
   lItem: TJSONValue;
   lValue: TJSONValue;
 begin
-  aList.Clear;
-  lValue := aRoot.GetValue(aKey);
+  AList.Clear;
+  lValue := ARoot.GetValue(AKey);
   if lValue is TJSONArray then
     for lItem in TJSONArray(lValue) do
-      aList.Add(lItem.Value);
+      AList.Add(lItem.Value);
 end;
 
-function ReadRatios(aRoot: TJSONObject; const aKey: string): TArray<Double>;
+function ReadRatios(ARoot: TJSONObject; const AKey: string): TArray<Double>;
 var
   lItem: TJSONValue;
   lValue: TJSONValue;
 begin
   Result := [];
-  lValue := aRoot.GetValue(aKey);
+  lValue := ARoot.GetValue(AKey);
   if lValue is TJSONArray then
     for lItem in TJSONArray(lValue) do
       if lItem is TJSONNumber then
         Result := Result + [TJSONNumber(lItem).AsDouble];
 end;
 
-function WriteRatios(const aRatios: TArray<Double>): TJSONArray;
+function WriteRatios(const ARatios: TArray<Double>): TJSONArray;
 var
   lRatio: Double;
 begin
   Result := TJSONArray.Create;
-  for lRatio in aRatios do
+  for lRatio in ARatios do
     Result.AddElement(TJSONNumber.Create(lRatio));
 end;
 
-function ReadShortcuts(aRoot: TJSONObject; const aKey: string): TArray<TRdcStoredShortcut>;
+function ReadShortcuts(ARoot: TJSONObject; const AKey: string): TArray<TRdcStoredShortcut>;
 var
   lItem: TJSONValue;
   lShortcut: TRdcStoredShortcut;
   lValue: TJSONValue;
 begin
   Result := [];
-  lValue := aRoot.GetValue(aKey);
+  lValue := ARoot.GetValue(AKey);
   if lValue is TJSONArray then
     for lItem in TJSONArray(lValue) do
       if lItem is TJSONObject then
@@ -264,13 +264,13 @@ begin
       end;
 end;
 
-function WriteShortcuts(const aShortcuts: TArray<TRdcStoredShortcut>): TJSONArray;
+function WriteShortcuts(const AShortcuts: TArray<TRdcStoredShortcut>): TJSONArray;
 var
   lItem: TJSONObject;
   lShortcut: TRdcStoredShortcut;
 begin
   Result := TJSONArray.Create;
-  for lShortcut in aShortcuts do
+  for lShortcut in AShortcuts do
   begin
     lItem := TJSONObject.Create;
     lItem.AddPair('file', lShortcut.FileName);
@@ -279,12 +279,12 @@ begin
   end;
 end;
 
-function WriteList(aList: TStringList): TJSONArray;
+function WriteList(AList: TStringList): TJSONArray;
 var
   lItem: string;
 begin
   Result := TJSONArray.Create;
-  for lItem in aList do
+  for lItem in AList do
     Result.Add(lItem);
 end;
 
@@ -394,11 +394,11 @@ end;
 
 procedure TRdcAppSettings.Save;
 
-  function Changed(const aKey: string; aValue: TJSONValue): Boolean;
+  function Changed(const AKey: string; AValue: TJSONValue): Boolean;
   var
     lOld: string;
   begin
-    Result := not FSnapshot.TryGetValue(aKey, lOld) or (lOld <> aValue.ToJSON);
+    Result := not FSnapshot.TryGetValue(AKey, lOld) or (lOld <> AValue.ToJSON);
   end;
 
 var
@@ -536,78 +536,78 @@ begin
   end;
 end;
 
-procedure TRdcAppSettings.MigrateSplitMode(const aSplitMode: string; aSplitRatio: Double);
+procedure TRdcAppSettings.MigrateSplitMode(const ASplitMode: string; ASplitRatio: Double);
 begin
   // Vaste indelingen van vóór het vrije raster.
   FColumnRatios := [];
   FRowRatios := [];
   FGridColumns := 1;
   FGridRows := 1;
-  if SameText(aSplitMode, 'sideBySide') then
+  if SameText(ASplitMode, 'sideBySide') then
   begin
     FGridColumns := 2;
-    FColumnRatios := [aSplitRatio, 1 - aSplitRatio];
+    FColumnRatios := [ASplitRatio, 1 - ASplitRatio];
   end
-  else if SameText(aSplitMode, 'stacked') then
+  else if SameText(ASplitMode, 'stacked') then
   begin
     FGridRows := 2;
-    FRowRatios := [aSplitRatio, 1 - aSplitRatio];
+    FRowRatios := [ASplitRatio, 1 - ASplitRatio];
   end
-  else if SameText(aSplitMode, 'grid4') then
+  else if SameText(ASplitMode, 'grid4') then
   begin
     FGridColumns := 2;
     FGridRows := 2;
   end
-  else if SameText(aSplitMode, 'grid8') then
+  else if SameText(ASplitMode, 'grid8') then
   begin
     FGridColumns := 4;
     FGridRows := 2;
   end;
 end;
 
-procedure TRdcAppSettings.ApproveShellCommand(const aKey: string);
+procedure TRdcAppSettings.ApproveShellCommand(const AKey: string);
 begin
-  if (aKey = '') or (FShellCommandApprovals.IndexOf(aKey) >= 0) then
+  if (AKey = '') or (FShellCommandApprovals.IndexOf(AKey) >= 0) then
     Exit;
-  FShellCommandApprovals.Add(aKey);
+  FShellCommandApprovals.Add(AKey);
   while FShellCommandApprovals.Count > cMaxAcceptedRedirections do
     FShellCommandApprovals.Delete(0);
 end;
 
-procedure TRdcAppSettings.AcceptRedirections(const aFingerprint: string);
+procedure TRdcAppSettings.AcceptRedirections(const AFingerprint: string);
 begin
-  if (aFingerprint = '') or (FAcceptedRedirections.IndexOf(aFingerprint) >= 0) then
+  if (AFingerprint = '') or (FAcceptedRedirections.IndexOf(AFingerprint) >= 0) then
     Exit;
-  FAcceptedRedirections.Add(aFingerprint);
+  FAcceptedRedirections.Add(AFingerprint);
   while FAcceptedRedirections.Count > cMaxAcceptedRedirections do
     FAcceptedRedirections.Delete(0);
 end;
 
-procedure TRdcAppSettings.AddRecent(const aFileName: string);
+procedure TRdcAppSettings.AddRecent(const AFileName: string);
 var
   lIndex: Integer;
 begin
   for lIndex := FRecentFiles.Count - 1 downto 0 do
-    if SameFileName(FRecentFiles[lIndex], aFileName) then
+    if SameFileName(FRecentFiles[lIndex], AFileName) then
       FRecentFiles.Delete(lIndex);
-  FRecentFiles.Insert(0, aFileName);
+  FRecentFiles.Insert(0, AFileName);
   while FRecentFiles.Count > cMaxRecentFiles do
     FRecentFiles.Delete(FRecentFiles.Count - 1);
 end;
 
-function TRdcAppSettings.GetLayout(const aMonitorKey: string): TRdcWindowLayout;
+function TRdcAppSettings.GetLayout(const AMonitorKey: string): TRdcWindowLayout;
 begin
-  if FLayouts.TryGetValue(aMonitorKey, Result) then
+  if FLayouts.TryGetValue(AMonitorKey, Result) then
     Exit;
   if (FLastLayoutKey <> '') and FLayouts.TryGetValue(FLastLayoutKey, Result) then
     Exit;
   Result := Default(TRdcWindowLayout);
 end;
 
-procedure TRdcAppSettings.SetLayout(const aMonitorKey: string; const aLayout: TRdcWindowLayout);
+procedure TRdcAppSettings.SetLayout(const AMonitorKey: string; const ALayout: TRdcWindowLayout);
 begin
-  FLayouts.AddOrSetValue(aMonitorKey, aLayout);
-  FLastLayoutKey := aMonitorKey;
+  FLayouts.AddOrSetValue(AMonitorKey, ALayout);
+  FLastLayoutKey := AMonitorKey;
 end;
 
 function RdcStartupDebugLog: Boolean;

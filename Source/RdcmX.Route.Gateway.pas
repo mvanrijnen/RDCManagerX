@@ -19,14 +19,14 @@ uses
 type
   TRdcGatewayRouteProvider = class(TRdcRouteProvider)
   private
-    function FindGateway(aServer: TRdcServer): TRdcGatewayDef;
+    function FindGateway(AServer: TRdcServer): TRdcGatewayDef;
   public
     function Id: string; override;
     function Caption: string; override;
     function SortOrder: Integer; override;
-    procedure DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields); override;
-    function CredentialContext(aServer: TRdcServer): TRdcCredentialContext; override;
-    function ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean; override;
+    procedure DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields); override;
+    function CredentialContext(AServer: TRdcServer): TRdcCredentialContext; override;
+    function ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean; override;
   end;
 
 const
@@ -48,14 +48,14 @@ begin
   Result := 20;
 end;
 
-function TRdcGatewayRouteProvider.FindGateway(aServer: TRdcServer): TRdcGatewayDef;
+function TRdcGatewayRouteProvider.FindGateway(AServer: TRdcServer): TRdcGatewayDef;
 begin
   Result := nil;
-  if aServer.RdcFile <> nil then
-    Result := aServer.RdcFile.FindGateway(aServer.EffectiveRoute.GatewayId);
+  if AServer.RdcFile <> nil then
+    Result := AServer.RdcFile.FindGateway(AServer.EffectiveRoute.GatewayId);
 end;
 
-procedure TRdcGatewayRouteProvider.DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields);
+procedure TRdcGatewayRouteProvider.DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields);
 var
   lCaptions: TArray<string>;
   lGateway: TRdcGatewayDef;
@@ -63,72 +63,72 @@ var
 begin
   lIds := [''];
   lCaptions := [_('(geen)')];
-  if aFile <> nil then
-    for lGateway in aFile.Gateways do
+  if AFile <> nil then
+    for lGateway in AFile.Gateways do
     begin
       lIds := lIds + [lGateway.Id];
       lCaptions := lCaptions + [lGateway.Name];
     end;
-  aFields.AddChoice('gatewayId', _('RDP-gateway'), lIds, lCaptions, _('De RDP-gateway waarlangs verbonden wordt (beheer via Bestand > RDP-gateways).'));
-  aFields.AddHint(_('Gateways beheer je via Bestand > RDP-gateways.'));
+  AFields.AddChoice('gatewayId', _('RDP-gateway'), lIds, lCaptions, _('De RDP-gateway waarlangs verbonden wordt (beheer via Bestand > RDP-gateways).'));
+  AFields.AddHint(_('Gateways beheer je via Bestand > RDP-gateways.'));
 end;
 
-function TRdcGatewayRouteProvider.CredentialContext(aServer: TRdcServer): TRdcCredentialContext;
+function TRdcGatewayRouteProvider.CredentialContext(AServer: TRdcServer): TRdcCredentialContext;
 var
   lGateway: TRdcGatewayDef;
 begin
-  Result := RdcDirectCredentialContext(aServer);
-  lGateway := FindGateway(aServer);
+  Result := RdcDirectCredentialContext(AServer);
+  lGateway := FindGateway(AServer);
   if (lGateway <> nil) and (Trim(lGateway.HostName) <> '') then
-    RdcAddGatewayHost(Result, aServer, lGateway.Address);
+    RdcAddGatewayHost(Result, AServer, lGateway.Address);
 end;
 
-function TRdcGatewayRouteProvider.ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean;
+function TRdcGatewayRouteProvider.ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean;
 var
   lGateway: TRdcGatewayDef;
   lPassword: string;
   lTarget: string;
 begin
-  aError := '';
-  lGateway := FindGateway(aServer);
+  AError := '';
+  lGateway := FindGateway(AServer);
   if (lGateway = nil) or (Trim(lGateway.HostName) = '') then
   begin
-    aError := _('De route "Via RDP-gateway" verwijst naar een gateway die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een gateway.');
+    AError := _('De route "Via RDP-gateway" verwijst naar een gateway die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een gateway.');
     Exit(False);
   end;
-  aSettings.GatewayEnabled := True;
-  aSettings.GatewayHostName := lGateway.Address;
-  aSettings.GatewayAutoDetect := lGateway.Usage = guAutoDetect;
-  aSettings.GatewayBypassLocal := lGateway.Usage = guBypassLocal;
-  aSettings.GatewayCredsSource := cCredsSource[lGateway.AuthMethod];
-  aSettings.GatewayUserName := '';
-  aSettings.GatewayDomain := '';
+  ASettings.GatewayEnabled := True;
+  ASettings.GatewayHostName := lGateway.Address;
+  ASettings.GatewayAutoDetect := lGateway.Usage = guAutoDetect;
+  ASettings.GatewayBypassLocal := lGateway.Usage = guBypassLocal;
+  ASettings.GatewayCredsSource := cCredsSource[lGateway.AuthMethod];
+  ASettings.GatewayUserName := '';
+  ASettings.GatewayDomain := '';
   case lGateway.CredsMode of
     gcmSession:
-      aSettings.GatewayCredSharing := True;
+      ASettings.GatewayCredSharing := True;
     gcmSeparate:
       begin
-        aSettings.GatewayCredSharing := False;
-        aSettings.GatewayUserName := RdcExpandUserVariables(lGateway.UserName);
-        aSettings.GatewayDomain := RdcExpandUserVariables(lGateway.Domain);
+        ASettings.GatewayCredSharing := False;
+        ASettings.GatewayUserName := RdcExpandUserVariables(lGateway.UserName);
+        ASettings.GatewayDomain := RdcExpandUserVariables(lGateway.Domain);
         // Without a stored password (or when the vault stays locked) Windows asks for it itself. The password is bound
         // to id and host:port: a file that changed the host does not get it.
         lTarget := TRdcPasswordVault.GatewayTarget(lGateway.Id, lGateway.Address);
-        if (aSecrets <> nil) and aSecrets.HasSecret(lTarget) and aSecrets.LoadSecret(lTarget, Format(_('Gateway "%s" gebruikt een wachtwoord uit de wachtwoordkluis.'), [lGateway.Name]), lPassword) then
+        if (ASecrets <> nil) and ASecrets.HasSecret(lTarget) and ASecrets.LoadSecret(lTarget, Format(_('Gateway "%s" gebruikt een wachtwoord uit de wachtwoordkluis.'), [lGateway.Name]), lPassword) then
         begin
-          aSettings.GatewayPassword := lPassword;
+          ASettings.GatewayPassword := lPassword;
           WipeString(lPassword);
         end;
       end;
     gcmAsk:
-      aSettings.GatewayCredSharing := False;
+      ASettings.GatewayCredSharing := False;
     gcmSmartCard:
       begin
-        aSettings.GatewayCredSharing := False;
-        aSettings.GatewayCredsSource := cCredsSource[glmSmartCard];
+        ASettings.GatewayCredSharing := False;
+        ASettings.GatewayCredsSource := cCredsSource[glmSmartCard];
       end;
   end;
-  TRdcLog.Write(Format('%s: route via gateway "%s" (%s)', [aServer.Caption, lGateway.Name, lGateway.Address]));
+  TRdcLog.Write(Format('%s: route via gateway "%s" (%s)', [AServer.Caption, lGateway.Name, lGateway.Address]));
   Result := True;
 end;
 

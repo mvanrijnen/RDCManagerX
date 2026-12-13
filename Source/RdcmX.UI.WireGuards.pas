@@ -95,13 +95,13 @@ type
     FChanged: Boolean;
     FLoading: Boolean;
     procedure LoadTunnels;
-    procedure FillList(aSelect: TRdcWireGuardEdit);
-    procedure UpdateListItem(aItem: TListItem);
+    procedure FillList(ASelect: TRdcWireGuardEdit);
+    procedure UpdateListItem(AItem: TListItem);
     function SelectedEdit: TRdcWireGuardEdit;
     procedure ShowSelected;
     procedure UpdateControls;
     procedure StoreFields;
-    function NewEdit(const aName: string): TRdcWireGuardEdit;
+    function NewEdit(const AName: string): TRdcWireGuardEdit;
     procedure AddTunnel;
     procedure ImportConf;
     procedure DeleteSelectedTunnel;
@@ -109,8 +109,8 @@ type
     procedure ShowStoredPublicKey;
     procedure CopyPublicKey;
     procedure ClearSelectedPsk;
-    function UniqueName(const aBase: string): string;
-    function BindingChanged(aEdit: TRdcWireGuardEdit): Boolean;
+    function UniqueName(const ABase: string): string;
+    function BindingChanged(AEdit: TRdcWireGuardEdit): Boolean;
     function ValidateAll: Boolean;
     function SaveSecrets: Boolean;
     procedure ApplyToFile;
@@ -119,7 +119,7 @@ type
     procedure DoCreate; override;
   public
     /// <summary>True when something changed (and was applied to the file).</summary>
-    class function Execute(aFile: TRdcFile; const aSecrets: IRdcSecretAccess; const aIdInUseElsewhere: TFunc<string, Boolean>): Boolean; static;
+    class function Execute(AFile: TRdcFile; const ASecrets: IRdcSecretAccess; const AIdInUseElsewhere: TFunc<string, Boolean>): Boolean; static;
   end;
 
 implementation
@@ -148,15 +148,15 @@ end;
 
 { TfrmWireGuards }
 
-class function TfrmWireGuards.Execute(aFile: TRdcFile; const aSecrets: IRdcSecretAccess; const aIdInUseElsewhere: TFunc<string, Boolean>): Boolean;
+class function TfrmWireGuards.Execute(AFile: TRdcFile; const ASecrets: IRdcSecretAccess; const AIdInUseElsewhere: TFunc<string, Boolean>): Boolean;
 var
   lForm: TfrmWireGuards;
 begin
   lForm := TfrmWireGuards.Create(Application);
   try
-    lForm.FFile := aFile;
-    lForm.FSecrets := aSecrets;
-    lForm.FIdInUseElsewhere := aIdInUseElsewhere;
+    lForm.FFile := AFile;
+    lForm.FSecrets := ASecrets;
+    lForm.FIdInUseElsewhere := AIdInUseElsewhere;
     lForm.LoadTunnels;
     Result := (lForm.ShowModal = mrOk) and lForm.FChanged;
     if Result then
@@ -262,7 +262,7 @@ begin
     FillList(nil);
 end;
 
-procedure TfrmWireGuards.FillList(aSelect: TRdcWireGuardEdit);
+procedure TfrmWireGuards.FillList(ASelect: TRdcWireGuardEdit);
 var
   lEdit: TRdcWireGuardEdit;
   lItem: TListItem;
@@ -278,7 +278,7 @@ begin
       lItem.SubItems.Add('');
       lItem.SubItems.Add('');
       UpdateListItem(lItem);
-      if lEdit = aSelect then
+      if lEdit = ASelect then
         lItem.Selected := True;
     end;
   finally
@@ -290,21 +290,21 @@ begin
   ShowSelected;
 end;
 
-procedure TfrmWireGuards.UpdateListItem(aItem: TListItem);
+procedure TfrmWireGuards.UpdateListItem(AItem: TListItem);
 var
   lEdit: TRdcWireGuardEdit;
 begin
-  if aItem = nil then
+  if AItem = nil then
     Exit;
-  lEdit := TRdcWireGuardEdit(aItem.Data);
-  aItem.Caption := lEdit.Def.Name;
-  aItem.SubItems[0] := lEdit.Def.Endpoint;
+  lEdit := TRdcWireGuardEdit(AItem.Data);
+  AItem.Caption := lEdit.Def.Name;
+  AItem.SubItems[0] := lEdit.Def.Endpoint;
   if (lEdit.NewPrivateKey <> '') or (lEdit.HasStoredKey and not BindingChanged(lEdit)) then
-    aItem.SubItems[1] := _('aanwezig')
+    AItem.SubItems[1] := _('aanwezig')
   else if lEdit.HasStoredKey then
-    aItem.SubItems[1] := _('wordt meegenomen')
+    AItem.SubItems[1] := _('wordt meegenomen')
   else
-    aItem.SubItems[1] := _('geen');
+    AItem.SubItems[1] := _('geen');
 end;
 
 function TfrmWireGuards.SelectedEdit: TRdcWireGuardEdit;
@@ -317,10 +317,10 @@ end;
 
 procedure TfrmWireGuards.ShowSelected;
 
-  function NumberText(aValue: Integer): string;
+  function NumberText(AValue: Integer): string;
   begin
-    if aValue > 0 then
-      Result := IntToStr(aValue)
+    if AValue > 0 then
+      Result := IntToStr(AValue)
     else
       Result := '';
   end;
@@ -434,14 +434,14 @@ begin
   FChanged := True;
 end;
 
-function TfrmWireGuards.UniqueName(const aBase: string): string;
+function TfrmWireGuards.UniqueName(const ABase: string): string;
 var
   lEdit: TRdcWireGuardEdit;
   lNumber: Integer;
   lUsed: Boolean;
 begin
   lNumber := 1;
-  Result := aBase;
+  Result := ABase;
   repeat
     lUsed := False;
     for lEdit in FEdits do
@@ -450,17 +450,17 @@ begin
     if lUsed then
     begin
       Inc(lNumber);
-      Result := Format('%s %d', [aBase, lNumber]);
+      Result := Format('%s %d', [ABase, lNumber]);
     end;
   until not lUsed;
 end;
 
-function TfrmWireGuards.NewEdit(const aName: string): TRdcWireGuardEdit;
+function TfrmWireGuards.NewEdit(const AName: string): TRdcWireGuardEdit;
 begin
   Result := TRdcWireGuardEdit.Create;
   Result.IsNew := True;
   Result.Def.Id := TGUID.NewGuid.ToString;
-  Result.Def.Name := UniqueName(aName);
+  Result.Def.Name := UniqueName(AName);
   FEdits.Add(Result);
   FChanged := True;
 end;
@@ -632,19 +632,19 @@ begin
   ShowSelected;
 end;
 
-function TfrmWireGuards.BindingChanged(aEdit: TRdcWireGuardEdit): Boolean;
+function TfrmWireGuards.BindingChanged(AEdit: TRdcWireGuardEdit): Boolean;
 begin
-  Result := not aEdit.IsNew and (not SameText(Trim(aEdit.Def.Endpoint), Trim(aEdit.OriginalEndpoint)) or (Trim(aEdit.Def.ServerPublicKey) <> Trim(aEdit.OriginalServerKey)));
+  Result := not AEdit.IsNew and (not SameText(Trim(AEdit.Def.Endpoint), Trim(AEdit.OriginalEndpoint)) or (Trim(AEdit.Def.ServerPublicKey) <> Trim(AEdit.OriginalServerKey)));
 end;
 
 function TfrmWireGuards.ValidateAll: Boolean;
 
-  function Fail(aEdit: TRdcWireGuardEdit; aControl: TWinControl; const aMessage: string): Boolean;
+  function Fail(AEdit: TRdcWireGuardEdit; AControl: TWinControl; const AMessage: string): Boolean;
   begin
-    FillList(aEdit);
-    if aControl.CanFocus then
-      aControl.SetFocus;
-    MessageDlg(aMessage, mtWarning, [mbOK], 0);
+    FillList(AEdit);
+    if AControl.CanFocus then
+      AControl.SetFocus;
+    MessageDlg(AMessage, mtWarning, [mbOK], 0);
     Result := False;
   end;
 

@@ -39,17 +39,17 @@ type
     FOnDpiChanged: TNotifyEvent;
     FOnResized: TNotifyEvent;
     procedure DoActivated;
-    procedure SetStatusText(const aValue: string);
-    procedure WMParentNotify(var aMessage: TWMParentNotify); message WM_PARENTNOTIFY;
-    procedure WMDpiChangedAfterParent(var aMessage: TMessage); message WM_DPICHANGED_AFTERPARENT;
-    procedure WMEraseBkgnd(var aMessage: TWMEraseBkgnd); message WM_ERASEBKGND;
+    procedure SetStatusText(const AValue: string);
+    procedure WMParentNotify(var AMessage: TWMParentNotify); message WM_PARENTNOTIFY;
+    procedure WMDpiChangedAfterParent(var AMessage: TMessage); message WM_DPICHANGED_AFTERPARENT;
+    procedure WMEraseBkgnd(var AMessage: TWMEraseBkgnd); message WM_ERASEBKGND;
   protected
-    procedure CreateParams(var aParams: TCreateParams); override;
-    procedure MouseDown(aButton: TMouseButton; aShift: TShiftState; X, Y: Integer); override;
+    procedure CreateParams(var AParams: TCreateParams); override;
+    procedure MouseDown(AButton: TMouseButton; AShift: TShiftState; X, Y: Integer); override;
     procedure Paint; override;
     procedure Resize; override;
   public
-    constructor Create(aOwner: TComponent); override;
+    constructor Create(AOwner: TComponent); override;
     property StatusText: string read FStatusText write SetStatusText;
     /// <summary>Muisklik in de host of in de sessie (de ActiveX-control).</summary>
     property OnActivated: TNotifyEvent read FOnActivated write FOnActivated;
@@ -61,9 +61,9 @@ implementation
 
 { TRdcSessionHost }
 
-constructor TRdcSessionHost.Create(aOwner: TComponent);
+constructor TRdcSessionHost.Create(AOwner: TComponent);
 begin
-  inherited Create(aOwner);
+  inherited Create(AOwner);
   ControlStyle := ControlStyle + [csOpaque] - [csAcceptsControls];
   Color := $00302D2B;
   ParentBackground := False;
@@ -79,23 +79,23 @@ begin
     FOnActivated(Self);
 end;
 
-procedure TRdcSessionHost.MouseDown(aButton: TMouseButton; aShift: TShiftState; X, Y: Integer);
+procedure TRdcSessionHost.MouseDown(AButton: TMouseButton; AShift: TShiftState; X, Y: Integer);
 begin
-  inherited MouseDown(aButton, aShift, X, Y);
+  inherited MouseDown(AButton, AShift, X, Y);
   DoActivated;
 end;
 
-procedure TRdcSessionHost.WMParentNotify(var aMessage: TWMParentNotify);
+procedure TRdcSessionHost.WMParentNotify(var AMessage: TWMParentNotify);
 begin
   inherited;
-  if (aMessage.Event = WM_LBUTTONDOWN) or (aMessage.Event = WM_RBUTTONDOWN) or (aMessage.Event = WM_MBUTTONDOWN) then
+  if (AMessage.Event = WM_LBUTTONDOWN) or (AMessage.Event = WM_RBUTTONDOWN) or (AMessage.Event = WM_MBUTTONDOWN) then
     DoActivated;
 end;
 
-procedure TRdcSessionHost.CreateParams(var aParams: TCreateParams);
+procedure TRdcSessionHost.CreateParams(var AParams: TCreateParams);
 begin
-  inherited CreateParams(aParams);
-  aParams.Style := aParams.Style or WS_CLIPCHILDREN or WS_CLIPSIBLINGS;
+  inherited CreateParams(AParams);
+  AParams.Style := AParams.Style or WS_CLIPCHILDREN or WS_CLIPSIBLINGS;
 end;
 
 procedure TRdcSessionHost.Paint;
@@ -129,24 +129,24 @@ begin
     FOnResized(Self);
 end;
 
-procedure TRdcSessionHost.SetStatusText(const aValue: string);
+procedure TRdcSessionHost.SetStatusText(const AValue: string);
 begin
-  if FStatusText = aValue then
+  if FStatusText = AValue then
     Exit;
-  FStatusText := aValue;
+  FStatusText := AValue;
   Invalidate;
 end;
 
-procedure TRdcSessionHost.WMDpiChangedAfterParent(var aMessage: TMessage);
+procedure TRdcSessionHost.WMDpiChangedAfterParent(var AMessage: TMessage);
 begin
   inherited;
   if Assigned(FOnDpiChanged) then
     FOnDpiChanged(Self);
 end;
 
-procedure TRdcSessionHost.WMEraseBkgnd(var aMessage: TWMEraseBkgnd);
+procedure TRdcSessionHost.WMEraseBkgnd(var AMessage: TWMEraseBkgnd);
 begin
-  aMessage.Result := 1;
+  AMessage.Result := 1;
 end;
 
 end.

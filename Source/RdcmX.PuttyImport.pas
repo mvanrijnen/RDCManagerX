@@ -34,19 +34,19 @@ type
     Notes: string;
   end;
 
-  /// <summary>Reads one value of a saved session; aFound False when the value is missing.</summary>
-  TRdcPuttyValueReader = reference to function(const aName: string; out aFound: Boolean): string;
+  /// <summary>Reads one value of a saved session; AFound False when the value is missing.</summary>
+  TRdcPuttyValueReader = reference to function(const AName: string; out AFound: Boolean): string;
 
 /// <summary>Session key name as stored by PuTTY (%XX escapes) to the name it shows.</summary>
-function RdcPuttyDecodeName(const aKeyName: string): string;
-/// <summary>Converts one saved session; aRead returns the registry values as text (DWORDs as decimal).</summary>
-function RdcPuttySessionFrom(const aKeyName: string; const aRead: TRdcPuttyValueReader): TRdcPuttySession;
+function RdcPuttyDecodeName(const AKeyName: string): string;
+/// <summary>Converts one saved session; ARead returns the registry values as text (DWORDs as decimal).</summary>
+function RdcPuttySessionFrom(const AKeyName: string; const ARead: TRdcPuttyValueReader): TRdcPuttySession;
 /// <summary>All saved sessions of the current user (without "Default Settings"), sorted by name.</summary>
 function RdcReadPuttySessions: TArray<TRdcPuttySession>;
 /// <summary>New SSH server for an importable session (caller owns it).</summary>
-function RdcPuttyCreateServer(const aSession: TRdcPuttySession): TRdcServer;
-/// <summary>True when aGroup already holds an SSH server for the same host, port and user (imported earlier).</summary>
-function RdcPuttyAlreadyIn(aGroup: TRdcGroup; const aSession: TRdcPuttySession): Boolean;
+function RdcPuttyCreateServer(const ASession: TRdcPuttySession): TRdcServer;
+/// <summary>True when AGroup already holds an SSH server for the same host, port and user (imported earlier).</summary>
+function RdcPuttyAlreadyIn(AGroup: TRdcGroup; const ASession: TRdcPuttySession): Boolean;
 
 implementation
 
@@ -59,36 +59,36 @@ uses
 const
   cPuttySessionsKey = 'Software\SimonTatham\PuTTY\Sessions';
 
-function RdcPuttyDecodeName(const aKeyName: string): string;
+function RdcPuttyDecodeName(const AKeyName: string): string;
 var
   lCode: Integer;
   lIndex: Integer;
 begin
   Result := '';
   lIndex := 1;
-  while lIndex <= Length(aKeyName) do
+  while lIndex <= Length(AKeyName) do
   begin
-    if (aKeyName[lIndex] = '%') and (lIndex + 2 <= Length(aKeyName)) and TryStrToInt('$' + Copy(aKeyName, lIndex + 1, 2), lCode) then
+    if (AKeyName[lIndex] = '%') and (lIndex + 2 <= Length(AKeyName)) and TryStrToInt('$' + Copy(AKeyName, lIndex + 1, 2), lCode) then
     begin
       Result := Result + Char(lCode);
       Inc(lIndex, 3);
     end
     else
     begin
-      Result := Result + aKeyName[lIndex];
+      Result := Result + AKeyName[lIndex];
       Inc(lIndex);
     end;
   end;
 end;
 
-procedure AddNote(var aSession: TRdcPuttySession; const aNote: string);
+procedure AddNote(var ASession: TRdcPuttySession; const ANote: string);
 begin
-  if aSession.Notes <> '' then
-    aSession.Notes := aSession.Notes + ' ';
-  aSession.Notes := aSession.Notes + aNote;
+  if ASession.Notes <> '' then
+    ASession.Notes := ASession.Notes + ' ';
+  ASession.Notes := ASession.Notes + ANote;
 end;
 
-function RdcPuttySessionFrom(const aKeyName: string; const aRead: TRdcPuttyValueReader): TRdcPuttySession;
+function RdcPuttySessionFrom(const AKeyName: string; const ARead: TRdcPuttyValueReader): TRdcPuttySession;
 var
   lAt: Integer;
   lFound: Boolean;
@@ -98,8 +98,8 @@ var
   lUser: string;
 begin
   Result := Default(TRdcPuttySession);
-  Result.Name := RdcPuttyDecodeName(aKeyName);
-  lProtocol := LowerCase(Trim(aRead('Protocol', lFound)));
+  Result.Name := RdcPuttyDecodeName(AKeyName);
+  lProtocol := LowerCase(Trim(ARead('Protocol', lFound)));
   if not lFound or (lProtocol = '') then
     lProtocol := 'ssh';
   if lProtocol <> 'ssh' then
@@ -107,8 +107,8 @@ begin
     Result.SkipReason := Format(_('protocol %s (alleen SSH wordt geïmporteerd)'), [lProtocol]);
     Exit;
   end;
-  Result.Host := Trim(aRead('HostName', lFound));
-  lUser := Trim(aRead('UserName', lFound));
+  Result.Host := Trim(ARead('HostName', lFound));
+  lUser := Trim(ARead('UserName', lFound));
   // PuTTY accepts user@host in the host name field.
   lAt := LastDelimiter('@', Result.Host);
   if lAt > 0 then
@@ -127,7 +127,7 @@ begin
     Result.SkipReason := Format(_('ongeldige hostnaam "%s"'), [Result.Host]);
     Exit;
   end;
-  Result.Port := StrToIntDef(Trim(aRead('PortNumber', lFound)), 22);
+  Result.Port := StrToIntDef(Trim(ARead('PortNumber', lFound)), 22);
   if (Result.Port < 1) or (Result.Port > 65535) then
   begin
     Result.SkipReason := Format(_('ongeldige poort %d'), [Result.Port]);
@@ -139,7 +139,7 @@ begin
     Exit;
   end;
   Result.UserName := lUser;
-  lKey := Trim(aRead('PublicKeyFile', lFound));
+  lKey := Trim(ARead('PublicKeyFile', lFound));
   if lKey <> '' then
   begin
     if EndsText('.ppk', lKey) then
@@ -149,7 +149,7 @@ begin
     else
       AddNote(Result, Format(_('Sleutelpad %s is niet overgenomen (alleen een lokaal pad).'), [lKey]));
   end;
-  lProxy := Trim(aRead('ProxyMethod', lFound));
+  lProxy := Trim(ARead('ProxyMethod', lFound));
   if lFound and (lProxy <> '') and (lProxy <> '0') then
     AddNote(Result, _('De proxy-instelling is niet overgenomen.'));
 end;
@@ -180,17 +180,17 @@ begin
         Continue;
       try
         lList.Add(RdcPuttySessionFrom(lName,
-          function(const aValue: string; out aFound: Boolean): string
+          function(const AValue: string; out AFound: Boolean): string
           begin
-            aFound := lRegistry.ValueExists(aValue);
+            AFound := lRegistry.ValueExists(AValue);
             Result := '';
-            if not aFound then
+            if not AFound then
               Exit;
-            case lRegistry.GetDataType(aValue) of
+            case lRegistry.GetDataType(AValue) of
               rdInteger:
-                Result := IntToStr(lRegistry.ReadInteger(aValue));
+                Result := IntToStr(lRegistry.ReadInteger(AValue));
               rdString, rdExpandString:
-                Result := lRegistry.ReadString(aValue);
+                Result := lRegistry.ReadString(AValue);
             end;
           end));
       finally
@@ -198,9 +198,9 @@ begin
       end;
     end;
     lList.Sort(TComparer<TRdcPuttySession>.Construct(
-      function(const aLeft, aRight: TRdcPuttySession): Integer
+      function(const ALeft, ARight: TRdcPuttySession): Integer
       begin
-        Result := CompareText(aLeft.Name, aRight.Name);
+        Result := CompareText(ALeft.Name, ARight.Name);
       end));
     Result := lList.ToArray;
   finally
@@ -210,37 +210,37 @@ begin
   end;
 end;
 
-function RdcPuttyCreateServer(const aSession: TRdcPuttySession): TRdcServer;
+function RdcPuttyCreateServer(const ASession: TRdcPuttySession): TRdcServer;
 begin
-  Result := TRdcServer.Create(aSession.Host);
+  Result := TRdcServer.Create(ASession.Host);
   try
-    if not SameText(aSession.Name, aSession.Host) then
-      Result.DisplayName := aSession.Name;
+    if not SameText(ASession.Name, ASession.Host) then
+      Result.DisplayName := ASession.Name;
     Result.Settings.Protocol.Protocol := cRdcProtocolSsh;
     // Own SSH section: PuTTY stored these per session, so they must not come from the group.
     Result.Settings.Ssh.Inherit := False;
-    Result.Settings.Ssh.Values['port'] := IntToStr(aSession.Port);
-    if aSession.UserName <> '' then
-      Result.Settings.Ssh.Values['userName'] := aSession.UserName;
-    if aSession.IdentityFile <> '' then
-      Result.Settings.Ssh.Values['identityFile'] := aSession.IdentityFile;
+    Result.Settings.Ssh.Values['port'] := IntToStr(ASession.Port);
+    if ASession.UserName <> '' then
+      Result.Settings.Ssh.Values['userName'] := ASession.UserName;
+    if ASession.IdentityFile <> '' then
+      Result.Settings.Ssh.Values['identityFile'] := ASession.IdentityFile;
   except
     Result.Free;
     raise;
   end;
 end;
 
-function RdcPuttyAlreadyIn(aGroup: TRdcGroup; const aSession: TRdcPuttySession): Boolean;
+function RdcPuttyAlreadyIn(AGroup: TRdcGroup; const ASession: TRdcPuttySession): Boolean;
 var
   lIndex: Integer;
   lServer: TRdcServer;
 begin
-  for lIndex := 0 to aGroup.Count - 1 do
-    if aGroup[lIndex] is TRdcServer then
+  for lIndex := 0 to AGroup.Count - 1 do
+    if AGroup[lIndex] is TRdcServer then
     begin
-      lServer := TRdcServer(aGroup[lIndex]);
-      if lServer.Settings.Protocol.IsSsh and SameText(lServer.Name, aSession.Host) and (lServer.EffectiveSsh.Port = aSession.Port)
-        and SameText(lServer.EffectiveSsh.UserName, aSession.UserName) then
+      lServer := TRdcServer(AGroup[lIndex]);
+      if lServer.Settings.Protocol.IsSsh and SameText(lServer.Name, ASession.Host) and (lServer.EffectiveSsh.Port = ASession.Port)
+        and SameText(lServer.EffectiveSsh.UserName, ASession.UserName) then
         Exit(True);
     end;
   Result := False;

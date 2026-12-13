@@ -29,19 +29,19 @@ uses
   RdcmX.Model;
 
 type
-  TRdcSessionWindowEvent = procedure(aSender: TObject; aServer: TRdcServer) of object;
+  TRdcSessionWindowEvent = procedure(ASender: TObject; AServer: TRdcServer) of object;
 
   /// <summary>Plek voor de losgemaakte RDP-host: tekent niets (de host bedekt alles) en knipt kinderen uit.</summary>
   TRdcHostArea = class(TWinControl)
   private
     FOnResized: TNotifyEvent;
     FFillColor: TColor;
-    procedure WMEraseBkgnd(var aMessage: TWMEraseBkgnd); message WM_ERASEBKGND;
+    procedure WMEraseBkgnd(var AMessage: TWMEraseBkgnd); message WM_ERASEBKGND;
   protected
     procedure CreateParams(var Params: TCreateParams); override;
     procedure Resize; override;
   public
-    constructor Create(aOwner: TComponent); override;
+    constructor Create(AOwner: TComponent); override;
     property OnResized: TNotifyEvent read FOnResized write FOnResized;
   end;
 
@@ -68,20 +68,20 @@ type
     procedure HostAreaResize(Sender: TObject);
     procedure BarTimerTimer(Sender: TObject);
     // Logica
-    function Scale(aValue: Integer): Integer;
+    function Scale(AValue: Integer): Integer;
     procedure BuildControls;
     procedure LayoutBar;
     procedure UpdateFullScreenBar;
-    procedure Notify(aEvent: TRdcSessionWindowEvent);
-    procedure WMEnterSizeMove(var aMessage: TMessage); message WM_ENTERSIZEMOVE;
-    procedure WMExitSizeMove(var aMessage: TMessage); message WM_EXITSIZEMOVE;
+    procedure Notify(AEvent: TRdcSessionWindowEvent);
+    procedure WMEnterSizeMove(var AMessage: TMessage); message WM_ENTERSIZEMOVE;
+    procedure WMExitSizeMove(var AMessage: TMessage); message WM_EXITSIZEMOVE;
     procedure SizingStarted;
     procedure SizingFinished;
   protected
     procedure CreateParams(var Params: TCreateParams); override;
   public
-    /// <summary>aArea: werkgebied (venster) of monitor (volledig scherm) waarop het venster komt.</summary>
-    constructor CreateFor(aServer: TRdcServer; aFullScreen: Boolean; const aArea: TRect);
+    /// <summary>AArea: werkgebied (venster) of monitor (volledig scherm) waarop het venster komt.</summary>
+    constructor CreateFor(AServer: TRdcServer; AFullScreen: Boolean; const AArea: TRect);
     function HostParentHandle: HWND;
     function HostRect: TRect;
     procedure UpdateCaption;
@@ -106,13 +106,13 @@ begin
   Params.Style := Params.Style or WS_CLIPCHILDREN;
 end;
 
-constructor TRdcHostArea.Create(aOwner: TComponent);
+constructor TRdcHostArea.Create(AOwner: TComponent);
 begin
-  inherited Create(aOwner);
+  inherited Create(AOwner);
   FFillColor := $00302D2B;
 end;
 
-procedure TRdcHostArea.WMEraseBkgnd(var aMessage: TWMEraseBkgnd);
+procedure TRdcHostArea.WMEraseBkgnd(var AMessage: TWMEraseBkgnd);
 var
   lBrush: HBRUSH;
   lRect: TRect;
@@ -121,11 +121,11 @@ begin
   Winapi.Windows.GetClientRect(Handle, lRect);
   lBrush := CreateSolidBrush(ColorToRGB(FFillColor));
   try
-    FillRect(aMessage.DC, lRect, lBrush);
+    FillRect(AMessage.DC, lRect, lBrush);
   finally
     DeleteObject(lBrush);
   end;
-  aMessage.Result := 1;
+  AMessage.Result := 1;
 end;
 
 procedure TRdcHostArea.Resize;
@@ -141,25 +141,25 @@ const
   cWindowHeight = 800;
   cHotEdge = 3;
 
-constructor TfrmSessionWindow.CreateFor(aServer: TRdcServer; aFullScreen: Boolean; const aArea: TRect);
+constructor TfrmSessionWindow.CreateFor(AServer: TRdcServer; AFullScreen: Boolean; const AArea: TRect);
 var
   lHeight: Integer;
   lWidth: Integer;
 begin
   inherited CreateNew(nil);
-  FServer := aServer;
-  FFullScreen := aFullScreen;
+  FServer := AServer;
+  FFullScreen := AFullScreen;
   Position := poDesigned;
   if FFullScreen then
   begin
     BorderStyle := bsNone; // vóór het aanmaken van de handle; daarna nooit meer wijzigen
-    BoundsRect := aArea;
+    BoundsRect := AArea;
   end
   else
   begin
-    lWidth := Min(MulDiv(cWindowWidth, Screen.PixelsPerInch, 96), aArea.Width);
-    lHeight := Min(MulDiv(cWindowHeight, Screen.PixelsPerInch, 96), aArea.Height);
-    SetBounds(aArea.Left + (aArea.Width - lWidth) div 2, aArea.Top + (aArea.Height - lHeight) div 2, lWidth, lHeight);
+    lWidth := Min(MulDiv(cWindowWidth, Screen.PixelsPerInch, 96), AArea.Width);
+    lHeight := Min(MulDiv(cWindowHeight, Screen.PixelsPerInch, 96), AArea.Height);
+    SetBounds(AArea.Left + (AArea.Width - lWidth) div 2, AArea.Top + (AArea.Height - lHeight) div 2, lWidth, lHeight);
   end;
   OnActivate := WindowActivate;
   OnClose := WindowClose;
@@ -175,9 +175,9 @@ begin
   Params.WndParent := 0;
 end;
 
-function TfrmSessionWindow.Scale(aValue: Integer): Integer;
+function TfrmSessionWindow.Scale(AValue: Integer): Integer;
 begin
-  Result := MulDiv(aValue, CurrentPPI, 96);
+  Result := MulDiv(AValue, CurrentPPI, 96);
 end;
 
 procedure TfrmSessionWindow.BuildControls;
@@ -259,10 +259,10 @@ begin
   FTitle.Caption := FServer.Caption;
 end;
 
-procedure TfrmSessionWindow.Notify(aEvent: TRdcSessionWindowEvent);
+procedure TfrmSessionWindow.Notify(AEvent: TRdcSessionWindowEvent);
 begin
-  if Assigned(aEvent) then
-    aEvent(Self, FServer);
+  if Assigned(AEvent) then
+    AEvent(Self, FServer);
 end;
 
 procedure TfrmSessionWindow.UpdateFullScreenBar;
@@ -316,13 +316,13 @@ begin
     Notify(FOnHostAreaResized);
 end;
 
-procedure TfrmSessionWindow.WMEnterSizeMove(var aMessage: TMessage);
+procedure TfrmSessionWindow.WMEnterSizeMove(var AMessage: TMessage);
 begin
   inherited;
   SizingStarted;
 end;
 
-procedure TfrmSessionWindow.WMExitSizeMove(var aMessage: TMessage);
+procedure TfrmSessionWindow.WMExitSizeMove(var AMessage: TMessage);
 begin
   inherited;
   SizingFinished;

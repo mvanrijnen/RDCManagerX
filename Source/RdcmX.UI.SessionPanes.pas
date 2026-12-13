@@ -35,8 +35,8 @@ const
   cRdcMaxPanes = cRdcMaxColumns * cRdcMaxRows;
 
 type
-  TRdcPaneServerEvent = procedure(aSender: TObject; aServer: TRdcServer) of object;
-  TRdcTabImageEvent = function(aServer: TRdcServer): Integer of object;
+  TRdcPaneServerEvent = procedure(ASender: TObject; AServer: TRdcServer) of object;
+  TRdcTabImageEvent = function(AServer: TRdcServer): Integer of object;
 
   TRdcSessionPanes = class
   private
@@ -79,68 +79,68 @@ type
     procedure TabMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     // Logica
     function CreateTabs: TRdcTabStrip;
-    function CreatePlaceholder(aTemplate: TLabel): TLabel;
-    function CreateSplitter(aCursor: TCursor; aTag: Integer): TPanel;
-    function Scale(aValue: Integer): Integer;
-    function PaneOfControl(aControl: TObject): Integer;
-    function PaneAtContainerPoint(const aPoint: TPoint): Integer;
-    function IndexIn(aPane: Integer; aServer: TRdcServer): Integer;
-    function ServerAt(aPane: Integer; X, Y: Integer): TRdcServer;
-    function ServerAtIndex(aPane, aIndex: Integer): TRdcServer;
-    procedure AddToPane(aPane: Integer; aServer: TRdcServer);
-    procedure DeleteFromPane(aPane: Integer; aServer: TRdcServer);
-    procedure MoveServer(aServer: TRdcServer; aTarget: Integer);
-    procedure SetActivePane(aPane: Integer; aNotify: Boolean);
+    function CreatePlaceholder(ATemplate: TLabel): TLabel;
+    function CreateSplitter(ACursor: TCursor; ATag: Integer): TPanel;
+    function Scale(AValue: Integer): Integer;
+    function PaneOfControl(AControl: TObject): Integer;
+    function PaneAtContainerPoint(const APoint: TPoint): Integer;
+    function IndexIn(APane: Integer; AServer: TRdcServer): Integer;
+    function ServerAt(APane: Integer; X, Y: Integer): TRdcServer;
+    function ServerAtIndex(APane, AIndex: Integer): TRdcServer;
+    procedure AddToPane(APane: Integer; AServer: TRdcServer);
+    procedure DeleteFromPane(APane: Integer; AServer: TRdcServer);
+    procedure MoveServer(AServer: TRdcServer; ATarget: Integer);
+    procedure SetActivePane(APane: Integer; ANotify: Boolean);
     procedure UpdateIndicators;
     procedure UpdatePlaceholders;
     procedure DragSplitterToCursor;
-    procedure MoveBoundary(var aRatios: TArray<Double>; aIndex: Integer; aCursor, aTotal: Integer);
-    procedure DropDraggedTab(aSender: TObject; X, Y: Integer);
-    function ReorderDraggedTab(aStrip: TRdcTabStrip; X, Y: Integer): Boolean;
-    function CanDropDraggedTab(aSender, aSource: TObject; X, Y: Integer): Boolean;
-    procedure TabClicked(aPane: Integer; aButton: TMouseButton; X, Y: Integer);
-    procedure TabReleased(aPane: Integer; aButton: TMouseButton; X, Y: Integer);
-    procedure PrepareTabMenu(aPane: Integer; const aMousePos: TPoint; var aHandled: Boolean);
+    procedure MoveBoundary(var ARatios: TArray<Double>; AIndex: Integer; ACursor, ATotal: Integer);
+    procedure DropDraggedTab(ASender: TObject; X, Y: Integer);
+    function ReorderDraggedTab(AStrip: TRdcTabStrip; X, Y: Integer): Boolean;
+    function CanDropDraggedTab(ASender, ASource: TObject; X, Y: Integer): Boolean;
+    procedure TabClicked(APane: Integer; AButton: TMouseButton; X, Y: Integer);
+    procedure TabReleased(APane: Integer; AButton: TMouseButton; X, Y: Integer);
+    procedure PrepareTabMenu(APane: Integer; const AMousePos: TPoint; var AHandled: Boolean);
     procedure DoActiveChanged;
     procedure DoLayoutChanged;
-    procedure SetColumnRatios(const aValue: TArray<Double>);
-    procedure SetRowRatios(const aValue: TArray<Double>);
+    procedure SetColumnRatios(const AValue: TArray<Double>);
+    procedure SetRowRatios(const AValue: TArray<Double>);
   public
-    /// <summary>aPlaceholder: bestaande label in de container (tekst bij een leeg vak); wordt het eerste vak.</summary>
-    constructor Create(aContainer: TWinControl; aPlaceholder: TLabel; aImages: TCustomImageList; aTabMenu: TPopupMenu);
+    /// <summary>APlaceholder: bestaande label in de container (tekst bij een leeg vak); wordt het eerste vak.</summary>
+    constructor Create(AContainer: TWinControl; APlaceholder: TLabel; AImages: TCustomImageList; ATabMenu: TPopupMenu);
     destructor Destroy; override;
     /// <summary>Vakken, tabbalken en splitters positioneren; daarna OnLayoutChanged.</summary>
     procedure Layout;
-    /// <summary>Raster van aColumns x aRows (begrensd op 1..6 x 1..3). Een gewijzigd aantal kolommen/rijen wordt gelijk verdeeld.</summary>
-    procedure SetGrid(aColumns, aRows: Integer);
+    /// <summary>Raster van AColumns x ARows (begrensd op 1..6 x 1..3). Een gewijzigd aantal kolommen/rijen wordt gelijk verdeeld.</summary>
+    procedure SetGrid(AColumns, ARows: Integer);
     /// <summary>Alle kolommen en rijen weer even groot.</summary>
     procedure Equalize;
-    procedure SetImages(aImages: TCustomImageList);
+    procedure SetImages(AImages: TCustomImageList);
     /// <summary>Kleuren van sessiegebied, splitters en placeholders volgens het thema.</summary>
-    procedure ApplyColors(aDark: Boolean);
+    procedure ApplyColors(ADark: Boolean);
     function IsSplit: Boolean;
     function PaneCount: Integer;
-    /// <summary>Vak met de tab van aServer, of -1.</summary>
-    function PaneOf(aServer: TRdcServer): Integer;
-    function Contains(aServer: TRdcServer): Boolean;
+    /// <summary>Vak met de tab van AServer, of -1.</summary>
+    function PaneOf(AServer: TRdcServer): Integer;
+    function Contains(AServer: TRdcServer): Boolean;
     function TabCount: Integer;
-    /// <summary>Server van de geselecteerde tab in aPane (nil bij een leeg vak).</summary>
-    function ServerOf(aPane: Integer): TRdcServer;
+    /// <summary>Server van de geselecteerde tab in APane (nil bij een leeg vak).</summary>
+    function ServerOf(APane: Integer): TRdcServer;
     /// <summary>Server van de geselecteerde tab in het actieve vak.</summary>
     function ActiveServer: TRdcServer;
-    /// <summary>Plek voor de sessie van aPane, in client-coördinaten van de container.</summary>
-    function HostRect(aPane: Integer): TRect;
-    /// <summary>Tab van aServer selecteren (aanmaken in het actieve vak als hij er nog niet is); dat vak wordt actief. Geen OnActiveChanged.</summary>
-    procedure Activate(aServer: TRdcServer);
-    /// <summary>Klik in de sessie van aServer: het vak daarvan wordt actief (OnActiveChanged bij een wissel).</summary>
-    procedure ActivatePaneOf(aServer: TRdcServer);
-    procedure Remove(aServer: TRdcServer);
-    procedure MoveToNextPane(aServer: TRdcServer);
+    /// <summary>Plek voor de sessie van APane, in client-coördinaten van de container.</summary>
+    function HostRect(APane: Integer): TRect;
+    /// <summary>Tab van AServer selecteren (aanmaken in het actieve vak als hij er nog niet is); dat vak wordt actief. Geen OnActiveChanged.</summary>
+    procedure Activate(AServer: TRdcServer);
+    /// <summary>Klik in de sessie van AServer: het vak daarvan wordt actief (OnActiveChanged bij een wissel).</summary>
+    procedure ActivatePaneOf(AServer: TRdcServer);
+    procedure Remove(AServer: TRdcServer);
+    procedure MoveToNextPane(AServer: TRdcServer);
     /// <summary>Vak actief maken zonder OnActiveChanged (bijv. om een groep over de vakken te verdelen).</summary>
-    procedure SelectPane(aPane: Integer);
+    procedure SelectPane(APane: Integer);
     /// <summary>Tekst in het vak, ook als er tabs zijn (bijv. "staat in een eigen venster"); '' = normale weergave.</summary>
-    procedure SetPaneNote(aPane: Integer; const aText: string);
-    procedure UpdateCaption(aServer: TRdcServer);
+    procedure SetPaneNote(APane: Integer; const AText: string);
+    procedure UpdateCaption(AServer: TRdcServer);
     procedure UpdateImages;
     property ActivePane: Integer read FActivePane;
     property Columns: Integer read FColumns;
@@ -173,66 +173,66 @@ const
   // Tag van een splitter: kolomsplitter i = i, rijsplitter j = 100 + j.
   cRowSplitterTag = 100;
 
-function EqualRatios(aCount: Integer): TArray<Double>;
+function EqualRatios(ACount: Integer): TArray<Double>;
 var
   lIndex: Integer;
 begin
-  SetLength(Result, aCount);
-  for lIndex := 0 to aCount - 1 do
-    Result[lIndex] := 1 / aCount;
+  SetLength(Result, ACount);
+  for lIndex := 0 to ACount - 1 do
+    Result[lIndex] := 1 / ACount;
 end;
 
-function NormalizedRatios(const aRatios: TArray<Double>; aCount: Integer): TArray<Double>;
+function NormalizedRatios(const ARatios: TArray<Double>; ACount: Integer): TArray<Double>;
 var
   lIndex: Integer;
   lSum: Double;
 begin
   // Verkeerde lengte of onzin (<= 0): gelijk verdelen; anders schalen naar som 1.
-  if Length(aRatios) <> aCount then
-    Exit(EqualRatios(aCount));
+  if Length(ARatios) <> ACount then
+    Exit(EqualRatios(ACount));
   lSum := 0;
-  for lIndex := 0 to aCount - 1 do
+  for lIndex := 0 to ACount - 1 do
   begin
-    if aRatios[lIndex] <= 0 then
-      Exit(EqualRatios(aCount));
-    lSum := lSum + aRatios[lIndex];
+    if ARatios[lIndex] <= 0 then
+      Exit(EqualRatios(ACount));
+    lSum := lSum + ARatios[lIndex];
   end;
-  SetLength(Result, aCount);
-  for lIndex := 0 to aCount - 1 do
-    Result[lIndex] := aRatios[lIndex] / lSum;
+  SetLength(Result, ACount);
+  for lIndex := 0 to ACount - 1 do
+    Result[lIndex] := ARatios[lIndex] / lSum;
 end;
 
-function SumOfRatios(const aRatios: TArray<Double>; aCount: Integer): Double;
+function SumOfRatios(const ARatios: TArray<Double>; ACount: Integer): Double;
 var
   lIndex: Integer;
 begin
   Result := 0;
-  for lIndex := 0 to aCount - 1 do
-    Result := Result + aRatios[lIndex];
+  for lIndex := 0 to ACount - 1 do
+    Result := Result + ARatios[lIndex];
 end;
 
 { TRdcSessionPanes }
 
-constructor TRdcSessionPanes.Create(aContainer: TWinControl; aPlaceholder: TLabel; aImages: TCustomImageList; aTabMenu: TPopupMenu);
+constructor TRdcSessionPanes.Create(AContainer: TWinControl; APlaceholder: TLabel; AImages: TCustomImageList; ATabMenu: TPopupMenu);
 var
   lIndex: Integer;
 begin
   inherited Create;
-  FContainer := aContainer;
+  FContainer := AContainer;
   FColumns := 1;
   FRows := 1;
   FColumnRatios := EqualRatios(1);
   FRowRatios := EqualRatios(1);
   FSplitterColor := $00403D3B;
-  aPlaceholder.Align := alNone;
-  FPlaceholders[0] := aPlaceholder;
+  APlaceholder.Align := alNone;
+  FPlaceholders[0] := APlaceholder;
   for lIndex := 0 to cRdcMaxPanes - 1 do
   begin
     FTabs[lIndex] := CreateTabs;
-    FTabs[lIndex].Images := aImages;
-    FTabs[lIndex].PopupMenu := aTabMenu;
+    FTabs[lIndex].Images := AImages;
+    FTabs[lIndex].PopupMenu := ATabMenu;
     if lIndex > 0 then
-      FPlaceholders[lIndex] := CreatePlaceholder(aPlaceholder);
+      FPlaceholders[lIndex] := CreatePlaceholder(APlaceholder);
     FPlaceholders[lIndex].OnDragOver := PaneDragOver;
     FPlaceholders[lIndex].OnDragDrop := PaneDragDrop;
     FPlaceholders[lIndex].OnClick := PlaceholderClick;
@@ -309,22 +309,22 @@ begin
   Result.OnMouseUp := TabMouseUp;
 end;
 
-function TRdcSessionPanes.CreatePlaceholder(aTemplate: TLabel): TLabel;
+function TRdcSessionPanes.CreatePlaceholder(ATemplate: TLabel): TLabel;
 begin
   Result := TLabel.Create(FContainer);
   Result.Parent := FContainer;
   Result.AutoSize := False;
-  Result.Alignment := aTemplate.Alignment;
-  Result.Layout := aTemplate.Layout;
-  Result.WordWrap := aTemplate.WordWrap;
+  Result.Alignment := ATemplate.Alignment;
+  Result.Layout := ATemplate.Layout;
+  Result.WordWrap := ATemplate.WordWrap;
   Result.ParentFont := False;
-  Result.Font := aTemplate.Font;
-  Result.StyleElements := aTemplate.StyleElements;
-  Result.Caption := aTemplate.Caption;
+  Result.Font := ATemplate.Font;
+  Result.StyleElements := ATemplate.StyleElements;
+  Result.Caption := ATemplate.Caption;
   Result.Visible := False;
 end;
 
-function TRdcSessionPanes.CreateSplitter(aCursor: TCursor; aTag: Integer): TPanel;
+function TRdcSessionPanes.CreateSplitter(ACursor: TCursor; ATag: Integer): TPanel;
 begin
   Result := TPanel.Create(FContainer);
   Result.Parent := FContainer;
@@ -332,8 +332,8 @@ begin
   Result.ParentBackground := False;
   Result.StyleElements := [];
   Result.Color := FSplitterColor;
-  Result.Cursor := aCursor;
-  Result.Tag := aTag;
+  Result.Cursor := ACursor;
+  Result.Tag := ATag;
   Result.Visible := False;
   Result.OnMouseDown := SplitterMouseDown;
   Result.OnMouseMove := SplitterMouseMove;
@@ -410,7 +410,7 @@ begin
     Accept := CanDropDraggedTab(Sender, Source, X, Y);
 end;
 
-function TRdcSessionPanes.ReorderDraggedTab(aStrip: TRdcTabStrip; X, Y: Integer): Boolean;
+function TRdcSessionPanes.ReorderDraggedTab(AStrip: TRdcTabStrip; X, Y: Integer): Boolean;
 var
   lFrom: Integer;
   lPane: Integer;
@@ -423,19 +423,19 @@ begin
   if FDragServer = nil then
     Exit;
   lPane := PaneOf(FDragServer);
-  if (lPane < 0) or (TObject(aStrip) <> FTabs[lPane]) then
+  if (lPane < 0) or (TObject(AStrip) <> FTabs[lPane]) then
     Exit;
   Result := True;
   lFrom := IndexIn(lPane, FDragServer);
-  lTarget := aStrip.IndexOfTabAt(X, Y);
+  lTarget := AStrip.IndexOfTabAt(X, Y);
   if (lTarget < 0) or (lTarget = lFrom) then
     Exit;
   // Pas verplaatsen als de muis na het verplaatsen óp de gesleepte tab staat; anders springt hij heen en weer bij
   // tabs van verschillende breedte.
-  lTargetRect := aStrip.TabBounds(lTarget);
-  lWidth := aStrip.TabBounds(lFrom).Width;
+  lTargetRect := AStrip.TabBounds(lTarget);
+  lWidth := AStrip.TabBounds(lFrom).Width;
   if ((lTarget > lFrom) and (X >= lTargetRect.Right - lWidth)) or ((lTarget < lFrom) and (X < lTargetRect.Left + lWidth)) then
-    aStrip.MoveTab(lFrom, lTarget);
+    AStrip.MoveTab(lFrom, lTarget);
 end;
 
 procedure TRdcSessionPanes.TabGetImageIndex(Sender: TObject; TabIndex: Integer; var ImageIndex: Integer);
@@ -461,22 +461,22 @@ end;
 
 { Hulpfuncties }
 
-function TRdcSessionPanes.Scale(aValue: Integer): Integer;
+function TRdcSessionPanes.Scale(AValue: Integer): Integer;
 begin
-  Result := MulDiv(aValue, FContainer.CurrentPPI, 96);
+  Result := MulDiv(AValue, FContainer.CurrentPPI, 96);
 end;
 
-function TRdcSessionPanes.PaneOfControl(aControl: TObject): Integer;
+function TRdcSessionPanes.PaneOfControl(AControl: TObject): Integer;
 var
   lPane: Integer;
 begin
   for lPane := 0 to cRdcMaxPanes - 1 do
-    if (aControl = FTabs[lPane]) or (aControl = FPlaceholders[lPane]) then
+    if (AControl = FTabs[lPane]) or (AControl = FPlaceholders[lPane]) then
       Exit(lPane);
   Result := -1;
 end;
 
-function TRdcSessionPanes.PaneAtContainerPoint(const aPoint: TPoint): Integer;
+function TRdcSessionPanes.PaneAtContainerPoint(const APoint: TPoint): Integer;
 var
   lPane: Integer;
   lRect: TRect;
@@ -485,31 +485,31 @@ begin
   begin
     lRect := FHostRects[lPane];
     lRect.Top := FTabs[lPane].Top;
-    if PtInRect(lRect, aPoint) then
+    if PtInRect(lRect, APoint) then
       Exit(lPane);
   end;
   Result := -1;
 end;
 
-function TRdcSessionPanes.IndexIn(aPane: Integer; aServer: TRdcServer): Integer;
+function TRdcSessionPanes.IndexIn(APane: Integer; AServer: TRdcServer): Integer;
 begin
-  for Result := 0 to FTabs[aPane].Tabs.Count - 1 do
-    if FTabs[aPane].Tabs.Objects[Result] = aServer then
+  for Result := 0 to FTabs[APane].Tabs.Count - 1 do
+    if FTabs[APane].Tabs.Objects[Result] = AServer then
       Exit;
   Result := -1;
 end;
 
-function TRdcSessionPanes.ServerAtIndex(aPane, aIndex: Integer): TRdcServer;
+function TRdcSessionPanes.ServerAtIndex(APane, AIndex: Integer): TRdcServer;
 begin
-  if (aPane >= 0) and (aIndex >= 0) and (aIndex < FTabs[aPane].Tabs.Count) then
-    Result := TRdcServer(FTabs[aPane].Tabs.Objects[aIndex])
+  if (APane >= 0) and (AIndex >= 0) and (AIndex < FTabs[APane].Tabs.Count) then
+    Result := TRdcServer(FTabs[APane].Tabs.Objects[AIndex])
   else
     Result := nil;
 end;
 
-function TRdcSessionPanes.ServerAt(aPane: Integer; X, Y: Integer): TRdcServer;
+function TRdcSessionPanes.ServerAt(APane: Integer; X, Y: Integer): TRdcServer;
 begin
-  Result := ServerAtIndex(aPane, FTabs[aPane].IndexOfTabAt(X, Y));
+  Result := ServerAtIndex(APane, FTabs[APane].IndexOfTabAt(X, Y));
 end;
 
 function TRdcSessionPanes.IsSplit: Boolean;
@@ -522,20 +522,20 @@ begin
   Result := FColumns * FRows;
 end;
 
-function TRdcSessionPanes.PaneOf(aServer: TRdcServer): Integer;
+function TRdcSessionPanes.PaneOf(AServer: TRdcServer): Integer;
 var
   lPane: Integer;
 begin
-  if aServer <> nil then
+  if AServer <> nil then
     for lPane := 0 to cRdcMaxPanes - 1 do
-      if IndexIn(lPane, aServer) >= 0 then
+      if IndexIn(lPane, AServer) >= 0 then
         Exit(lPane);
   Result := -1;
 end;
 
-function TRdcSessionPanes.Contains(aServer: TRdcServer): Boolean;
+function TRdcSessionPanes.Contains(AServer: TRdcServer): Boolean;
 begin
-  Result := PaneOf(aServer) >= 0;
+  Result := PaneOf(AServer) >= 0;
 end;
 
 function TRdcSessionPanes.TabCount: Integer;
@@ -547,9 +547,9 @@ begin
     Inc(Result, FTabs[lPane].Tabs.Count);
 end;
 
-function TRdcSessionPanes.ServerOf(aPane: Integer): TRdcServer;
+function TRdcSessionPanes.ServerOf(APane: Integer): TRdcServer;
 begin
-  Result := ServerAtIndex(aPane, FTabs[aPane].TabIndex);
+  Result := ServerAtIndex(APane, FTabs[APane].TabIndex);
 end;
 
 function TRdcSessionPanes.ActiveServer: TRdcServer;
@@ -557,9 +557,9 @@ begin
   Result := ServerOf(FActivePane);
 end;
 
-function TRdcSessionPanes.HostRect(aPane: Integer): TRect;
+function TRdcSessionPanes.HostRect(APane: Integer): TRect;
 begin
-  Result := FHostRects[aPane];
+  Result := FHostRects[APane];
 end;
 
 procedure TRdcSessionPanes.DoActiveChanged;
@@ -574,14 +574,14 @@ begin
     FOnLayoutChanged(Self);
 end;
 
-procedure TRdcSessionPanes.SetColumnRatios(const aValue: TArray<Double>);
+procedure TRdcSessionPanes.SetColumnRatios(const AValue: TArray<Double>);
 begin
-  FColumnRatios := NormalizedRatios(aValue, FColumns);
+  FColumnRatios := NormalizedRatios(AValue, FColumns);
 end;
 
-procedure TRdcSessionPanes.SetRowRatios(const aValue: TArray<Double>);
+procedure TRdcSessionPanes.SetRowRatios(const AValue: TArray<Double>);
 begin
-  FRowRatios := NormalizedRatios(aValue, FRows);
+  FRowRatios := NormalizedRatios(AValue, FRows);
 end;
 
 { Indeling }
@@ -686,12 +686,12 @@ begin
     FTabs[lPane].ActiveIndicator := lPane = FActivePane;
 end;
 
-procedure TRdcSessionPanes.ApplyColors(aDark: Boolean);
+procedure TRdcSessionPanes.ApplyColors(ADark: Boolean);
 var
   lIndex: Integer;
   lText: TColor;
 begin
-  if aDark then
+  if ADark then
   begin
     TPanel(FContainer).Color := $00302D2B;
     FSplitterColor := $00403D3B;
@@ -711,29 +711,29 @@ begin
     FPlaceholders[lIndex].Font.Color := lText;
 end;
 
-procedure TRdcSessionPanes.SetGrid(aColumns, aRows: Integer);
+procedure TRdcSessionPanes.SetGrid(AColumns, ARows: Integer);
 var
   lPane: Integer;
   lServer: TRdcServer;
 begin
-  aColumns := EnsureRange(aColumns, 1, cRdcMaxColumns);
-  aRows := EnsureRange(aRows, 1, cRdcMaxRows);
-  if (aColumns = FColumns) and (aRows = FRows) then
+  AColumns := EnsureRange(AColumns, 1, cRdcMaxColumns);
+  ARows := EnsureRange(ARows, 1, cRdcMaxRows);
+  if (AColumns = FColumns) and (ARows = FRows) then
     Exit;
   // Minder vakken: tabs van de vervallen vakken naar het eerste vak; de actieve sessie blijft actief.
   lServer := ActiveServer;
-  for lPane := aColumns * aRows to cRdcMaxPanes - 1 do
+  for lPane := AColumns * ARows to cRdcMaxPanes - 1 do
     while FTabs[lPane].Tabs.Count > 0 do
     begin
       FTabs[0].Tabs.AddObject(FTabs[lPane].Tabs[0], FTabs[lPane].Tabs.Objects[0]);
       FTabs[lPane].Tabs.Delete(0);
     end;
-  if aColumns <> FColumns then
-    FColumnRatios := EqualRatios(aColumns);
-  if aRows <> FRows then
-    FRowRatios := EqualRatios(aRows);
-  FColumns := aColumns;
-  FRows := aRows;
+  if AColumns <> FColumns then
+    FColumnRatios := EqualRatios(AColumns);
+  if ARows <> FRows then
+    FRowRatios := EqualRatios(ARows);
+  FColumns := AColumns;
+  FRows := ARows;
   if FActivePane >= PaneCount then
   begin
     FActivePane := 0;
@@ -753,28 +753,28 @@ begin
   Layout;
 end;
 
-procedure TRdcSessionPanes.SetImages(aImages: TCustomImageList);
+procedure TRdcSessionPanes.SetImages(AImages: TCustomImageList);
 var
   lPane: Integer;
 begin
   for lPane := 0 to cRdcMaxPanes - 1 do
-    FTabs[lPane].Images := aImages;
+    FTabs[lPane].Images := AImages;
 end;
 
-procedure TRdcSessionPanes.SetActivePane(aPane: Integer; aNotify: Boolean);
+procedure TRdcSessionPanes.SetActivePane(APane: Integer; ANotify: Boolean);
 var
   lChanged: Boolean;
 begin
-  if (aPane < 0) or (aPane >= PaneCount) then
-    aPane := 0;
-  lChanged := aPane <> FActivePane;
-  FActivePane := aPane;
+  if (APane < 0) or (APane >= PaneCount) then
+    APane := 0;
+  lChanged := APane <> FActivePane;
+  FActivePane := APane;
   UpdateIndicators;
-  if lChanged and aNotify then
+  if lChanged and ANotify then
     DoActiveChanged;
 end;
 
-procedure TRdcSessionPanes.MoveBoundary(var aRatios: TArray<Double>; aIndex: Integer; aCursor, aTotal: Integer);
+procedure TRdcSessionPanes.MoveBoundary(var ARatios: TArray<Double>; AIndex: Integer; ACursor, ATotal: Integer);
 var
   lMin: Double;
   lPair: Double;
@@ -782,14 +782,14 @@ var
   lStart: Double;
   lUsable: Integer;
 begin
-  // Alleen de grens tussen deel aIndex en aIndex+1 verschuift; de andere kolommen/rijen blijven staan.
+  // Alleen de grens tussen deel AIndex en AIndex+1 verschuift; de andere kolommen/rijen blijven staan.
   lSplitter := Scale(cSplitterSize);
-  lUsable := Max(1, aTotal - (Length(aRatios) - 1) * lSplitter);
-  lStart := SumOfRatios(aRatios, aIndex);
-  lPair := aRatios[aIndex] + aRatios[aIndex + 1];
+  lUsable := Max(1, ATotal - (Length(ARatios) - 1) * lSplitter);
+  lStart := SumOfRatios(ARatios, AIndex);
+  lPair := ARatios[AIndex] + ARatios[AIndex + 1];
   lMin := Min(Scale(cMinPaneSize) / lUsable, lPair / 2);
-  aRatios[aIndex] := EnsureRange((aCursor - aIndex * lSplitter - lSplitter / 2) / lUsable - lStart, lMin, lPair - lMin);
-  aRatios[aIndex + 1] := lPair - aRatios[aIndex];
+  ARatios[AIndex] := EnsureRange((ACursor - AIndex * lSplitter - lSplitter / 2) / lUsable - lStart, lMin, lPair - lMin);
+  ARatios[AIndex + 1] := lPair - ARatios[AIndex];
 end;
 
 procedure TRdcSessionPanes.DragSplitterToCursor;
@@ -808,7 +808,7 @@ end;
 
 { Tabs }
 
-function TabCaptionOf(aServer: TRdcServer): string;
+function TabCaptionOf(AServer: TRdcServer): string;
 var
   lLabel: string;
   lLabels: TArray<string>;
@@ -817,8 +817,8 @@ var
 begin
   // Tab: de naam zonder domein (dc01.contoso.local -> dc01), tenzij de server een eigen weergavenaam heeft.
   // IP-adressen blijven heel.
-  Result := aServer.Caption;
-  if (aServer.DisplayName <> '') or (Pos('.', Result) = 0) or (Pos(':', Result) > 0) then
+  Result := AServer.Caption;
+  if (AServer.DisplayName <> '') or (Pos('.', Result) = 0) or (Pos(':', Result) > 0) then
     Exit;
   lLabels := Result.Split(['.']);
   lNumeric := True;
@@ -829,110 +829,110 @@ begin
     Result := lLabels[0];
 end;
 
-procedure TRdcSessionPanes.AddToPane(aPane: Integer; aServer: TRdcServer);
+procedure TRdcSessionPanes.AddToPane(APane: Integer; AServer: TRdcServer);
 begin
-  FTabs[aPane].TabIndex := FTabs[aPane].Tabs.AddObject(TabCaptionOf(aServer), aServer);
+  FTabs[APane].TabIndex := FTabs[APane].Tabs.AddObject(TabCaptionOf(AServer), AServer);
 end;
 
-procedure TRdcSessionPanes.DeleteFromPane(aPane: Integer; aServer: TRdcServer);
+procedure TRdcSessionPanes.DeleteFromPane(APane: Integer; AServer: TRdcServer);
 var
   lIndex: Integer;
 begin
-  lIndex := IndexIn(aPane, aServer);
+  lIndex := IndexIn(APane, AServer);
   if lIndex < 0 then
     Exit;
-  FTabs[aPane].Tabs.Delete(lIndex);
-  if FTabs[aPane].Tabs.Count > 0 then
-    FTabs[aPane].TabIndex := Min(lIndex, FTabs[aPane].Tabs.Count - 1)
+  FTabs[APane].Tabs.Delete(lIndex);
+  if FTabs[APane].Tabs.Count > 0 then
+    FTabs[APane].TabIndex := Min(lIndex, FTabs[APane].Tabs.Count - 1)
   else
-    FTabs[aPane].TabIndex := -1;
+    FTabs[APane].TabIndex := -1;
 end;
 
-procedure TRdcSessionPanes.Activate(aServer: TRdcServer);
+procedure TRdcSessionPanes.Activate(AServer: TRdcServer);
 var
   lPane: Integer;
 begin
-  lPane := PaneOf(aServer);
+  lPane := PaneOf(AServer);
   if lPane < 0 then
   begin
     lPane := FActivePane;
-    AddToPane(lPane, aServer);
+    AddToPane(lPane, AServer);
   end
   else
-    FTabs[lPane].TabIndex := IndexIn(lPane, aServer);
+    FTabs[lPane].TabIndex := IndexIn(lPane, AServer);
   SetActivePane(lPane, False);
   UpdatePlaceholders;
   UpdateImages;
 end;
 
-procedure TRdcSessionPanes.ActivatePaneOf(aServer: TRdcServer);
+procedure TRdcSessionPanes.ActivatePaneOf(AServer: TRdcServer);
 var
   lPane: Integer;
 begin
-  lPane := PaneOf(aServer);
+  lPane := PaneOf(AServer);
   if lPane >= 0 then
     SetActivePane(lPane, True);
 end;
 
-procedure TRdcSessionPanes.Remove(aServer: TRdcServer);
+procedure TRdcSessionPanes.Remove(AServer: TRdcServer);
 var
   lPane: Integer;
 begin
-  lPane := PaneOf(aServer);
+  lPane := PaneOf(AServer);
   if lPane >= 0 then
-    DeleteFromPane(lPane, aServer);
-  if FMenuServer = aServer then
+    DeleteFromPane(lPane, AServer);
+  if FMenuServer = AServer then
     FMenuServer := nil;
-  if FDragServer = aServer then
+  if FDragServer = AServer then
     FDragServer := nil;
   UpdatePlaceholders;
   UpdateImages;
 end;
 
-procedure TRdcSessionPanes.MoveServer(aServer: TRdcServer; aTarget: Integer);
+procedure TRdcSessionPanes.MoveServer(AServer: TRdcServer; ATarget: Integer);
 var
   lSource: Integer;
 begin
-  lSource := PaneOf(aServer);
-  if (lSource < 0) or (aTarget < 0) or (aTarget >= PaneCount) or (lSource = aTarget) then
+  lSource := PaneOf(AServer);
+  if (lSource < 0) or (ATarget < 0) or (ATarget >= PaneCount) or (lSource = ATarget) then
     Exit;
-  DeleteFromPane(lSource, aServer);
-  AddToPane(aTarget, aServer);
-  SetActivePane(aTarget, False);
+  DeleteFromPane(lSource, AServer);
+  AddToPane(ATarget, AServer);
+  SetActivePane(ATarget, False);
   UpdatePlaceholders;
   UpdateImages;
   DoActiveChanged;
 end;
 
-procedure TRdcSessionPanes.MoveToNextPane(aServer: TRdcServer);
+procedure TRdcSessionPanes.MoveToNextPane(AServer: TRdcServer);
 var
   lPane: Integer;
 begin
-  lPane := PaneOf(aServer);
+  lPane := PaneOf(AServer);
   if (lPane >= 0) and IsSplit then
-    MoveServer(aServer, (lPane + 1) mod PaneCount);
+    MoveServer(AServer, (lPane + 1) mod PaneCount);
 end;
 
-procedure TRdcSessionPanes.SelectPane(aPane: Integer);
+procedure TRdcSessionPanes.SelectPane(APane: Integer);
 begin
-  SetActivePane(aPane, False);
+  SetActivePane(APane, False);
 end;
 
-procedure TRdcSessionPanes.SetPaneNote(aPane: Integer; const aText: string);
+procedure TRdcSessionPanes.SetPaneNote(APane: Integer; const AText: string);
 begin
-  if (aPane < 0) or (aPane >= cRdcMaxPanes) or (FNotes[aPane] = aText) then
+  if (APane < 0) or (APane >= cRdcMaxPanes) or (FNotes[APane] = AText) then
     Exit;
-  FNotes[aPane] := aText;
+  FNotes[APane] := AText;
   UpdatePlaceholders;
 end;
 
-procedure TRdcSessionPanes.UpdateCaption(aServer: TRdcServer);
+procedure TRdcSessionPanes.UpdateCaption(AServer: TRdcServer);
 var
   lPane: Integer;
 begin
-  lPane := PaneOf(aServer);
+  lPane := PaneOf(AServer);
   if lPane >= 0 then
-    FTabs[lPane].Tabs[IndexIn(lPane, aServer)] := TabCaptionOf(aServer);
+    FTabs[lPane].Tabs[IndexIn(lPane, AServer)] := TabCaptionOf(AServer);
 end;
 
 procedure TRdcSessionPanes.UpdateImages;
@@ -943,27 +943,27 @@ begin
     FTabs[lPane].UpdateTabImages;
 end;
 
-function TRdcSessionPanes.CanDropDraggedTab(aSender, aSource: TObject; X, Y: Integer): Boolean;
+function TRdcSessionPanes.CanDropDraggedTab(ASender, ASource: TObject; X, Y: Integer): Boolean;
 var
   lTarget: Integer;
 begin
   Result := False;
-  if (FDragServer = nil) or not (aSource is TRdcTabStrip) then
+  if (FDragServer = nil) or not (ASource is TRdcTabStrip) then
     Exit;
-  lTarget := PaneOfControl(aSender);
-  if (lTarget < 0) and (aSender = FContainer) then
+  lTarget := PaneOfControl(ASender);
+  if (lTarget < 0) and (ASender = FContainer) then
     lTarget := PaneAtContainerPoint(Point(X, Y));
   Result := (lTarget >= 0) and (lTarget < PaneCount) and (lTarget <> PaneOf(FDragServer));
 end;
 
-procedure TRdcSessionPanes.DropDraggedTab(aSender: TObject; X, Y: Integer);
+procedure TRdcSessionPanes.DropDraggedTab(ASender: TObject; X, Y: Integer);
 var
   lTarget: Integer;
 begin
   if FDragServer = nil then
     Exit;
-  lTarget := PaneOfControl(aSender);
-  if (lTarget < 0) and (aSender = FContainer) then
+  lTarget := PaneOfControl(ASender);
+  if (lTarget < 0) and (ASender = FContainer) then
     lTarget := PaneAtContainerPoint(Point(X, Y));
   // Losgelaten in het eigen vak: de volgorde is al aangepast tijdens het slepen.
   if lTarget = PaneOf(FDragServer) then
@@ -971,37 +971,37 @@ begin
   MoveServer(FDragServer, lTarget);
 end;
 
-procedure TRdcSessionPanes.TabClicked(aPane: Integer; aButton: TMouseButton; X, Y: Integer);
+procedure TRdcSessionPanes.TabClicked(APane: Integer; AButton: TMouseButton; X, Y: Integer);
 begin
   // Klik op een tabbalk maakt dat vak actief (ook als de tab al geselecteerd was). Een tab kan gesleept worden:
   // binnen de balk om de volgorde te wijzigen, of naar een ander vak.
-  if aButton <> mbLeft then
+  if AButton <> mbLeft then
     Exit;
-  SetActivePane(aPane, True);
-  FDragServer := ServerAt(aPane, X, Y);
+  SetActivePane(APane, True);
+  FDragServer := ServerAt(APane, X, Y);
   if FDragServer <> nil then
-    FTabs[aPane].BeginDrag(False, Mouse.DragThreshold);
+    FTabs[APane].BeginDrag(False, Mouse.DragThreshold);
 end;
 
-procedure TRdcSessionPanes.TabReleased(aPane: Integer; aButton: TMouseButton; X, Y: Integer);
+procedure TRdcSessionPanes.TabReleased(APane: Integer; AButton: TMouseButton; X, Y: Integer);
 var
   lServer: TRdcServer;
 begin
-  if aButton <> mbMiddle then
+  if AButton <> mbMiddle then
     Exit;
-  lServer := ServerAt(aPane, X, Y);
+  lServer := ServerAt(APane, X, Y);
   if (lServer <> nil) and Assigned(FOnCloseRequest) then
     FOnCloseRequest(Self, lServer);
 end;
 
-procedure TRdcSessionPanes.PrepareTabMenu(aPane: Integer; const aMousePos: TPoint; var aHandled: Boolean);
+procedure TRdcSessionPanes.PrepareTabMenu(APane: Integer; const AMousePos: TPoint; var AHandled: Boolean);
 begin
   // Het menu werkt op de tab waarop geklikt is (niet per se de actieve tab). Geen tab = geen menu.
-  if (aMousePos.X < 0) and (aMousePos.Y < 0) then
-    FMenuServer := ServerOf(aPane) // via toetsenbord
+  if (AMousePos.X < 0) and (AMousePos.Y < 0) then
+    FMenuServer := ServerOf(APane) // via toetsenbord
   else
-    FMenuServer := ServerAt(aPane, aMousePos.X, aMousePos.Y);
-  aHandled := FMenuServer = nil;
+    FMenuServer := ServerAt(APane, AMousePos.X, AMousePos.Y);
+  AHandled := FMenuServer = nil;
 end;
 
 end.

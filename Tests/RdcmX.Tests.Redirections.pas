@@ -31,13 +31,13 @@ type
 
 implementation
 
-function NewFile(out aGroup: TRdcGroup; out aServer1, aServer2: TRdcServer): TRdcFile;
+function NewFile(out AGroup: TRdcGroup; out AServer1, AServer2: TRdcServer): TRdcFile;
 begin
   Result := TRdcFile.Create('Test');
   Result.FileName := 'C:\Temp\Test.rdg';
-  aGroup := TRdcGroup(Result.Add(TRdcGroup.Create('Servers')));
-  aServer1 := TRdcServer(aGroup.Add(TRdcServer.Create('srv01')));
-  aServer2 := TRdcServer(aGroup.Add(TRdcServer.Create('srv02')));
+  AGroup := TRdcGroup(Result.Add(TRdcGroup.Create('Servers')));
+  AServer1 := TRdcServer(AGroup.Add(TRdcServer.Create('srv01')));
+  AServer2 := TRdcServer(AGroup.Add(TRdcServer.Create('srv02')));
 end;
 
 procedure TRedirectionTests.HarmlessFileHasNoFindings;

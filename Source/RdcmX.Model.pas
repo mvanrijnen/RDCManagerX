@@ -109,12 +109,12 @@ type
     FInherit: Boolean;
     FNode: TRdcXmlNode;
   protected
-    function GetBool(const aName: string): Boolean;
-    function GetInt(const aName: string): Integer;
-    function GetValue(const aName: string): string;
-    procedure SetBool(const aName: string; aValue: Boolean);
-    procedure SetInt(const aName: string; aValue: Integer);
-    procedure SetValue(const aName, aValue: string);
+    function GetBool(const AName: string): Boolean;
+    function GetInt(const AName: string): Integer;
+    function GetValue(const AName: string): string;
+    procedure SetBool(const AName: string; AValue: Boolean);
+    procedure SetInt(const AName: string; AValue: Integer);
+    procedure SetValue(const AName, AValue: string);
   public
     constructor Create; virtual;
     destructor Destroy; override;
@@ -126,19 +126,19 @@ type
     class function ElementDefaults: TArray<string>; virtual; abstract;
     /// <summary>False voor RDCManX-extra's: die gaan nooit in de .rdg.</summary>
     class function InRdg: Boolean; virtual;
-    class function DefaultFor(const aName: string): string;
-    procedure Assign(aSource: TRdcSettingsGroup); virtual;
+    class function DefaultFor(const AName: string): string;
+    procedure Assign(ASource: TRdcSettingsGroup); virtual;
     /// <summary>Alle ontbrekende elementen met hun default toevoegen (voor een nieuw aangemaakte eigen sectie).</summary>
     procedure FillDefaults; virtual;
-    function HasValue(const aName: string): Boolean;
-    function IsEqual(aOther: TRdcSettingsGroup): Boolean;
+    function HasValue(const AName: string): Boolean;
+    function IsEqual(AOther: TRdcSettingsGroup): Boolean;
     /// <summary>Wis alle waarden (sectie wordt "leeg": alle getters geven de default).</summary>
     procedure Clear;
     /// <summary>Vervangt het element (neemt eigendom over); de naam wordt XmlName.</summary>
-    procedure ReplaceNode(aNode: TRdcXmlNode);
+    procedure ReplaceNode(ANode: TRdcXmlNode);
     property Inherit: Boolean read FInherit write FInherit;
     /// <summary>Ruwe tekstwaarde van een kind-element (ontbrekend = RDCMan-default); schrijven in RDCMan-volgorde.</summary>
-    property Values[const aName: string]: string read GetValue write SetValue;
+    property Values[const AName: string]: string read GetValue write SetValue;
     /// <summary>Het element zelf (naam = XmlName, met attributen zoals inherit="None").</summary>
     property Node: TRdcXmlNode read FNode;
   end;
@@ -152,10 +152,10 @@ type
     function GetProfileName: string;
     function GetProfileScope: TRdcProfileScope;
     function GetUserName: string;
-    procedure SetDomain(const aValue: string);
-    procedure SetProfileName(const aValue: string);
-    procedure SetProfileScope(aValue: TRdcProfileScope);
-    procedure SetUserName(const aValue: string);
+    procedure SetDomain(const AValue: string);
+    procedure SetProfileName(const AValue: string);
+    procedure SetProfileScope(AValue: TRdcProfileScope);
+    procedure SetUserName(const AValue: string);
   public
     class function ElementOrder: TArray<string>; override;
     class function ElementDefaults: TArray<string>; override;
@@ -167,7 +167,7 @@ type
     /// <summary>Verwijzing naar een globaal RDCMan-profiel buiten het bestand: niet beschikbaar in RDCManX.</summary>
     function IsExternalProfile: Boolean;
     /// <summary>Splitst userName/domain in de combinatie voor de RDP-control, zonder dubbel domein.</summary>
-    class procedure SplitLogon(const aRawUserName, aRawDomain: string; out aDomain, aUserName: string); static;
+    class procedure SplitLogon(const ARawUserName, ARawDomain: string; out ADomain, AUserName: string); static;
     property Domain: string read GetDomain write SetDomain;
     property ProfileName: string read GetProfileName write SetProfileName;
     property ProfileScope: TRdcProfileScope read GetProfileScope write SetProfileScope;
@@ -189,7 +189,7 @@ type
     function Port: Integer;
     function StartProgram: string;
     function WorkingDir: string;
-    procedure SetPort(aValue: Integer);
+    procedure SetPort(AValue: Integer);
   end;
 
   TRdcGatewaySettings = class(TRdcSettingsGroup)
@@ -212,16 +212,16 @@ type
     function GetColorDepth: Integer;
     function GetFullScreen: Boolean;
     function GetSameSizeAsClientArea: Boolean;
-    procedure SetColorDepth(aValue: Integer);
-    procedure SetFullScreen(aValue: Boolean);
-    procedure SetSameSizeAsClientArea(aValue: Boolean);
+    procedure SetColorDepth(AValue: Integer);
+    procedure SetFullScreen(AValue: Boolean);
+    procedure SetSameSizeAsClientArea(AValue: Boolean);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
     class function ElementDefaults: TArray<string>; override;   // ONZEKER: default size 1024 x 768
     function Width: Integer;
     function Height: Integer;
-    procedure SetSize(aWidth, aHeight: Integer);
+    procedure SetSize(AWidth, AHeight: Integer);
     property ColorDepth: Integer read GetColorDepth write SetColorDepth;
     property FullScreen: Boolean read GetFullScreen write SetFullScreen;
     property SameSizeAsClientArea: Boolean read GetSameSizeAsClientArea write SetSameSizeAsClientArea;
@@ -250,7 +250,7 @@ type
     class function ElementOrder: TArray<string>; override;   // ONZEKER: elementnaam "authentication"
     class function ElementDefaults: TArray<string>; override;
     function Authentication: TRdcAuthentication;
-    procedure SetAuthentication(aValue: TRdcAuthentication);
+    procedure SetAuthentication(AValue: TRdcAuthentication);
   end;
 
   TRdcDisplaySettings = class(TRdcSettingsGroup)
@@ -281,10 +281,10 @@ type
     function GetDisplayMode: TRdcDisplayMode;
     function GetReconnectOnResizeFallback: Boolean;
     function GetResizeDebounceMs: Integer;
-    procedure SetDesktopScale(aValue: Integer);
-    procedure SetDisplayMode(aValue: TRdcDisplayMode);
-    procedure SetReconnectOnResizeFallback(aValue: Boolean);
-    procedure SetResizeDebounceMs(aValue: Integer);
+    procedure SetDesktopScale(AValue: Integer);
+    procedure SetDisplayMode(AValue: TRdcDisplayMode);
+    procedure SetReconnectOnResizeFallback(AValue: Boolean);
+    procedure SetResizeDebounceMs(AValue: Integer);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -304,9 +304,9 @@ type
     function GetMacAddress: string;
     function GetWolBroadcast: string;
     function GetWolPort: Integer;
-    procedure SetMacAddress(const aValue: string);
-    procedure SetWolBroadcast(const aValue: string);
-    procedure SetWolPort(aValue: Integer);
+    procedure SetMacAddress(const AValue: string);
+    procedure SetWolBroadcast(const AValue: string);
+    procedure SetWolPort(AValue: Integer);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -328,13 +328,13 @@ type
     function GetWireGuardHost: string;
     function GetWireGuardId: string;
     function GetPingEnabled: Boolean;
-    procedure SetPingEnabled(aValue: Boolean);
-    procedure SetGatewayId(const aValue: string);
-    procedure SetRouteId(const aValue: string);
-    procedure SetTailnetHost(const aValue: string);
-    procedure SetTailnetId(const aValue: string);
-    procedure SetWireGuardHost(const aValue: string);
-    procedure SetWireGuardId(const aValue: string);
+    procedure SetPingEnabled(AValue: Boolean);
+    procedure SetGatewayId(const AValue: string);
+    procedure SetRouteId(const AValue: string);
+    procedure SetTailnetHost(const AValue: string);
+    procedure SetTailnetId(const AValue: string);
+    procedure SetWireGuardHost(const AValue: string);
+    procedure SetWireGuardId(const AValue: string);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -375,7 +375,7 @@ type
     function KeepAlive: Boolean;
     function Options: TRdcExperienceOptions;
     /// <summary>What mstsc checks for a connection speed (Auto: everything; the server adjusts).</summary>
-    class function PresetFor(aSpeed: TRdcConnectionSpeed): TRdcExperienceOptions; static;
+    class function PresetFor(ASpeed: TRdcConnectionSpeed): TRdcExperienceOptions; static;
     /// <summary>PerformanceFlags for the RDP control (TS_PERF_*): disable wallpaper/full window drag/menu
     /// animations/theming, enable font smoothing/desktop composition.</summary>
     function PerformanceFlags: Integer;
@@ -389,7 +389,7 @@ type
   TRdcxAdSettings = class(TRdcSettingsGroup)
   private
     function GetOuDn: string;
-    procedure SetOuDn(const aValue: string);
+    procedure SetOuDn(const AValue: string);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -416,7 +416,7 @@ type
   TRdcxAdItemSettings = class(TRdcSettingsGroup)
   private
     function GetDn: string;
-    procedure SetDn(const aValue: string);
+    procedure SetDn(const AValue: string);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -434,11 +434,11 @@ type
     function GetShell: string;
     function GetStartCommand: string;
     function GetStartFolder: string;
-    procedure SetProtocol(const aValue: string);
-    procedure SetRunAsAdmin(aValue: Boolean);
-    procedure SetShell(const aValue: string);
-    procedure SetStartCommand(const aValue: string);
-    procedure SetStartFolder(const aValue: string);
+    procedure SetProtocol(const AValue: string);
+    procedure SetRunAsAdmin(AValue: Boolean);
+    procedure SetShell(const AValue: string);
+    procedure SetStartCommand(const AValue: string);
+    procedure SetStartFolder(const AValue: string);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -522,11 +522,11 @@ type
     function GetSsh: TRdcxSshSettings;
     function GetPsRemoting: TRdcxPsRemotingSettings;
   public
-    constructor Create(aInherit: Boolean);
+    constructor Create(AInherit: Boolean);
     destructor Destroy; override;
-    procedure Assign(aSource: TRdcNodeSettings);
-    function Find(aClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
-    function FindByXmlName(const aXmlName: string): TRdcSettingsGroup;
+    procedure Assign(ASource: TRdcNodeSettings);
+    function Find(AClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
+    function FindByXmlName(const AXmlName: string): TRdcSettingsGroup;
     /// <summary>Alle secties in de volgorde waarin RDCMan ze schrijft (ONZEKER voor connection/gateway/security/encryption).</summary>
     property Groups: TObjectList<TRdcSettingsGroup> read FGroups;
     property Connection: TRdcConnectionSettings read GetConnection;
@@ -579,21 +579,21 @@ type
     function GetComment: string;
     function GetFile: TRdcFile;
     function GetName: string;
-    procedure SetComment(const aValue: string);
-    procedure SetName(const aValue: string);
+    procedure SetComment(const AValue: string);
+    procedure SetName(const AValue: string);
   protected
     function PropertyOrder: TArray<string>; virtual; abstract;
-    procedure SetProperty(const aName, aValue: string);
+    procedure SetProperty(const AName, AValue: string);
   public
-    constructor Create(const aName: string); virtual;
+    constructor Create(const AName: string); virtual;
     destructor Destroy; override;
     class constructor CreateClass;
     class destructor DestroyClass;
     /// <summary>Weergavetekst in boom en favorites-pad: groep = Name, server = DisplayName of anders Name.</summary>
     function Caption: string; virtual;
-    function Effective(aClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
+    function Effective(AClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
     /// <summary>Wat deze node zou erven als Inherit aan staat (beginnend bij de parent).</summary>
-    function InheritedValue(aClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
+    function InheritedValue(AClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
     function EffectiveConnection: TRdcConnectionSettings;
     function EffectiveDisplay: TRdcDisplaySettings;
     function EffectiveExtras: TRdcxSettings;
@@ -607,12 +607,12 @@ type
     function EffectivePsRemoting: TRdcxPsRemotingSettings;
     function EffectiveSecurity: TRdcSecuritySettings;
     /// <summary>Effectieve credentials (inclusief file-profiel) gesplitst voor de RDP-control. False bij een extern profiel of onbekend file-profiel.</summary>
-    function ResolveLogon(out aDomain, aUserName: string): Boolean;
-    function IsDescendantOf(aGroup: TRdcGroup): Boolean;
-    /// <summary>Pad zoals in &lt;favorites&gt;: rootnaam\groep\...\caption. Met aDuplicateSuffix: #2, #3 ... bij dubbele captions op hetzelfde niveau.</summary>
-    function Path(aDuplicateSuffix: Boolean = False): string;
+    function ResolveLogon(out ADomain, AUserName: string): Boolean;
+    function IsDescendantOf(AGroup: TRdcGroup): Boolean;
+    /// <summary>Pad zoals in &lt;favorites&gt;: rootnaam\groep\...\caption. Met ADuplicateSuffix: #2, #3 ... bij dubbele captions op hetzelfde niveau.</summary>
+    function Path(ADuplicateSuffix: Boolean = False): string;
     /// <summary>Caption, met #n als er eerder op hetzelfde niveau een node met dezelfde caption staat.</summary>
-    function PathSegment(aDuplicateSuffix: Boolean): string;
+    function PathSegment(ADuplicateSuffix: Boolean): string;
     class property AppDefaults: TRdcNodeSettings read FAppDefaults;
     property Comment: string read GetComment write SetComment;
     /// <summary>Attributen op het &lt;group&gt;/&lt;server&gt;-element zelf (normaal geen); bewaard voor round-trip.</summary>
@@ -631,34 +631,34 @@ type
   TRdcGroup = class(TRdcNode)
   private
     FChildren: TObjectList<TRdcNode>;
-    function GetChild(aIndex: Integer): TRdcNode;
+    function GetChild(AIndex: Integer): TRdcNode;
     function GetCount: Integer;
     function GetExpanded: Boolean;
-    procedure SetExpanded(aValue: Boolean);
+    procedure SetExpanded(AValue: Boolean);
   protected
     function PropertyOrder: TArray<string>; override;
   public
-    constructor Create(const aName: string); override;
+    constructor Create(const AName: string); override;
     destructor Destroy; override;
-    function Add(aNode: TRdcNode): TRdcNode;
-    procedure Insert(aIndex: Integer; aNode: TRdcNode);
-    function Extract(aNode: TRdcNode): TRdcNode;
+    function Add(ANode: TRdcNode): TRdcNode;
+    procedure Insert(AIndex: Integer; ANode: TRdcNode);
+    function Extract(ANode: TRdcNode): TRdcNode;
     /// <summary>Verwijdert en geeft vrij; verwijzingen in favorites/connected/recentlyUsed worden opgeruimd.</summary>
-    procedure Delete(aNode: TRdcNode);
-    function IndexOf(aNode: TRdcNode): Integer;
-    procedure MoveHere(aNode: TRdcNode; aIndex: Integer = -1);
-    procedure CollectServers(aList: TList<TRdcNode>);
-    procedure CollectNodes(aList: TList<TRdcNode>);
-    function FindChildByCaption(const aCaption: string; aOccurrence: Integer; aPreferServer: Boolean): TRdcNode;
+    procedure Delete(ANode: TRdcNode);
+    function IndexOf(ANode: TRdcNode): Integer;
+    procedure MoveHere(ANode: TRdcNode; AIndex: Integer = -1);
+    procedure CollectServers(AList: TList<TRdcNode>);
+    procedure CollectNodes(AList: TList<TRdcNode>);
+    function FindChildByCaption(const ACaption: string; AOccurrence: Integer; APreferServer: Boolean): TRdcNode;
     property Count: Integer read GetCount;
-    property Children[aIndex: Integer]: TRdcNode read GetChild; default;
+    property Children[AIndex: Integer]: TRdcNode read GetChild; default;
     property Expanded: Boolean read GetExpanded write SetExpanded;
   end;
 
   TRdcServer = class(TRdcNode)
   private
     function GetDisplayName: string;
-    procedure SetDisplayName(const aValue: string);
+    procedure SetDisplayName(const AValue: string);
   protected
     function PropertyOrder: TArray<string>; override;
   public
@@ -687,19 +687,19 @@ type
     FItems: TList<TRdcNodeRef>;
     FPresent: Boolean;
     function GetCount: Integer;
-    function GetItem(aIndex: Integer): TRdcNodeRef;
+    function GetItem(AIndex: Integer): TRdcNodeRef;
   public
     constructor Create;
     destructor Destroy; override;
-    procedure Add(aNode: TRdcNode); overload;
-    procedure AddPath(const aPath: string; aNode: TRdcNode);
+    procedure Add(ANode: TRdcNode); overload;
+    procedure AddPath(const APath: string; ANode: TRdcNode);
     procedure Clear;
-    function Contains(aNode: TRdcNode): Boolean;
-    procedure Remove(aNode: TRdcNode);
+    function Contains(ANode: TRdcNode): Boolean;
+    procedure Remove(ANode: TRdcNode);
     /// <summary>Huidig pad: van de node als die bestaat, anders het oorspronkelijke pad.</summary>
-    function CurrentPath(aIndex: Integer): string;
+    function CurrentPath(AIndex: Integer): string;
     property Count: Integer read GetCount;
-    property Items[aIndex: Integer]: TRdcNodeRef read GetItem; default;
+    property Items[AIndex: Integer]: TRdcNodeRef read GetItem; default;
     /// <summary>Element stond in het bestand (ook leeg, bijv. &lt;connected /&gt;).</summary>
     property Present: Boolean read FPresent write FPresent;
   end;
@@ -721,7 +721,7 @@ type
     /// <summary>Lokaal adres voor de forwards; leeg = 127.0.0.2.</summary>
     LocalAddress: string;
     constructor Create;
-    procedure Assign(aSource: TRdcTailnetDef);
+    procedure Assign(ASource: TRdcTailnetDef);
   end;
 
   /// <summary>RD Gateway (RDCManX-extra, per bestand; nooit in de .rdg). Het wachtwoord staat in de kluis, op Id.</summary>
@@ -740,7 +740,7 @@ type
     /// <summary>Voor later: gateway bereikbaar via dit Tailscale-netwerk (nog niet gebruikt).</summary>
     TailnetId: string;
     constructor Create;
-    procedure Assign(aSource: TRdcGatewayDef);
+    procedure Assign(ASource: TRdcGatewayDef);
     /// <summary>host of host:poort, zoals de RDP-control hem verwacht.</summary>
     function Address: string;
   end;
@@ -767,7 +767,7 @@ type
     Mtu: Integer;
     /// <summary>Local address for the forwards; empty = 127.0.0.2.</summary>
     LocalAddress: string;
-    procedure Assign(aSource: TRdcWireGuardDef);
+    procedure Assign(ASource: TRdcWireGuardDef);
   end;
 
   TRdcFile = class(TRdcGroup)
@@ -792,27 +792,27 @@ type
     FLoadedTimestamp: TDateTime;
     FBackupMade: Boolean;
   public
-    constructor Create(const aName: string); override;
+    constructor Create(const AName: string); override;
     destructor Destroy; override;
-    function FindProfile(const aProfileName: string): TRdcCredentialProfile;
+    function FindProfile(const AProfileName: string): TRdcCredentialProfile;
     /// <summary>Nieuw profiel in credentialsProfiles (zonder wachtwoord, dat wordt nooit opgeslagen).</summary>
-    function AddProfile(const aProfileName, aUserName, aDomain: string): TRdcCredentialProfile;
+    function AddProfile(const AProfileName, AUserName, ADomain: string): TRdcCredentialProfile;
     /// <summary>Aantal eigen secties (logonCredentials/gatewaySettings) die met scope="File" naar dit profiel verwijzen.</summary>
-    function ProfileUsageCount(const aProfileName: string): Integer;
-    /// <summary>Verwijzingen (scope="File") naar aOldName omzetten naar aNewName.</summary>
-    procedure RenameProfileReferences(const aOldName, aNewName: string);
+    function ProfileUsageCount(const AProfileName: string): Integer;
+    /// <summary>Verwijzingen (scope="File") naar AOldName omzetten naar ANewName.</summary>
+    procedure RenameProfileReferences(const AOldName, ANewName: string);
     /// <summary>Zoekt een node op pad (formaat van &lt;favorites&gt;); met #n-suffix voor dubbele captions.</summary>
-    function FindByPath(const aPath: string): TRdcNode;
+    function FindByPath(const APath: string): TRdcNode;
     /// <summary>Opruimen van verwijzingen naar een node die verwijderd wordt (incl. subnodes).</summary>
-    procedure NodeRemoved(aNode: TRdcNode);
-    function FindTailnet(const aId: string): TRdcTailnetDef;
-    function FindGateway(const aId: string): TRdcGatewayDef;
-    function FindWireGuard(const aId: string): TRdcWireGuardDef;
-    /// <summary>Nodes with an own route section that uses WireGuard tunnel aId.</summary>
-    function WireGuardUsageCount(const aId: string): Integer;
+    procedure NodeRemoved(ANode: TRdcNode);
+    function FindTailnet(const AId: string): TRdcTailnetDef;
+    function FindGateway(const AId: string): TRdcGatewayDef;
+    function FindWireGuard(const AId: string): TRdcWireGuardDef;
+    /// <summary>Nodes with an own route section that uses WireGuard tunnel AId.</summary>
+    function WireGuardUsageCount(const AId: string): Integer;
     /// <summary>Aantal eigen route-secties die naar dit netwerk / deze gateway verwijzen.</summary>
-    function TailnetUsageCount(const aId: string): Integer;
-    function GatewayUsageCount(const aId: string): Integer;
+    function TailnetUsageCount(const AId: string): Integer;
+    function GatewayUsageCount(const AId: string): Integer;
     property FileName: string read FFileName write FFileName;
     property Format: TRdcFileFormat read FFormat write FFormat;
     property Modified: Boolean read FModified write FModified;
@@ -845,10 +845,10 @@ type
   /// the file, so a shared file can name a profile and every user fills in their own account (issue #4).</summary>
   IRdcLocalProfiles = interface
     ['{6E0C3B7A-2F55-4D7B-9E2C-6C1B8D0A4F31}']
-    /// <summary>The stored logon (user name, DOMAIN\user or UPN) of profile aName; False when this PC has none.</summary>
-    function Find(const aName: string; out aLogon: string): Boolean;
-    /// <summary>Stores (or replaces) profile aName; an empty aLogon removes it.</summary>
-    procedure Store(const aName, aLogon: string);
+    /// <summary>The stored logon (user name, DOMAIN\user or UPN) of profile AName; False when this PC has none.</summary>
+    function Find(const AName: string; out ALogon: string): Boolean;
+    /// <summary>Stores (or replaces) profile AName; an empty ALogon removes it.</summary>
+    procedure Store(const AName, ALogon: string);
     function Names: TArray<string>;
   end;
 
@@ -856,15 +856,15 @@ var
   /// <summary>Set by the main form (settings.json); nil in the tests and before startup.</summary>
   RdcLocalProfiles: IRdcLocalProfiles;
 
-function RdcBoolText(aValue: Boolean): string;
-function RdcTextToBool(const aText: string; aDefault: Boolean): Boolean;
-function RdcTextToEnum(const aText: string; const aNames: array of string; aDefault: Integer): Integer;
+function RdcBoolText(AValue: Boolean): string;
+function RdcTextToBool(const AText: string; ADefault: Boolean): Boolean;
+function RdcTextToEnum(const AText: string; const ANames: array of string; ADefault: Integer): Integer;
 /// <summary>Expands %USERNAME%, %USERDOMAIN% and %USERDNSDOMAIN% (case-insensitive) to the Windows account of this
 /// PC, so a shared file can say "my own account". Other variables stay as they are on purpose: a file must not pull
 /// arbitrary environment values into a user name.</summary>
-function RdcExpandUserVariables(const aText: string): string;
+function RdcExpandUserVariables(const AText: string): string;
 /// <summary>DOMAIN\user from the two parts (only user without a domain).</summary>
-function RdcJoinLogon(const aUserName, aDomain: string): string;
+function RdcJoinLogon(const AUserName, ADomain: string): string;
 
 implementation
 
@@ -872,53 +872,53 @@ uses
   System.StrUtils,
   mvr.Core.Lang;
 
-function RdcExpandUserVariables(const aText: string): string;
+function RdcExpandUserVariables(const AText: string): string;
 const
   cVariables: array[0..2] of string = ('USERNAME', 'USERDOMAIN', 'USERDNSDOMAIN');
 var
   lName: string;
 begin
-  Result := aText;
+  Result := AText;
   if Pos('%', Result) = 0 then
     Exit;
   for lName in cVariables do
     Result := StringReplace(Result, '%' + lName + '%', GetEnvironmentVariable(lName), [rfReplaceAll, rfIgnoreCase]);
 end;
 
-function RdcJoinLogon(const aUserName, aDomain: string): string;
+function RdcJoinLogon(const AUserName, ADomain: string): string;
 begin
-  if (aDomain <> '') and (aUserName <> '') then
-    Result := aDomain + '\' + aUserName
+  if (ADomain <> '') and (AUserName <> '') then
+    Result := ADomain + '\' + AUserName
   else
-    Result := aUserName;
+    Result := AUserName;
 end;
 
-function RdcBoolText(aValue: Boolean): string;
+function RdcBoolText(AValue: Boolean): string;
 begin
-  if aValue then
+  if AValue then
     Result := cRdcTrue
   else
     Result := cRdcFalse;
 end;
 
-function RdcTextToBool(const aText: string; aDefault: Boolean): Boolean;
+function RdcTextToBool(const AText: string; ADefault: Boolean): Boolean;
 begin
-  if SameText(aText, cRdcTrue) then
+  if SameText(AText, cRdcTrue) then
     Result := True
-  else if SameText(aText, cRdcFalse) then
+  else if SameText(AText, cRdcFalse) then
     Result := False
   else
-    Result := aDefault;
+    Result := ADefault;
 end;
 
-function RdcTextToEnum(const aText: string; const aNames: array of string; aDefault: Integer): Integer;
+function RdcTextToEnum(const AText: string; const ANames: array of string; ADefault: Integer): Integer;
 var
   lIndex: Integer;
 begin
-  for lIndex := Low(aNames) to High(aNames) do
-    if SameText(aNames[lIndex], aText) then
+  for lIndex := Low(ANames) to High(ANames) do
+    if SameText(ANames[lIndex], AText) then
       Exit(lIndex);
-  Result := aDefault;
+  Result := ADefault;
 end;
 
 { TRdcSettingsGroup }
@@ -941,7 +941,7 @@ begin
   Result := True;
 end;
 
-class function TRdcSettingsGroup.DefaultFor(const aName: string): string;
+class function TRdcSettingsGroup.DefaultFor(const AName: string): string;
 var
   lDefaults: TArray<string>;
   lIndex: Integer;
@@ -950,16 +950,16 @@ begin
   lOrder := ElementOrder;
   lDefaults := ElementDefaults;
   for lIndex := 0 to High(lOrder) do
-    if lOrder[lIndex] = aName then
+    if lOrder[lIndex] = AName then
       Exit(lDefaults[lIndex]);
   Result := '';
 end;
 
-procedure TRdcSettingsGroup.Assign(aSource: TRdcSettingsGroup);
+procedure TRdcSettingsGroup.Assign(ASource: TRdcSettingsGroup);
 begin
-  FInherit := aSource.FInherit;
+  FInherit := ASource.FInherit;
   FNode.Free;
-  FNode := aSource.FNode.Clone;
+  FNode := ASource.FNode.Clone;
 end;
 
 procedure TRdcSettingsGroup.Clear;
@@ -967,10 +967,10 @@ begin
   FNode.Children.Clear;
 end;
 
-procedure TRdcSettingsGroup.ReplaceNode(aNode: TRdcXmlNode);
+procedure TRdcSettingsGroup.ReplaceNode(ANode: TRdcXmlNode);
 begin
   FNode.Free;
-  FNode := aNode;
+  FNode := ANode;
   FNode.Name := XmlName;
 end;
 
@@ -987,44 +987,44 @@ begin
       SetChildTextOrdered(FNode, lOrder[lIndex], lDefaults[lIndex], lOrder);
 end;
 
-function TRdcSettingsGroup.HasValue(const aName: string): Boolean;
+function TRdcSettingsGroup.HasValue(const AName: string): Boolean;
 begin
-  Result := FNode.FindChild(aName) <> nil;
+  Result := FNode.FindChild(AName) <> nil;
 end;
 
-function TRdcSettingsGroup.IsEqual(aOther: TRdcSettingsGroup): Boolean;
+function TRdcSettingsGroup.IsEqual(AOther: TRdcSettingsGroup): Boolean;
 begin
-  Result := (aOther <> nil) and (FInherit = aOther.FInherit) and FNode.IsEqual(aOther.FNode);
+  Result := (AOther <> nil) and (FInherit = AOther.FInherit) and FNode.IsEqual(AOther.FNode);
 end;
 
-function TRdcSettingsGroup.GetValue(const aName: string): string;
+function TRdcSettingsGroup.GetValue(const AName: string): string;
 begin
-  Result := FNode.ChildText(aName, DefaultFor(aName));
+  Result := FNode.ChildText(AName, DefaultFor(AName));
 end;
 
-procedure TRdcSettingsGroup.SetValue(const aName, aValue: string);
+procedure TRdcSettingsGroup.SetValue(const AName, AValue: string);
 begin
-  SetChildTextOrdered(FNode, aName, aValue, ElementOrder);
+  SetChildTextOrdered(FNode, AName, AValue, ElementOrder);
 end;
 
-function TRdcSettingsGroup.GetBool(const aName: string): Boolean;
+function TRdcSettingsGroup.GetBool(const AName: string): Boolean;
 begin
-  Result := RdcTextToBool(GetValue(aName), RdcTextToBool(DefaultFor(aName), False));
+  Result := RdcTextToBool(GetValue(AName), RdcTextToBool(DefaultFor(AName), False));
 end;
 
-procedure TRdcSettingsGroup.SetBool(const aName: string; aValue: Boolean);
+procedure TRdcSettingsGroup.SetBool(const AName: string; AValue: Boolean);
 begin
-  SetValue(aName, RdcBoolText(aValue));
+  SetValue(AName, RdcBoolText(AValue));
 end;
 
-function TRdcSettingsGroup.GetInt(const aName: string): Integer;
+function TRdcSettingsGroup.GetInt(const AName: string): Integer;
 begin
-  Result := StrToIntDef(GetValue(aName), StrToIntDef(DefaultFor(aName), 0));
+  Result := StrToIntDef(GetValue(AName), StrToIntDef(DefaultFor(AName), 0));
 end;
 
-procedure TRdcSettingsGroup.SetInt(const aName: string; aValue: Integer);
+procedure TRdcSettingsGroup.SetInt(const AName: string; AValue: Integer);
 begin
-  SetValue(aName, IntToStr(aValue));
+  SetValue(AName, IntToStr(AValue));
 end;
 
 { TRdcCredentialsSettings }
@@ -1075,28 +1075,28 @@ begin
   Result := GetValue('userName');
 end;
 
-procedure TRdcCredentialsSettings.SetDomain(const aValue: string);
+procedure TRdcCredentialsSettings.SetDomain(const AValue: string);
 begin
-  SetValue('domain', aValue);
+  SetValue('domain', AValue);
 end;
 
-procedure TRdcCredentialsSettings.SetProfileName(const aValue: string);
+procedure TRdcCredentialsSettings.SetProfileName(const AValue: string);
 begin
-  SetValue('profileName', aValue);
+  SetValue('profileName', AValue);
   if not Node.FindChild('profileName').HasAttribute('scope') then
     Node.FindChild('profileName').SetAttribute('scope', cRdcProfileScopeNames[psLocal]);
 end;
 
-procedure TRdcCredentialsSettings.SetProfileScope(aValue: TRdcProfileScope);
+procedure TRdcCredentialsSettings.SetProfileScope(AValue: TRdcProfileScope);
 begin
   if Node.FindChild('profileName') = nil then
     SetValue('profileName', cRdcCustomProfileName);
-  Node.FindChild('profileName').SetAttribute('scope', cRdcProfileScopeNames[aValue]);
+  Node.FindChild('profileName').SetAttribute('scope', cRdcProfileScopeNames[AValue]);
 end;
 
-procedure TRdcCredentialsSettings.SetUserName(const aValue: string);
+procedure TRdcCredentialsSettings.SetUserName(const AValue: string);
 begin
-  SetValue('userName', aValue);
+  SetValue('userName', AValue);
 end;
 
 function TRdcCredentialsSettings.IsCustom: Boolean;
@@ -1114,27 +1114,27 @@ begin
   Result := (ProfileScope = psLocal) and not SameText(ProfileName, cRdcCustomProfileName);
 end;
 
-class procedure TRdcCredentialsSettings.SplitLogon(const aRawUserName, aRawDomain: string; out aDomain, aUserName: string);
+class procedure TRdcCredentialsSettings.SplitLogon(const ARawUserName, ARawDomain: string; out ADomain, AUserName: string);
 var
   lSlash: Integer;
 begin
-  lSlash := Pos('\', aRawUserName);
+  lSlash := Pos('\', ARawUserName);
   if lSlash > 0 then
   begin
     // DOMEIN\gebruiker (ook .\gebruiker voor een lokaal account): het voorvoegsel wint, geen dubbel domein.
-    aDomain := Copy(aRawUserName, 1, lSlash - 1);
-    aUserName := Copy(aRawUserName, lSlash + 1, MaxInt);
+    ADomain := Copy(ARawUserName, 1, lSlash - 1);
+    AUserName := Copy(ARawUserName, lSlash + 1, MaxInt);
   end
-  else if Pos('@', aRawUserName) > 0 then
+  else if Pos('@', ARawUserName) > 0 then
   begin
     // UPN (gebruiker@domein): domein leeg laten.
-    aDomain := '';
-    aUserName := aRawUserName;
+    ADomain := '';
+    AUserName := ARawUserName;
   end
   else
   begin
-    aDomain := aRawDomain;
-    aUserName := aRawUserName;
+    ADomain := ARawDomain;
+    AUserName := ARawUserName;
   end;
 end;
 
@@ -1184,9 +1184,9 @@ begin
   Result := GetInt('port');
 end;
 
-procedure TRdcConnectionSettings.SetPort(aValue: Integer);
+procedure TRdcConnectionSettings.SetPort(AValue: Integer);
 begin
-  SetInt('port', aValue);
+  SetInt('port', AValue);
 end;
 
 function TRdcConnectionSettings.StartProgram: string;
@@ -1278,13 +1278,13 @@ begin
   Result := ['1024 x 768', cRdcFalse, cRdcFalse, '24'];
 end;
 
-function ParseSize(const aText: string; out aWidth, aHeight: Integer): Boolean;
+function ParseSize(const AText: string; out AWidth, AHeight: Integer): Boolean;
 var
   lParts: TArray<string>;
 begin
   // RDCMan schrijft "1920 x 1080".
-  lParts := aText.ToLower.Split(['x']);
-  Result := (Length(lParts) = 2) and TryStrToInt(Trim(lParts[0]), aWidth) and TryStrToInt(Trim(lParts[1]), aHeight);
+  lParts := AText.ToLower.Split(['x']);
+  Result := (Length(lParts) = 2) and TryStrToInt(Trim(lParts[0]), AWidth) and TryStrToInt(Trim(lParts[1]), AHeight);
 end;
 
 function TRdcRemoteDesktopSettings.Width: Integer;
@@ -1303,9 +1303,9 @@ begin
     ParseSize(DefaultFor('size'), lWidth, Result);
 end;
 
-procedure TRdcRemoteDesktopSettings.SetSize(aWidth, aHeight: Integer);
+procedure TRdcRemoteDesktopSettings.SetSize(AWidth, AHeight: Integer);
 begin
-  SetValue('size', Format('%d x %d', [aWidth, aHeight]));
+  SetValue('size', Format('%d x %d', [AWidth, AHeight]));
 end;
 
 function TRdcRemoteDesktopSettings.GetColorDepth: Integer;
@@ -1323,19 +1323,19 @@ begin
   Result := GetBool('sameSizeAsClientArea');
 end;
 
-procedure TRdcRemoteDesktopSettings.SetColorDepth(aValue: Integer);
+procedure TRdcRemoteDesktopSettings.SetColorDepth(AValue: Integer);
 begin
-  SetInt('colorDepth', aValue);
+  SetInt('colorDepth', AValue);
 end;
 
-procedure TRdcRemoteDesktopSettings.SetFullScreen(aValue: Boolean);
+procedure TRdcRemoteDesktopSettings.SetFullScreen(AValue: Boolean);
 begin
-  SetBool('fullScreen', aValue);
+  SetBool('fullScreen', AValue);
 end;
 
-procedure TRdcRemoteDesktopSettings.SetSameSizeAsClientArea(aValue: Boolean);
+procedure TRdcRemoteDesktopSettings.SetSameSizeAsClientArea(AValue: Boolean);
 begin
-  SetBool('sameSizeAsClientArea', aValue);
+  SetBool('sameSizeAsClientArea', AValue);
 end;
 
 { TRdcLocalResources }
@@ -1427,9 +1427,9 @@ begin
   Result := TRdcAuthentication(RdcTextToEnum(GetValue('authentication'), cRdcAuthenticationNames, Ord(auWarn)));
 end;
 
-procedure TRdcSecuritySettings.SetAuthentication(aValue: TRdcAuthentication);
+procedure TRdcSecuritySettings.SetAuthentication(AValue: TRdcAuthentication);
 begin
-  SetValue('authentication', cRdcAuthenticationNames[aValue]);
+  SetValue('authentication', cRdcAuthenticationNames[AValue]);
 end;
 
 { TRdcDisplaySettings }
@@ -1530,9 +1530,9 @@ begin
     Result := 0;
 end;
 
-procedure TRdcxSettings.SetDesktopScale(aValue: Integer);
+procedure TRdcxSettings.SetDesktopScale(AValue: Integer);
 begin
-  SetInt('desktopScale', aValue);
+  SetInt('desktopScale', AValue);
 end;
 
 function TRdcxSettings.GetDisplayMode: TRdcDisplayMode;
@@ -1540,9 +1540,9 @@ begin
   Result := TRdcDisplayMode(RdcTextToEnum(GetValue('displayMode'), cRdcDisplayModeNames, Ord(dmDynamic)));
 end;
 
-procedure TRdcxSettings.SetDisplayMode(aValue: TRdcDisplayMode);
+procedure TRdcxSettings.SetDisplayMode(AValue: TRdcDisplayMode);
 begin
-  SetValue('displayMode', cRdcDisplayModeNames[aValue]);
+  SetValue('displayMode', cRdcDisplayModeNames[AValue]);
 end;
 
 function TRdcxSettings.GetResizeDebounceMs: Integer;
@@ -1550,9 +1550,9 @@ begin
   Result := GetInt('resizeDebounceMs');
 end;
 
-procedure TRdcxSettings.SetResizeDebounceMs(aValue: Integer);
+procedure TRdcxSettings.SetResizeDebounceMs(AValue: Integer);
 begin
-  SetInt('resizeDebounceMs', aValue);
+  SetInt('resizeDebounceMs', AValue);
 end;
 
 function TRdcxSettings.GetReconnectOnResizeFallback: Boolean;
@@ -1560,9 +1560,9 @@ begin
   Result := GetBool('reconnectOnResizeFallback');
 end;
 
-procedure TRdcxSettings.SetReconnectOnResizeFallback(aValue: Boolean);
+procedure TRdcxSettings.SetReconnectOnResizeFallback(AValue: Boolean);
 begin
-  SetBool('reconnectOnResizeFallback', aValue);
+  SetBool('reconnectOnResizeFallback', AValue);
 end;
 
 { TRdcxHostSettings }
@@ -1602,19 +1602,19 @@ begin
   Result := GetInt('wolPort');
 end;
 
-procedure TRdcxHostSettings.SetMacAddress(const aValue: string);
+procedure TRdcxHostSettings.SetMacAddress(const AValue: string);
 begin
-  SetValue('macAddress', aValue);
+  SetValue('macAddress', AValue);
 end;
 
-procedure TRdcxHostSettings.SetWolBroadcast(const aValue: string);
+procedure TRdcxHostSettings.SetWolBroadcast(const AValue: string);
 begin
-  SetValue('wolBroadcast', aValue);
+  SetValue('wolBroadcast', AValue);
 end;
 
-procedure TRdcxHostSettings.SetWolPort(aValue: Integer);
+procedure TRdcxHostSettings.SetWolPort(AValue: Integer);
 begin
-  SetInt('wolPort', aValue);
+  SetInt('wolPort', AValue);
 end;
 
 { TRdcxAdSettings }
@@ -1644,9 +1644,9 @@ begin
   Result := Trim(GetValue('ouDn'));
 end;
 
-procedure TRdcxAdSettings.SetOuDn(const aValue: string);
+procedure TRdcxAdSettings.SetOuDn(const AValue: string);
 begin
-  SetValue('ouDn', aValue);
+  SetValue('ouDn', AValue);
 end;
 
 function TRdcxAdSettings.Server: string;
@@ -1719,13 +1719,13 @@ begin
     Result := GetValue('dn');
 end;
 
-procedure TRdcxAdItemSettings.SetDn(const aValue: string);
+procedure TRdcxAdItemSettings.SetDn(const AValue: string);
 begin
-  Inherit := aValue = '';
+  Inherit := AValue = '';
   if Inherit then
     Clear
   else
-    SetValue('dn', aValue);
+    SetValue('dn', AValue);
 end;
 
 { TRdcxProtocolSettings }
@@ -1759,10 +1759,10 @@ begin
     Result := cRdcProtocolRdp;
 end;
 
-procedure TRdcxProtocolSettings.SetProtocol(const aValue: string);
+procedure TRdcxProtocolSettings.SetProtocol(const AValue: string);
 begin
   Inherit := False;
-  SetValue('protocol', aValue);
+  SetValue('protocol', AValue);
 end;
 
 function TRdcxProtocolSettings.GetShell: string;
@@ -1772,10 +1772,10 @@ begin
     Result := cRdcShellPowerShell;
 end;
 
-procedure TRdcxProtocolSettings.SetShell(const aValue: string);
+procedure TRdcxProtocolSettings.SetShell(const AValue: string);
 begin
   Inherit := False;
-  SetValue('shell', aValue);
+  SetValue('shell', AValue);
 end;
 
 function TRdcxProtocolSettings.GetStartCommand: string;
@@ -1783,10 +1783,10 @@ begin
   Result := Trim(GetValue('startCommand'));
 end;
 
-procedure TRdcxProtocolSettings.SetStartCommand(const aValue: string);
+procedure TRdcxProtocolSettings.SetStartCommand(const AValue: string);
 begin
   Inherit := False;
-  SetValue('startCommand', aValue);
+  SetValue('startCommand', AValue);
 end;
 
 function TRdcxProtocolSettings.GetStartFolder: string;
@@ -1794,10 +1794,10 @@ begin
   Result := Trim(GetValue('startFolder'));
 end;
 
-procedure TRdcxProtocolSettings.SetStartFolder(const aValue: string);
+procedure TRdcxProtocolSettings.SetStartFolder(const AValue: string);
 begin
   Inherit := False;
-  SetValue('startFolder', aValue);
+  SetValue('startFolder', AValue);
 end;
 
 function TRdcxProtocolSettings.GetRunAsAdmin: Boolean;
@@ -1805,10 +1805,10 @@ begin
   Result := IsShell and GetBool('runAsAdmin');
 end;
 
-procedure TRdcxProtocolSettings.SetRunAsAdmin(aValue: Boolean);
+procedure TRdcxProtocolSettings.SetRunAsAdmin(AValue: Boolean);
 begin
   Inherit := False;
-  SetBool('runAsAdmin', aValue);
+  SetBool('runAsAdmin', AValue);
 end;
 
 function TRdcxProtocolSettings.IsShell: Boolean;
@@ -2019,9 +2019,9 @@ begin
       Include(Result, lOption);
 end;
 
-class function TRdcxExperienceSettings.PresetFor(aSpeed: TRdcConnectionSpeed): TRdcExperienceOptions;
+class function TRdcxExperienceSettings.PresetFor(ASpeed: TRdcConnectionSpeed): TRdcExperienceOptions;
 begin
-  case aSpeed of
+  case ASpeed of
     csModem:
       Result := [];
     csLowBroadband:
@@ -2092,9 +2092,9 @@ begin
   Result := GetBool('ping');
 end;
 
-procedure TRdcxRouteSettings.SetPingEnabled(aValue: Boolean);
+procedure TRdcxRouteSettings.SetPingEnabled(AValue: Boolean);
 begin
-  SetBool('ping', aValue);
+  SetBool('ping', AValue);
 end;
 
 
@@ -2110,9 +2110,9 @@ begin
     Result := cRdcRouteDirect;
 end;
 
-procedure TRdcxRouteSettings.SetRouteId(const aValue: string);
+procedure TRdcxRouteSettings.SetRouteId(const AValue: string);
 begin
-  SetValue('route', aValue);
+  SetValue('route', AValue);
 end;
 
 function TRdcxRouteSettings.GetTailnetId: string;
@@ -2120,9 +2120,9 @@ begin
   Result := GetValue('tailnetId');
 end;
 
-procedure TRdcxRouteSettings.SetTailnetId(const aValue: string);
+procedure TRdcxRouteSettings.SetTailnetId(const AValue: string);
 begin
-  SetValue('tailnetId', aValue);
+  SetValue('tailnetId', AValue);
 end;
 
 function TRdcxRouteSettings.GetTailnetHost: string;
@@ -2130,9 +2130,9 @@ begin
   Result := GetValue('tailnetHost');
 end;
 
-procedure TRdcxRouteSettings.SetTailnetHost(const aValue: string);
+procedure TRdcxRouteSettings.SetTailnetHost(const AValue: string);
 begin
-  SetValue('tailnetHost', aValue);
+  SetValue('tailnetHost', AValue);
 end;
 
 function TRdcxRouteSettings.GetGatewayId: string;
@@ -2140,9 +2140,9 @@ begin
   Result := GetValue('gatewayId');
 end;
 
-procedure TRdcxRouteSettings.SetGatewayId(const aValue: string);
+procedure TRdcxRouteSettings.SetGatewayId(const AValue: string);
 begin
-  SetValue('gatewayId', aValue);
+  SetValue('gatewayId', AValue);
 end;
 
 function TRdcxRouteSettings.GetWireGuardId: string;
@@ -2150,9 +2150,9 @@ begin
   Result := GetValue('wireguardId');
 end;
 
-procedure TRdcxRouteSettings.SetWireGuardId(const aValue: string);
+procedure TRdcxRouteSettings.SetWireGuardId(const AValue: string);
 begin
-  SetValue('wireguardId', aValue);
+  SetValue('wireguardId', AValue);
 end;
 
 function TRdcxRouteSettings.GetWireGuardHost: string;
@@ -2160,14 +2160,14 @@ begin
   Result := GetValue('wireguardHost');
 end;
 
-procedure TRdcxRouteSettings.SetWireGuardHost(const aValue: string);
+procedure TRdcxRouteSettings.SetWireGuardHost(const AValue: string);
 begin
-  SetValue('wireguardHost', aValue);
+  SetValue('wireguardHost', AValue);
 end;
 
 { TRdcNodeSettings }
 
-constructor TRdcNodeSettings.Create(aInherit: Boolean);
+constructor TRdcNodeSettings.Create(AInherit: Boolean);
 var
   lGroup: TRdcSettingsGroup;
 begin
@@ -2192,7 +2192,7 @@ begin
   FGroups.Add(TRdcxSshSettings.Create);
   FGroups.Add(TRdcxPsRemotingSettings.Create);
   for lGroup in FGroups do
-    lGroup.Inherit := aInherit;
+    lGroup.Inherit := AInherit;
 end;
 
 destructor TRdcNodeSettings.Destroy;
@@ -2201,30 +2201,30 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcNodeSettings.Assign(aSource: TRdcNodeSettings);
+procedure TRdcNodeSettings.Assign(ASource: TRdcNodeSettings);
 var
   lGroup: TRdcSettingsGroup;
 begin
   for lGroup in FGroups do
-    lGroup.Assign(aSource.Find(TRdcSettingsGroupClass(lGroup.ClassType)));
+    lGroup.Assign(ASource.Find(TRdcSettingsGroupClass(lGroup.ClassType)));
 end;
 
-function TRdcNodeSettings.Find(aClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
+function TRdcNodeSettings.Find(AClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
 var
   lGroup: TRdcSettingsGroup;
 begin
   for lGroup in FGroups do
-    if lGroup.ClassType = aClass then
+    if lGroup.ClassType = AClass then
       Exit(lGroup);
-  raise EArgumentException.CreateFmt(_('Onbekende instellingsgroep %s'), [aClass.ClassName]);
+  raise EArgumentException.CreateFmt(_('Onbekende instellingsgroep %s'), [AClass.ClassName]);
 end;
 
-function TRdcNodeSettings.FindByXmlName(const aXmlName: string): TRdcSettingsGroup;
+function TRdcNodeSettings.FindByXmlName(const AXmlName: string): TRdcSettingsGroup;
 var
   lGroup: TRdcSettingsGroup;
 begin
   for lGroup in FGroups do
-    if lGroup.XmlName = aXmlName then
+    if lGroup.XmlName = AXmlName then
       Exit(lGroup);
   Result := nil;
 end;
@@ -2334,15 +2334,15 @@ begin
   FreeAndNil(FAppDefaults);
 end;
 
-constructor TRdcNode.Create(const aName: string);
+constructor TRdcNode.Create(const AName: string);
 begin
   inherited Create;
   FProperties := TRdcXmlNode.Create('properties');
   FElementAttributes := TRdcXmlNode.Create('');
   FSettings := TRdcNodeSettings.Create(True);
   FUnknown := TObjectList<TRdcUnknownElement>.Create(True);
-  if aName <> '' then
-    SetName(aName);
+  if AName <> '' then
+    SetName(AName);
 end;
 
 destructor TRdcNode.Destroy;
@@ -2354,9 +2354,9 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcNode.SetProperty(const aName, aValue: string);
+procedure TRdcNode.SetProperty(const AName, AValue: string);
 begin
-  SetChildTextOrdered(FProperties, aName, aValue, PropertyOrder);
+  SetChildTextOrdered(FProperties, AName, AValue, PropertyOrder);
 end;
 
 function TRdcNode.GetName: string;
@@ -2364,9 +2364,9 @@ begin
   Result := FProperties.ChildText('name');
 end;
 
-procedure TRdcNode.SetName(const aValue: string);
+procedure TRdcNode.SetName(const AValue: string);
 begin
-  SetProperty('name', aValue);
+  SetProperty('name', AValue);
 end;
 
 function TRdcNode.GetComment: string;
@@ -2374,11 +2374,11 @@ begin
   Result := FProperties.ChildText('comment');
 end;
 
-procedure TRdcNode.SetComment(const aValue: string);
+procedure TRdcNode.SetComment(const AValue: string);
 begin
-  if (aValue = '') and (FProperties.FindChild('comment') = nil) then
+  if (AValue = '') and (FProperties.FindChild('comment') = nil) then
     Exit;
-  SetProperty('comment', aValue);
+  SetProperty('comment', AValue);
 end;
 
 function TRdcNode.Caption: string;
@@ -2399,27 +2399,27 @@ begin
     Result := nil;
 end;
 
-function TRdcNode.Effective(aClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
+function TRdcNode.Effective(AClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
 var
   lNode: TRdcNode;
 begin
   lNode := Self;
   while lNode <> nil do
   begin
-    Result := lNode.Settings.Find(aClass);
+    Result := lNode.Settings.Find(AClass);
     if not Result.Inherit then
       Exit;
     lNode := lNode.Parent;
   end;
-  Result := FAppDefaults.Find(aClass);
+  Result := FAppDefaults.Find(AClass);
 end;
 
-function TRdcNode.InheritedValue(aClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
+function TRdcNode.InheritedValue(AClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
 begin
   if FParent <> nil then
-    Result := FParent.Effective(aClass)
+    Result := FParent.Effective(AClass)
   else
-    Result := FAppDefaults.Find(aClass);
+    Result := FAppDefaults.Find(AClass);
 end;
 
 function TRdcNode.EffectiveConnection: TRdcConnectionSettings;
@@ -2482,15 +2482,15 @@ begin
   Result := TRdcSecuritySettings(Effective(TRdcSecuritySettings));
 end;
 
-function TRdcNode.ResolveLogon(out aDomain, aUserName: string): Boolean;
+function TRdcNode.ResolveLogon(out ADomain, AUserName: string): Boolean;
 var
   lFile: TRdcFile;
   lLogon: TRdcLogonCredentials;
   lProfile: TRdcCredentialProfile;
   lRaw: string;
 begin
-  aDomain := '';
-  aUserName := '';
+  ADomain := '';
+  AUserName := '';
   lLogon := EffectiveLogon;
   if lLogon.IsFileProfile then
   begin
@@ -2501,7 +2501,7 @@ begin
       lProfile := nil;
     if lProfile = nil then
       Exit(False);
-    TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lProfile.UserName), RdcExpandUserVariables(lProfile.Domain), aDomain, aUserName);
+    TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lProfile.UserName), RdcExpandUserVariables(lProfile.Domain), ADomain, AUserName);
     Exit(True);
   end;
   if lLogon.IsExternalProfile then
@@ -2509,35 +2509,35 @@ begin
     // Local profile (scope="Local"): defined per user on this PC; without one the prompt asks for the user name.
     if (RdcLocalProfiles = nil) or not RdcLocalProfiles.Find(lLogon.ProfileName, lRaw) or (lRaw = '') then
       Exit(False);
-    TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lRaw), '', aDomain, aUserName);
+    TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lRaw), '', ADomain, AUserName);
     Exit(True);
   end;
-  TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lLogon.UserName), RdcExpandUserVariables(lLogon.Domain), aDomain, aUserName);
+  TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lLogon.UserName), RdcExpandUserVariables(lLogon.Domain), ADomain, AUserName);
   Result := True;
 end;
 
-function TRdcNode.IsDescendantOf(aGroup: TRdcGroup): Boolean;
+function TRdcNode.IsDescendantOf(AGroup: TRdcGroup): Boolean;
 var
   lNode: TRdcGroup;
 begin
   lNode := FParent;
   while lNode <> nil do
   begin
-    if lNode = aGroup then
+    if lNode = AGroup then
       Exit(True);
     lNode := lNode.Parent;
   end;
   Result := False;
 end;
 
-function TRdcNode.PathSegment(aDuplicateSuffix: Boolean): string;
+function TRdcNode.PathSegment(ADuplicateSuffix: Boolean): string;
 var
   lIndex: Integer;
   lOccurrence: Integer;
   lSibling: TRdcNode;
 begin
   Result := Caption;
-  if not aDuplicateSuffix or (FParent = nil) then
+  if not ADuplicateSuffix or (FParent = nil) then
     Exit;
   lOccurrence := 1;
   for lIndex := 0 to FParent.Count - 1 do
@@ -2552,27 +2552,27 @@ begin
     Result := Result + '#' + IntToStr(lOccurrence);
 end;
 
-function TRdcNode.Path(aDuplicateSuffix: Boolean): string;
+function TRdcNode.Path(ADuplicateSuffix: Boolean): string;
 var
   lNode: TRdcNode;
 begin
-  Result := PathSegment(aDuplicateSuffix);
+  Result := PathSegment(ADuplicateSuffix);
   lNode := FParent;
   while lNode <> nil do
   begin
-    Result := lNode.PathSegment(aDuplicateSuffix) + '\' + Result;
+    Result := lNode.PathSegment(ADuplicateSuffix) + '\' + Result;
     lNode := lNode.Parent;
   end;
 end;
 
 { TRdcGroup }
 
-constructor TRdcGroup.Create(const aName: string);
+constructor TRdcGroup.Create(const AName: string);
 begin
   FChildren := TObjectList<TRdcNode>.Create(True);
-  inherited Create(aName);
+  inherited Create(AName);
   // RDCMan schrijft bij een groep altijd <expanded> vóór <name>.
-  if aName <> '' then
+  if AName <> '' then
     SetExpanded(True);
 end;
 
@@ -2592,96 +2592,96 @@ begin
   Result := RdcTextToBool(Properties.ChildText('expanded'), False);
 end;
 
-procedure TRdcGroup.SetExpanded(aValue: Boolean);
+procedure TRdcGroup.SetExpanded(AValue: Boolean);
 begin
-  SetProperty('expanded', RdcBoolText(aValue));
+  SetProperty('expanded', RdcBoolText(AValue));
 end;
 
-function TRdcGroup.Add(aNode: TRdcNode): TRdcNode;
+function TRdcGroup.Add(ANode: TRdcNode): TRdcNode;
 begin
-  Insert(FChildren.Count, aNode);
-  Result := aNode;
+  Insert(FChildren.Count, ANode);
+  Result := ANode;
 end;
 
-procedure TRdcGroup.Insert(aIndex: Integer; aNode: TRdcNode);
+procedure TRdcGroup.Insert(AIndex: Integer; ANode: TRdcNode);
 begin
-  if aNode.FParent <> nil then
+  if ANode.FParent <> nil then
     raise EInvalidOpException.Create(_('Node zit al in een groep; gebruik MoveHere.'));
-  FChildren.Insert(aIndex, aNode);
-  aNode.FParent := Self;
+  FChildren.Insert(AIndex, ANode);
+  ANode.FParent := Self;
 end;
 
-function TRdcGroup.Extract(aNode: TRdcNode): TRdcNode;
+function TRdcGroup.Extract(ANode: TRdcNode): TRdcNode;
 var
   lUnknown: TRdcUnknownElement;
 begin
   // Onbekende elementen die aan deze node verankerd waren, schuiven door naar het vorige anker.
   for lUnknown in Unknown do
-    if lUnknown.AnchorNode = aNode then
+    if lUnknown.AnchorNode = ANode then
     begin
-      if IndexOf(aNode) > 0 then
-        lUnknown.AnchorNode := FChildren[IndexOf(aNode) - 1]
+      if IndexOf(ANode) > 0 then
+        lUnknown.AnchorNode := FChildren[IndexOf(ANode) - 1]
       else
       begin
         lUnknown.AnchorNode := nil;
         lUnknown.AnchorName := 'properties';
       end;
     end;
-  Result := FChildren.Extract(aNode);
+  Result := FChildren.Extract(ANode);
   if Result <> nil then
     Result.FParent := nil;
 end;
 
-procedure TRdcGroup.Delete(aNode: TRdcNode);
+procedure TRdcGroup.Delete(ANode: TRdcNode);
 var
   lFile: TRdcFile;
 begin
   lFile := RdcFile;
   if lFile <> nil then
-    lFile.NodeRemoved(aNode);
-  Extract(aNode).Free;
+    lFile.NodeRemoved(ANode);
+  Extract(ANode).Free;
 end;
 
-function TRdcGroup.IndexOf(aNode: TRdcNode): Integer;
+function TRdcGroup.IndexOf(ANode: TRdcNode): Integer;
 begin
-  Result := FChildren.IndexOf(aNode);
+  Result := FChildren.IndexOf(ANode);
 end;
 
-procedure TRdcGroup.MoveHere(aNode: TRdcNode; aIndex: Integer);
+procedure TRdcGroup.MoveHere(ANode: TRdcNode; AIndex: Integer);
 begin
-  if (aNode = Self) or ((aNode is TRdcGroup) and IsDescendantOf(TRdcGroup(aNode))) then
+  if (ANode = Self) or ((ANode is TRdcGroup) and IsDescendantOf(TRdcGroup(ANode))) then
     raise EInvalidOpException.Create(_('Een groep kan niet in zichzelf of een eigen subgroep worden geplaatst.'));
-  if aNode.FParent <> nil then
-    aNode.FParent.Extract(aNode);
-  if (aIndex < 0) or (aIndex > FChildren.Count) then
-    aIndex := FChildren.Count;
-  Insert(aIndex, aNode);
+  if ANode.FParent <> nil then
+    ANode.FParent.Extract(ANode);
+  if (AIndex < 0) or (AIndex > FChildren.Count) then
+    AIndex := FChildren.Count;
+  Insert(AIndex, ANode);
 end;
 
-procedure TRdcGroup.CollectServers(aList: TList<TRdcNode>);
+procedure TRdcGroup.CollectServers(AList: TList<TRdcNode>);
 var
   lChild: TRdcNode;
 begin
   for lChild in FChildren do
     if lChild is TRdcServer then
-      aList.Add(lChild)
+      AList.Add(lChild)
     else if lChild is TRdcGroup then
-      TRdcGroup(lChild).CollectServers(aList);
+      TRdcGroup(lChild).CollectServers(AList);
 end;
 
-procedure TRdcGroup.CollectNodes(aList: TList<TRdcNode>);
+procedure TRdcGroup.CollectNodes(AList: TList<TRdcNode>);
 var
   lChild: TRdcNode;
 begin
   for lChild in FChildren do
   begin
-    aList.Add(lChild);
+    AList.Add(lChild);
     if lChild is TRdcGroup then
-      TRdcGroup(lChild).CollectNodes(aList);
+      TRdcGroup(lChild).CollectNodes(AList);
   end;
 end;
 
-function TRdcGroup.FindChildByCaption(const aCaption: string; aOccurrence: Integer; aPreferServer: Boolean): TRdcNode;
+function TRdcGroup.FindChildByCaption(const ACaption: string; AOccurrence: Integer; APreferServer: Boolean): TRdcNode;
 var
   lChild: TRdcNode;
   lFound: Integer;
@@ -2692,19 +2692,19 @@ begin
   begin
     lFound := 0;
     for lChild in FChildren do
-      if ((lChild is TRdcServer) = (aPreferServer xor (lPass = 1))) and SameText(lChild.Caption, aCaption) then
+      if ((lChild is TRdcServer) = (APreferServer xor (lPass = 1))) and SameText(lChild.Caption, ACaption) then
       begin
         Inc(lFound);
-        if lFound = aOccurrence then
+        if lFound = AOccurrence then
           Exit(lChild);
       end;
   end;
   Result := nil;
 end;
 
-function TRdcGroup.GetChild(aIndex: Integer): TRdcNode;
+function TRdcGroup.GetChild(AIndex: Integer): TRdcNode;
 begin
-  Result := FChildren[aIndex];
+  Result := FChildren[AIndex];
 end;
 
 function TRdcGroup.GetCount: Integer;
@@ -2758,12 +2758,12 @@ begin
   Result := Properties.ChildText('displayName');
 end;
 
-procedure TRdcServer.SetDisplayName(const aValue: string);
+procedure TRdcServer.SetDisplayName(const AValue: string);
 begin
-  if aValue = '' then
+  if AValue = '' then
     Properties.RemoveChild('displayName') // RDCMan laat displayName weg als die leeg is
   else
-    SetProperty('displayName', aValue);
+    SetProperty('displayName', AValue);
 end;
 
 { TRdcNodeRefList }
@@ -2781,17 +2781,17 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcNodeRefList.Add(aNode: TRdcNode);
+procedure TRdcNodeRefList.Add(ANode: TRdcNode);
 begin
-  AddPath('', aNode);
+  AddPath('', ANode);
 end;
 
-procedure TRdcNodeRefList.AddPath(const aPath: string; aNode: TRdcNode);
+procedure TRdcNodeRefList.AddPath(const APath: string; ANode: TRdcNode);
 var
   lRef: TRdcNodeRef;
 begin
-  lRef.Path := aPath;
-  lRef.Node := aNode;
+  lRef.Path := APath;
+  lRef.Node := ANode;
   FItems.Add(lRef);
 end;
 
@@ -2800,31 +2800,31 @@ begin
   FItems.Clear;
 end;
 
-function TRdcNodeRefList.Contains(aNode: TRdcNode): Boolean;
+function TRdcNodeRefList.Contains(ANode: TRdcNode): Boolean;
 var
   lRef: TRdcNodeRef;
 begin
   for lRef in FItems do
-    if lRef.Node = aNode then
+    if lRef.Node = ANode then
       Exit(True);
   Result := False;
 end;
 
-procedure TRdcNodeRefList.Remove(aNode: TRdcNode);
+procedure TRdcNodeRefList.Remove(ANode: TRdcNode);
 var
   lIndex: Integer;
 begin
   for lIndex := FItems.Count - 1 downto 0 do
-    if FItems[lIndex].Node = aNode then
+    if FItems[lIndex].Node = ANode then
       FItems.Delete(lIndex);
 end;
 
-function TRdcNodeRefList.CurrentPath(aIndex: Integer): string;
+function TRdcNodeRefList.CurrentPath(AIndex: Integer): string;
 begin
-  if FItems[aIndex].Node <> nil then
-    Result := FItems[aIndex].Node.Path(False)
+  if FItems[AIndex].Node <> nil then
+    Result := FItems[AIndex].Node.Path(False)
   else
-    Result := FItems[aIndex].Path;
+    Result := FItems[AIndex].Path;
 end;
 
 function TRdcNodeRefList.GetCount: Integer;
@@ -2832,9 +2832,9 @@ begin
   Result := FItems.Count;
 end;
 
-function TRdcNodeRefList.GetItem(aIndex: Integer): TRdcNodeRef;
+function TRdcNodeRefList.GetItem(AIndex: Integer): TRdcNodeRef;
 begin
-  Result := FItems[aIndex];
+  Result := FItems[AIndex];
 end;
 
 { TRdcTailnetDef }
@@ -2845,14 +2845,14 @@ begin
   Ephemeral := True;
 end;
 
-procedure TRdcTailnetDef.Assign(aSource: TRdcTailnetDef);
+procedure TRdcTailnetDef.Assign(ASource: TRdcTailnetDef);
 begin
-  Id := aSource.Id;
-  Name := aSource.Name;
-  NodeHostName := aSource.NodeHostName;
-  Ephemeral := aSource.Ephemeral;
-  ControlUrl := aSource.ControlUrl;
-  LocalAddress := aSource.LocalAddress;
+  Id := ASource.Id;
+  Name := ASource.Name;
+  NodeHostName := ASource.NodeHostName;
+  Ephemeral := ASource.Ephemeral;
+  ControlUrl := ASource.ControlUrl;
+  LocalAddress := ASource.LocalAddress;
 end;
 
 { TRdcGatewayDef }
@@ -2865,18 +2865,18 @@ begin
   AuthMethod := glmNTLM;
 end;
 
-procedure TRdcGatewayDef.Assign(aSource: TRdcGatewayDef);
+procedure TRdcGatewayDef.Assign(ASource: TRdcGatewayDef);
 begin
-  Id := aSource.Id;
-  Name := aSource.Name;
-  HostName := aSource.HostName;
-  Port := aSource.Port;
-  Usage := aSource.Usage;
-  CredsMode := aSource.CredsMode;
-  AuthMethod := aSource.AuthMethod;
-  UserName := aSource.UserName;
-  Domain := aSource.Domain;
-  TailnetId := aSource.TailnetId;
+  Id := ASource.Id;
+  Name := ASource.Name;
+  HostName := ASource.HostName;
+  Port := ASource.Port;
+  Usage := ASource.Usage;
+  CredsMode := ASource.CredsMode;
+  AuthMethod := ASource.AuthMethod;
+  UserName := ASource.UserName;
+  Domain := ASource.Domain;
+  TailnetId := ASource.TailnetId;
 end;
 
 function TRdcGatewayDef.Address: string;
@@ -2890,25 +2890,25 @@ end;
 
 { TRdcWireGuardDef }
 
-procedure TRdcWireGuardDef.Assign(aSource: TRdcWireGuardDef);
+procedure TRdcWireGuardDef.Assign(ASource: TRdcWireGuardDef);
 begin
-  Id := aSource.Id;
-  Name := aSource.Name;
-  Endpoint := aSource.Endpoint;
-  ServerPublicKey := aSource.ServerPublicKey;
-  Addresses := aSource.Addresses;
-  AllowedIPs := aSource.AllowedIPs;
-  Dns := aSource.Dns;
-  KeepAlive := aSource.KeepAlive;
-  Mtu := aSource.Mtu;
-  LocalAddress := aSource.LocalAddress;
+  Id := ASource.Id;
+  Name := ASource.Name;
+  Endpoint := ASource.Endpoint;
+  ServerPublicKey := ASource.ServerPublicKey;
+  Addresses := ASource.Addresses;
+  AllowedIPs := ASource.AllowedIPs;
+  Dns := ASource.Dns;
+  KeepAlive := ASource.KeepAlive;
+  Mtu := ASource.Mtu;
+  LocalAddress := ASource.LocalAddress;
 end;
 
 { TRdcFile }
 
-constructor TRdcFile.Create(const aName: string);
+constructor TRdcFile.Create(const AName: string);
 begin
-  inherited Create(aName);
+  inherited Create(AName);
   FFormat := ffRdg;
   FXmlFormat := TRdcXmlFormat.RdcmanDefault;
   FRootElement := TRdcXmlNode.Create('RDCMan');
@@ -2943,37 +2943,37 @@ begin
   inherited Destroy;
 end;
 
-function TRdcFile.FindTailnet(const aId: string): TRdcTailnetDef;
+function TRdcFile.FindTailnet(const AId: string): TRdcTailnetDef;
 var
   lTailnet: TRdcTailnetDef;
 begin
   for lTailnet in FTailnets do
-    if SameText(lTailnet.Id, aId) then
+    if SameText(lTailnet.Id, AId) then
       Exit(lTailnet);
   Result := nil;
 end;
 
-function TRdcFile.FindGateway(const aId: string): TRdcGatewayDef;
+function TRdcFile.FindGateway(const AId: string): TRdcGatewayDef;
 var
   lGateway: TRdcGatewayDef;
 begin
   for lGateway in FGateways do
-    if SameText(lGateway.Id, aId) then
+    if SameText(lGateway.Id, AId) then
       Exit(lGateway);
   Result := nil;
 end;
 
-function TRdcFile.FindWireGuard(const aId: string): TRdcWireGuardDef;
+function TRdcFile.FindWireGuard(const AId: string): TRdcWireGuardDef;
 var
   lDef: TRdcWireGuardDef;
 begin
   for lDef in FWireGuards do
-    if SameText(lDef.Id, aId) then
+    if SameText(lDef.Id, AId) then
       Exit(lDef);
   Result := nil;
 end;
 
-function TRdcFile.WireGuardUsageCount(const aId: string): Integer;
+function TRdcFile.WireGuardUsageCount(const AId: string): Integer;
 var
   lNode: TRdcNode;
   lNodes: TList<TRdcNode>;
@@ -2984,14 +2984,14 @@ begin
     lNodes.Add(Self);
     CollectNodes(lNodes);
     for lNode in lNodes do
-      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteWireGuard) and SameText(lNode.Settings.Route.WireGuardId, aId) then
+      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteWireGuard) and SameText(lNode.Settings.Route.WireGuardId, AId) then
         Inc(Result);
   finally
     lNodes.Free;
   end;
 end;
 
-function TRdcFile.TailnetUsageCount(const aId: string): Integer;
+function TRdcFile.TailnetUsageCount(const AId: string): Integer;
 var
   lNode: TRdcNode;
   lNodes: TList<TRdcNode>;
@@ -3002,14 +3002,14 @@ begin
     lNodes.Add(Self);
     CollectNodes(lNodes);
     for lNode in lNodes do
-      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteTailscale) and SameText(lNode.Settings.Route.TailnetId, aId) then
+      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteTailscale) and SameText(lNode.Settings.Route.TailnetId, AId) then
         Inc(Result);
   finally
     lNodes.Free;
   end;
 end;
 
-function TRdcFile.GatewayUsageCount(const aId: string): Integer;
+function TRdcFile.GatewayUsageCount(const AId: string): Integer;
 var
   lNode: TRdcNode;
   lNodes: TList<TRdcNode>;
@@ -3020,33 +3020,33 @@ begin
     lNodes.Add(Self);
     CollectNodes(lNodes);
     for lNode in lNodes do
-      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteGateway) and SameText(lNode.Settings.Route.GatewayId, aId) then
+      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteGateway) and SameText(lNode.Settings.Route.GatewayId, AId) then
         Inc(Result);
   finally
     lNodes.Free;
   end;
 end;
 
-function TRdcFile.FindProfile(const aProfileName: string): TRdcCredentialProfile;
+function TRdcFile.FindProfile(const AProfileName: string): TRdcCredentialProfile;
 var
   lProfile: TRdcCredentialProfile;
 begin
   for lProfile in FProfiles do
-    if SameText(lProfile.ProfileName, aProfileName) then
+    if SameText(lProfile.ProfileName, AProfileName) then
       Exit(lProfile);
   Result := nil;
 end;
 
-function TRdcFile.AddProfile(const aProfileName, aUserName, aDomain: string): TRdcCredentialProfile;
+function TRdcFile.AddProfile(const AProfileName, AUserName, ADomain: string): TRdcCredentialProfile;
 begin
   Result := TRdcCredentialProfile.Create;
   try
     Result.Inherit := False;
     Result.Node.SetAttribute('inherit', cRdcInheritNone);
     Result.FillDefaults;
-    Result.ProfileName := aProfileName;
-    Result.UserName := aUserName;
-    Result.Domain := aDomain;
+    Result.ProfileName := AProfileName;
+    Result.UserName := AUserName;
+    Result.Domain := ADomain;
   except
     Result.Free;
     raise;
@@ -3054,17 +3054,17 @@ begin
   FProfiles.Add(Result);
 end;
 
-function ProfileReference(aSection: TRdcSettingsGroup; const aProfileName: string): TRdcXmlNode;
+function ProfileReference(ASection: TRdcSettingsGroup; const AProfileName: string): TRdcXmlNode;
 begin
   // Logon- en gateway-secties verwijzen met <profileName scope="File">naam</profileName> naar een bestandsprofiel.
-  if aSection.Inherit then
+  if ASection.Inherit then
     Exit(nil);
-  Result := aSection.Node.FindChild('profileName');
-  if (Result <> nil) and not (SameText(Result.GetAttribute('scope'), cRdcProfileScopeNames[psFile]) and SameText(Result.Text, aProfileName)) then
+  Result := ASection.Node.FindChild('profileName');
+  if (Result <> nil) and not (SameText(Result.GetAttribute('scope'), cRdcProfileScopeNames[psFile]) and SameText(Result.Text, AProfileName)) then
     Result := nil;
 end;
 
-function TRdcFile.ProfileUsageCount(const aProfileName: string): Integer;
+function TRdcFile.ProfileUsageCount(const AProfileName: string): Integer;
 var
   lNode: TRdcNode;
   lNodes: TList<TRdcNode>;
@@ -3076,9 +3076,9 @@ begin
     CollectNodes(lNodes);
     for lNode in lNodes do
     begin
-      if ProfileReference(lNode.Settings.Logon, aProfileName) <> nil then
+      if ProfileReference(lNode.Settings.Logon, AProfileName) <> nil then
         Inc(Result);
-      if ProfileReference(lNode.Settings.Gateway, aProfileName) <> nil then
+      if ProfileReference(lNode.Settings.Gateway, AProfileName) <> nil then
         Inc(Result);
     end;
   finally
@@ -3086,7 +3086,7 @@ begin
   end;
 end;
 
-procedure TRdcFile.RenameProfileReferences(const aOldName, aNewName: string);
+procedure TRdcFile.RenameProfileReferences(const AOldName, ANewName: string);
 var
   lNode: TRdcNode;
   lNodes: TList<TRdcNode>;
@@ -3098,19 +3098,19 @@ begin
     CollectNodes(lNodes);
     for lNode in lNodes do
     begin
-      lReference := ProfileReference(lNode.Settings.Logon, aOldName);
+      lReference := ProfileReference(lNode.Settings.Logon, AOldName);
       if lReference <> nil then
-        lReference.Text := aNewName;
-      lReference := ProfileReference(lNode.Settings.Gateway, aOldName);
+        lReference.Text := ANewName;
+      lReference := ProfileReference(lNode.Settings.Gateway, AOldName);
       if lReference <> nil then
-        lReference.Text := aNewName;
+        lReference.Text := ANewName;
     end;
   finally
     lNodes.Free;
   end;
 end;
 
-function TRdcFile.FindByPath(const aPath: string): TRdcNode;
+function TRdcFile.FindByPath(const APath: string): TRdcNode;
 var
   lCaption: string;
   lGroup: TRdcGroup;
@@ -3121,7 +3121,7 @@ var
   lSegments: TArray<string>;
 begin
   Result := nil;
-  lSegments := aPath.Split(['\']);
+  lSegments := APath.Split(['\']);
   if (Length(lSegments) = 0) or not SameText(lSegments[0], Caption) then
     Exit;
   lNode := Self;
@@ -3145,16 +3145,16 @@ begin
   Result := lNode;
 end;
 
-procedure TRdcFile.NodeRemoved(aNode: TRdcNode);
+procedure TRdcFile.NodeRemoved(ANode: TRdcNode);
 var
   lNode: TRdcNode;
   lNodes: TList<TRdcNode>;
 begin
   lNodes := TList<TRdcNode>.Create;
   try
-    lNodes.Add(aNode);
-    if aNode is TRdcGroup then
-      TRdcGroup(aNode).CollectNodes(lNodes);
+    lNodes.Add(ANode);
+    if ANode is TRdcGroup then
+      TRdcGroup(ANode).CollectNodes(lNodes);
     for lNode in lNodes do
     begin
       FFavorites.Remove(lNode);

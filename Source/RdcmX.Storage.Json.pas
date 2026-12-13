@@ -47,16 +47,16 @@ const
 type
   TRdcJsonFormat = class abstract
   public
-    class function Read(const aBytes: TBytes; const aFileName: string = ''): TRdcFile; static;
-    class function Write(aFile: TRdcFile): TBytes; static;
+    class function Read(const ABytes: TBytes; const AFileName: string = ''): TRdcFile; static;
+    class function Write(AFile: TRdcFile): TBytes; static;
     // Gedeelde hulpfuncties (ook voor de sidecar)
-    class function SectionToJson(aSection: TRdcSettingsGroup): TJSONObject; static;
-    class procedure JsonToSection(aObject: TJSONObject; aSection: TRdcSettingsGroup); static;
-    class function FormatJson(aValue: TJSONValue): string; static;
-    /// <summary>"tailnets"/"gateways" van aFile aan aRoot toevoegen (alleen als er definities zijn).</summary>
-    class procedure DefinitionsToJson(aFile: TRdcFile; aRoot: TJSONObject); static;
-    /// <summary>"tailnets"/"gateways" uit aRoot in aFile lezen (bestaande worden vervangen).</summary>
-    class procedure JsonToDefinitions(aRoot: TJSONObject; aFile: TRdcFile); static;
+    class function SectionToJson(ASection: TRdcSettingsGroup): TJSONObject; static;
+    class procedure JsonToSection(AObject: TJSONObject; ASection: TRdcSettingsGroup); static;
+    class function FormatJson(AValue: TJSONValue): string; static;
+    /// <summary>"tailnets"/"gateways" van AFile aan ARoot toevoegen (alleen als er definities zijn).</summary>
+    class procedure DefinitionsToJson(AFile: TRdcFile; ARoot: TJSONObject); static;
+    /// <summary>"tailnets"/"gateways" uit ARoot in AFile lezen (bestaande worden vervangen).</summary>
+    class procedure JsonToDefinitions(ARoot: TJSONObject; AFile: TRdcFile); static;
   end;
 
 implementation
@@ -72,18 +72,18 @@ const
 
 { XML-element <-> JSON }
 
-procedure AddAttributesTo(aObject: TJSONObject; aNode: TRdcXmlNode; const aSkip: string = '');
+procedure AddAttributesTo(AObject: TJSONObject; ANode: TRdcXmlNode; const ASkip: string = '');
 var
   lAttribute: TRdcXmlAttribute;
 begin
-  for lAttribute in aNode.Attributes do
-    if lAttribute.Name <> aSkip then
-      aObject.AddPair(cAttributePrefix + lAttribute.Name, lAttribute.Value);
+  for lAttribute in ANode.Attributes do
+    if lAttribute.Name <> ASkip then
+      AObject.AddPair(cAttributePrefix + lAttribute.Name, lAttribute.Value);
 end;
 
-function ElementToJson(aNode: TRdcXmlNode): TJSONValue; forward;
+function ElementToJson(ANode: TRdcXmlNode): TJSONValue; forward;
 
-procedure AddChildrenTo(aObject: TJSONObject; aNode: TRdcXmlNode);
+procedure AddChildrenTo(AObject: TJSONObject; ANode: TRdcXmlNode);
 var
   lArray: TJSONArray;
   lChild: TRdcXmlNode;
@@ -93,24 +93,24 @@ var
 begin
   lDone := TList<string>.Create;
   try
-    for lChild in aNode.Children do
+    for lChild in ANode.Children do
     begin
       if lDone.Contains(lChild.Name) then
         Continue;
       lDone.Add(lChild.Name);
       lCount := 0;
-      for lOther in aNode.Children do
+      for lOther in ANode.Children do
         if lOther.Name = lChild.Name then
           Inc(lCount);
       if lCount = 1 then
-        aObject.AddPair(lChild.Name, ElementToJson(lChild))
+        AObject.AddPair(lChild.Name, ElementToJson(lChild))
       else
       begin
         lArray := TJSONArray.Create;
-        for lOther in aNode.Children do
+        for lOther in ANode.Children do
           if lOther.Name = lChild.Name then
             lArray.AddElement(ElementToJson(lOther));
-        aObject.AddPair(lChild.Name, lArray);
+        AObject.AddPair(lChild.Name, lArray);
       end;
     end;
   finally
@@ -118,77 +118,77 @@ begin
   end;
 end;
 
-function ElementToJson(aNode: TRdcXmlNode): TJSONValue;
+function ElementToJson(ANode: TRdcXmlNode): TJSONValue;
 var
   lObject: TJSONObject;
 begin
-  if (aNode.Attributes.Count = 0) and (aNode.Children.Count = 0) then
-    Exit(TJSONString.Create(aNode.Text));
+  if (ANode.Attributes.Count = 0) and (ANode.Children.Count = 0) then
+    Exit(TJSONString.Create(ANode.Text));
   lObject := TJSONObject.Create;
-  AddAttributesTo(lObject, aNode);
-  if aNode.Text <> '' then
-    lObject.AddPair(cTextKey, aNode.Text);
-  AddChildrenTo(lObject, aNode);
+  AddAttributesTo(lObject, ANode);
+  if ANode.Text <> '' then
+    lObject.AddPair(cTextKey, ANode.Text);
+  AddChildrenTo(lObject, ANode);
   Result := lObject;
 end;
 
-procedure JsonInto(aNode: TRdcXmlNode; aObject: TJSONObject; const aSkip: array of string);
+procedure JsonInto(ANode: TRdcXmlNode; AObject: TJSONObject; const ASkip: array of string);
 var
   lItem: TJSONValue;
   lPair: TJSONPair;
   lSkip: Boolean;
   lSkipName: string;
 
-  function JsonToElement(const aName: string; aValue: TJSONValue): TRdcXmlNode;
+  function JsonToElement(const AName: string; AValue: TJSONValue): TRdcXmlNode;
   begin
-    Result := TRdcXmlNode.Create(aName);
-    if aValue is TJSONObject then
-      JsonInto(Result, TJSONObject(aValue), [])
-    else if aValue is TJSONString then
-      Result.Text := TJSONString(aValue).Value
-    else if not (aValue is TJSONNull) then
-      Result.Text := aValue.Value;
+    Result := TRdcXmlNode.Create(AName);
+    if AValue is TJSONObject then
+      JsonInto(Result, TJSONObject(AValue), [])
+    else if AValue is TJSONString then
+      Result.Text := TJSONString(AValue).Value
+    else if not (AValue is TJSONNull) then
+      Result.Text := AValue.Value;
   end;
 
 begin
-  for lPair in aObject do
+  for lPair in AObject do
   begin
     lSkip := False;
-    for lSkipName in aSkip do
+    for lSkipName in ASkip do
       if lPair.JsonString.Value = lSkipName then
         lSkip := True;
     if lSkip then
       Continue;
     if lPair.JsonString.Value.StartsWith(cAttributePrefix) then
-      aNode.SetAttribute(Copy(lPair.JsonString.Value, 2, MaxInt), lPair.JsonValue.Value)
+      ANode.SetAttribute(Copy(lPair.JsonString.Value, 2, MaxInt), lPair.JsonValue.Value)
     else if lPair.JsonString.Value = cTextKey then
-      aNode.Text := lPair.JsonValue.Value
+      ANode.Text := lPair.JsonValue.Value
     else if lPair.JsonValue is TJSONArray then
     begin
       for lItem in TJSONArray(lPair.JsonValue) do
-        aNode.AddChild(JsonToElement(lPair.JsonString.Value, lItem));
+        ANode.AddChild(JsonToElement(lPair.JsonString.Value, lItem));
     end
     else
-      aNode.AddChild(JsonToElement(lPair.JsonString.Value, lPair.JsonValue));
+      ANode.AddChild(JsonToElement(lPair.JsonString.Value, lPair.JsonValue));
   end;
 end;
 
-procedure ClearPasswordElement(aNode: TRdcXmlNode);
+procedure ClearPasswordElement(ANode: TRdcXmlNode);
 var
   lPassword: TRdcXmlNode;
 begin
-  lPassword := aNode.FindChild('password');
+  lPassword := ANode.FindChild('password');
   if lPassword <> nil then
     lPassword.Text := '';
 end;
 
-class function TRdcJsonFormat.SectionToJson(aSection: TRdcSettingsGroup): TJSONObject;
+class function TRdcJsonFormat.SectionToJson(ASection: TRdcSettingsGroup): TJSONObject;
 var
   lNode: TRdcXmlNode;
 begin
   Result := TJSONObject.Create;
-  Result.AddPair('inherit', TJSONBool.Create(aSection.Inherit));
-  lNode := aSection.Node.Clone;
+  Result.AddPair('inherit', TJSONBool.Create(ASection.Inherit));
+  lNode := ASection.Node.Clone;
   try
     ClearPasswordElement(lNode);
     AddAttributesTo(Result, lNode, 'inherit');
@@ -198,34 +198,34 @@ begin
   end;
 end;
 
-class procedure TRdcJsonFormat.JsonToSection(aObject: TJSONObject; aSection: TRdcSettingsGroup);
+class procedure TRdcJsonFormat.JsonToSection(AObject: TJSONObject; ASection: TRdcSettingsGroup);
 var
   lInherit: TJSONValue;
   lNode: TRdcXmlNode;
 begin
-  lNode := TRdcXmlNode.Create(aSection.XmlName);
+  lNode := TRdcXmlNode.Create(ASection.XmlName);
   try
-    lInherit := aObject.GetValue('inherit');
-    aSection.Inherit := (lInherit is TJSONBool) and TJSONBool(lInherit).AsBoolean;
-    if not aSection.Inherit then
+    lInherit := AObject.GetValue('inherit');
+    ASection.Inherit := (lInherit is TJSONBool) and TJSONBool(lInherit).AsBoolean;
+    if not ASection.Inherit then
       lNode.SetAttribute('inherit', cRdcInheritNone);
-    JsonInto(lNode, aObject, ['inherit']);
+    JsonInto(lNode, AObject, ['inherit']);
     ClearPasswordElement(lNode);
   except
     lNode.Free;
     raise;
   end;
-  aSection.ReplaceNode(lNode);
+  ASection.ReplaceNode(lNode);
 end;
 
-class function TRdcJsonFormat.FormatJson(aValue: TJSONValue): string;
+class function TRdcJsonFormat.FormatJson(AValue: TJSONValue): string;
 begin
-  Result := aValue.Format(2);
+  Result := AValue.Format(2);
 end;
 
 { Schrijven }
 
-class procedure TRdcJsonFormat.DefinitionsToJson(aFile: TRdcFile; aRoot: TJSONObject);
+class procedure TRdcJsonFormat.DefinitionsToJson(AFile: TRdcFile; ARoot: TJSONObject);
 var
   lArray: TJSONArray;
   lGateway: TRdcGatewayDef;
@@ -233,10 +233,10 @@ var
   lTailnet: TRdcTailnetDef;
   lWireGuard: TRdcWireGuardDef;
 begin
-  if aFile.Tailnets.Count > 0 then
+  if AFile.Tailnets.Count > 0 then
   begin
     lArray := TJSONArray.Create;
-    for lTailnet in aFile.Tailnets do
+    for lTailnet in AFile.Tailnets do
     begin
       lObject := TJSONObject.Create;
       lObject.AddPair('id', lTailnet.Id);
@@ -247,12 +247,12 @@ begin
       lObject.AddPair('localAddress', lTailnet.LocalAddress);
       lArray.AddElement(lObject);
     end;
-    aRoot.AddPair('tailnets', lArray);
+    ARoot.AddPair('tailnets', lArray);
   end;
-  if aFile.Gateways.Count > 0 then
+  if AFile.Gateways.Count > 0 then
   begin
     lArray := TJSONArray.Create;
-    for lGateway in aFile.Gateways do
+    for lGateway in AFile.Gateways do
     begin
       lObject := TJSONObject.Create;
       lObject.AddPair('id', lGateway.Id);
@@ -267,12 +267,12 @@ begin
       lObject.AddPair('tailnetId', lGateway.TailnetId);
       lArray.AddElement(lObject);
     end;
-    aRoot.AddPair('gateways', lArray);
+    ARoot.AddPair('gateways', lArray);
   end;
-  if aFile.WireGuards.Count > 0 then
+  if AFile.WireGuards.Count > 0 then
   begin
     lArray := TJSONArray.Create;
-    for lWireGuard in aFile.WireGuards do
+    for lWireGuard in AFile.WireGuards do
     begin
       lObject := TJSONObject.Create;
       lObject.AddPair('id', lWireGuard.Id);
@@ -287,11 +287,11 @@ begin
       lObject.AddPair('localAddress', lWireGuard.LocalAddress);
       lArray.AddElement(lObject);
     end;
-    aRoot.AddPair('wireguards', lArray);
+    ARoot.AddPair('wireguards', lArray);
   end;
 end;
 
-class procedure TRdcJsonFormat.JsonToDefinitions(aRoot: TJSONObject; aFile: TRdcFile);
+class procedure TRdcJsonFormat.JsonToDefinitions(ARoot: TJSONObject; AFile: TRdcFile);
 var
   lGateway: TRdcGatewayDef;
   lItem: TJSONValue;
@@ -299,10 +299,10 @@ var
   lValue: TJSONValue;
   lWireGuard: TRdcWireGuardDef;
 begin
-  aFile.Tailnets.Clear;
-  aFile.Gateways.Clear;
-  aFile.WireGuards.Clear;
-  lValue := aRoot.GetValue('tailnets');
+  AFile.Tailnets.Clear;
+  AFile.Gateways.Clear;
+  AFile.WireGuards.Clear;
+  lValue := ARoot.GetValue('tailnets');
   if lValue is TJSONArray then
     for lItem in TJSONArray(lValue) do
       if (lItem is TJSONObject) and (lItem.GetValue<string>('id', '') <> '') then
@@ -314,9 +314,9 @@ begin
         lTailnet.Ephemeral := lItem.GetValue<Boolean>('ephemeral', True);
         lTailnet.ControlUrl := lItem.GetValue<string>('controlUrl', '');
         lTailnet.LocalAddress := lItem.GetValue<string>('localAddress', '');
-        aFile.Tailnets.Add(lTailnet);
+        AFile.Tailnets.Add(lTailnet);
       end;
-  lValue := aRoot.GetValue('gateways');
+  lValue := ARoot.GetValue('gateways');
   if lValue is TJSONArray then
     for lItem in TJSONArray(lValue) do
       if (lItem is TJSONObject) and (lItem.GetValue<string>('id', '') <> '') then
@@ -332,9 +332,9 @@ begin
         lGateway.UserName := lItem.GetValue<string>('userName', '');
         lGateway.Domain := lItem.GetValue<string>('domain', '');
         lGateway.TailnetId := lItem.GetValue<string>('tailnetId', '');
-        aFile.Gateways.Add(lGateway);
+        AFile.Gateways.Add(lGateway);
       end;
-  lValue := aRoot.GetValue('wireguards');
+  lValue := ARoot.GetValue('wireguards');
   if lValue is TJSONArray then
     for lItem in TJSONArray(lValue) do
       if (lItem is TJSONObject) and (lItem.GetValue<string>('id', '') <> '') then
@@ -350,21 +350,21 @@ begin
         lWireGuard.KeepAlive := lItem.GetValue<Integer>('keepAlive', 0);
         lWireGuard.Mtu := lItem.GetValue<Integer>('mtu', 0);
         lWireGuard.LocalAddress := lItem.GetValue<string>('localAddress', '');
-        aFile.WireGuards.Add(lWireGuard);
+        AFile.WireGuards.Add(lWireGuard);
       end;
 end;
 
-function UnknownToJson(aUnknown: TObjectList<TRdcUnknownElement>; aParent: TRdcNode): TJSONArray;
+function UnknownToJson(AUnknown: TObjectList<TRdcUnknownElement>; AParent: TRdcNode): TJSONArray;
 var
   lAnchor: string;
   lItem: TJSONObject;
   lUnknown: TRdcUnknownElement;
 begin
   Result := TJSONArray.Create;
-  for lUnknown in aUnknown do
+  for lUnknown in AUnknown do
   begin
-    if (lUnknown.AnchorNode <> nil) and (aParent is TRdcGroup) then
-      lAnchor := 'child:' + IntToStr(TRdcGroup(aParent).IndexOf(lUnknown.AnchorNode))
+    if (lUnknown.AnchorNode <> nil) and (AParent is TRdcGroup) then
+      lAnchor := 'child:' + IntToStr(TRdcGroup(AParent).IndexOf(lUnknown.AnchorNode))
     else
       lAnchor := lUnknown.AnchorName;
     lItem := TJSONObject.Create;
@@ -374,7 +374,7 @@ begin
   end;
 end;
 
-function NodeToJson(aNode: TRdcNode): TJSONObject;
+function NodeToJson(ANode: TRdcNode): TJSONObject;
 var
   lAttributes: TJSONObject;
   lChildren: TJSONArray;
@@ -384,61 +384,61 @@ var
   lSettings: TJSONObject;
 begin
   Result := TJSONObject.Create;
-  if aNode is TRdcFile then
+  if ANode is TRdcFile then
     Result.AddPair('type', 'file')
-  else if aNode is TRdcGroup then
+  else if ANode is TRdcGroup then
     Result.AddPair('type', 'group')
   else
     Result.AddPair('type', 'server');
 
-  if aNode.ElementAttributes.Attributes.Count > 0 then
+  if ANode.ElementAttributes.Attributes.Count > 0 then
   begin
     lAttributes := TJSONObject.Create;
-    AddAttributesTo(lAttributes, aNode.ElementAttributes);
+    AddAttributesTo(lAttributes, ANode.ElementAttributes);
     Result.AddPair('attributes', lAttributes);
   end;
 
   lProperties := TJSONObject.Create;
-  AddAttributesTo(lProperties, aNode.Properties);
-  AddChildrenTo(lProperties, aNode.Properties);
+  AddAttributesTo(lProperties, ANode.Properties);
+  AddChildrenTo(lProperties, ANode.Properties);
   Result.AddPair('properties', lProperties);
 
   lSettings := TJSONObject.Create;
-  for lSection in aNode.Settings.Groups do
+  for lSection in ANode.Settings.Groups do
     if not lSection.Inherit then
       lSettings.AddPair(lSection.XmlName, TRdcJsonFormat.SectionToJson(lSection));
   Result.AddPair('settings', lSettings);
 
-  if aNode is TRdcGroup then
+  if ANode is TRdcGroup then
   begin
     lChildren := TJSONArray.Create;
-    for lIndex := 0 to TRdcGroup(aNode).Count - 1 do
-      lChildren.AddElement(NodeToJson(TRdcGroup(aNode)[lIndex]));
+    for lIndex := 0 to TRdcGroup(ANode).Count - 1 do
+      lChildren.AddElement(NodeToJson(TRdcGroup(ANode)[lIndex]));
     Result.AddPair('children', lChildren);
   end;
 
-  if aNode.Unknown.Count > 0 then
-    Result.AddPair('unknownXml', UnknownToJson(aNode.Unknown, aNode));
+  if ANode.Unknown.Count > 0 then
+    Result.AddPair('unknownXml', UnknownToJson(ANode.Unknown, ANode));
 end;
 
-function RefListToJson(aList: TRdcNodeRefList): TJSONArray;
+function RefListToJson(AList: TRdcNodeRefList): TJSONArray;
 var
   lIndex: Integer;
 begin
   Result := TJSONArray.Create;
-  for lIndex := 0 to aList.Count - 1 do
-    Result.Add(aList.CurrentPath(lIndex));
+  for lIndex := 0 to AList.Count - 1 do
+    Result.Add(AList.CurrentPath(lIndex));
 end;
 
-function LineBreakName(const aLineBreak: string): string;
+function LineBreakName(const ALineBreak: string): string;
 begin
-  if aLineBreak = #10 then
+  if ALineBreak = #10 then
     Result := 'LF'
   else
     Result := 'CRLF';
 end;
 
-class function TRdcJsonFormat.Write(aFile: TRdcFile): TBytes;
+class function TRdcJsonFormat.Write(AFile: TRdcFile): TBytes;
 var
   lFormat: TJSONObject;
   lOrphans: TJSONObject;
@@ -455,51 +455,51 @@ begin
     lRoot.AddPair('formatVersion', TJSONNumber.Create(cRdcxFormatVersion));
 
     lRdcman := TJSONObject.Create;
-    AddAttributesTo(lRdcman, aFile.RootElement);
+    AddAttributesTo(lRdcman, AFile.RootElement);
     lRoot.AddPair('rdcman', lRdcman);
 
     lFormat := TJSONObject.Create;
-    lFormat.AddPair('bom', TJSONBool.Create(aFile.XmlFormat.HasBom));
-    lFormat.AddPair('lineBreak', LineBreakName(aFile.XmlFormat.LineBreak));
-    lFormat.AddPair('indent', aFile.XmlFormat.Indent);
-    lFormat.AddPair('trailingLineBreak', TJSONBool.Create(aFile.XmlFormat.TrailingLineBreak));
-    lFormat.AddPair('declaration', aFile.XmlFormat.Declaration);
+    lFormat.AddPair('bom', TJSONBool.Create(AFile.XmlFormat.HasBom));
+    lFormat.AddPair('lineBreak', LineBreakName(AFile.XmlFormat.LineBreak));
+    lFormat.AddPair('indent', AFile.XmlFormat.Indent);
+    lFormat.AddPair('trailingLineBreak', TJSONBool.Create(AFile.XmlFormat.TrailingLineBreak));
+    lFormat.AddPair('declaration', AFile.XmlFormat.Declaration);
     lRoot.AddPair('rdgFormat', lFormat);
 
-    if (aFile.ProfilesElement <> nil) or (aFile.Profiles.Count > 0) then
+    if (AFile.ProfilesElement <> nil) or (AFile.Profiles.Count > 0) then
     begin
       lProfilesObject := TJSONObject.Create;
       lAttributes := TJSONObject.Create;
-      if aFile.ProfilesElement <> nil then
-        AddAttributesTo(lAttributes, aFile.ProfilesElement);
+      if AFile.ProfilesElement <> nil then
+        AddAttributesTo(lAttributes, AFile.ProfilesElement);
       lProfilesObject.AddPair('attributes', lAttributes);
       lProfiles := TJSONArray.Create;
-      for lProfile in aFile.Profiles do
+      for lProfile in AFile.Profiles do
         lProfiles.AddElement(TRdcJsonFormat.SectionToJson(lProfile));
       lProfilesObject.AddPair('profiles', lProfiles);
       lRoot.AddPair('credentialsProfiles', lProfilesObject);
     end;
 
-    lRoot.AddPair('root', NodeToJson(aFile));
+    lRoot.AddPair('root', NodeToJson(AFile));
 
-    if aFile.Connected.Present or (aFile.Connected.Count > 0) then
-      lRoot.AddPair('connected', RefListToJson(aFile.Connected));
-    if aFile.Favorites.Present or (aFile.Favorites.Count > 0) then
-      lRoot.AddPair('favorites', RefListToJson(aFile.Favorites));
-    if aFile.RecentlyUsed.Present or (aFile.RecentlyUsed.Count > 0) then
-      lRoot.AddPair('recentlyUsed', RefListToJson(aFile.RecentlyUsed));
-    if aFile.RootUnknown.Count > 0 then
-      lRoot.AddPair('rootUnknownXml', UnknownToJson(aFile.RootUnknown, nil));
+    if AFile.Connected.Present or (AFile.Connected.Count > 0) then
+      lRoot.AddPair('connected', RefListToJson(AFile.Connected));
+    if AFile.Favorites.Present or (AFile.Favorites.Count > 0) then
+      lRoot.AddPair('favorites', RefListToJson(AFile.Favorites));
+    if AFile.RecentlyUsed.Present or (AFile.RecentlyUsed.Count > 0) then
+      lRoot.AddPair('recentlyUsed', RefListToJson(AFile.RecentlyUsed));
+    if AFile.RootUnknown.Count > 0 then
+      lRoot.AddPair('rootUnknownXml', UnknownToJson(AFile.RootUnknown, nil));
 
-    if aFile.SidecarOrphans.Count > 0 then
+    if AFile.SidecarOrphans.Count > 0 then
     begin
       lOrphans := TJSONObject.Create;
-      for lPair in aFile.SidecarOrphans do
+      for lPair in AFile.SidecarOrphans do
         lOrphans.AddPair(lPair.Key, TJSONObject.ParseJSONValue(lPair.Value));
       lRoot.AddPair('sidecarOrphans', lOrphans);
     end;
 
-    TRdcJsonFormat.DefinitionsToJson(aFile, lRoot);
+    TRdcJsonFormat.DefinitionsToJson(AFile, lRoot);
 
     Result := TEncoding.UTF8.GetBytes(TRdcJsonFormat.FormatJson(lRoot));
   finally
@@ -514,36 +514,36 @@ type
   private
     FFile: TRdcFile;
     FPending: TList<TPair<TRdcNodeRefList, string>>;
-    procedure ReadNode(aNode: TRdcNode; aObject: TJSONObject);
-    procedure ReadUnknown(aNode: TRdcNode; aArray: TJSONArray; aTarget: TObjectList<TRdcUnknownElement>);
-    procedure ReadRefList(aRoot: TJSONObject; const aKey: string; aList: TRdcNodeRefList);
+    procedure ReadNode(ANode: TRdcNode; AObject: TJSONObject);
+    procedure ReadUnknown(ANode: TRdcNode; AArray: TJSONArray; ATarget: TObjectList<TRdcUnknownElement>);
+    procedure ReadRefList(ARoot: TJSONObject; const AKey: string; AList: TRdcNodeRefList);
   public
-    function Read(aRoot: TJSONObject; const aFileName: string): TRdcFile;
+    function Read(ARoot: TJSONObject; const AFileName: string): TRdcFile;
   end;
 
-procedure TJsonReader.ReadUnknown(aNode: TRdcNode; aArray: TJSONArray; aTarget: TObjectList<TRdcUnknownElement>);
+procedure TJsonReader.ReadUnknown(ANode: TRdcNode; AArray: TJSONArray; ATarget: TObjectList<TRdcUnknownElement>);
 var
   lAnchor: string;
   lChildIndex: Integer;
   lItem: TJSONValue;
   lUnknown: TRdcUnknownElement;
 begin
-  for lItem in aArray do
+  for lItem in AArray do
   begin
     if not (lItem is TJSONObject) then
       Continue;
     lUnknown := TRdcUnknownElement.Create;
     lUnknown.Element := TRdcRdgFormat.ParseXmlText(TJSONObject(lItem).GetValue<string>('xml'));
     lAnchor := TJSONObject(lItem).GetValue<string>('anchor', '');
-    if lAnchor.StartsWith('child:') and (aNode is TRdcGroup) and TryStrToInt(Copy(lAnchor, 7, MaxInt), lChildIndex) and (lChildIndex >= 0) and (lChildIndex < TRdcGroup(aNode).Count) then
-      lUnknown.AnchorNode := TRdcGroup(aNode)[lChildIndex]
+    if lAnchor.StartsWith('child:') and (ANode is TRdcGroup) and TryStrToInt(Copy(lAnchor, 7, MaxInt), lChildIndex) and (lChildIndex >= 0) and (lChildIndex < TRdcGroup(ANode).Count) then
+      lUnknown.AnchorNode := TRdcGroup(ANode)[lChildIndex]
     else
       lUnknown.AnchorName := lAnchor;
-    aTarget.Add(lUnknown);
+    ATarget.Add(lUnknown);
   end;
 end;
 
-procedure TJsonReader.ReadNode(aNode: TRdcNode; aObject: TJSONObject);
+procedure TJsonReader.ReadNode(ANode: TRdcNode; AObject: TJSONObject);
 var
   lChild: TRdcNode;
   lChildren: TJSONArray;
@@ -554,30 +554,30 @@ var
   lType: string;
   lValue: TJSONValue;
 begin
-  lValue := aObject.GetValue('attributes');
+  lValue := AObject.GetValue('attributes');
   if lValue is TJSONObject then
     for lPair in TJSONObject(lValue) do
-      aNode.ElementAttributes.SetAttribute(Copy(lPair.JsonString.Value, 2, MaxInt), lPair.JsonValue.Value);
+      ANode.ElementAttributes.SetAttribute(Copy(lPair.JsonString.Value, 2, MaxInt), lPair.JsonValue.Value);
 
-  aNode.Properties.Children.Clear;
-  aNode.Properties.Attributes.Clear;
-  lValue := aObject.GetValue('properties');
+  ANode.Properties.Children.Clear;
+  ANode.Properties.Attributes.Clear;
+  lValue := AObject.GetValue('properties');
   if lValue is TJSONObject then
-    JsonInto(aNode.Properties, TJSONObject(lValue), []);
+    JsonInto(ANode.Properties, TJSONObject(lValue), []);
 
-  lSettings := aObject.GetValue('settings') as TJSONObject;
+  lSettings := AObject.GetValue('settings') as TJSONObject;
   if lSettings <> nil then
     for lPair in lSettings do
     begin
-      lSection := aNode.Settings.FindByXmlName(lPair.JsonString.Value);
+      lSection := ANode.Settings.FindByXmlName(lPair.JsonString.Value);
       if (lSection <> nil) and (lPair.JsonValue is TJSONObject) then
         TRdcJsonFormat.JsonToSection(TJSONObject(lPair.JsonValue), lSection)
       else
-        FFile.Warnings.Add(Format(_('Onbekende instellingsgroep "%s" bij "%s" genegeerd.'), [lPair.JsonString.Value, aNode.Caption]));
+        FFile.Warnings.Add(Format(_('Onbekende instellingsgroep "%s" bij "%s" genegeerd.'), [lPair.JsonString.Value, ANode.Caption]));
     end;
 
-  lChildren := aObject.GetValue('children') as TJSONArray;
-  if (lChildren <> nil) and (aNode is TRdcGroup) then
+  lChildren := AObject.GetValue('children') as TJSONArray;
+  if (lChildren <> nil) and (ANode is TRdcGroup) then
     for lItem in lChildren do
     begin
       if not (lItem is TJSONObject) then
@@ -587,29 +587,29 @@ begin
         lChild := TRdcGroup.Create('')
       else
         lChild := TRdcServer.Create('');
-      TRdcGroup(aNode).Add(lChild);
+      TRdcGroup(ANode).Add(lChild);
       ReadNode(lChild, TJSONObject(lItem));
     end;
 
-  lValue := aObject.GetValue('unknownXml');
+  lValue := AObject.GetValue('unknownXml');
   if lValue is TJSONArray then
-    ReadUnknown(aNode, TJSONArray(lValue), aNode.Unknown);
+    ReadUnknown(ANode, TJSONArray(lValue), ANode.Unknown);
 end;
 
-procedure TJsonReader.ReadRefList(aRoot: TJSONObject; const aKey: string; aList: TRdcNodeRefList);
+procedure TJsonReader.ReadRefList(ARoot: TJSONObject; const AKey: string; AList: TRdcNodeRefList);
 var
   lItem: TJSONValue;
   lValue: TJSONValue;
 begin
-  lValue := aRoot.GetValue(aKey);
-  aList.Present := lValue is TJSONArray;
-  if not aList.Present then
+  lValue := ARoot.GetValue(AKey);
+  AList.Present := lValue is TJSONArray;
+  if not AList.Present then
     Exit;
   for lItem in TJSONArray(lValue) do
-    FPending.Add(TPair<TRdcNodeRefList, string>.Create(aList, lItem.Value));
+    FPending.Add(TPair<TRdcNodeRefList, string>.Create(AList, lItem.Value));
 end;
 
-function TJsonReader.Read(aRoot: TJSONObject; const aFileName: string): TRdcFile;
+function TJsonReader.Read(ARoot: TJSONObject; const AFileName: string): TRdcFile;
 var
   lFormat: TRdcXmlFormat;
   lItem: TJSONValue;
@@ -621,11 +621,11 @@ var
   lValue: TJSONValue;
   lVersion: Integer;
 begin
-  lVersion := aRoot.GetValue<Integer>('formatVersion', 0);
+  lVersion := ARoot.GetValue<Integer>('formatVersion', 0);
   if lVersion > cRdcxFormatVersion then
-    raise ERdcFormatError.CreateFmt(_('%s is gemaakt met een nieuwere versie van RDCManX (formatVersion %d); deze versie ondersteunt t/m formatVersion %d.'), [aFileName, lVersion, cRdcxFormatVersion]);
+    raise ERdcFormatError.CreateFmt(_('%s is gemaakt met een nieuwere versie van RDCManX (formatVersion %d); deze versie ondersteunt t/m formatVersion %d.'), [AFileName, lVersion, cRdcxFormatVersion]);
   if lVersion < 1 then
-    raise ERdcFormatError.CreateFmt(_('%s is geen geldig .rdcx-bestand (formatVersion ontbreekt).'), [aFileName]);
+    raise ERdcFormatError.CreateFmt(_('%s is geen geldig .rdcx-bestand (formatVersion ontbreekt).'), [AFileName]);
   // Migratie van oudere formatVersions komt hier zodra die er zijn.
 
   FFile := TRdcFile.Create('');
@@ -634,13 +634,13 @@ begin
     try
       FFile.Format := ffRdcx;
       FFile.RootElement.Attributes.Clear;
-      lValue := aRoot.GetValue('rdcman');
+      lValue := ARoot.GetValue('rdcman');
       if lValue is TJSONObject then
         for lPair in TJSONObject(lValue) do
           FFile.RootElement.SetAttribute(Copy(lPair.JsonString.Value, 2, MaxInt), lPair.JsonValue.Value);
 
       lFormat := TRdcXmlFormat.RdcmanDefault;
-      lValue := aRoot.GetValue('rdgFormat');
+      lValue := ARoot.GetValue('rdgFormat');
       if lValue is TJSONObject then
       begin
         lFormat.HasBom := TJSONObject(lValue).GetValue<Boolean>('bom', True);
@@ -652,7 +652,7 @@ begin
       end;
       FFile.XmlFormat := lFormat;
 
-      lValue := aRoot.GetValue('credentialsProfiles');
+      lValue := ARoot.GetValue('credentialsProfiles');
       if lValue is TJSONObject then
       begin
         lProfilesObject := TJSONObject(lValue);
@@ -672,14 +672,14 @@ begin
             end;
       end;
 
-      lValue := aRoot.GetValue('root');
+      lValue := ARoot.GetValue('root');
       if not (lValue is TJSONObject) then
-        raise ERdcFormatError.CreateFmt(_('%s bevat geen "root".'), [aFileName]);
+        raise ERdcFormatError.CreateFmt(_('%s bevat geen "root".'), [AFileName]);
       ReadNode(FFile, TJSONObject(lValue));
 
-      ReadRefList(aRoot, 'connected', FFile.Connected);
-      ReadRefList(aRoot, 'favorites', FFile.Favorites);
-      ReadRefList(aRoot, 'recentlyUsed', FFile.RecentlyUsed);
+      ReadRefList(ARoot, 'connected', FFile.Connected);
+      ReadRefList(ARoot, 'favorites', FFile.Favorites);
+      ReadRefList(ARoot, 'recentlyUsed', FFile.RecentlyUsed);
       for lPending in FPending do
       begin
         lNode := FFile.FindByPath(lPending.Value);
@@ -688,16 +688,16 @@ begin
         lPending.Key.AddPath(lPending.Value, lNode);
       end;
 
-      lValue := aRoot.GetValue('rootUnknownXml');
+      lValue := ARoot.GetValue('rootUnknownXml');
       if lValue is TJSONArray then
         ReadUnknown(nil, TJSONArray(lValue), FFile.RootUnknown);
 
-      lValue := aRoot.GetValue('sidecarOrphans');
+      lValue := ARoot.GetValue('sidecarOrphans');
       if lValue is TJSONObject then
         for lPair in TJSONObject(lValue) do
           FFile.SidecarOrphans.AddOrSetValue(lPair.JsonString.Value, lPair.JsonValue.ToJSON);
 
-      TRdcJsonFormat.JsonToDefinitions(aRoot, FFile);
+      TRdcJsonFormat.JsonToDefinitions(ARoot, FFile);
 
       FFile.Modified := False;
       Result := FFile;
@@ -710,20 +710,20 @@ begin
   end;
 end;
 
-class function TRdcJsonFormat.Read(const aBytes: TBytes; const aFileName: string): TRdcFile;
+class function TRdcJsonFormat.Read(const ABytes: TBytes; const AFileName: string): TRdcFile;
 var
   lReader: TJsonReader;
   lValue: TJSONValue;
 begin
-  lValue := TJSONObject.ParseJSONValue(aBytes, 0, True);
+  lValue := TJSONObject.ParseJSONValue(ABytes, 0, True);
   if not (lValue is TJSONObject) then
   begin
     lValue.Free;
-    raise ERdcFormatError.CreateFmt(_('%s is geen geldig JSON-object.'), [aFileName]);
+    raise ERdcFormatError.CreateFmt(_('%s is geen geldig JSON-object.'), [AFileName]);
   end;
   lReader := TJsonReader.Create;
   try
-    Result := lReader.Read(TJSONObject(lValue), aFileName);
+    Result := lReader.Read(TJSONObject(lValue), AFileName);
   finally
     lReader.Free;
     lValue.Free;

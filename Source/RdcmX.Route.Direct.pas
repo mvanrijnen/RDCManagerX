@@ -21,9 +21,9 @@ type
     function Caption: string; override;
     function SortOrder: Integer; override;
     function ReachesTargetDirectly: Boolean; override;
-    procedure DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields); override;
-    function CredentialContext(aServer: TRdcServer): TRdcCredentialContext; override;
-    function ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean; override;
+    procedure DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields); override;
+    function CredentialContext(AServer: TRdcServer): TRdcCredentialContext; override;
+    function ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean; override;
   end;
 
 const
@@ -50,48 +50,48 @@ begin
   Result := True;
 end;
 
-procedure TRdcDirectRouteProvider.DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields);
+procedure TRdcDirectRouteProvider.DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields);
 begin
   // RDCMan gateway (gatewaySettings in the .rdg).
-  aFields.UseSection(TRdcGatewaySettings);
-  aFields.AddCheck('enabled', _('Gateway gebruiken (RDCMan-instelling, bij Direct)'),
+  AFields.UseSection(TRdcGatewaySettings);
+  AFields.AddCheck('enabled', _('Gateway gebruiken (RDCMan-instelling, bij Direct)'),
     _('RDCMan-gatewayinstelling (staat in de .rdg): bij route Direct via deze gateway verbinden.'));
-  aFields.AddText('hostName', _('Gatewayserver'), _('Naam van de RD Gateway-server, bijv. rdg.voorbeeld.nl.'));
-  aFields.AddChoice('logonMethod', _('Aanmeldmethode'), cRdcGatewayLogonMethodNames, [_('Wachtwoord vragen (NTLM)'), _('Smartcard'), _('Later kiezen')],
+  AFields.AddText('hostName', _('Gatewayserver'), _('Naam van de RD Gateway-server, bijv. rdg.voorbeeld.nl.'));
+  AFields.AddChoice('logonMethod', _('Aanmeldmethode'), cRdcGatewayLogonMethodNames, [_('Wachtwoord vragen (NTLM)'), _('Smartcard'), _('Later kiezen')],
     _('Hoe je je bij de gateway aanmeldt: wachtwoord (NTLM), smartcard, of later kiezen.'));
-  aFields.AddCheck('localBypass', _('Gateway overslaan voor lokale adressen'), _('Servers in het lokale netwerk rechtstreeks benaderen, niet via de gateway.'));
-  aFields.AddCheck('credSharing', _('Zelfde aanmeldgegevens gebruiken als voor de server'),
+  AFields.AddCheck('localBypass', _('Gateway overslaan voor lokale adressen'), _('Servers in het lokale netwerk rechtstreeks benaderen, niet via de gateway.'));
+  AFields.AddCheck('credSharing', _('Zelfde aanmeldgegevens gebruiken als voor de server'),
     _('Voor de gateway dezelfde gebruikersnaam en hetzelfde wachtwoord gebruiken als voor de server.'));
-  aFields.AddText('userName', _('Gebruikersnaam gateway'), _('Gebruikersnaam voor de gateway (als de aanmeldgegevens niet gedeeld worden).'));
-  aFields.AddText('domain', _('Domein gateway'), _('Domein van de gateway-gebruiker.'));
-  aFields.AddHint(_('Deze gateway staat in de .rdg (RDCMan kan hem ook gebruiken); het wachtwoord wordt niet opgeslagen. Een gateway uit de lijst (route "Via RDP-gateway") kan dat wel, in de wachtwoordkluis.'));
+  AFields.AddText('userName', _('Gebruikersnaam gateway'), _('Gebruikersnaam voor de gateway (als de aanmeldgegevens niet gedeeld worden).'));
+  AFields.AddText('domain', _('Domein gateway'), _('Domein van de gateway-gebruiker.'));
+  AFields.AddHint(_('Deze gateway staat in de .rdg (RDCMan kan hem ook gebruiken); het wachtwoord wordt niet opgeslagen. Een gateway uit de lijst (route "Via RDP-gateway") kan dat wel, in de wachtwoordkluis.'));
 end;
 
-function TRdcDirectRouteProvider.CredentialContext(aServer: TRdcServer): TRdcCredentialContext;
+function TRdcDirectRouteProvider.CredentialContext(AServer: TRdcServer): TRdcCredentialContext;
 var
   lGateway: TRdcGatewaySettings;
 begin
-  Result := RdcDirectCredentialContext(aServer);
+  Result := RdcDirectCredentialContext(AServer);
   // gatewaySettings from the .rdg (as in ApplyRdpSettings): an enabled gateway is in the path.
-  lGateway := aServer.EffectiveGateway;
+  lGateway := AServer.EffectiveGateway;
   if lGateway.Enabled and (Trim(lGateway.HostName) <> '') then
-    RdcAddGatewayHost(Result, aServer, Trim(lGateway.HostName));
+    RdcAddGatewayHost(Result, AServer, Trim(lGateway.HostName));
 end;
 
-function TRdcDirectRouteProvider.ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean;
+function TRdcDirectRouteProvider.ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean;
 var
   lGateway: TRdcGatewaySettings;
 begin
-  aError := '';
+  AError := '';
   // The gatewaySettings from the .rdg (RDCMan compatible), as always.
-  lGateway := aServer.EffectiveGateway;
-  aSettings.GatewayEnabled := lGateway.Enabled and (Trim(lGateway.HostName) <> '');
-  aSettings.GatewayHostName := Trim(lGateway.HostName);
-  aSettings.GatewayBypassLocal := lGateway.LocalBypass;
-  aSettings.GatewayCredSharing := lGateway.CredSharing;
-  aSettings.GatewayCredsSource := cGatewayCredsSource[lGateway.LogonMethod];
-  aSettings.GatewayUserName := RdcExpandUserVariables(lGateway.UserName);
-  aSettings.GatewayDomain := RdcExpandUserVariables(lGateway.Domain);
+  lGateway := AServer.EffectiveGateway;
+  ASettings.GatewayEnabled := lGateway.Enabled and (Trim(lGateway.HostName) <> '');
+  ASettings.GatewayHostName := Trim(lGateway.HostName);
+  ASettings.GatewayBypassLocal := lGateway.LocalBypass;
+  ASettings.GatewayCredSharing := lGateway.CredSharing;
+  ASettings.GatewayCredsSource := cGatewayCredsSource[lGateway.LogonMethod];
+  ASettings.GatewayUserName := RdcExpandUserVariables(lGateway.UserName);
+  ASettings.GatewayDomain := RdcExpandUserVariables(lGateway.Domain);
   Result := True;
 end;
 

@@ -17,9 +17,9 @@ type
   TSearchBox = class(Vcl.WinXCtrls.TSearchBox)
   protected
     procedure Change; override;
-    procedure DrawButton(aCanvas: TCanvas); override;
+    procedure DrawButton(ACanvas: TCanvas); override;
     procedure InvokeSearch; override;
-    procedure KeyPress(var aKey: Char); override;
+    procedure KeyPress(var AKey: Char); override;
   end;
 
 implementation
@@ -36,7 +36,7 @@ begin
   RepaintButton;
 end;
 
-procedure TSearchBox.DrawButton(aCanvas: TCanvas);
+procedure TSearchBox.DrawButton(ACanvas: TCanvas);
 var
   lBack: TColor;
   lCenter: TPoint;
@@ -51,7 +51,7 @@ begin
     Exit;
   end;
   // The button rect is the clip rect WMNCPaint set before calling us.
-  lRect := aCanvas.ClipRect;
+  lRect := ACanvas.ClipRect;
   if IsCustomStyleActive then
   begin
     lStyle := StyleServices(Self);
@@ -63,16 +63,16 @@ begin
     lBack := clWindow;
     lLine := clWindowText;
   end;
-  aCanvas.Brush.Color := lBack;
-  aCanvas.FillRect(lRect);
+  ACanvas.Brush.Color := lBack;
+  ACanvas.FillRect(lRect);
   lCenter := lRect.CenterPoint;
   lHalf := MulDiv(4, CurrentPPI, 96);
-  aCanvas.Pen.Color := lLine;
-  aCanvas.Pen.Width := MulDiv(1, CurrentPPI, 96) + 1;
-  aCanvas.MoveTo(lCenter.X - lHalf, lCenter.Y - lHalf);
-  aCanvas.LineTo(lCenter.X + lHalf, lCenter.Y + lHalf);
-  aCanvas.MoveTo(lCenter.X + lHalf, lCenter.Y - lHalf);
-  aCanvas.LineTo(lCenter.X - lHalf, lCenter.Y + lHalf);
+  ACanvas.Pen.Color := lLine;
+  ACanvas.Pen.Width := MulDiv(1, CurrentPPI, 96) + 1;
+  ACanvas.MoveTo(lCenter.X - lHalf, lCenter.Y - lHalf);
+  ACanvas.LineTo(lCenter.X + lHalf, lCenter.Y + lHalf);
+  ACanvas.MoveTo(lCenter.X + lHalf, lCenter.Y - lHalf);
+  ACanvas.LineTo(lCenter.X - lHalf, lCenter.Y + lHalf);
 end;
 
 procedure TSearchBox.InvokeSearch;
@@ -88,10 +88,10 @@ begin
     inherited;
 end;
 
-procedure TSearchBox.KeyPress(var aKey: Char);
+procedure TSearchBox.KeyPress(var AKey: Char);
 begin
-  if aKey = #13 then
-    aKey := #0;
+  if AKey = #13 then
+    AKey := #0;
   inherited;
 end;
 

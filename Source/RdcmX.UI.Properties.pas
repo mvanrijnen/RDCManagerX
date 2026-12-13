@@ -97,11 +97,11 @@ type
     function ValidateInput: Boolean;
     function ValidateGeneral: Boolean;
     function ValidatePages: Boolean;
-    procedure ShowInvalid(aPage: TTabSheet; aControl: TWinControl; const aMessage: string);
-    function InheritedGroup(aClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
+    procedure ShowInvalid(APage: TTabSheet; AControl: TWinControl; const AMessage: string);
+    function InheritedGroup(AClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
     function InheritCaption: string;
     function ProfilesFile: TRdcFile;
-    function AddPage(const aCaption: string; aClass: TRdcSettingsGroupClass): TRdcSectionPage;
+    function AddPage(const ACaption: string; AClass: TRdcSettingsGroupClass): TRdcSectionPage;
     procedure BuildSectionPages;
     procedure BuildRoutePage;
     procedure BuildExperiencePage;
@@ -109,7 +109,7 @@ type
     procedure BuildProtocolPage;
     procedure BuildSshPage;
     procedure BuildPsRemotingPage;
-    procedure ProtocolPageChanged(aSender: TObject);
+    procedure ProtocolPageChanged(ASender: TObject);
     /// <summary>Shows only the tabs and fields that matter for the chosen protocol (servers only).</summary>
     procedure ApplyProtocolLayout;
     function SelectedProtocol: string;
@@ -124,25 +124,25 @@ type
     procedure LoadWakeOnLan;
     procedure SaveGeneral;
     procedure SaveWakeOnLan;
-    procedure BuildLogonChoices(aSettings: TRdcLogonCredentials; const aExtraLocal: string);
+    procedure BuildLogonChoices(ASettings: TRdcLogonCredentials; const AExtraLocal: string);
     function SelectedLogonChoice: TRdcLogonChoice;
-    /// <summary>aSelectLocal: select that local profile (a new one not stored yet) instead of the node's choice.</summary>
-    procedure ShowLogon(const aSelectLocal: string = '');
-    function LogonChoiceEditable(const aChoice: TRdcLogonChoice): Boolean;
+    /// <summary>ASelectLocal: select that local profile (a new one not stored yet) instead of the node's choice.</summary>
+    procedure ShowLogon(const ASelectLocal: string = '');
+    function LogonChoiceEditable(const AChoice: TRdcLogonChoice): Boolean;
     procedure AddNewLocalProfile;
     procedure SaveLocalProfile;
-    procedure ShowLogonValues(aSettings: TRdcLogonCredentials);
+    procedure ShowLogonValues(ASettings: TRdcLogonCredentials);
     procedure LogonInheritChanged;
     procedure LogonChoiceChanged;
-    procedure SaveLogon(aSettings: TRdcLogonCredentials);
+    procedure SaveLogon(ASettings: TRdcLogonCredentials);
     procedure SaveLogonSection;
     procedure LoadFromNode;
     procedure SaveToNode;
   protected
     procedure DoCreate; override;
   public
-    /// <summary>aContext: de groep waarvan geërfd wordt (bij een nieuwe node de toekomstige parent).</summary>
-    class function Execute(aNode: TRdcNode; aContext: TRdcGroup): Boolean; static;
+    /// <summary>AContext: de groep waarvan geërfd wordt (bij een nieuwe node de toekomstige parent).</summary>
+    class function Execute(ANode: TRdcNode; AContext: TRdcGroup): Boolean; static;
   end;
 
 implementation
@@ -163,26 +163,26 @@ type
     FOwners: TDictionary<string, string>;
     FAdded: TList<TRdcSettingsGroup>;
     FRouteId: string;
-    procedure Own(const aElement: string);
+    procedure Own(const AElement: string);
   public
-    constructor Create(aPage: TRdcSectionPage; aWork: TRdcNodeSettings; const aInheritedGroup: TFunc<TRdcSettingsGroupClass, TRdcSettingsGroup>; aOwners: TDictionary<string, string>);
+    constructor Create(APage: TRdcSectionPage; AWork: TRdcNodeSettings; const AInheritedGroup: TFunc<TRdcSettingsGroupClass, TRdcSettingsGroup>; AOwners: TDictionary<string, string>);
     destructor Destroy; override;
-    /// <summary>Following fields belong to route aRouteId, in the rdcmxRoute section.</summary>
-    procedure BeginRoute(const aRouteId: string);
-    procedure UseSection(aClass: TRdcSettingsGroupClass);
-    procedure AddCheck(const aElement, aCaption, aHint: string);
-    procedure AddText(const aElement, aCaption, aHint: string);
-    procedure AddChoice(const aElement, aCaption: string; const aValues, aCaptions: array of string; const aHint: string);
-    procedure AddHint(const aText: string);
+    /// <summary>Following fields belong to route ARouteId, in the rdcmxRoute section.</summary>
+    procedure BeginRoute(const ARouteId: string);
+    procedure UseSection(AClass: TRdcSettingsGroupClass);
+    procedure AddCheck(const AElement, ACaption, AHint: string);
+    procedure AddText(const AElement, ACaption, AHint: string);
+    procedure AddChoice(const AElement, ACaption: string; const AValues, ACaptions: array of string; const AHint: string);
+    procedure AddHint(const AText: string);
   end;
 
-constructor TRdcRouteFieldsAdapter.Create(aPage: TRdcSectionPage; aWork: TRdcNodeSettings; const aInheritedGroup: TFunc<TRdcSettingsGroupClass, TRdcSettingsGroup>; aOwners: TDictionary<string, string>);
+constructor TRdcRouteFieldsAdapter.Create(APage: TRdcSectionPage; AWork: TRdcNodeSettings; const AInheritedGroup: TFunc<TRdcSettingsGroupClass, TRdcSettingsGroup>; AOwners: TDictionary<string, string>);
 begin
   inherited Create;
-  FPage := aPage;
-  FWork := aWork;
-  FInheritedGroup := aInheritedGroup;
-  FOwners := aOwners;
+  FPage := APage;
+  FWork := AWork;
+  FInheritedGroup := AInheritedGroup;
+  FOwners := AOwners;
   FAdded := TList<TRdcSettingsGroup>.Create;
   FAdded.Add(FWork.Route);
 end;
@@ -193,79 +193,79 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcRouteFieldsAdapter.BeginRoute(const aRouteId: string);
+procedure TRdcRouteFieldsAdapter.BeginRoute(const ARouteId: string);
 begin
-  FRouteId := aRouteId;
+  FRouteId := ARouteId;
   FPage.UseSection(FWork.Route);
 end;
 
-procedure TRdcRouteFieldsAdapter.UseSection(aClass: TRdcSettingsGroupClass);
+procedure TRdcRouteFieldsAdapter.UseSection(AClass: TRdcSettingsGroupClass);
 var
   lWork: TRdcSettingsGroup;
 begin
-  lWork := FWork.Find(aClass);
+  lWork := FWork.Find(AClass);
   if FAdded.Contains(lWork) then
     FPage.UseSection(lWork)
   else
   begin
-    FPage.AddSection(lWork, FInheritedGroup(aClass));
+    FPage.AddSection(lWork, FInheritedGroup(AClass));
     FAdded.Add(lWork);
   end;
 end;
 
-procedure TRdcRouteFieldsAdapter.Own(const aElement: string);
+procedure TRdcRouteFieldsAdapter.Own(const AElement: string);
 begin
   // Element names are unique on the tab: a second route cannot take over a field of another.
-  if FOwners.ContainsKey(aElement) or SameText(aElement, 'route') or SameText(aElement, 'ping') then
-    raise EArgumentException.CreateFmt('Route field "%s" is already in use', [aElement]);
-  FOwners.Add(aElement, FRouteId);
+  if FOwners.ContainsKey(AElement) or SameText(AElement, 'route') or SameText(AElement, 'ping') then
+    raise EArgumentException.CreateFmt('Route field "%s" is already in use', [AElement]);
+  FOwners.Add(AElement, FRouteId);
 end;
 
-procedure TRdcRouteFieldsAdapter.AddCheck(const aElement, aCaption, aHint: string);
+procedure TRdcRouteFieldsAdapter.AddCheck(const AElement, ACaption, AHint: string);
 begin
-  Own(aElement);
-  FPage.AddCheck(aElement, aCaption);
-  FPage.SetHint(aElement, aHint);
+  Own(AElement);
+  FPage.AddCheck(AElement, ACaption);
+  FPage.SetHint(AElement, AHint);
 end;
 
-procedure TRdcRouteFieldsAdapter.AddText(const aElement, aCaption, aHint: string);
+procedure TRdcRouteFieldsAdapter.AddText(const AElement, ACaption, AHint: string);
 begin
-  Own(aElement);
-  FPage.AddText(aElement, aCaption);
-  FPage.SetHint(aElement, aHint);
+  Own(AElement);
+  FPage.AddText(AElement, ACaption);
+  FPage.SetHint(AElement, AHint);
 end;
 
-procedure TRdcRouteFieldsAdapter.AddChoice(const aElement, aCaption: string; const aValues, aCaptions: array of string; const aHint: string);
+procedure TRdcRouteFieldsAdapter.AddChoice(const AElement, ACaption: string; const AValues, ACaptions: array of string; const AHint: string);
 begin
-  Own(aElement);
-  FPage.AddChoice(aElement, aCaption, aValues, aCaptions);
-  FPage.SetHint(aElement, aHint);
+  Own(AElement);
+  FPage.AddChoice(AElement, ACaption, AValues, ACaptions);
+  FPage.SetHint(AElement, AHint);
 end;
 
-procedure TRdcRouteFieldsAdapter.AddHint(const aText: string);
+procedure TRdcRouteFieldsAdapter.AddHint(const AText: string);
 begin
-  FPage.AddHint(aText);
+  FPage.AddHint(AText);
 end;
 
 {$R *.dfm}
 
-function TryParseDesktopSize(const aText: string; out aWidth, aHeight: Integer): Boolean;
+function TryParseDesktopSize(const AText: string; out AWidth, AHeight: Integer): Boolean;
 var
   lParts: TArray<string>;
 begin
   // Zelfde notatie als RDCMan: "1920 x 1080".
-  lParts := aText.ToLower.Split(['x']);
-  Result := (Length(lParts) = 2) and TryStrToInt(Trim(lParts[0]), aWidth) and TryStrToInt(Trim(lParts[1]), aHeight) and (aWidth >= 200) and (aHeight >= 200) and (aWidth <= 8192) and (aHeight <= 8192);
+  lParts := AText.ToLower.Split(['x']);
+  Result := (Length(lParts) = 2) and TryStrToInt(Trim(lParts[0]), AWidth) and TryStrToInt(Trim(lParts[1]), AHeight) and (AWidth >= 200) and (AHeight >= 200) and (AWidth <= 8192) and (AHeight <= 8192);
 end;
 
-class function TfrmProperties.Execute(aNode: TRdcNode; aContext: TRdcGroup): Boolean;
+class function TfrmProperties.Execute(ANode: TRdcNode; AContext: TRdcGroup): Boolean;
 var
   lForm: TfrmProperties;
 begin
   lForm := TfrmProperties.Create(Application);
   try
-    lForm.FNode := aNode;
-    lForm.FContext := aContext;
+    lForm.FNode := ANode;
+    lForm.FContext := AContext;
     lForm.LoadFromNode;
     Result := lForm.ShowModal = mrOk;
     if Result then
@@ -363,12 +363,12 @@ begin
     FServerFollowsName := False;
 end;
 
-function TfrmProperties.InheritedGroup(aClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
+function TfrmProperties.InheritedGroup(AClass: TRdcSettingsGroupClass): TRdcSettingsGroup;
 begin
   if FContext <> nil then
-    Result := FContext.Effective(aClass)
+    Result := FContext.Effective(AClass)
   else
-    Result := TRdcNode.AppDefaults.Find(aClass);
+    Result := TRdcNode.AppDefaults.Find(AClass);
 end;
 
 function TfrmProperties.InheritCaption: string;
@@ -464,9 +464,9 @@ end;
 
 { Tabbladen per sectie }
 
-function TfrmProperties.AddPage(const aCaption: string; aClass: TRdcSettingsGroupClass): TRdcSectionPage;
+function TfrmProperties.AddPage(const ACaption: string; AClass: TRdcSettingsGroupClass): TRdcSectionPage;
 begin
-  Result := TRdcSectionPage.Create(pcPages, aCaption, InheritCaption, FWork.Find(aClass), InheritedGroup(aClass));
+  Result := TRdcSectionPage.Create(pcPages, ACaption, InheritCaption, FWork.Find(AClass), InheritedGroup(AClass));
   FPages.Add(Result);
 end;
 
@@ -579,10 +579,10 @@ begin
   lPage.AddCheck('runAsAdmin', _('Als administrator (apart venster, met UAC-vraag)'));
   lPage.AddHint(_('Alleen de tabbladen die bij het gekozen type horen zijn zichtbaar. SSH gebruikt de OpenSSH-client van Windows, PowerShell remoting Enter-PSSession; een lokale shell draait op deze pc. Ze openen in een terminaltabblad naast de RDP-sessies.'));
   lPage.FieldApplies :=
-    function(const aElement: string): Boolean
+    function(const AElement: string): Boolean
     begin
       // Shell, folder and start command only for a local shell.
-      Result := ((aElement <> 'shell') and (aElement <> 'startFolder') and (aElement <> 'startCommand') and (aElement <> 'runAsAdmin')) or SameText(lPage.FieldValue('protocol'), cRdcProtocolShell);
+      Result := ((AElement <> 'shell') and (AElement <> 'startFolder') and (AElement <> 'startCommand') and (AElement <> 'runAsAdmin')) or SameText(lPage.FieldValue('protocol'), cRdcProtocolShell);
     end;
   lPage.OnChanged := ProtocolPageChanged;
 end;
@@ -641,7 +641,7 @@ begin
     Result := FProtocolPage.FieldValue('protocol');
 end;
 
-procedure TfrmProperties.ProtocolPageChanged(aSender: TObject);
+procedure TfrmProperties.ProtocolPageChanged(ASender: TObject);
 begin
   ApplyProtocolLayout;
 end;
@@ -825,12 +825,12 @@ begin
   end;
 
   lPage.FieldApplies :=
-    function(const aElement: string): Boolean
+    function(const AElement: string): Boolean
     var
       lOwner: string;
       lRoute: string;
     begin
-      if not lOwners.TryGetValue(aElement, lOwner) then
+      if not lOwners.TryGetValue(AElement, lOwner) then
         Exit(True); // route and ping
       lRoute := Trim(lPage.FieldValue('route'));
       if lRoute = '' then
@@ -932,7 +932,7 @@ end;
 
 { Aanmelden }
 
-procedure TfrmProperties.BuildLogonChoices(aSettings: TRdcLogonCredentials; const aExtraLocal: string);
+procedure TfrmProperties.BuildLogonChoices(ASettings: TRdcLogonCredentials; const AExtraLocal: string);
 var
   lChoice: TRdcLogonChoice;
   lFile: TRdcFile;
@@ -941,25 +941,25 @@ var
   lName: string;
   lProfile: TRdcCredentialProfile;
 
-  procedure AddLocal(const aName: string; aDefined: Boolean);
+  procedure AddLocal(const AName: string; ADefined: Boolean);
   begin
     lChoice := Default(TRdcLogonChoice);
     lChoice.Scope := psLocal;
-    lChoice.ProfileName := aName;
+    lChoice.ProfileName := AName;
     lChoice.Available := True;
     FLogonChoices := FLogonChoices + [lChoice];
-    if aDefined then
-      cbProfile.Items.Add(Format(_('Lokaal profiel: %s (alleen op deze pc)'), [aName]))
+    if ADefined then
+      cbProfile.Items.Add(Format(_('Lokaal profiel: %s (alleen op deze pc)'), [AName]))
     else
-      cbProfile.Items.Add(Format(_('Lokaal profiel: %s (nog niet ingevuld op deze pc)'), [aName]));
+      cbProfile.Items.Add(Format(_('Lokaal profiel: %s (nog niet ingevuld op deze pc)'), [AName]));
   end;
 
-  function InLocal(const aName: string): Boolean;
+  function InLocal(const AName: string): Boolean;
   var
     lLocal: string;
   begin
     for lLocal in lLocalNames do
-      if SameText(lLocal, aName) then
+      if SameText(lLocal, AName) then
         Exit(True);
     Result := False;
   end;
@@ -991,25 +991,25 @@ begin
     lLocalNames := RdcLocalProfiles.Names;
   for lName in lLocalNames do
     AddLocal(lName, True);
-  if aSettings.IsExternalProfile and not InLocal(aSettings.ProfileName) then
+  if ASettings.IsExternalProfile and not InLocal(ASettings.ProfileName) then
   begin
-    AddLocal(aSettings.ProfileName, False);
-    lLocalNames := lLocalNames + [aSettings.ProfileName];
+    AddLocal(ASettings.ProfileName, False);
+    lLocalNames := lLocalNames + [ASettings.ProfileName];
   end;
-  if (aExtraLocal <> '') and not InLocal(aExtraLocal) then
-    AddLocal(aExtraLocal, False);
+  if (AExtraLocal <> '') and not InLocal(AExtraLocal) then
+    AddLocal(AExtraLocal, False);
 
   // Verwijzing naar een profiel dat hier niet bestaat (verwijderd bestandsprofiel): toch tonen, zodat het blijft staan.
-  if aSettings.IsFileProfile then
+  if ASettings.IsFileProfile then
   begin
-    lFound := (lFile <> nil) and (lFile.FindProfile(aSettings.ProfileName) <> nil);
+    lFound := (lFile <> nil) and (lFile.FindProfile(ASettings.ProfileName) <> nil);
     if not lFound then
     begin
       lChoice := Default(TRdcLogonChoice);
-      lChoice.Scope := aSettings.ProfileScope;
-      lChoice.ProfileName := aSettings.ProfileName;
+      lChoice.Scope := ASettings.ProfileScope;
+      lChoice.ProfileName := ASettings.ProfileName;
       FLogonChoices := FLogonChoices + [lChoice];
-      cbProfile.Items.Add(Format(_('%s (niet beschikbaar in RDCManX)'), [aSettings.ProfileName]));
+      cbProfile.Items.Add(Format(_('%s (niet beschikbaar in RDCManX)'), [ASettings.ProfileName]));
     end;
   end;
 
@@ -1030,7 +1030,7 @@ begin
     Result := FLogonChoices[0];
 end;
 
-procedure TfrmProperties.ShowLogonValues(aSettings: TRdcLogonCredentials);
+procedure TfrmProperties.ShowLogonValues(ASettings: TRdcLogonCredentials);
 var
   lChoice: TRdcLogonChoice;
   lDomain: string;
@@ -1043,8 +1043,8 @@ begin
   lblLogonHint.Caption := _('Wachtwoorden staan nooit in het bestand; bij het verbinden wordt erom gevraagd, tenzij het in de wachtwoordkluis onthouden is.');
   if lChoice.Custom then
   begin
-    edtUser.Text := aSettings.UserName;
-    edtDomain.Text := aSettings.Domain;
+    edtUser.Text := ASettings.UserName;
+    edtDomain.Text := ASettings.Domain;
     Exit;
   end;
   if lChoice.Scope = psLocal then
@@ -1075,7 +1075,7 @@ begin
   end;
 end;
 
-procedure TfrmProperties.ShowLogon(const aSelectLocal: string);
+procedure TfrmProperties.ShowLogon(const ASelectLocal: string);
 var
   lIndex: Integer;
   lSettings: TRdcLogonCredentials;
@@ -1086,14 +1086,14 @@ begin
     lSettings := FWork.Logon;
   FLoading := True;
   try
-    BuildLogonChoices(lSettings, aSelectLocal);
+    BuildLogonChoices(lSettings, ASelectLocal);
     cbProfile.ItemIndex := 0;
     for lIndex := 1 to High(FLogonChoices) do
       if FLogonChoices[lIndex].NewLocal then
         Continue
-      else if aSelectLocal <> '' then
+      else if ASelectLocal <> '' then
       begin
-        if (FLogonChoices[lIndex].Scope = psLocal) and SameText(FLogonChoices[lIndex].ProfileName, aSelectLocal) then
+        if (FLogonChoices[lIndex].Scope = psLocal) and SameText(FLogonChoices[lIndex].ProfileName, ASelectLocal) then
           cbProfile.ItemIndex := lIndex;
       end
       else if not lSettings.IsCustom and (FLogonChoices[lIndex].Scope = lSettings.ProfileScope) and SameText(FLogonChoices[lIndex].ProfileName, lSettings.ProfileName) then
@@ -1107,9 +1107,9 @@ begin
   edtDomain.Enabled := edtUser.Enabled;
 end;
 
-function TfrmProperties.LogonChoiceEditable(const aChoice: TRdcLogonChoice): Boolean;
+function TfrmProperties.LogonChoiceEditable(const AChoice: TRdcLogonChoice): Boolean;
 begin
-  Result := aChoice.Custom or ((aChoice.Scope = psLocal) and not aChoice.NewLocal and (RdcLocalProfiles <> nil));
+  Result := AChoice.Custom or ((AChoice.Scope = psLocal) and not AChoice.NewLocal and (RdcLocalProfiles <> nil));
 end;
 
 procedure TfrmProperties.AddNewLocalProfile;
@@ -1159,27 +1159,27 @@ begin
   edtDomain.Enabled := edtUser.Enabled;
 end;
 
-procedure TfrmProperties.SaveLogon(aSettings: TRdcLogonCredentials);
+procedure TfrmProperties.SaveLogon(ASettings: TRdcLogonCredentials);
 var
   lChoice: TRdcLogonChoice;
 begin
   lChoice := SelectedLogonChoice;
   if lChoice.Custom then
   begin
-    if not aSettings.IsCustom then
+    if not ASettings.IsCustom then
     begin
-      aSettings.ProfileName := cRdcCustomProfileName;
-      aSettings.ProfileScope := psLocal;
+      ASettings.ProfileName := cRdcCustomProfileName;
+      ASettings.ProfileScope := psLocal;
     end;
-    if aSettings.UserName <> Trim(edtUser.Text) then
-      aSettings.UserName := Trim(edtUser.Text);
-    if aSettings.Domain <> Trim(edtDomain.Text) then
-      aSettings.Domain := Trim(edtDomain.Text);
+    if ASettings.UserName <> Trim(edtUser.Text) then
+      ASettings.UserName := Trim(edtUser.Text);
+    if ASettings.Domain <> Trim(edtDomain.Text) then
+      ASettings.Domain := Trim(edtDomain.Text);
   end
-  else if (aSettings.ProfileScope <> lChoice.Scope) or not SameText(aSettings.ProfileName, lChoice.ProfileName) then
+  else if (ASettings.ProfileScope <> lChoice.Scope) or not SameText(ASettings.ProfileName, lChoice.ProfileName) then
   begin
-    aSettings.ProfileName := lChoice.ProfileName;
-    aSettings.ProfileScope := lChoice.Scope;
+    ASettings.ProfileName := lChoice.ProfileName;
+    ASettings.ProfileScope := lChoice.Scope;
   end;
 end;
 
@@ -1255,12 +1255,12 @@ begin
   FNode.Settings.Assign(FWork);
 end;
 
-procedure TfrmProperties.ShowInvalid(aPage: TTabSheet; aControl: TWinControl; const aMessage: string);
+procedure TfrmProperties.ShowInvalid(APage: TTabSheet; AControl: TWinControl; const AMessage: string);
 begin
-  pcPages.ActivePage := aPage;
-  if (aControl <> nil) and aControl.CanFocus then
-    aControl.SetFocus;
-  MessageDlg(aMessage, mtWarning, [mbOK], 0);
+  pcPages.ActivePage := APage;
+  if (AControl <> nil) and AControl.CanFocus then
+    AControl.SetFocus;
+  MessageDlg(AMessage, mtWarning, [mbOK], 0);
 end;
 
 function TfrmProperties.ValidateGeneral: Boolean;

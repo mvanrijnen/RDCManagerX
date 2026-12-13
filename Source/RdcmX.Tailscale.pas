@@ -93,7 +93,7 @@ type
     AuthUrl: string;
     LastError: string;
     function IsRunning: Boolean;
-    class function FromJson(const aJson: string): TRdcTailnetStatus; static;
+    class function FromJson(const AJson: string): TRdcTailnetStatus; static;
   end;
 
   TRdcTsBridge = class
@@ -112,13 +112,13 @@ type
     class function LoadError: string; static;
     class function Version: string; static;
     /// <summary>Tekst bij een returncode van de DLL.</summary>
-    class function CodeText(aCode: Integer): string; static;
+    class function CodeText(ACode: Integer): string; static;
     /// <summary>The bridge supports WireGuard tunnels (version 2 or newer).</summary>
     class function HasWireGuard: Boolean; static;
     /// <summary>A new WireGuard private key (base64); raises ETsBridge when the bridge is not available.</summary>
     class function WgGenerateKey: string; static;
     /// <summary>The public key (base64) of a private key; '' for an invalid key.</summary>
-    class function WgPublicKey(const aPrivateKey: string): string; static;
+    class function WgPublicKey(const APrivateKey: string): string; static;
   end;
 
   ETsBridge = class(Exception);
@@ -130,31 +130,31 @@ type
     FKindCaption: string;
     function LastErrorText: string;
   public
-    /// <summary>Maakt de node aan (nog niet verbonden). aConfig wordt niet gewist; doe dat zelf.</summary>
-    constructor Create(const aConfig: TRdcTailnetConfig);
+    /// <summary>Maakt de node aan (nog niet verbonden). AConfig wordt niet gewist; doe dat zelf.</summary>
+    constructor Create(const AConfig: TRdcTailnetConfig);
     destructor Destroy; override;
     /// <summary>Blokkeert tot de node in het tailnet zit, tot de time-out of tot Close. Alleen vanuit een
-    /// achtergrondthread. Geeft een returncode (cTsOk bij succes); aError met uitleg.</summary>
-    function Up(aTimeoutMs: Integer; out aError: string): Integer;
+    /// achtergrondthread. Geeft een returncode (cTsOk bij succes); AError met uitleg.</summary>
+    function Up(ATimeoutMs: Integer; out AError: string): Integer;
     function Status: TRdcTailnetStatus;
-    /// <summary>Lokale forward naar aTarget (host:poort in het tailnet). Geeft de lokale poort.</summary>
-    function AddForward(const aLocalAddress, aTarget: string): Integer;
-    procedure RemoveForward(aLocalPort: Integer);
-    /// <summary>Also accept connections from child process aPid (ssh.exe in a terminal tab) on forward aLocalPort.</summary>
-    function AllowPid(aLocalPort: Integer; aPid: Cardinal; out aError: string): Boolean;
-    /// <summary>Staat aTarget (host:poort) in het tailnet en is het apparaat online? False met uitleg (bijv.
+    /// <summary>Lokale forward naar ATarget (host:poort in het tailnet). Geeft de lokale poort.</summary>
+    function AddForward(const ALocalAddress, ATarget: string): Integer;
+    procedure RemoveForward(ALocalPort: Integer);
+    /// <summary>Also accept connections from child process APid (ssh.exe in a terminal tab) on forward ALocalPort.</summary>
+    function AllowPid(ALocalPort: Integer; APid: Cardinal; out AError: string): Boolean;
+    /// <summary>Staat ATarget (host:poort) in het tailnet en is het apparaat online? False met uitleg (bijv.
     /// "thuis-pc is offline in het tailnet (laatst gezien ...)").</summary>
-    function CheckTarget(const aTarget: string; out aError: string): Boolean;
-    /// <summary>What the last successful CheckTarget of aTarget resolved to (Name/Ip; TailnetSuffix is filled by the
+    function CheckTarget(const ATarget: string; out AError: string): Boolean;
+    /// <summary>What the last successful CheckTarget of ATarget resolved to (Name/Ip; TailnetSuffix is filled by the
     /// manager).</summary>
-    function ResolvedTarget(const aTarget: string): TRdcResolvedTarget;
+    function ResolvedTarget(const ATarget: string): TRdcResolvedTarget;
     /// <summary>Sluit de node (breekt een lopende Up af). Mag vanuit elke thread.</summary>
     procedure Close;
     property Handle: Integer read FHandle;
   end;
 
   /// <summary>Resultaat van Acquire, op de hoofdthread.</summary>
-  TRdcTailnetReadyProc = reference to procedure(aSuccess: Boolean; const aError: string);
+  TRdcTailnetReadyProc = reference to procedure(ASuccess: Boolean; const AError: string);
 
   TRdcTailnetManager = class
   private type
@@ -172,42 +172,42 @@ type
     /// <summary>Gedeeld met de achtergrondthreads: na Destroy van de manager doen nagekomen resultaten niets.</summary>
     IAlive = interface
       function GetAlive: Boolean;
-      procedure SetAlive(aValue: Boolean);
+      procedure SetAlive(AValue: Boolean);
       property Alive: Boolean read GetAlive write SetAlive;
     end;
     TAlive = class(TInterfacedObject, IAlive)
     private
       FAlive: Integer;
       function GetAlive: Boolean;
-      procedure SetAlive(aValue: Boolean);
+      procedure SetAlive(AValue: Boolean);
     end;
   private
     FEntries: TDictionary<string, TEntry>;
     FAlive: IAlive;
     FUpTimeoutMs: Integer;
-    procedure StartFinished(aEntry: TEntry; aCode: Integer; const aError: string);
-    procedure CloseInBackground(aNet: TRdcTailnet);
+    procedure StartFinished(AEntry: TEntry; ACode: Integer; const AError: string);
+    procedure CloseInBackground(ANet: TRdcTailnet);
   public
     constructor Create;
     destructor Destroy; override;
-    /// <summary>Netwerk aConfig.Id in gebruik nemen (refcount + 1). Draait het nog niet, dan wordt het op de
-    /// achtergrond gestart; aOnReady volgt via de message queue. Elke Acquire vraagt precies één Release, ook bij
-    /// een fout. aConfig wordt na gebruik gewist.</summary>
-    procedure Acquire(var aConfig: TRdcTailnetConfig; const aOnReady: TRdcTailnetReadyProc);
+    /// <summary>Netwerk AConfig.Id in gebruik nemen (refcount + 1). Draait het nog niet, dan wordt het op de
+    /// achtergrond gestart; AOnReady volgt via de message queue. Elke Acquire vraagt precies één Release, ook bij
+    /// een fout. AConfig wordt na gebruik gewist.</summary>
+    procedure Acquire(var AConfig: TRdcTailnetConfig; const AOnReady: TRdcTailnetReadyProc);
     /// <summary>Gebruik beëindigen; de laatste sluit het netwerk (ook als het nog aan het starten was).</summary>
-    procedure Release(const aId: string);
-    function IsRunning(const aId: string): Boolean;
-    function RefCount(const aId: string): Integer;
+    procedure Release(const AId: string);
+    function IsRunning(const AId: string): Boolean;
+    function RefCount(const AId: string): Integer;
     /// <summary>Status voor de voortgang (login-URL). False als het netwerk niet in gebruik is.</summary>
-    function TryStatus(const aId: string; out aStatus: TRdcTailnetStatus): Boolean;
+    function TryStatus(const AId: string; out AStatus: TRdcTailnetStatus): Boolean;
     /// <summary>Forward op een draaiend netwerk; raises ETsBridge bij een fout.</summary>
-    function AddForward(const aId, aLocalAddress, aTarget: string): Integer;
-    procedure RemoveForward(const aId: string; aLocalPort: Integer);
-    function AllowPid(const aId: string; aLocalPort: Integer; aPid: Cardinal; out aError: string): Boolean;
+    function AddForward(const AId, ALocalAddress, ATarget: string): Integer;
+    procedure RemoveForward(const AId: string; ALocalPort: Integer);
+    function AllowPid(const AId: string; ALocalPort: Integer; APid: Cardinal; out AError: string): Boolean;
     /// <summary>Zie TRdcTailnet.CheckTarget; False ook als het netwerk niet draait.</summary>
-    function CheckTarget(const aId, aTarget: string; out aError: string): Boolean; overload;
+    function CheckTarget(const AId, ATarget: string; out AError: string): Boolean; overload;
     /// <summary>Also returns what the target resolved to (device, address, tailnet suffix).</summary>
-    function CheckTarget(const aId, aTarget: string; out aError: string; out aResolved: TRdcResolvedTarget): Boolean; overload;
+    function CheckTarget(const AId, ATarget: string; out AError: string; out AResolved: TRdcResolvedTarget): Boolean; overload;
     /// <summary>Alles sluiten (afsluiten van de app); blokkeert kort.</summary>
     procedure CloseAll;
     property UpTimeoutMs: Integer read FUpTimeoutMs write FUpTimeoutMs;
@@ -217,24 +217,24 @@ type
 function RdcDefaultTailnetHostName: string;
 
 /// <summary>Werkmap van een netwerk: %LOCALAPPDATA%\RDCManagerX\tailscale\&lt;id&gt;.</summary>
-function RdcTailnetDir(const aTailnetId: string): string;
+function RdcTailnetDir(const ATailnetId: string): string;
 
 /// <summary>Effectief lokaal adres voor forwards van dit netwerk (standaard 127.0.0.2).</summary>
-function RdcTailnetLocalAddress(aDef: TRdcTailnetDef): string;
+function RdcTailnetLocalAddress(ADef: TRdcTailnetDef): string;
 
-/// <summary>Configuratie voor TsNetCreate uit de definitie en de kluis. aAuthKey: net ingevoerde key (leeg = uit de
+/// <summary>Configuratie voor TsNetCreate uit de definitie en de kluis. AAuthKey: net ingevoerde key (leeg = uit de
 /// kluis, of geen: interactieve login). Niet-ephemeral: de state-sleutel komt uit de kluis en wordt de eerste keer
-/// aangemaakt; zonder kluis False met uitleg in aError. aConfig bevat geheimen: na gebruik Wipe.</summary>
-function RdcBuildTailnetConfig(aDef: TRdcTailnetDef; const aSecrets: IRdcSecretAccess; const aAuthKey: string; out aConfig: TRdcTailnetConfig; out aError: string): Boolean;
+/// aangemaakt; zonder kluis False met uitleg in AError. AConfig bevat geheimen: na gebruik Wipe.</summary>
+function RdcBuildTailnetConfig(ADef: TRdcTailnetDef; const ASecrets: IRdcSecretAccess; const AAuthKey: string; out AConfig: TRdcTailnetConfig; out AError: string): Boolean;
 
 /// <summary>Doel host:poort; IPv6-adressen tussen haken.</summary>
-function RdcTailnetTarget(const aHost: string; aPort: Integer): string;
+function RdcTailnetTarget(const AHost: string; APort: Integer): string;
 
 /// <summary>Geldige naam in het tailnet: 1-63 tekens a-z, 0-9 en '-', niet beginnend of eindigend met '-'.</summary>
-function RdcIsValidNodeHostName(const aName: string): Boolean;
+function RdcIsValidNodeHostName(const AName: string): Boolean;
 /// <summary>Control URL: leeg (Tailscale), https://host..., of http:// alleen naar localhost/127.x (anders kan de
 /// auth key onderweg worden onderschept).</summary>
-function RdcIsValidControlUrl(const aUrl: string): Boolean;
+function RdcIsValidControlUrl(const AUrl: string): Boolean;
 
 implementation
 
@@ -252,23 +252,23 @@ uses
 // cTsBridgeSha256: controlesom van de tsbridge.dll die bij deze build hoort (Tools\build-tsbridge.cmd schrijft dit).
 {$I 'RdcmX.TsBridgeHash.inc'}
 
-function RdcIsValidNodeHostName(const aName: string): Boolean;
+function RdcIsValidNodeHostName(const AName: string): Boolean;
 var
   lChar: Char;
 begin
-  Result := (Length(aName) >= 1) and (Length(aName) <= 63) and (aName[1] <> '-') and (aName[Length(aName)] <> '-');
+  Result := (Length(AName) >= 1) and (Length(AName) <= 63) and (AName[1] <> '-') and (AName[Length(AName)] <> '-');
   if Result then
-    for lChar in aName do
+    for lChar in AName do
       if not CharInSet(lChar, ['a'..'z', '0'..'9', '-']) then
         Exit(False);
 end;
 
-function RdcIsValidControlUrl(const aUrl: string): Boolean;
+function RdcIsValidControlUrl(const AUrl: string): Boolean;
 var
   lHost: string;
   lUrl: string;
 begin
-  lUrl := Trim(aUrl);
+  lUrl := Trim(AUrl);
   if lUrl = '' then
     Exit(True);
   if TUrl.HasUnsafeChars(lUrl) or (Pos('@', lUrl) > 0) then
@@ -283,135 +283,135 @@ begin
   Result := False;
 end;
 
-function RdcTailnetDir(const aTailnetId: string): string;
+function RdcTailnetDir(const ATailnetId: string): string;
 var
   lId: string;
   lIndex: Integer;
 begin
   // Alleen veilige tekens in de mapnaam (id is normaal een GUID).
-  lId := LowerCase(aTailnetId);
+  lId := LowerCase(ATailnetId);
   for lIndex := 1 to Length(lId) do
     if not CharInSet(lId[lIndex], ['a'..'z', '0'..'9', '-']) then
       lId[lIndex] := '_';
   Result := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'tailscale'), lId);
 end;
 
-function RdcTailnetLocalAddress(aDef: TRdcTailnetDef): string;
+function RdcTailnetLocalAddress(ADef: TRdcTailnetDef): string;
 begin
   // Het bestand kan gemanipuleerd zijn: alleen een loopback-adres, anders zou de tunnel voor het hele netwerk
   // openstaan. (De bridge controleert dit ook.)
-  Result := Trim(aDef.LocalAddress);
+  Result := Trim(ADef.LocalAddress);
   if (Result <> '') and not TUrl.IsLoopbackIPv4(Result) then
   begin
-    TRdcLog.Write(Format('Tailscale-netwerk "%s": lokaal adres "%s" is geen loopback-adres; %s gebruikt', [aDef.Name, Result, cTsDefaultLocalAddress]));
+    TRdcLog.Write(Format('Tailscale-netwerk "%s": lokaal adres "%s" is geen loopback-adres; %s gebruikt', [ADef.Name, Result, cTsDefaultLocalAddress]));
     Result := '';
   end;
   if Result = '' then
     Result := cTsDefaultLocalAddress;
 end;
 
-function RdcBuildTailnetConfig(aDef: TRdcTailnetDef; const aSecrets: IRdcSecretAccess; const aAuthKey: string; out aConfig: TRdcTailnetConfig; out aError: string): Boolean;
+function RdcBuildTailnetConfig(ADef: TRdcTailnetDef; const ASecrets: IRdcSecretAccess; const AAuthKey: string; out AConfig: TRdcTailnetConfig; out AError: string): Boolean;
 var
   lKey: TBytes;
   lReason: string;
   lStateKey: string;
   lTarget: string;
 begin
-  aConfig := Default(TRdcTailnetConfig);
-  aError := '';
-  aConfig.Id := aDef.Id;
+  AConfig := Default(TRdcTailnetConfig);
+  AError := '';
+  AConfig.Id := ADef.Id;
   // Waarden uit het bestand niet blind vertrouwen (het kan gemanipuleerd zijn).
-  aConfig.HostName := Trim(aDef.NodeHostName);
-  if not RdcIsValidNodeHostName(aConfig.HostName) then
-    aConfig.HostName := RdcDefaultTailnetHostName;
-  aConfig.Ephemeral := aDef.Ephemeral;
-  aConfig.ControlUrl := Trim(aDef.ControlUrl);
-  if not RdcIsValidControlUrl(aConfig.ControlUrl) then
+  AConfig.HostName := Trim(ADef.NodeHostName);
+  if not RdcIsValidNodeHostName(AConfig.HostName) then
+    AConfig.HostName := RdcDefaultTailnetHostName;
+  AConfig.Ephemeral := ADef.Ephemeral;
+  AConfig.ControlUrl := Trim(ADef.ControlUrl);
+  if not RdcIsValidControlUrl(AConfig.ControlUrl) then
   begin
-    aError := Format(_('De control URL "%s" is niet toegestaan: gebruik https:// (http:// alleen naar localhost).'), [aConfig.ControlUrl]);
+    AError := Format(_('De control URL "%s" is niet toegestaan: gebruik https:// (http:// alleen naar localhost).'), [AConfig.ControlUrl]);
     Exit(False);
   end;
-  aConfig.Dir := RdcTailnetDir(aDef.Id);
+  AConfig.Dir := RdcTailnetDir(ADef.Id);
   if TRdcLog.Enabled then
-    aConfig.LogFile := TPath.Combine(ExtractFilePath(TRdcLog.FileName), Format('tsbridge-%s.log', [ExtractFileName(aConfig.Dir)]));
-  lReason := Format(_('Tailscale-netwerk "%s" gebruikt geheimen uit de wachtwoordkluis.'), [aDef.Name]);
+    AConfig.LogFile := TPath.Combine(ExtractFilePath(TRdcLog.FileName), Format('tsbridge-%s.log', [ExtractFileName(AConfig.Dir)]));
+  lReason := Format(_('Tailscale-netwerk "%s" gebruikt geheimen uit de wachtwoordkluis.'), [ADef.Name]);
 
-  if aAuthKey <> '' then
-    aConfig.AuthKey := aAuthKey
-  else if aSecrets.HasSecret(TRdcPasswordVault.TailnetAuthKeyTarget(aDef.Id, aDef.ControlUrl)) then
+  if AAuthKey <> '' then
+    AConfig.AuthKey := AAuthKey
+  else if ASecrets.HasSecret(TRdcPasswordVault.TailnetAuthKeyTarget(ADef.Id, ADef.ControlUrl)) then
   begin
-    if not aSecrets.LoadSecret(TRdcPasswordVault.TailnetAuthKeyTarget(aDef.Id, aDef.ControlUrl), lReason, aConfig.AuthKey) then
+    if not ASecrets.LoadSecret(TRdcPasswordVault.TailnetAuthKeyTarget(ADef.Id, ADef.ControlUrl), lReason, AConfig.AuthKey) then
     begin
-      aError := _('De auth key in de wachtwoordkluis kon niet worden gelezen: het hoofdwachtwoord is niet ingevoerd, of "Wachtwoorden onthouden" staat uit (Bestand > Opties).');
+      AError := _('De auth key in de wachtwoordkluis kon niet worden gelezen: het hoofdwachtwoord is niet ingevoerd, of "Wachtwoorden onthouden" staat uit (Bestand > Opties).');
       Exit(False);
     end;
   end;
 
-  if not aDef.Ephemeral then
+  if not ADef.Ephemeral then
   begin
     // De node-sleutels worden op schijf versleuteld met een sleutel die alleen in de kluis staat.
-    lTarget := TRdcPasswordVault.TailnetStateKeyTarget(aDef.Id, aDef.ControlUrl);
-    if aSecrets.HasSecret(lTarget) then
+    lTarget := TRdcPasswordVault.TailnetStateKeyTarget(ADef.Id, ADef.ControlUrl);
+    if ASecrets.HasSecret(lTarget) then
     begin
-      if not aSecrets.LoadSecret(lTarget, lReason, lStateKey) then
+      if not ASecrets.LoadSecret(lTarget, lReason, lStateKey) then
       begin
-        aConfig.Wipe;
-        aError := _('De sleutel van dit netwerk staat in de wachtwoordkluis, maar kon niet worden gelezen: het hoofdwachtwoord is niet ingevoerd, of "Wachtwoorden onthouden" staat uit (Bestand > Opties).');
+        AConfig.Wipe;
+        AError := _('De sleutel van dit netwerk staat in de wachtwoordkluis, maar kon niet worden gelezen: het hoofdwachtwoord is niet ingevoerd, of "Wachtwoorden onthouden" staat uit (Bestand > Opties).');
         Exit(False);
       end;
     end
     else
     begin
-      if not aSecrets.CanStoreSecrets then
+      if not ASecrets.CanStoreSecrets then
       begin
-        aConfig.Wipe;
-        aError := _('Een niet-ephemeral netwerk bewaart zijn sleutels versleuteld met een sleutel uit de wachtwoordkluis. Zet "Wachtwoorden onthouden" aan in Opties, of maak het netwerk ephemeral.');
+        AConfig.Wipe;
+        AError := _('Een niet-ephemeral netwerk bewaart zijn sleutels versleuteld met een sleutel uit de wachtwoordkluis. Zet "Wachtwoorden onthouden" aan in Opties, of maak het netwerk ephemeral.');
         Exit(False);
       end;
       // Nieuwe sleutel: een oude state (sleutel uit een geleegde kluis) is onleesbaar geworden; weg ermee, anders
       // weigert de bridge te starten. De node logt daarna opnieuw in.
       try
-        if TDirectory.Exists(TPath.Combine(aConfig.Dir, 'state')) then
-          TDirectory.Delete(TPath.Combine(aConfig.Dir, 'state'), True);
+        if TDirectory.Exists(TPath.Combine(AConfig.Dir, 'state')) then
+          TDirectory.Delete(TPath.Combine(AConfig.Dir, 'state'), True);
       except
         on E: Exception do
         begin
-          aConfig.Wipe;
-          aError := Format(_('De oude (onleesbare) state van dit netwerk kon niet worden verwijderd: %s'), [E.Message]);
+          AConfig.Wipe;
+          AError := Format(_('De oude (onleesbare) state van dit netwerk kon niet worden verwijderd: %s'), [E.Message]);
           Exit(False);
         end;
       end;
       lKey := TRdcCrypto.RandomBytes(32);
       lStateKey := TNetEncoding.Base64String.EncodeBytesToString(lKey);
       WipeBytes(lKey);
-      if not aSecrets.SaveSecret(lTarget, 'Tailscale ' + aDef.Name, lStateKey, lReason) then
+      if not ASecrets.SaveSecret(lTarget, 'Tailscale ' + ADef.Name, lStateKey, lReason) then
       begin
         WipeString(lStateKey);
-        aConfig.Wipe;
-        aError := _('De sleutel van dit netwerk kon niet in de wachtwoordkluis worden opgeslagen.');
+        AConfig.Wipe;
+        AError := _('De sleutel van dit netwerk kon niet in de wachtwoordkluis worden opgeslagen.');
         Exit(False);
       end;
     end;
-    aConfig.StateKey := lStateKey;
+    AConfig.StateKey := lStateKey;
     WipeString(lStateKey);
   end;
   Result := True;
 end;
 
 type
-  TTsBridgeVersion = function(aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
-  TTsNetCreate = function(aConfigJson: PAnsiChar): Integer; cdecl;
-  TTsNetUp = function(aHandle, aTimeoutMs: Integer): Integer; cdecl;
-  TTsNetGetStatus = function(aHandle: Integer; aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
-  TTsNetAddForward = function(aHandle: Integer; aLocalAddr, aTarget: PAnsiChar): Integer; cdecl;
-  TTsNetRemoveForward = function(aHandle, aLocalPort: Integer): Integer; cdecl;
-  TTsNetCheckTarget = function(aHandle: Integer; aTarget: PAnsiChar): Integer; cdecl;
-  TTsNetResolvedTarget = function(aHandle: Integer; aTarget: PAnsiChar; aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
-  TTsNetClose = function(aHandle: Integer): Integer; cdecl;
-  TTsLastError = function(aHandle: Integer; aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
-  TTsNetAllowPid = function(aHandle, aLocalPort: Integer; aPid: Cardinal): Integer; cdecl;
-  TTsWgGenerateKey = function(aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
-  TTsWgPublicKey = function(aPrivate: PAnsiChar; aBuf: PAnsiChar; aBufLen: Integer): Integer; cdecl;
+  TTsBridgeVersion = function(ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
+  TTsNetCreate = function(AConfigJson: PAnsiChar): Integer; cdecl;
+  TTsNetUp = function(AHandle, ATimeoutMs: Integer): Integer; cdecl;
+  TTsNetGetStatus = function(AHandle: Integer; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
+  TTsNetAddForward = function(AHandle: Integer; ALocalAddr, ATarget: PAnsiChar): Integer; cdecl;
+  TTsNetRemoveForward = function(AHandle, ALocalPort: Integer): Integer; cdecl;
+  TTsNetCheckTarget = function(AHandle: Integer; ATarget: PAnsiChar): Integer; cdecl;
+  TTsNetResolvedTarget = function(AHandle: Integer; ATarget: PAnsiChar; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
+  TTsNetClose = function(AHandle: Integer): Integer; cdecl;
+  TTsLastError = function(AHandle: Integer; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
+  TTsNetAllowPid = function(AHandle, ALocalPort: Integer; APid: Cardinal): Integer; cdecl;
+  TTsWgGenerateKey = function(ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
+  TTsWgPublicKey = function(APrivate: PAnsiChar; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
 
 var
   GTsBridgeVersion: TTsBridgeVersion;
@@ -429,22 +429,22 @@ var
   GTsWgPublicKey: TTsWgPublicKey;
 
 type
-  TTsTextFunc = reference to function(aBuf: PAnsiChar; aBufLen: Integer): Integer;
+  TTsTextFunc = reference to function(ABuf: PAnsiChar; ABufLen: Integer): Integer;
 
-function ReadText(const aFunc: TTsTextFunc): string;
+function ReadText(const AFunc: TTsTextFunc): string;
 var
   lBuffer: TBytes;
   lNeeded: Integer;
 begin
   // De DLL geeft het aantal benodigde bytes; bij afkappen opnieuw met een grotere buffer.
   SetLength(lBuffer, 1024);
-  lNeeded := aFunc(PAnsiChar(@lBuffer[0]), Length(lBuffer));
+  lNeeded := AFunc(PAnsiChar(@lBuffer[0]), Length(lBuffer));
   if lNeeded < 0 then
     Exit('');
   if lNeeded >= Length(lBuffer) then
   begin
     SetLength(lBuffer, lNeeded + 1);
-    lNeeded := aFunc(PAnsiChar(@lBuffer[0]), Length(lBuffer));
+    lNeeded := AFunc(PAnsiChar(@lBuffer[0]), Length(lBuffer));
     if (lNeeded < 0) or (lNeeded >= Length(lBuffer)) then
       Exit('');
   end;
@@ -463,24 +463,24 @@ begin
     Result := 'rdpclient';
 end;
 
-function RdcTailnetTarget(const aHost: string; aPort: Integer): string;
+function RdcTailnetTarget(const AHost: string; APort: Integer): string;
 begin
-  if (Pos(':', aHost) > 0) and not aHost.StartsWith('[') then
-    Result := Format('[%s]:%d', [aHost, aPort])
+  if (Pos(':', AHost) > 0) and not AHost.StartsWith('[') then
+    Result := Format('[%s]:%d', [AHost, APort])
   else
-    Result := Format('%s:%d', [aHost, aPort]);
+    Result := Format('%s:%d', [AHost, APort]);
 end;
 
 { TRdcTailnetConfig }
 
 function TRdcTailnetConfig.ToJson: string;
 
-  function StringArray(const aValues: TArray<string>): TJSONArray;
+  function StringArray(const AValues: TArray<string>): TJSONArray;
   var
     lValue: string;
   begin
     Result := TJSONArray.Create;
-    for lValue in aValues do
+    for lValue in AValues do
       if Trim(lValue) <> '' then
         Result.Add(Trim(lValue));
   end;
@@ -544,14 +544,14 @@ begin
   Result := SameText(State, 'Running');
 end;
 
-class function TRdcTailnetStatus.FromJson(const aJson: string): TRdcTailnetStatus;
+class function TRdcTailnetStatus.FromJson(const AJson: string): TRdcTailnetStatus;
 var
   lArray: TJSONArray;
   lIndex: Integer;
   lValue: TJSONValue;
 begin
   Result := Default(TRdcTailnetStatus);
-  lValue := TJSONObject.ParseJSONValue(aJson);
+  lValue := TJSONObject.ParseJSONValue(AJson);
   try
     if not (lValue is TJSONObject) then
       Exit;
@@ -590,11 +590,11 @@ var
   lPath: string;
   lSpec: TPinnedDllSpec;
 
-  function Bind(const aName: string): Pointer;
+  function Bind(const AName: string): Pointer;
   begin
-    Result := GetProcAddress(lModule, PChar(aName));
+    Result := GetProcAddress(lModule, PChar(AName));
     if Result = nil then
-      raise ETsBridge.CreateFmt(_('%s mist de functie %s (verkeerde versie?).'), [cTsBridgeDll, aName]);
+      raise ETsBridge.CreateFmt(_('%s mist de functie %s (verkeerde versie?).'), [cTsBridgeDll, AName]);
   end;
 
 begin
@@ -664,9 +664,9 @@ begin
   if not FAvailable then
     Exit('');
   Result := ReadText(
-    function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+    function(ABuf: PAnsiChar; ABufLen: Integer): Integer
     begin
-      Result := GTsBridgeVersion(aBuf, aBufLen);
+      Result := GTsBridgeVersion(ABuf, ABufLen);
     end);
 end;
 
@@ -682,26 +682,26 @@ begin
   if not HasWireGuard then
     raise ETsBridge.CreateFmt(_('Deze %s is te oud voor WireGuard; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
   Result := ReadText(
-    function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+    function(ABuf: PAnsiChar; ABufLen: Integer): Integer
     begin
-      Result := GTsWgGenerateKey(aBuf, aBufLen);
+      Result := GTsWgGenerateKey(ABuf, ABufLen);
     end);
   if Result = '' then
     raise ETsBridge.Create(_('Er kon geen WireGuard-sleutel worden gemaakt.'));
 end;
 
-class function TRdcTsBridge.WgPublicKey(const aPrivateKey: string): string;
+class function TRdcTsBridge.WgPublicKey(const APrivateKey: string): string;
 var
   lPrivate: UTF8String;
 begin
-  if not HasWireGuard or (Trim(aPrivateKey) = '') then
+  if not HasWireGuard or (Trim(APrivateKey) = '') then
     Exit('');
-  lPrivate := UTF8String(Trim(aPrivateKey));
+  lPrivate := UTF8String(Trim(APrivateKey));
   try
     Result := ReadText(
-      function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+      function(ABuf: PAnsiChar; ABufLen: Integer): Integer
       begin
-        Result := GTsWgPublicKey(PAnsiChar(lPrivate), aBuf, aBufLen);
+        Result := GTsWgPublicKey(PAnsiChar(lPrivate), ABuf, ABufLen);
       end);
   finally
     if Length(lPrivate) > 0 then
@@ -709,9 +709,9 @@ begin
   end;
 end;
 
-class function TRdcTsBridge.CodeText(aCode: Integer): string;
+class function TRdcTsBridge.CodeText(ACode: Integer): string;
 begin
-  case aCode of
+  case ACode of
     cTsOk: Result := _('gelukt');
     cTsInvalidHandle: Result := _('onbekend netwerk');
     cTsInvalidArgs: Result := _('ongeldige instellingen');
@@ -720,23 +720,23 @@ begin
     cTsNotFound: Result := _('niet gevonden');
     cTsOffline: Result := _('apparaat is offline');
   else
-    Result := Format(_('fout %d'), [aCode]);
+    Result := Format(_('fout %d'), [ACode]);
   end;
 end;
 
 { TRdcTailnet }
 
-constructor TRdcTailnet.Create(const aConfig: TRdcTailnetConfig);
+constructor TRdcTailnet.Create(const AConfig: TRdcTailnetConfig);
 var
   lJson: string;
   lUtf8: TBytes;
   lError: string;
 begin
   inherited Create;
-  FKindCaption := aConfig.KindCaption;
+  FKindCaption := AConfig.KindCaption;
   if not TRdcTsBridge.Available then
     raise ETsBridge.Create(TRdcTsBridge.LoadError);
-  lJson := aConfig.ToJson;
+  lJson := AConfig.ToJson;
   lUtf8 := TEncoding.UTF8.GetBytes(lJson + #0);
   try
     FHandle := GTsNetCreate(PAnsiChar(@lUtf8[0]));
@@ -748,9 +748,9 @@ begin
   if FHandle <= 0 then
   begin
     lError := ReadText(
-      function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+      function(ABuf: PAnsiChar; ABufLen: Integer): Integer
       begin
-        Result := GTsLastError(0, aBuf, aBufLen);
+        Result := GTsLastError(0, ABuf, ABufLen);
       end);
     FHandle := 0;
     raise ETsBridge.CreateFmt(_('%s-netwerk kon niet worden aangemaakt: %s'), [FKindCaption, lError]);
@@ -771,23 +771,23 @@ begin
   if lHandle <= 0 then
     Exit('');
   Result := ReadText(
-    function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+    function(ABuf: PAnsiChar; ABufLen: Integer): Integer
     begin
-      Result := GTsLastError(lHandle, aBuf, aBufLen);
+      Result := GTsLastError(lHandle, ABuf, ABufLen);
     end);
 end;
 
-function TRdcTailnet.Up(aTimeoutMs: Integer; out aError: string): Integer;
+function TRdcTailnet.Up(ATimeoutMs: Integer; out AError: string): Integer;
 begin
-  aError := '';
+  AError := '';
   if FHandle <= 0 then
     Exit(cTsInvalidHandle);
-  Result := GTsNetUp(FHandle, aTimeoutMs);
+  Result := GTsNetUp(FHandle, ATimeoutMs);
   if Result <> cTsOk then
   begin
-    aError := LastErrorText;
-    if aError = '' then
-      aError := TRdcTsBridge.CodeText(Result);
+    AError := LastErrorText;
+    if AError = '' then
+      AError := TRdcTsBridge.CodeText(Result);
   end;
 end;
 
@@ -803,76 +803,76 @@ begin
     Exit;
   end;
   Result := TRdcTailnetStatus.FromJson(ReadText(
-    function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+    function(ABuf: PAnsiChar; ABufLen: Integer): Integer
     begin
-      Result := GTsNetGetStatus(lHandle, aBuf, aBufLen);
+      Result := GTsNetGetStatus(lHandle, ABuf, ABufLen);
     end));
 end;
 
-function TRdcTailnet.AddForward(const aLocalAddress, aTarget: string): Integer;
+function TRdcTailnet.AddForward(const ALocalAddress, ATarget: string): Integer;
 var
   lLocal: UTF8String;
   lTarget: UTF8String;
 begin
   if FHandle <= 0 then
     raise ETsBridge.CreateFmt(_('%s-netwerk is gesloten.'), [FKindCaption]);
-  lLocal := UTF8String(aLocalAddress);
-  lTarget := UTF8String(aTarget);
+  lLocal := UTF8String(ALocalAddress);
+  lTarget := UTF8String(ATarget);
   Result := GTsNetAddForward(FHandle, PAnsiChar(lLocal), PAnsiChar(lTarget));
   if Result <= 0 then
-    raise ETsBridge.CreateFmt(_('Doorsturen naar %s via %s is mislukt: %s'), [aTarget, FKindCaption, IfThen(LastErrorText <> '', LastErrorText, TRdcTsBridge.CodeText(Result))]);
+    raise ETsBridge.CreateFmt(_('Doorsturen naar %s via %s is mislukt: %s'), [ATarget, FKindCaption, IfThen(LastErrorText <> '', LastErrorText, TRdcTsBridge.CodeText(Result))]);
 end;
 
-procedure TRdcTailnet.RemoveForward(aLocalPort: Integer);
+procedure TRdcTailnet.RemoveForward(ALocalPort: Integer);
 begin
   if FHandle > 0 then
-    GTsNetRemoveForward(FHandle, aLocalPort);
+    GTsNetRemoveForward(FHandle, ALocalPort);
 end;
 
-function TRdcTailnet.AllowPid(aLocalPort: Integer; aPid: Cardinal; out aError: string): Boolean;
+function TRdcTailnet.AllowPid(ALocalPort: Integer; APid: Cardinal; out AError: string): Boolean;
 var
   lCode: Integer;
 begin
-  aError := '';
+  AError := '';
   if FHandle <= 0 then
   begin
-    aError := Format(_('%s-netwerk is gesloten.'), [FKindCaption]);
+    AError := Format(_('%s-netwerk is gesloten.'), [FKindCaption]);
     Exit(False);
   end;
   if not Assigned(GTsNetAllowPid) then
   begin
-    aError := Format(_('Deze %s is te oud voor SSH via een route; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
+    AError := Format(_('Deze %s is te oud voor SSH via een route; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
     Exit(False);
   end;
-  lCode := GTsNetAllowPid(FHandle, aLocalPort, aPid);
+  lCode := GTsNetAllowPid(FHandle, ALocalPort, APid);
   Result := lCode = cTsOk;
   if not Result then
   begin
-    aError := LastErrorText;
-    if aError = '' then
-      aError := TRdcTsBridge.CodeText(lCode);
+    AError := LastErrorText;
+    if AError = '' then
+      AError := TRdcTsBridge.CodeText(lCode);
   end;
 end;
 
-function TRdcTailnet.CheckTarget(const aTarget: string; out aError: string): Boolean;
+function TRdcTailnet.CheckTarget(const ATarget: string; out AError: string): Boolean;
 var
   lCode: Integer;
   lTarget: UTF8String;
 begin
-  aError := '';
+  AError := '';
   if FHandle <= 0 then
   begin
-    aError := Format(_('%s-netwerk is gesloten.'), [FKindCaption]);
+    AError := Format(_('%s-netwerk is gesloten.'), [FKindCaption]);
     Exit(False);
   end;
-  lTarget := UTF8String(aTarget);
+  lTarget := UTF8String(ATarget);
   lCode := GTsNetCheckTarget(FHandle, PAnsiChar(lTarget));
   Result := lCode = cTsOk;
   if not Result then
   begin
-    aError := LastErrorText;
-    if aError = '' then
-      aError := TRdcTsBridge.CodeText(lCode);
+    AError := LastErrorText;
+    if AError = '' then
+      AError := TRdcTsBridge.CodeText(lCode);
   end;
 end;
 
@@ -884,7 +884,7 @@ begin
     Result := Ip;
 end;
 
-function TRdcTailnet.ResolvedTarget(const aTarget: string): TRdcResolvedTarget;
+function TRdcTailnet.ResolvedTarget(const ATarget: string): TRdcResolvedTarget;
 var
   lHandle: Integer;
   lJson: TJSONValue;
@@ -894,11 +894,11 @@ begin
   lHandle := FHandle;
   if lHandle <= 0 then
     Exit;
-  lTarget := UTF8String(aTarget);
+  lTarget := UTF8String(ATarget);
   lJson := TJSONObject.ParseJSONValue(ReadText(
-    function(aBuf: PAnsiChar; aBufLen: Integer): Integer
+    function(ABuf: PAnsiChar; ABufLen: Integer): Integer
     begin
-      Result := GTsNetResolvedTarget(lHandle, PAnsiChar(lTarget), aBuf, aBufLen);
+      Result := GTsNetResolvedTarget(lHandle, PAnsiChar(lTarget), ABuf, ABufLen);
     end));
   try
     if lJson is TJSONObject then
@@ -941,9 +941,9 @@ begin
   Result := AtomicCmpExchange(FAlive, 0, 0) <> 0;
 end;
 
-procedure TRdcTailnetManager.TAlive.SetAlive(aValue: Boolean);
+procedure TRdcTailnetManager.TAlive.SetAlive(AValue: Boolean);
 begin
-  AtomicExchange(FAlive, Ord(aValue));
+  AtomicExchange(FAlive, Ord(AValue));
 end;
 
 { TRdcTailnetManager }
@@ -965,7 +965,7 @@ begin
   inherited;
 end;
 
-procedure TRdcTailnetManager.Acquire(var aConfig: TRdcTailnetConfig; const aOnReady: TRdcTailnetReadyProc);
+procedure TRdcTailnetManager.Acquire(var AConfig: TRdcTailnetConfig; const AOnReady: TRdcTailnetReadyProc);
 var
   lEntry: TEntry;
   lAlive: IAlive;
@@ -974,17 +974,17 @@ var
   lTimeout: Integer;
 begin
   try
-    if FEntries.TryGetValue(aConfig.Id, lEntry) then
+    if FEntries.TryGetValue(AConfig.Id, lEntry) then
     begin
       Inc(lEntry.RefCount);
       case lEntry.State of
         esStarting:
-          lEntry.Waiters.Add(aOnReady);
+          lEntry.Waiters.Add(AOnReady);
         esRunning:
           TThread.ForceQueue(nil,
             procedure
             begin
-              aOnReady(True, '');
+              AOnReady(True, '');
             end);
         esFailed:
           begin
@@ -992,7 +992,7 @@ begin
             TThread.ForceQueue(nil,
               procedure
               begin
-                aOnReady(False, lError);
+                AOnReady(False, lError);
               end);
           end;
       end;
@@ -1001,10 +1001,10 @@ begin
 
     lEntry := TEntry.Create;
     lEntry.RefCount := 1;
-    FEntries.Add(aConfig.Id, lEntry);
+    FEntries.Add(AConfig.Id, lEntry);
     lAlive := FAlive;
     try
-      lNet := TRdcTailnet.Create(aConfig);
+      lNet := TRdcTailnet.Create(AConfig);
     except
       on E: Exception do
       begin
@@ -1014,18 +1014,18 @@ begin
         TThread.ForceQueue(nil,
           procedure
           begin
-            aOnReady(False, lError);
+            AOnReady(False, lError);
           end);
         Exit;
       end;
     end;
     lEntry.Net := lNet;
     lEntry.State := esStarting;
-    lEntry.Waiters.Add(aOnReady);
-    TRdcLog.Write(Format('%s-netwerk %s starten', [aConfig.KindCaption, aConfig.Id]));
+    lEntry.Waiters.Add(AOnReady);
+    TRdcLog.Write(Format('%s-netwerk %s starten', [AConfig.KindCaption, AConfig.Id]));
     lTimeout := FUpTimeoutMs;
     // WireGuard has no browser login: a handshake comes within seconds or not at all.
-    if SameText(aConfig.Kind, cRdcTunnelWireGuard) then
+    if SameText(AConfig.Kind, cRdcTunnelWireGuard) then
       lTimeout := cWgUpTimeoutMs;
     // Up blokkeert (tot de time-out, of tot Close bij annuleren): op de achtergrond.
     TThread.CreateAnonymousThread(
@@ -1043,11 +1043,11 @@ begin
           end);
       end).Start;
   finally
-    aConfig.Wipe;
+    AConfig.Wipe;
   end;
 end;
 
-procedure TRdcTailnetManager.StartFinished(aEntry: TEntry; aCode: Integer; const aError: string);
+procedure TRdcTailnetManager.StartFinished(AEntry: TEntry; ACode: Integer; const AError: string);
 var
   lId: string;
   lPair: TPair<string, TEntry>;
@@ -1055,53 +1055,53 @@ var
   lWaiters: TArray<TRdcTailnetReadyProc>;
 begin
   // Laatste Release kwam tijdens het starten: de Up-thread is nu klaar, dus nu pas vrijgeven.
-  if aEntry.Orphaned then
+  if AEntry.Orphaned then
   begin
-    if aEntry.Net <> nil then
-      CloseInBackground(aEntry.Net);
-    aEntry.Free;
+    if AEntry.Net <> nil then
+      CloseInBackground(AEntry.Net);
+    AEntry.Free;
     Exit;
   end;
   lId := '';
   for lPair in FEntries do
-    if lPair.Value = aEntry then
+    if lPair.Value = AEntry then
       lId := lPair.Key;
-  if aCode = cTsOk then
-    aEntry.State := esRunning
+  if ACode = cTsOk then
+    AEntry.State := esRunning
   else
   begin
-    aEntry.State := esFailed;
-    aEntry.Error := aError;
+    AEntry.State := esFailed;
+    AEntry.Error := AError;
   end;
-  TRdcLog.Write(Format('Tailscale-netwerk %s: %s', [lId, IfThen(aCode = cTsOk, 'verbonden', 'starten mislukt: ' + aError)]));
-  lWaiters := aEntry.Waiters.ToArray;
-  aEntry.Waiters.Clear;
+  TRdcLog.Write(Format('Tailscale-netwerk %s: %s', [lId, IfThen(ACode = cTsOk, 'verbonden', 'starten mislukt: ' + AError)]));
+  lWaiters := AEntry.Waiters.ToArray;
+  AEntry.Waiters.Clear;
   for lWaiter in lWaiters do
-    lWaiter(aCode = cTsOk, aError);
+    lWaiter(ACode = cTsOk, AError);
 end;
 
-procedure TRdcTailnetManager.CloseInBackground(aNet: TRdcTailnet);
+procedure TRdcTailnetManager.CloseInBackground(ANet: TRdcTailnet);
 begin
   // Close kan even duren (afmelden bij de control server bij ephemeral): niet op de hoofdthread.
   TThread.CreateAnonymousThread(
     procedure
     begin
-      aNet.Free;
+      ANet.Free;
     end).Start;
 end;
 
-procedure TRdcTailnetManager.Release(const aId: string);
+procedure TRdcTailnetManager.Release(const AId: string);
 var
   lEntry: TEntry;
   lNet: TRdcTailnet;
 begin
-  if not FEntries.TryGetValue(aId, lEntry) then
+  if not FEntries.TryGetValue(AId, lEntry) then
     Exit;
   Dec(lEntry.RefCount);
   if lEntry.RefCount > 0 then
     Exit;
-  TRdcLog.Write(Format('Tailscale-netwerk %s sluiten', [aId]));
-  FEntries.Remove(aId);
+  TRdcLog.Write(Format('Tailscale-netwerk %s sluiten', [AId]));
+  FEntries.Remove(AId);
   if lEntry.State = esStarting then
   begin
     // De Up-thread gebruikt Net nog: alleen de handle sluiten (breekt Up af); StartFinished ruimt op.
@@ -1116,91 +1116,91 @@ begin
     CloseInBackground(lNet);
 end;
 
-function TRdcTailnetManager.IsRunning(const aId: string): Boolean;
+function TRdcTailnetManager.IsRunning(const AId: string): Boolean;
 var
   lEntry: TEntry;
 begin
-  Result := FEntries.TryGetValue(aId, lEntry) and (lEntry.State = esRunning);
+  Result := FEntries.TryGetValue(AId, lEntry) and (lEntry.State = esRunning);
 end;
 
-function TRdcTailnetManager.RefCount(const aId: string): Integer;
+function TRdcTailnetManager.RefCount(const AId: string): Integer;
 var
   lEntry: TEntry;
 begin
-  if FEntries.TryGetValue(aId, lEntry) then
+  if FEntries.TryGetValue(AId, lEntry) then
     Result := lEntry.RefCount
   else
     Result := 0;
 end;
 
-function TRdcTailnetManager.TryStatus(const aId: string; out aStatus: TRdcTailnetStatus): Boolean;
+function TRdcTailnetManager.TryStatus(const AId: string; out AStatus: TRdcTailnetStatus): Boolean;
 var
   lEntry: TEntry;
 begin
-  Result := FEntries.TryGetValue(aId, lEntry) and (lEntry.Net <> nil);
+  Result := FEntries.TryGetValue(AId, lEntry) and (lEntry.Net <> nil);
   if Result then
-    aStatus := lEntry.Net.Status
+    AStatus := lEntry.Net.Status
   else
-    aStatus := Default(TRdcTailnetStatus);
+    AStatus := Default(TRdcTailnetStatus);
 end;
 
-function TRdcTailnetManager.AddForward(const aId, aLocalAddress, aTarget: string): Integer;
+function TRdcTailnetManager.AddForward(const AId, ALocalAddress, ATarget: string): Integer;
 var
   lEntry: TEntry;
 begin
-  if not FEntries.TryGetValue(aId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
+  if not FEntries.TryGetValue(AId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
     raise ETsBridge.Create(_('Tailscale-netwerk is niet verbonden.'));
-  Result := lEntry.Net.AddForward(aLocalAddress, aTarget);
+  Result := lEntry.Net.AddForward(ALocalAddress, ATarget);
 end;
 
-function TRdcTailnetManager.AllowPid(const aId: string; aLocalPort: Integer; aPid: Cardinal; out aError: string): Boolean;
+function TRdcTailnetManager.AllowPid(const AId: string; ALocalPort: Integer; APid: Cardinal; out AError: string): Boolean;
 var
   lEntry: TEntry;
 begin
-  if not FEntries.TryGetValue(aId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
+  if not FEntries.TryGetValue(AId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
   begin
-    aError := _('Het netwerk is niet verbonden.');
+    AError := _('Het netwerk is niet verbonden.');
     Exit(False);
   end;
-  Result := lEntry.Net.AllowPid(aLocalPort, aPid, aError);
+  Result := lEntry.Net.AllowPid(ALocalPort, APid, AError);
 end;
 
-procedure TRdcTailnetManager.RemoveForward(const aId: string; aLocalPort: Integer);
+procedure TRdcTailnetManager.RemoveForward(const AId: string; ALocalPort: Integer);
 var
   lEntry: TEntry;
 begin
-  if FEntries.TryGetValue(aId, lEntry) and (lEntry.Net <> nil) then
-    lEntry.Net.RemoveForward(aLocalPort);
+  if FEntries.TryGetValue(AId, lEntry) and (lEntry.Net <> nil) then
+    lEntry.Net.RemoveForward(ALocalPort);
 end;
 
-function TRdcTailnetManager.CheckTarget(const aId, aTarget: string; out aError: string): Boolean;
+function TRdcTailnetManager.CheckTarget(const AId, ATarget: string; out AError: string): Boolean;
 var
   lEntry: TEntry;
 begin
-  if not FEntries.TryGetValue(aId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
+  if not FEntries.TryGetValue(AId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
   begin
-    aError := _('Tailscale-netwerk is niet verbonden.');
+    AError := _('Tailscale-netwerk is niet verbonden.');
     Exit(False);
   end;
-  Result := lEntry.Net.CheckTarget(aTarget, aError);
+  Result := lEntry.Net.CheckTarget(ATarget, AError);
 end;
 
-function TRdcTailnetManager.CheckTarget(const aId, aTarget: string; out aError: string; out aResolved: TRdcResolvedTarget): Boolean;
+function TRdcTailnetManager.CheckTarget(const AId, ATarget: string; out AError: string; out AResolved: TRdcResolvedTarget): Boolean;
 var
   lEntry: TEntry;
   lSelf: string;
   lStatus: TRdcTailnetStatus;
 begin
-  aResolved := Default(TRdcResolvedTarget);
-  Result := CheckTarget(aId, aTarget, aError);
-  if Result and FEntries.TryGetValue(aId, lEntry) and (lEntry.Net <> nil) then
+  AResolved := Default(TRdcResolvedTarget);
+  Result := CheckTarget(AId, ATarget, AError);
+  if Result and FEntries.TryGetValue(AId, lEntry) and (lEntry.Net <> nil) then
   begin
-    aResolved := lEntry.Net.ResolvedTarget(aTarget);
+    AResolved := lEntry.Net.ResolvedTarget(ATarget);
     // The tailnet's MagicDNS suffix: this node's own name without its first label.
     lStatus := lEntry.Net.Status;
     lSelf := LowerCase(lStatus.DnsName).TrimRight(['.']);
     if Pos('.', lSelf) > 0 then
-      aResolved.TailnetSuffix := Copy(lSelf, Pos('.', lSelf) + 1, MaxInt);
+      AResolved.TailnetSuffix := Copy(lSelf, Pos('.', lSelf) + 1, MaxInt);
   end;
 end;
 

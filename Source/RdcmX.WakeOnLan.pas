@@ -22,11 +22,11 @@ type
   TRdcWakeOnLan = class abstract
   public
     /// <summary>Accepteert 00-11-22-33-44-55, 00:11:22:33:44:55, 0011.2233.4455 en 001122334455.</summary>
-    class function TryParseMac(const aText: string; out aMac: TRdcMacAddress): Boolean; static;
-    class function FormatMac(const aMac: TRdcMacAddress): string; static;
-    class function BuildMagicPacket(const aMac: TRdcMacAddress): TBytes; static;
+    class function TryParseMac(const AText: string; out AMac: TRdcMacAddress): Boolean; static;
+    class function FormatMac(const AMac: TRdcMacAddress): string; static;
+    class function BuildMagicPacket(const AMac: TRdcMacAddress): TBytes; static;
     /// <summary>Verstuurt het magic packet; exception bij een ongeldig adres of socketfout.</summary>
-    class procedure Send(const aMacText, aBroadcast: string; aPort: Integer); static;
+    class procedure Send(const AMacText, ABroadcast: string; APort: Integer); static;
   end;
 
 implementation
@@ -35,14 +35,14 @@ uses
   Winapi.Winsock2,
   mvr.Core.Lang;
 
-class function TRdcWakeOnLan.TryParseMac(const aText: string; out aMac: TRdcMacAddress): Boolean;
+class function TRdcWakeOnLan.TryParseMac(const AText: string; out AMac: TRdcMacAddress): Boolean;
 var
   lChar: Char;
   lHex: string;
   lIndex: Integer;
 begin
   lHex := '';
-  for lChar in aText do
+  for lChar in AText do
     if CharInSet(lChar, ['0'..'9', 'a'..'f', 'A'..'F']) then
       lHex := lHex + lChar
     else if not CharInSet(lChar, ['-', ':', '.', ' ']) then
@@ -50,15 +50,15 @@ begin
   Result := Length(lHex) = 12;
   if Result then
     for lIndex := 0 to 5 do
-      aMac[lIndex] := StrToInt('$' + Copy(lHex, lIndex * 2 + 1, 2));
+      AMac[lIndex] := StrToInt('$' + Copy(lHex, lIndex * 2 + 1, 2));
 end;
 
-class function TRdcWakeOnLan.FormatMac(const aMac: TRdcMacAddress): string;
+class function TRdcWakeOnLan.FormatMac(const AMac: TRdcMacAddress): string;
 begin
-  Result := Format('%.2X-%.2X-%.2X-%.2X-%.2X-%.2X', [aMac[0], aMac[1], aMac[2], aMac[3], aMac[4], aMac[5]]);
+  Result := Format('%.2X-%.2X-%.2X-%.2X-%.2X-%.2X', [AMac[0], AMac[1], AMac[2], AMac[3], AMac[4], AMac[5]]);
 end;
 
-class function TRdcWakeOnLan.BuildMagicPacket(const aMac: TRdcMacAddress): TBytes;
+class function TRdcWakeOnLan.BuildMagicPacket(const AMac: TRdcMacAddress): TBytes;
 var
   lIndex: Integer;
 begin
@@ -66,10 +66,10 @@ begin
   for lIndex := 0 to 5 do
     Result[lIndex] := $FF;
   for lIndex := 0 to 15 do
-    Move(aMac[0], Result[6 + lIndex * 6], 6);
+    Move(AMac[0], Result[6 + lIndex * 6], 6);
 end;
 
-class procedure TRdcWakeOnLan.Send(const aMacText, aBroadcast: string; aPort: Integer);
+class procedure TRdcWakeOnLan.Send(const AMacText, ABroadcast: string; APort: Integer);
 var
   lAddr: TSockAddrIn;
   lBroadcast: AnsiString;
@@ -79,17 +79,17 @@ var
   lSocket: TSocket;
   lWsaData: TWSAData;
 begin
-  if not TryParseMac(aMacText, lMac) then
-    raise EArgumentException.CreateFmt(_('Ongeldig MAC-adres "%s".'), [aMacText]);
-  if (aPort < 1) or (aPort > 65535) then
-    raise EArgumentException.CreateFmt(_('Ongeldige WOL-poort %d.'), [aPort]);
-  lBroadcast := AnsiString(Trim(aBroadcast));
+  if not TryParseMac(AMacText, lMac) then
+    raise EArgumentException.CreateFmt(_('Ongeldig MAC-adres "%s".'), [AMacText]);
+  if (APort < 1) or (APort > 65535) then
+    raise EArgumentException.CreateFmt(_('Ongeldige WOL-poort %d.'), [APort]);
+  lBroadcast := AnsiString(Trim(ABroadcast));
   FillChar(lAddr, SizeOf(lAddr), 0);
   lAddr.sin_family := AF_INET;
-  lAddr.sin_port := htons(Word(aPort));
+  lAddr.sin_port := htons(Word(APort));
   lAddr.sin_addr.S_addr := inet_addr(PAnsiChar(lBroadcast));
   if (lAddr.sin_addr.S_addr = INADDR_NONE) and (lBroadcast <> '255.255.255.255') then
-    raise EArgumentException.CreateFmt(_('Ongeldig broadcastadres "%s" (verwacht een IPv4-adres).'), [aBroadcast]);
+    raise EArgumentException.CreateFmt(_('Ongeldig broadcastadres "%s" (verwacht een IPv4-adres).'), [ABroadcast]);
 
   lPacket := BuildMagicPacket(lMac);
   if WSAStartup($0202, lWsaData) <> 0 then

@@ -15,8 +15,8 @@
 
 interface
 
-/// <summary>Loads the pinned WebView2 loader once. False with aError when it cannot be used.</summary>
-function RdcEnsureWebView2(out aError: string): Boolean;
+/// <summary>Loads the pinned WebView2 loader once. False with AError when it cannot be used.</summary>
+function RdcEnsureWebView2(out AError: string): Boolean;
 /// <summary>User data folder of the terminal WebView2 (%LOCALAPPDATA%\RDCManagerX\WebView2).</summary>
 function RdcWebView2UserDataFolder: string;
 /// <summary>The terminal page with xterm.js, its stylesheet and the fit add-on inlined.</summary>
@@ -41,7 +41,7 @@ var
   GAvailable: Boolean;
   GError: string;
 
-function RdcEnsureWebView2(out aError: string): Boolean;
+function RdcEnsureWebView2(out AError: string): Boolean;
 var
   lModule: HMODULE;
   lPath: string;
@@ -67,7 +67,7 @@ begin
       else
         TRdcLog.Write('WebView2Loader niet geladen: ' + GError);
     end;
-    aError := GError;
+    AError := GError;
     Result := GAvailable;
   finally
     GLock.Leave;
@@ -84,12 +84,12 @@ begin
     Result := TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'RDCManagerX'), 'WebView2');
 end;
 
-function ResourceText(const aName: string): string;
+function ResourceText(const AName: string): string;
 var
   lBytes: TBytes;
   lStream: TResourceStream;
 begin
-  lStream := TResourceStream.Create(HInstance, aName, RT_RCDATA);
+  lStream := TResourceStream.Create(HInstance, AName, RT_RCDATA);
   try
     SetLength(lBytes, lStream.Size);
     if Length(lBytes) > 0 then

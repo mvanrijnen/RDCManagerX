@@ -23,24 +23,24 @@ type
   ERdcStorageError = class(Exception);
 
   TRdcExternalChangeAction = (ecaReload, ecaOverwrite, ecaCancel);
-  TRdcExternalChangeEvent = reference to function(aFile: TRdcFile): TRdcExternalChangeAction;
+  TRdcExternalChangeEvent = reference to function(AFile: TRdcFile): TRdcExternalChangeAction;
   TRdcSaveResult = (srSaved, srCancelled, srReloadRequested);
 
   IRdcFileStorage = interface
     ['{7B0B8E8C-2A55-4F0E-9C51-6B6F3F1E2D11}']
-    function Load(const aFileName: string): TRdcFile;
+    function Load(const AFileName: string): TRdcFile;
     /// <summary>Schrijft (atomisch) zonder controle op externe wijzigingen; zie TRdcStorage.Save.</summary>
-    procedure Save(aFile: TRdcFile; const aFileName: string);
+    procedure Save(AFile: TRdcFile; const AFileName: string);
   end;
 
   TRdcStorage = class abstract
   public
-    class function ForFileName(const aFileName: string): IRdcFileStorage; static;
-    class function Load(const aFileName: string): TRdcFile; static;
-    /// <summary>Opslaan (aFileName leeg = huidige bestandsnaam). Bij een externe wijziging wordt aOnExternalChange gevraagd.</summary>
-    class function Save(aFile: TRdcFile; const aFileName: string = ''; const aOnExternalChange: TRdcExternalChangeEvent = nil): TRdcSaveResult; static;
-    class function HasExternalChange(aFile: TRdcFile): Boolean; static;
-    class function FileHash(const aFileName: string): string; static;
+    class function ForFileName(const AFileName: string): IRdcFileStorage; static;
+    class function Load(const AFileName: string): TRdcFile; static;
+    /// <summary>Opslaan (AFileName leeg = huidige bestandsnaam). Bij een externe wijziging wordt AOnExternalChange gevraagd.</summary>
+    class function Save(AFile: TRdcFile; const AFileName: string = ''; const AOnExternalChange: TRdcExternalChangeEvent = nil): TRdcSaveResult; static;
+    class function HasExternalChange(AFile: TRdcFile): Boolean; static;
+    class function FileHash(const AFileName: string): string; static;
   end;
 
 implementation
@@ -54,25 +54,25 @@ uses
 type
   TRdgStorage = class(TInterfacedObject, IRdcFileStorage)
   public
-    function Load(const aFileName: string): TRdcFile;
-    procedure Save(aFile: TRdcFile; const aFileName: string);
+    function Load(const AFileName: string): TRdcFile;
+    procedure Save(AFile: TRdcFile; const AFileName: string);
   end;
 
   TJsonStorage = class(TInterfacedObject, IRdcFileStorage)
   public
-    function Load(const aFileName: string): TRdcFile;
-    procedure Save(aFile: TRdcFile; const aFileName: string);
+    function Load(const AFileName: string): TRdcFile;
+    procedure Save(AFile: TRdcFile; const AFileName: string);
   end;
 
 { TRdgStorage }
 
-function TRdgStorage.Load(const aFileName: string): TRdcFile;
+function TRdgStorage.Load(const AFileName: string): TRdcFile;
 var
   lSidecar: string;
 begin
-  Result := TRdcRdgFormat.Read(TFile.ReadAllBytes(aFileName), aFileName);
+  Result := TRdcRdgFormat.Read(TFile.ReadAllBytes(AFileName), AFileName);
   try
-    lSidecar := TRdcSidecar.FileNameFor(aFileName);
+    lSidecar := TRdcSidecar.FileNameFor(AFileName);
     if TFile.Exists(lSidecar) then
       TRdcSidecar.Apply(Result, TFile.ReadAllText(lSidecar, TEncoding.UTF8));
   except
@@ -81,14 +81,14 @@ begin
   end;
 end;
 
-procedure TRdgStorage.Save(aFile: TRdcFile; const aFileName: string);
+procedure TRdgStorage.Save(AFile: TRdcFile; const AFileName: string);
 var
   lSidecar: string;
   lSidecarText: string;
 begin
-  TAtomicFile.WriteBytes(aFileName, TRdcRdgFormat.Write(aFile));
-  lSidecar := TRdcSidecar.FileNameFor(aFileName);
-  lSidecarText := TRdcSidecar.Build(aFile);
+  TAtomicFile.WriteBytes(AFileName, TRdcRdgFormat.Write(AFile));
+  lSidecar := TRdcSidecar.FileNameFor(AFileName);
+  lSidecarText := TRdcSidecar.Build(AFile);
   if lSidecarText <> '' then
     TAtomicFile.WriteBytes(lSidecar, TEncoding.UTF8.GetBytes(lSidecarText))
   else if TFile.Exists(lSidecar) then
@@ -97,23 +97,23 @@ end;
 
 { TJsonStorage }
 
-function TJsonStorage.Load(const aFileName: string): TRdcFile;
+function TJsonStorage.Load(const AFileName: string): TRdcFile;
 begin
-  Result := TRdcJsonFormat.Read(TFile.ReadAllBytes(aFileName), aFileName);
+  Result := TRdcJsonFormat.Read(TFile.ReadAllBytes(AFileName), AFileName);
 end;
 
-procedure TJsonStorage.Save(aFile: TRdcFile; const aFileName: string);
+procedure TJsonStorage.Save(AFile: TRdcFile; const AFileName: string);
 begin
-  TAtomicFile.WriteBytes(aFileName, TRdcJsonFormat.Write(aFile));
+  TAtomicFile.WriteBytes(AFileName, TRdcJsonFormat.Write(AFile));
 end;
 
 { TRdcStorage }
 
-class function TRdcStorage.ForFileName(const aFileName: string): IRdcFileStorage;
+class function TRdcStorage.ForFileName(const AFileName: string): IRdcFileStorage;
 var
   lExtension: string;
 begin
-  lExtension := LowerCase(ExtractFileExt(aFileName));
+  lExtension := LowerCase(ExtractFileExt(AFileName));
   if lExtension = '.rdg' then
     Result := TRdgStorage.Create
   else if lExtension = '.rdcx' then
@@ -122,22 +122,22 @@ begin
     raise ERdcStorageError.CreateFmt(_('Onbekend bestandstype "%s" (verwacht .rdg of .rdcx).'), [lExtension]);
 end;
 
-class function TRdcStorage.FileHash(const aFileName: string): string;
+class function TRdcStorage.FileHash(const AFileName: string): string;
 begin
-  Result := THashSHA2.GetHashStringFromFile(aFileName, THashSHA2.TSHA2Version.SHA256);
+  Result := THashSHA2.GetHashStringFromFile(AFileName, THashSHA2.TSHA2Version.SHA256);
 end;
 
-class function TRdcStorage.Load(const aFileName: string): TRdcFile;
+class function TRdcStorage.Load(const AFileName: string): TRdcFile;
 begin
-  Result := ForFileName(aFileName).Load(aFileName);
+  Result := ForFileName(AFileName).Load(AFileName);
   try
-    Result.FileName := aFileName;
-    if SameText(ExtractFileExt(aFileName), '.rdcx') then
+    Result.FileName := AFileName;
+    if SameText(ExtractFileExt(AFileName), '.rdcx') then
       Result.Format := ffRdcx
     else
       Result.Format := ffRdg;
-    Result.LoadedHash := FileHash(aFileName);
-    Result.LoadedTimestamp := TFile.GetLastWriteTimeUtc(aFileName);
+    Result.LoadedHash := FileHash(AFileName);
+    Result.LoadedTimestamp := TFile.GetLastWriteTimeUtc(AFileName);
     Result.BackupMade := False;
     Result.Modified := False;
   except
@@ -146,36 +146,36 @@ begin
   end;
 end;
 
-class function TRdcStorage.HasExternalChange(aFile: TRdcFile): Boolean;
+class function TRdcStorage.HasExternalChange(AFile: TRdcFile): Boolean;
 begin
   Result := False;
-  if (aFile.FileName = '') or (aFile.LoadedHash = '') then
+  if (AFile.FileName = '') or (AFile.LoadedHash = '') then
     Exit;
-  if not TFile.Exists(aFile.FileName) then
+  if not TFile.Exists(AFile.FileName) then
     Exit(True);
   // Tijdstempel als snelle check; de hash beslist (een touch zonder inhoudswijziging telt niet).
-  if TFile.GetLastWriteTimeUtc(aFile.FileName) = aFile.LoadedTimestamp then
+  if TFile.GetLastWriteTimeUtc(AFile.FileName) = AFile.LoadedTimestamp then
     Exit;
-  Result := FileHash(aFile.FileName) <> aFile.LoadedHash;
+  Result := FileHash(AFile.FileName) <> AFile.LoadedHash;
 end;
 
-class function TRdcStorage.Save(aFile: TRdcFile; const aFileName: string; const aOnExternalChange: TRdcExternalChangeEvent): TRdcSaveResult;
+class function TRdcStorage.Save(AFile: TRdcFile; const AFileName: string; const AOnExternalChange: TRdcExternalChangeEvent): TRdcSaveResult;
 var
   lAction: TRdcExternalChangeAction;
   lSameFile: Boolean;
   lTarget: string;
 begin
-  lTarget := aFileName;
+  lTarget := AFileName;
   if lTarget = '' then
-    lTarget := aFile.FileName;
+    lTarget := AFile.FileName;
   if lTarget = '' then
     raise ERdcStorageError.Create(_('Geen bestandsnaam om naar op te slaan.'));
-  lSameFile := SameFileName(ExpandFileName(lTarget), ExpandFileName(aFile.FileName));
+  lSameFile := SameFileName(ExpandFileName(lTarget), ExpandFileName(AFile.FileName));
 
-  if lSameFile and HasExternalChange(aFile) then
+  if lSameFile and HasExternalChange(AFile) then
   begin
-    if Assigned(aOnExternalChange) then
-      lAction := aOnExternalChange(aFile)
+    if Assigned(AOnExternalChange) then
+      lAction := AOnExternalChange(AFile)
     else
       lAction := ecaCancel;
     case lAction of
@@ -187,24 +187,24 @@ begin
   end;
 
   // Eenmalig een .bak van het origineel voordat een geladen bestand voor het eerst wordt overschreven.
-  if lSameFile and not aFile.BackupMade and TFile.Exists(lTarget) then
+  if lSameFile and not AFile.BackupMade and TFile.Exists(lTarget) then
   begin
     TFile.Copy(lTarget, lTarget + '.bak', True);
-    aFile.BackupMade := True;
+    AFile.BackupMade := True;
   end;
 
-  ForFileName(lTarget).Save(aFile, lTarget);
+  ForFileName(lTarget).Save(AFile, lTarget);
 
   if not lSameFile then
-    aFile.BackupMade := False;
-  aFile.FileName := lTarget;
+    AFile.BackupMade := False;
+  AFile.FileName := lTarget;
   if SameText(ExtractFileExt(lTarget), '.rdcx') then
-    aFile.Format := ffRdcx
+    AFile.Format := ffRdcx
   else
-    aFile.Format := ffRdg;
-  aFile.LoadedHash := FileHash(lTarget);
-  aFile.LoadedTimestamp := TFile.GetLastWriteTimeUtc(lTarget);
-  aFile.Modified := False;
+    AFile.Format := ffRdg;
+  AFile.LoadedHash := FileHash(lTarget);
+  AFile.LoadedTimestamp := TFile.GetLastWriteTimeUtc(lTarget);
+  AFile.Modified := False;
   Result := srSaved;
 end;
 

@@ -16,7 +16,7 @@ type
   [TestFixture]
   TWireGuardTests = class
   private
-    function SampleKey(aFill: Char): string;
+    function SampleKey(AFill: Char): string;
     function SampleConf: string;
   public
     [Test]
@@ -39,10 +39,10 @@ type
 
 implementation
 
-function TWireGuardTests.SampleKey(aFill: Char): string;
+function TWireGuardTests.SampleKey(AFill: Char): string;
 begin
   // 32 bytes of base64 = 43 characters + '='; built from pieces so it never looks like a real key.
-  Result := StringOfChar(aFill, 42) + 'A' + '=';
+  Result := StringOfChar(AFill, 42) + 'A' + '=';
 end;
 
 function TWireGuardTests.SampleConf: string;

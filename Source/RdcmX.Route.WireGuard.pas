@@ -21,19 +21,19 @@ type
   TRdcWireGuardRouteProvider = class(TRdcRouteProvider)
   private
     FManager: TRdcTailnetManager;
-    function FindDef(aServer: TRdcServer): TRdcWireGuardDef;
-    function TargetHost(aServer: TRdcServer): string;
+    function FindDef(AServer: TRdcServer): TRdcWireGuardDef;
+    function TargetHost(AServer: TRdcServer): string;
   public
     function Id: string; override;
     function Caption: string; override;
     function SortOrder: Integer; override;
     function UsesLocalEndpoint: Boolean; override;
     function DefersCredentials: Boolean; override;
-    procedure DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields); override;
-    function CredentialContext(aServer: TRdcServer): TRdcCredentialContext; override;
-    function ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean; override;
-    function EndpointKey(aServer: TRdcServer; aPort: Integer; out aKey, aError: string): Boolean; override;
-    function CreateEndpoint(aServer: TRdcServer; aPort: Integer; const aSecrets: IRdcSecretAccess; out aError: string): TRdcRouteEndpoint; override;
+    procedure DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields); override;
+    function CredentialContext(AServer: TRdcServer): TRdcCredentialContext; override;
+    function ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean; override;
+    function EndpointKey(AServer: TRdcServer; APort: Integer; out AKey, AError: string): Boolean; override;
+    function CreateEndpoint(AServer: TRdcServer; APort: Integer; const ASecrets: IRdcSecretAccess; out AError: string): TRdcRouteEndpoint; override;
     /// <summary>Of the main form (the same manager as the Tailscale route); must outlive every session.</summary>
     property Manager: TRdcTailnetManager read FManager write FManager;
   end;
@@ -61,16 +61,16 @@ type
     FResolved: TRdcResolvedTarget;
     FGuard: ICallbackGuard;
     FAcquired: Boolean;
-    procedure TunnelReady(aSuccess: Boolean; const aStartError: string; const aDone: TRdcEndpointDone);
+    procedure TunnelReady(ASuccess: Boolean; const AStartError: string; const ADone: TRdcEndpointDone);
   public
     destructor Destroy; override;
-    procedure Open(const aDone: TRdcEndpointDone); override;
+    procedure Open(const ADone: TRdcEndpointDone); override;
     function IsAlive: Boolean; override;
-    function Revalidate(out aError: string): Boolean; override;
+    function Revalidate(out AError: string): Boolean; override;
     function CredentialContext: TRdcCredentialContext; override;
     function OpeningText: string; override;
-    function StatusName(const aDisplayName: string): string; override;
-    function AllowProcess(aPid: Cardinal; out aError: string): Boolean; override;
+    function StatusName(const ADisplayName: string): string; override;
+    function AllowProcess(APid: Cardinal; out AError: string): Boolean; override;
   end;
 
 var
@@ -97,7 +97,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcWireGuardEndpoint.Open(const aDone: TRdcEndpointDone);
+procedure TRdcWireGuardEndpoint.Open(const ADone: TRdcEndpointDone);
 var
   lGuard: ICallbackGuard;
   lSelf: TRdcWireGuardEndpoint;
@@ -108,25 +108,25 @@ begin
   FAcquired := True;
   // Acquire wipes FConfig (the keys); the result comes through the message queue.
   FManager.Acquire(FConfig,
-    procedure(aSuccess: Boolean; const aStartError: string)
+    procedure(ASuccess: Boolean; const AStartError: string)
     begin
       if lGuard.IsValid then
-        lSelf.TunnelReady(aSuccess, aStartError, aDone);
+        lSelf.TunnelReady(ASuccess, AStartError, ADone);
     end);
 end;
 
-procedure TRdcWireGuardEndpoint.TunnelReady(aSuccess: Boolean; const aStartError: string; const aDone: TRdcEndpointDone);
+procedure TRdcWireGuardEndpoint.TunnelReady(ASuccess: Boolean; const AStartError: string; const ADone: TRdcEndpointDone);
 var
   lError: string;
 begin
-  if not aSuccess then
+  if not ASuccess then
   begin
-    aDone(False, Format(_('De WireGuard-tunnel "%s" kon niet worden gestart: %s'), [FTunnelName, aStartError]));
+    ADone(False, Format(_('De WireGuard-tunnel "%s" kon niet worden gestart: %s'), [FTunnelName, AStartError]));
     Exit;
   end;
   if not FManager.CheckTarget(FNetId, FTarget, lError, FResolved) then
   begin
-    aDone(False, lError);
+    ADone(False, lError);
     Exit;
   end;
   try
@@ -134,12 +134,12 @@ begin
   except
     on E: Exception do
     begin
-      aDone(False, E.Message);
+      ADone(False, E.Message);
       Exit;
     end;
   end;
   TRdcLog.Write(Format('WireGuard-forward %s:%d -> %s = %s', [FLocalAddress, FPort, FTarget, FResolved.Text]));
-  aDone(True, '');
+  ADone(True, '');
 end;
 
 function TRdcWireGuardEndpoint.IsAlive: Boolean;
@@ -147,9 +147,9 @@ begin
   Result := FManager.IsRunning(FNetId);
 end;
 
-function TRdcWireGuardEndpoint.Revalidate(out aError: string): Boolean;
+function TRdcWireGuardEndpoint.Revalidate(out AError: string): Boolean;
 begin
-  Result := FManager.CheckTarget(FNetId, FTarget, aError, FResolved);
+  Result := FManager.CheckTarget(FNetId, FTarget, AError, FResolved);
   if Result then
     TRdcLog.Write(Format('Via WireGuard "%s", bestaande forward %s:%d -> %s = %s', [FTunnelName, FLocalAddress, FPort, FTarget, FResolved.Text]));
 end;
@@ -168,17 +168,17 @@ begin
   Result := Format(_('Verbinden met WireGuard-tunnel "%s"...'), [FTunnelName]);
 end;
 
-function TRdcWireGuardEndpoint.StatusName(const aDisplayName: string): string;
+function TRdcWireGuardEndpoint.StatusName(const ADisplayName: string): string;
 begin
   if FResolved.Text = '' then
     Result := ''
   else
-    Result := Format(_('%s via WireGuard: %s'), [aDisplayName, FResolved.Text]);
+    Result := Format(_('%s via WireGuard: %s'), [ADisplayName, FResolved.Text]);
 end;
 
-function TRdcWireGuardEndpoint.AllowProcess(aPid: Cardinal; out aError: string): Boolean;
+function TRdcWireGuardEndpoint.AllowProcess(APid: Cardinal; out AError: string): Boolean;
 begin
-  Result := (FPort > 0) and FManager.AllowPid(FNetId, FPort, aPid, aError);
+  Result := (FPort > 0) and FManager.AllowPid(FNetId, FPort, APid, AError);
 end;
 
 { TRdcWireGuardRouteProvider }
@@ -208,21 +208,21 @@ begin
   Result := True;
 end;
 
-function TRdcWireGuardRouteProvider.FindDef(aServer: TRdcServer): TRdcWireGuardDef;
+function TRdcWireGuardRouteProvider.FindDef(AServer: TRdcServer): TRdcWireGuardDef;
 begin
   Result := nil;
-  if aServer.RdcFile <> nil then
-    Result := aServer.RdcFile.FindWireGuard(aServer.EffectiveRoute.WireGuardId);
+  if AServer.RdcFile <> nil then
+    Result := AServer.RdcFile.FindWireGuard(AServer.EffectiveRoute.WireGuardId);
 end;
 
-function TRdcWireGuardRouteProvider.TargetHost(aServer: TRdcServer): string;
+function TRdcWireGuardRouteProvider.TargetHost(AServer: TRdcServer): string;
 begin
-  Result := Trim(aServer.EffectiveRoute.WireGuardHost);
+  Result := Trim(AServer.EffectiveRoute.WireGuardHost);
   if Result = '' then
-    Result := aServer.Name;
+    Result := AServer.Name;
 end;
 
-procedure TRdcWireGuardRouteProvider.DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields);
+procedure TRdcWireGuardRouteProvider.DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields);
 var
   lCaptions: TArray<string>;
   lDef: TRdcWireGuardDef;
@@ -230,81 +230,81 @@ var
 begin
   lIds := [''];
   lCaptions := [_('(geen)')];
-  if aFile <> nil then
-    for lDef in aFile.WireGuards do
+  if AFile <> nil then
+    for lDef in AFile.WireGuards do
     begin
       lIds := lIds + [lDef.Id];
       lCaptions := lCaptions + [lDef.Name];
     end;
-  aFields.AddChoice('wireguardId', _('WireGuard-tunnel'), lIds, lCaptions, _('De WireGuard-tunnel waarlangs verbonden wordt (beheer via Bestand > WireGuard-tunnels).'));
-  aFields.AddText('wireguardHost', _('Adres in de tunnel'),
+  AFields.AddChoice('wireguardId', _('WireGuard-tunnel'), lIds, lCaptions, _('De WireGuard-tunnel waarlangs verbonden wordt (beheer via Bestand > WireGuard-tunnels).'));
+  AFields.AddText('wireguardHost', _('Adres in de tunnel'),
     _('IP-adres van de server binnen de tunnel (moet binnen AllowedIPs liggen), of een naam als de tunnel een DNS-server heeft. Leeg = de servernaam.'));
-  aFields.AddHint(_('Adres in de tunnel: het IP-adres van de server achter de WireGuard-server, of een naam als de tunnel een DNS-server heeft; leeg = de servernaam. Tunnels beheer je via Bestand > WireGuard-tunnels.'));
+  AFields.AddHint(_('Adres in de tunnel: het IP-adres van de server achter de WireGuard-server, of een naam als de tunnel een DNS-server heeft; leeg = de servernaam. Tunnels beheer je via Bestand > WireGuard-tunnels.'));
 end;
 
-function TRdcWireGuardRouteProvider.CredentialContext(aServer: TRdcServer): TRdcCredentialContext;
+function TRdcWireGuardRouteProvider.CredentialContext(AServer: TRdcServer): TRdcCredentialContext;
 var
   lDef: TRdcWireGuardDef;
   lName: string;
 begin
   // The vault key needs the resolved address: the endpoint gives the context once the tunnel runs.
-  lDef := FindDef(aServer);
-  lName := aServer.EffectiveRoute.WireGuardId;
+  lDef := FindDef(AServer);
+  lName := AServer.EffectiveRoute.WireGuardId;
   if lDef <> nil then
     lName := lDef.Name;
-  Result.HostText := Format(_('%s (via WireGuard-tunnel "%s")'), [TargetHost(aServer), lName]);
+  Result.HostText := Format(_('%s (via WireGuard-tunnel "%s")'), [TargetHost(AServer), lName]);
   Result.Hosts := [];
 end;
 
-function TRdcWireGuardRouteProvider.ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean;
+function TRdcWireGuardRouteProvider.ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean;
 begin
-  aError := '';
+  AError := '';
   // The gatewaySettings from the .rdg do not apply through a tunnel.
-  aSettings.GatewayEnabled := False;
+  ASettings.GatewayEnabled := False;
   Result := True;
 end;
 
-function TRdcWireGuardRouteProvider.EndpointKey(aServer: TRdcServer; aPort: Integer; out aKey, aError: string): Boolean;
+function TRdcWireGuardRouteProvider.EndpointKey(AServer: TRdcServer; APort: Integer; out AKey, AError: string): Boolean;
 var
   lDef: TRdcWireGuardDef;
 begin
-  aKey := '';
-  aError := '';
-  lDef := FindDef(aServer);
+  AKey := '';
+  AError := '';
+  lDef := FindDef(AServer);
   if lDef = nil then
   begin
-    aError := _('De route "Via WireGuard-tunnel" verwijst naar een tunnel die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een tunnel.');
+    AError := _('De route "Via WireGuard-tunnel" verwijst naar een tunnel die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een tunnel.');
     Exit(False);
   end;
   if (FManager = nil) or not TRdcTsBridge.Available then
   begin
-    aError := Format(_('Verbinden via WireGuard is niet beschikbaar: %s'), [TRdcTsBridge.LoadError]);
+    AError := Format(_('Verbinden via WireGuard is niet beschikbaar: %s'), [TRdcTsBridge.LoadError]);
     Exit(False);
   end;
   if not TRdcTsBridge.HasWireGuard then
   begin
-    aError := Format(_('Verbinden via WireGuard is niet beschikbaar: deze %s is te oud; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
+    AError := Format(_('Verbinden via WireGuard is niet beschikbaar: deze %s is te oud; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
     Exit(False);
   end;
-  aKey := Id + '|' + LowerCase(lDef.Id) + '|' + LowerCase(RdcTailnetTarget(TargetHost(aServer), aPort));
+  AKey := Id + '|' + LowerCase(lDef.Id) + '|' + LowerCase(RdcTailnetTarget(TargetHost(AServer), APort));
   Result := True;
 end;
 
-function TRdcWireGuardRouteProvider.CreateEndpoint(aServer: TRdcServer; aPort: Integer; const aSecrets: IRdcSecretAccess; out aError: string): TRdcRouteEndpoint;
+function TRdcWireGuardRouteProvider.CreateEndpoint(AServer: TRdcServer; APort: Integer; const ASecrets: IRdcSecretAccess; out AError: string): TRdcRouteEndpoint;
 var
   lDef: TRdcWireGuardDef;
   lEndpoint: TRdcWireGuardEndpoint;
   lKey: string;
 begin
   Result := nil;
-  if not EndpointKey(aServer, aPort, lKey, aError) then
+  if not EndpointKey(AServer, APort, lKey, AError) then
     Exit;
-  lDef := FindDef(aServer);
+  lDef := FindDef(AServer);
   lEndpoint := TRdcWireGuardEndpoint.Create(lKey);
   try
-    if not RdcBuildWireGuardConfig(lDef, aSecrets, lEndpoint.FConfig, aError) then
+    if not RdcBuildWireGuardConfig(lDef, ASecrets, lEndpoint.FConfig, AError) then
     begin
-      aError := Format(_('WireGuard-tunnel "%s": %s'), [lDef.Name, aError]);
+      AError := Format(_('WireGuard-tunnel "%s": %s'), [lDef.Name, AError]);
       FreeAndNil(lEndpoint);
       Exit;
     end;
@@ -313,12 +313,12 @@ begin
     lEndpoint.FTunnelName := lDef.Name;
     lEndpoint.FServerPublicKey := Trim(lDef.ServerPublicKey);
     lEndpoint.FLocalAddress := RdcWgLocalAddress(lDef);
-    lEndpoint.FTarget := RdcTailnetTarget(TargetHost(aServer), aPort);
+    lEndpoint.FTarget := RdcTailnetTarget(TargetHost(AServer), APort);
   except
     lEndpoint.Free;
     raise;
   end;
-  TRdcLog.Write(Format('%s: via WireGuard "%s" naar %s', [aServer.Caption, lDef.Name, lEndpoint.FTarget]));
+  TRdcLog.Write(Format('%s: via WireGuard "%s" naar %s', [AServer.Caption, lDef.Name, lEndpoint.FTarget]));
   Result := lEndpoint;
 end;
 

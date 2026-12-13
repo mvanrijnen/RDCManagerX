@@ -31,14 +31,14 @@ uses
   RdcmX.AdminShell, RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Terminal.Commands, RdcmX.Terminal.Session;
 
 type
-  TRdcSessionEvent = procedure(aSender: TObject; aServer: TRdcServer) of object;
-  /// <summary>aFromVault: the password came from the vault (then AuthenticationLevel is never 0).</summary>
-  TRdcCredentialRequest = function(aServer: TRdcServer; const aContext: TRdcCredentialContext; var aUserName, aDomain: string; out aPassword: string; out aFromVault: Boolean): Boolean of object;
-  TRdcPlaceHostEvent = procedure(aServer: TRdcServer; aHost: TControl) of object;
+  TRdcSessionEvent = procedure(ASender: TObject; AServer: TRdcServer) of object;
+  /// <summary>AFromVault: the password came from the vault (then AuthenticationLevel is never 0).</summary>
+  TRdcCredentialRequest = function(AServer: TRdcServer; const AContext: TRdcCredentialContext; var AUserName, ADomain: string; out APassword: string; out AFromVault: Boolean): Boolean of object;
+  TRdcPlaceHostEvent = procedure(AServer: TRdcServer; AHost: TControl) of object;
   /// <summary>A local shell with a start command: may it run? False = do not connect.</summary>
-  TRdcApproveStartCommand = function(aServer: TRdcServer): Boolean of object;
+  TRdcApproveStartCommand = function(AServer: TRdcServer): Boolean of object;
   /// <summary>User name for an SSH server that has none anywhere (like PuTTY's "login as:"); False = cancelled.</summary>
-  TRdcAskSshUser = function(aServer: TRdcServer; out aUserName: string): Boolean of object;
+  TRdcAskSshUser = function(AServer: TRdcServer; out AUserName: string): Boolean of object;
   /// <summary>Route of one session with a local endpoint (UsesLocalEndpoint): lives as long as the session (also
   /// after a disconnect: "Opnieuw verbinden" and auto-reconnect reuse the endpoint); freed when the session is
   /// released (tab closed).</summary>
@@ -74,76 +74,76 @@ type
     FOnPlaceHost: TRdcPlaceHostEvent;
     FOnDisplayChanged: TRdcSessionEvent;
     FOnStateChanged: TRdcSessionEvent;
-    function BuildSettings(aServer: TRdcServer; out aSettings: TRdpConnectionSettings; out aError: string): Boolean;
-    procedure AddSession(aServer: TRdcServer; aSession: TRdcSession);
-    function ConnectRdp(aServer: TRdcServer): Boolean;
-    function ConnectTerminal(aServer: TRdcServer): Boolean;
-    function StartAdminShell(aServer: TRdcServer; out aError: string): Boolean;
-    function TerminalLaunchFor(aServer: TRdcServer; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
-    procedure ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdcSession; aPort: Integer; aProvider: TRdcRouteProvider; aAskCredentials: Boolean; const aSshOptions: TRdcSshOptions);
-    procedure EndpointOpened(aSession: TRdcSession; aSuccess: Boolean; const aError: string);
-    procedure FinishRoute(aSession: TRdcSession; aRoute: TRdcSessionRoute);
-    procedure FinishEndpointConnect(aSession: TRdpSession; aRoute: TRdcSessionRoute);
-    procedure FinishTerminalEndpoint(aSession: TRdcTerminalSession; aRoute: TRdcSessionRoute);
-    function SshOptionsFor(aServer: TRdcServer): TRdcSshOptions;
-    function TerminalRouteOf(aServer: TRdcServer): TRdcRouteProvider;
-    procedure KeepAliveTimerFired(aSender: TObject);
+    function BuildSettings(AServer: TRdcServer; out ASettings: TRdpConnectionSettings; out AError: string): Boolean;
+    procedure AddSession(AServer: TRdcServer; ASession: TRdcSession);
+    function ConnectRdp(AServer: TRdcServer): Boolean;
+    function ConnectTerminal(AServer: TRdcServer): Boolean;
+    function StartAdminShell(AServer: TRdcServer; out AError: string): Boolean;
+    function TerminalLaunchFor(AServer: TRdcServer; out ALaunch: TRdcTerminalLaunch; out AError: string): Boolean;
+    procedure ConnectViaEndpoint(AServer: TRdcServer; ASession: TRdcSession; APort: Integer; AProvider: TRdcRouteProvider; AAskCredentials: Boolean; const ASshOptions: TRdcSshOptions);
+    procedure EndpointOpened(ASession: TRdcSession; ASuccess: Boolean; const AError: string);
+    procedure FinishRoute(ASession: TRdcSession; ARoute: TRdcSessionRoute);
+    procedure FinishEndpointConnect(ASession: TRdpSession; ARoute: TRdcSessionRoute);
+    procedure FinishTerminalEndpoint(ASession: TRdcTerminalSession; ARoute: TRdcSessionRoute);
+    function SshOptionsFor(AServer: TRdcServer): TRdcSshOptions;
+    function TerminalRouteOf(AServer: TRdcServer): TRdcRouteProvider;
+    procedure KeepAliveTimerFired(ASender: TObject);
     procedure PulseIdleSessions;
-    procedure ReleaseEndpoint(aSession: TRdcSession);
-    procedure LoginTimerFired(aSender: TObject);
+    procedure ReleaseEndpoint(ASession: TRdcSession);
+    procedure LoginTimerFired(ASender: TObject);
     procedure OpenPendingLogins;
     procedure FreePendingSessions;
-    procedure HostActivated(aSender: TObject);
-    procedure MsgWndProc(var aMessage: TMessage);
-    procedure PendingSessionStateChanged(aSender: TObject);
-    procedure SessionDisplayChanged(aSender: TObject);
-    procedure SessionLog(aSender: TObject; const aMessage: string);
-    procedure SessionStateChanged(aSender: TObject);
+    procedure HostActivated(ASender: TObject);
+    procedure MsgWndProc(var AMessage: TMessage);
+    procedure PendingSessionStateChanged(ASender: TObject);
+    procedure SessionDisplayChanged(ASender: TObject);
+    procedure SessionLog(ASender: TObject; const AMessage: string);
+    procedure SessionStateChanged(ASender: TObject);
   public
-    constructor Create(aContainer: TWinControl);
+    constructor Create(AContainer: TWinControl);
     destructor Destroy; override;
     /// <summary>Vraagt (via OnCredentialRequest) het wachtwoord en verbindt. False als de gebruiker annuleert.</summary>
-    function Connect(aServer: TRdcServer): Boolean;
+    function Connect(AServer: TRdcServer): Boolean;
     /// <summary>The hosts the server's password goes to on its effective route (RDP server, plus a gateway in the
     /// path; empty for a route that resolves its target later, such as Tailscale). From the model only: no vault
     /// access, no prompts.</summary>
-    function CredentialContextFor(aServer: TRdcServer): TRdcCredentialContext;
-    procedure Disconnect(aServer: TRdcServer);
+    function CredentialContextFor(AServer: TRdcServer): TRdcCredentialContext;
+    procedure Disconnect(AServer: TRdcServer);
     procedure DisconnectAll;
-    function Find(aServer: TRdcServer): TRdcSession;
-    function HasError(aServer: TRdcServer): Boolean;
+    function Find(AServer: TRdcServer): TRdcSession;
+    function HasError(AServer: TRdcServer): Boolean;
     procedure NotifyDpiChanged;
     /// <summary>Server wordt verwijderd: verbreken en de sessie (uitgesteld) vrijgeven.</summary>
-    procedure Release(aServer: TRdcServer);
-    /// <summary>Toont de hosts van aServers op de bijbehorende aRects (client-coördinaten van de container) en
+    procedure Release(AServer: TRdcServer);
+    /// <summary>Toont de hosts van AServers op de bijbehorende ARects (client-coördinaten van de container) en
     /// verbergt alle andere. nil-items worden overgeslagen.</summary>
-    procedure ShowServers(const aServers: array of TRdcServer; const aRects: array of TRect);
+    procedure ShowServers(const AServers: array of TRdcServer; const ARects: array of TRect);
     function ActiveCount: Integer;
     /// <summary>Servers met een sessie die niet verbroken is.</summary>
     function ActiveServers: TArray<TRdcServer>;
-    function StateOf(aServer: TRdcServer): TRdcSessionState;
+    function StateOf(AServer: TRdcServer): TRdcSessionState;
     /// <summary>Servers with a session that is connecting or connected (the "Connected" section of the tree).</summary>
     function ConnectedServers: TArray<TRdcServer>;
-    /// <summary>Host van aServer naar een ander venster verplaatsen (op Win32-niveau; VCL-Parent blijft gelijk).</summary>
-    procedure Detach(aServer: TRdcServer; aParentWnd: HWND);
+    /// <summary>Host van AServer naar een ander venster verplaatsen (op Win32-niveau; VCL-Parent blijft gelijk).</summary>
+    procedure Detach(AServer: TRdcServer; AParentWnd: HWND);
     /// <summary>Host terug in het sessiegebied (wordt daarna door ShowServers weer geplaatst).</summary>
-    procedure Reattach(aServer: TRdcServer);
-    function IsDetached(aServer: TRdcServer): Boolean;
+    procedure Reattach(AServer: TRdcServer);
+    function IsDetached(AServer: TRdcServer): Boolean;
     /// <summary>Positie van een losgemaakte host, in client-coördinaten van zijn venster.</summary>
-    procedure PlaceDetached(aServer: TRdcServer; const aRect: TRect);
+    procedure PlaceDetached(AServer: TRdcServer; const ARect: TRect);
     /// <summary>Venster van het RDP-control binnen de host (voor de toetsenbordfocus), of 0.</summary>
-    function ControlHandle(aServer: TRdcServer): HWND;
+    function ControlHandle(AServer: TRdcServer): HWND;
     /// <summary>Schaal van de open sessie wijzigen (0 = automatisch); geldt tot die sessie wordt gesloten.</summary>
-    procedure SetDesktopScale(aServer: TRdcServer; aPercent: Cardinal);
-    /// <summary>Reden van de laatste verbreking van de sessie van aServer (0 = geen/onbekend).</summary>
-    function LastDisconnectReasonOf(aServer: TRdcServer): Integer;
-    /// <summary>True als de sessie van aServer zonder fout verbroken is (door de gebruiker, afgemeld of door de
+    procedure SetDesktopScale(AServer: TRdcServer; APercent: Cardinal);
+    /// <summary>Reden van de laatste verbreking van de sessie van AServer (0 = geen/onbekend).</summary>
+    function LastDisconnectReasonOf(AServer: TRdcServer): Integer;
+    /// <summary>True als de sessie van AServer zonder fout verbroken is (door de gebruiker, afgemeld of door de
     /// server) en er geen fallback-reconnect volgt.</summary>
-    function EndedNormally(aServer: TRdcServer): Boolean;
-    function LastDisconnectTextOf(aServer: TRdcServer): string;
+    function EndedNormally(AServer: TRdcServer): Boolean;
+    function LastDisconnectTextOf(AServer: TRdcServer): string;
     /// <summary>Ingestelde schaal van de sessie (0 = automatisch), of -1 zonder sessie.</summary>
-    function DesktopScaleOf(aServer: TRdcServer): Integer;
-    /// <summary>Muisklik in de sessie van aServer.</summary>
+    function DesktopScaleOf(AServer: TRdcServer): Integer;
+    /// <summary>Muisklik in de sessie van AServer.</summary>
     property OnActivated: TRdcSessionEvent read FOnActivated write FOnActivated;
     property OnPlaceHost: TRdcPlaceHostEvent read FOnPlaceHost write FOnPlaceHost;
     property OnCredentialRequest: TRdcCredentialRequest read FOnCredentialRequest write FOnCredentialRequest;
@@ -181,10 +181,10 @@ end;
 
 { TRdcSessionManager }
 
-constructor TRdcSessionManager.Create(aContainer: TWinControl);
+constructor TRdcSessionManager.Create(AContainer: TWinControl);
 begin
   inherited Create;
-  FContainer := aContainer;
+  FContainer := AContainer;
   FSessions := TDictionary<TRdcServer, TRdcSession>.Create;
   FPendingFree := TList<TRdcSession>.Create;
   FDetached := TList<TRdcServer>.Create;
@@ -231,7 +231,7 @@ begin
   inherited Destroy;
 end;
 
-function TRdcSessionManager.BuildSettings(aServer: TRdcServer; out aSettings: TRdpConnectionSettings; out aError: string): Boolean;
+function TRdcSessionManager.BuildSettings(AServer: TRdcServer; out ASettings: TRdpConnectionSettings; out AError: string): Boolean;
 const
   cSizeModes: array[TRdcDisplayMode] of TRdpSizeMode = (rsmDynamic, rsmClientArea, rsmFixed, rsmFullScreen);
 var
@@ -244,65 +244,65 @@ var
   lRemoteDesktop: TRdcRemoteDesktopSettings;
   lUserName: string;
 begin
-  aError := '';
-  aSettings := TRdpConnectionSettings.Default;
-  aSettings.Server := aServer.Name;
-  aSettings.DisplayName := aServer.Name;
-  lConnection := aServer.EffectiveConnection;
-  aSettings.Port := lConnection.Port;
-  aSettings.ConnectToConsole := lConnection.ConnectToConsole;
-  aSettings.StartProgram := lConnection.StartProgram;
-  aSettings.WorkingDir := lConnection.WorkingDir;
-  aSettings.LoadBalanceInfo := lConnection.LoadBalanceInfo;
+  AError := '';
+  ASettings := TRdpConnectionSettings.Default;
+  ASettings.Server := AServer.Name;
+  ASettings.DisplayName := AServer.Name;
+  lConnection := AServer.EffectiveConnection;
+  ASettings.Port := lConnection.Port;
+  ASettings.ConnectToConsole := lConnection.ConnectToConsole;
+  ASettings.StartProgram := lConnection.StartProgram;
+  ASettings.WorkingDir := lConnection.WorkingDir;
+  ASettings.LoadBalanceInfo := lConnection.LoadBalanceInfo;
 
   // Extern RDCMan-profiel (buiten het bestand) is niet beschikbaar: dan vraagt de prompt de gebruikersnaam.
-  if aServer.ResolveLogon(lDomain, lUserName) then
+  if AServer.ResolveLogon(lDomain, lUserName) then
   begin
-    aSettings.UserName := lUserName;
-    aSettings.Domain := lDomain;
+    ASettings.UserName := lUserName;
+    ASettings.Domain := lDomain;
   end;
-  aSettings.AuthenticationLevel := Cardinal(Ord(aServer.EffectiveSecurity.Authentication));
+  ASettings.AuthenticationLevel := Cardinal(Ord(AServer.EffectiveSecurity.Authentication));
 
-  lRemoteDesktop := aServer.EffectiveRemoteDesktop;
-  aSettings.ColorDepth := lRemoteDesktop.ColorDepth;
-  aSettings.FixedWidth := lRemoteDesktop.Width;
-  aSettings.FixedHeight := lRemoteDesktop.Height;
-  aSettings.SmartSizing := aServer.EffectiveDisplay.SmartSizeDockedWindows = ssScale;
+  lRemoteDesktop := AServer.EffectiveRemoteDesktop;
+  ASettings.ColorDepth := lRemoteDesktop.ColorDepth;
+  ASettings.FixedWidth := lRemoteDesktop.Width;
+  ASettings.FixedHeight := lRemoteDesktop.Height;
+  ASettings.SmartSizing := AServer.EffectiveDisplay.SmartSizeDockedWindows = ssScale;
 
   // Lokale bronnen (RDCMan localResources). Enum-volgorde = waarde voor de RDP-control.
-  lLocal := aServer.EffectiveLocalResources;
-  aSettings.RedirectClipboard := lLocal.RedirectClipboard;
-  aSettings.RedirectDrives := lLocal.RedirectDrives;
-  aSettings.RedirectPrinters := lLocal.RedirectPrinters;
-  aSettings.RedirectPorts := lLocal.RedirectPorts;
-  aSettings.RedirectSmartCards := lLocal.RedirectSmartCards;
-  aSettings.RedirectDevices := lLocal.RedirectPnpDevices;
-  aSettings.AudioRedirectionMode := Ord(lLocal.AudioRedirection);
-  aSettings.AudioQualityMode := Ord(lLocal.AudioQuality);
-  aSettings.AudioCaptureRedirection := lLocal.AudioCapture = acRecord;
-  aSettings.KeyboardHookMode := Ord(lLocal.KeyboardHook);
+  lLocal := AServer.EffectiveLocalResources;
+  ASettings.RedirectClipboard := lLocal.RedirectClipboard;
+  ASettings.RedirectDrives := lLocal.RedirectDrives;
+  ASettings.RedirectPrinters := lLocal.RedirectPrinters;
+  ASettings.RedirectPorts := lLocal.RedirectPorts;
+  ASettings.RedirectSmartCards := lLocal.RedirectSmartCards;
+  ASettings.RedirectDevices := lLocal.RedirectPnpDevices;
+  ASettings.AudioRedirectionMode := Ord(lLocal.AudioRedirection);
+  ASettings.AudioQualityMode := Ord(lLocal.AudioQuality);
+  ASettings.AudioCaptureRedirection := lLocal.AudioCapture = acRecord;
+  ASettings.KeyboardHookMode := Ord(lLocal.KeyboardHook);
 
-  lExperience := aServer.EffectiveExperience;
-  aSettings.PerformanceFlags := lExperience.PerformanceFlags;
-  aSettings.NetworkConnectionType := lExperience.NetworkConnectionType;
-  aSettings.BitmapCaching := lExperience.BitmapCaching;
-  aSettings.AutoReconnect := lExperience.AutoReconnect;
-  aSettings.KeepAlive := lExperience.KeepAlive;
+  lExperience := AServer.EffectiveExperience;
+  ASettings.PerformanceFlags := lExperience.PerformanceFlags;
+  ASettings.NetworkConnectionType := lExperience.NetworkConnectionType;
+  ASettings.BitmapCaching := lExperience.BitmapCaching;
+  ASettings.AutoReconnect := lExperience.AutoReconnect;
+  ASettings.KeepAlive := lExperience.KeepAlive;
 
-  lExtras := aServer.EffectiveExtras;
-  aSettings.SizeMode := cSizeModes[lExtras.DisplayMode];
-  aSettings.ResizeDebounceMs := lExtras.ResizeDebounceMs;
-  aSettings.ReconnectOnResizeFallback := lExtras.ReconnectOnResizeFallback;
-  aSettings.DesktopScale := Cardinal(lExtras.DesktopScale);
+  lExtras := AServer.EffectiveExtras;
+  ASettings.SizeMode := cSizeModes[lExtras.DisplayMode];
+  ASettings.ResizeDebounceMs := lExtras.ResizeDebounceMs;
+  ASettings.ReconnectOnResizeFallback := lExtras.ReconnectOnResizeFallback;
+  ASettings.DesktopScale := Cardinal(lExtras.DesktopScale);
 
   // The route sets the gateway (Direct: the .rdg gatewaySettings; Gateway: one from the file's list).
-  lProvider := RdcRouteProviderOf(aServer, aError);
+  lProvider := RdcRouteProviderOf(AServer, AError);
   if lProvider = nil then
     Exit(False);
-  Result := lProvider.ApplyRdpSettings(aServer, aSettings, FSecrets, aError);
+  Result := lProvider.ApplyRdpSettings(AServer, ASettings, FSecrets, AError);
 end;
 
-procedure TRdcSessionManager.ConnectViaEndpoint(aServer: TRdcServer; aSession: TRdcSession; aPort: Integer; aProvider: TRdcRouteProvider; aAskCredentials: Boolean; const aSshOptions: TRdcSshOptions);
+procedure TRdcSessionManager.ConnectViaEndpoint(AServer: TRdcServer; ASession: TRdcSession; APort: Integer; AProvider: TRdcRouteProvider; AAskCredentials: Boolean; const ASshOptions: TRdcSshOptions);
 var
   lEndpoint: TRdcRouteEndpoint;
   lError: string;
@@ -310,54 +310,54 @@ var
   lRoute: TRdcSessionRoute;
   lSession: TRdcSession;
 begin
-  aSession.BeginPrepare(_('Route voorbereiden...'));
-  if not aProvider.EndpointKey(aServer, aPort, lKey, lError) then
+  ASession.BeginPrepare(_('Route voorbereiden...'));
+  if not AProvider.EndpointKey(AServer, APort, lKey, lError) then
   begin
-    aSession.PrepareFailed(lError);
+    ASession.PrepareFailed(lError);
     Exit;
   end;
 
   // Existing endpoint of this session (reconnect): reuse it when it leads to the same target and still runs.
-  if FRoutes.TryGetValue(aSession, lRoute) then
+  if FRoutes.TryGetValue(ASession, lRoute) then
   begin
     if SameText(lRoute.Endpoint.Key, lKey) and (lRoute.Endpoint.Port > 0) and lRoute.Endpoint.IsAlive then
     begin
       if not lRoute.Endpoint.Revalidate(lError) then
       begin
-        aSession.PrepareFailed(lError);
+        ASession.PrepareFailed(lError);
         Exit;
       end;
-      lRoute.AskCredentials := aAskCredentials;
-      lRoute.SshOptions := aSshOptions;
-      FinishRoute(aSession, lRoute);
+      lRoute.AskCredentials := AAskCredentials;
+      lRoute.SshOptions := ASshOptions;
+      FinishRoute(ASession, lRoute);
       Exit;
     end;
-    ReleaseEndpoint(aSession);
+    ReleaseEndpoint(ASession);
   end;
 
-  lEndpoint := aProvider.CreateEndpoint(aServer, aPort, FSecrets, lError);
+  lEndpoint := AProvider.CreateEndpoint(AServer, APort, FSecrets, lError);
   if lEndpoint = nil then
   begin
-    aSession.PrepareFailed(lError);
+    ASession.PrepareFailed(lError);
     Exit;
   end;
   lRoute := TRdcSessionRoute.Create;
   lRoute.Endpoint := lEndpoint;
-  lRoute.AskCredentials := aAskCredentials;
-  lRoute.SshOptions := aSshOptions;
-  FRoutes.Add(aSession, lRoute);
-  aSession.BeginPrepare(lEndpoint.OpeningText);
-  lSession := aSession;
+  lRoute.AskCredentials := AAskCredentials;
+  lRoute.SshOptions := ASshOptions;
+  FRoutes.Add(ASession, lRoute);
+  ASession.BeginPrepare(lEndpoint.OpeningText);
+  lSession := ASession;
   // The endpoint calls back on the main thread, and never after it was freed (ReleaseEndpoint).
   lEndpoint.Open(
-    procedure(aSuccess: Boolean; const aOpenError: string)
+    procedure(ASuccess: Boolean; const AOpenError: string)
     begin
-      EndpointOpened(lSession, aSuccess, aOpenError);
+      EndpointOpened(lSession, ASuccess, AOpenError);
     end);
   FLoginTimer.Enabled := True;
 end;
 
-procedure TRdcSessionManager.KeepAliveTimerFired(aSender: TObject);
+procedure TRdcSessionManager.KeepAliveTimerFired(ASender: TObject);
 begin
   PulseIdleSessions;
 end;
@@ -382,7 +382,7 @@ begin
         lSession.KeepAlivePulse;
 end;
 
-procedure TRdcSessionManager.FinishEndpointConnect(aSession: TRdpSession; aRoute: TRdcSessionRoute);
+procedure TRdcSessionManager.FinishEndpointConnect(ASession: TRdpSession; ARoute: TRdcSessionRoute);
 var
   lContext: TRdcCredentialContext;
   lDomain: string;
@@ -393,52 +393,52 @@ var
   lServer: TRdcServer;
   lUserName: string;
 begin
-  lEndpoint := aRoute.Endpoint;
+  lEndpoint := ARoute.Endpoint;
   // Whatever the route says: the session only connects to a loopback forward on this PC.
   if not TUrl.IsLoopbackIPv4(lEndpoint.LocalAddress) or (lEndpoint.Port <= 0) or (lEndpoint.Port > 65535) then
   begin
     TRdcLog.Write(Format('Route-eindpunt geweigerd: %s:%d is geen loopback-adres', [lEndpoint.LocalAddress, lEndpoint.Port]));
-    aSession.PrepareFailed(Format(_('De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan.'), [lEndpoint.LocalAddress, lEndpoint.Port]));
-    ReleaseEndpoint(aSession);
+    ASession.PrepareFailed(Format(_('De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan.'), [lEndpoint.LocalAddress, lEndpoint.Port]));
+    ReleaseEndpoint(ASession);
     Exit;
   end;
-  lServer := TRdcServer(aSession.Data);
-  if aRoute.AskCredentials and Assigned(FOnCredentialRequest) and (lServer <> nil) then
+  lServer := TRdcServer(ASession.Data);
+  if ARoute.AskCredentials and Assigned(FOnCredentialRequest) and (lServer <> nil) then
   begin
     // Now the route resolved the target: the vault approval is bound to what it resolved (for Tailscale the tailnet
     // and the device's MagicDNS name), not to the host string from the file (second security review).
-    aRoute.AskCredentials := False;
+    ARoute.AskCredentials := False;
     lContext := lEndpoint.CredentialContext;
     if lContext.HostText = '' then
       lContext.HostText := lServer.Name;
-    lUserName := aSession.Settings.UserName;
-    lDomain := aSession.Settings.Domain;
+    lUserName := ASession.Settings.UserName;
+    lDomain := ASession.Settings.Domain;
     lPassword := '';
     lFromVault := False;
     if not FOnCredentialRequest(lServer, lContext, lUserName, lDomain, lPassword, lFromVault) then
     begin
-      aSession.PrepareFailed(_('Verbinden geannuleerd.'));
+      ASession.PrepareFailed(_('Verbinden geannuleerd.'));
       Exit;
     end;
-    lLevel := TRdcPasswordVault.AuthenticationLevelFor(aSession.Settings.AuthenticationLevel, lFromVault, True);
-    aSession.SetCredentials(lUserName, lDomain, lPassword, lLevel);
+    lLevel := TRdcPasswordVault.AuthenticationLevelFor(ASession.Settings.AuthenticationLevel, lFromVault, True);
+    ASession.SetCredentials(lUserName, lDomain, lPassword, lLevel);
     WipeString(lPassword);
   end;
   // The control connects to the local forward; tab and tree keep the real server name, the status adds what the
   // route resolved.
-  aSession.SetEndpoint(lEndpoint.LocalAddress, lEndpoint.Port, lEndpoint.StatusName(aSession.Settings.DisplayName));
-  aSession.Connect;
+  ASession.SetEndpoint(lEndpoint.LocalAddress, lEndpoint.Port, lEndpoint.StatusName(ASession.Settings.DisplayName));
+  ASession.Connect;
 end;
 
-procedure TRdcSessionManager.FinishRoute(aSession: TRdcSession; aRoute: TRdcSessionRoute);
+procedure TRdcSessionManager.FinishRoute(ASession: TRdcSession; ARoute: TRdcSessionRoute);
 begin
-  if aSession is TRdpSession then
-    FinishEndpointConnect(TRdpSession(aSession), aRoute)
-  else if aSession is TRdcTerminalSession then
-    FinishTerminalEndpoint(TRdcTerminalSession(aSession), aRoute);
+  if ASession is TRdpSession then
+    FinishEndpointConnect(TRdpSession(ASession), ARoute)
+  else if ASession is TRdcTerminalSession then
+    FinishTerminalEndpoint(TRdcTerminalSession(ASession), ARoute);
 end;
 
-procedure TRdcSessionManager.FinishTerminalEndpoint(aSession: TRdcTerminalSession; aRoute: TRdcSessionRoute);
+procedure TRdcSessionManager.FinishTerminalEndpoint(ASession: TRdcTerminalSession; ARoute: TRdcSessionRoute);
 var
   lEndpoint: TRdcRouteEndpoint;
   lError: string;
@@ -447,70 +447,70 @@ var
   lOptions: TRdcSshOptions;
   lSession: TRdcTerminalSession;
 begin
-  lEndpoint := aRoute.Endpoint;
+  lEndpoint := ARoute.Endpoint;
   if not TUrl.IsLoopbackIPv4(lEndpoint.LocalAddress) or (lEndpoint.Port <= 0) or (lEndpoint.Port > 65535) then
   begin
     TRdcLog.Write(Format('Route-eindpunt geweigerd: %s:%d is geen loopback-adres', [lEndpoint.LocalAddress, lEndpoint.Port]));
-    aSession.PrepareFailed(Format(_('De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan.'), [lEndpoint.LocalAddress, lEndpoint.Port]));
-    ReleaseEndpoint(aSession);
+    ASession.PrepareFailed(Format(_('De route gaf geen geldig lokaal adres (%s:%d); alleen een loopback-adres (127.x) is toegestaan.'), [lEndpoint.LocalAddress, lEndpoint.Port]));
+    ReleaseEndpoint(ASession);
     Exit;
   end;
   // ssh.exe connects to the forward; known_hosts keeps checking the real server's key (HostKeyAlias).
-  lOptions := aRoute.SshOptions;
+  lOptions := ARoute.SshOptions;
   lOptions.HostKeyAlias := RdcSshHostKeyAlias(lOptions.Host, lOptions.Port);
   lOptions.Host := lEndpoint.LocalAddress;
   lOptions.Port := lEndpoint.Port;
   if not RdcSshLaunch(lOptions, lLaunch, lError) then
   begin
-    aSession.PrepareFailed(lError);
+    ASession.PrepareFailed(lError);
     Exit;
   end;
   // Same key and caption as before (tab reuse, real server name in the status texts).
-  lLaunch.Key := aSession.LaunchKey;
-  lLaunch.Caption := aRoute.SshOptions.Host;
-  if aRoute.SshOptions.UserName <> '' then
-    lLaunch.Caption := Format('SSH %s@%s', [aRoute.SshOptions.UserName, aRoute.SshOptions.Host])
+  lLaunch.Key := ASession.LaunchKey;
+  lLaunch.Caption := ARoute.SshOptions.Host;
+  if ARoute.SshOptions.UserName <> '' then
+    lLaunch.Caption := Format('SSH %s@%s', [ARoute.SshOptions.UserName, ARoute.SshOptions.Host])
   else
-    lLaunch.Caption := 'SSH ' + aRoute.SshOptions.Host;
-  aSession.SetLaunch(lLaunch);
+    lLaunch.Caption := 'SSH ' + ARoute.SshOptions.Host;
+  ASession.SetLaunch(lLaunch);
   // Only this ssh.exe (our child, still suspended) may use the forward besides RDCManagerX itself.
   lManager := Self;
-  lSession := aSession;
-  aSession.OnProcessCreated :=
-    function(aPid: Cardinal; out aAllowError: string): Boolean
+  lSession := ASession;
+  ASession.OnProcessCreated :=
+    function(APid: Cardinal; out AAllowError: string): Boolean
     var
       lRoute: TRdcSessionRoute;
     begin
-      aAllowError := _('De route van dit tabblad is gesloten.');
-      Result := lManager.FRoutes.TryGetValue(lSession, lRoute) and lRoute.Endpoint.AllowProcess(aPid, aAllowError);
+      AAllowError := _('De route van dit tabblad is gesloten.');
+      Result := lManager.FRoutes.TryGetValue(lSession, lRoute) and lRoute.Endpoint.AllowProcess(APid, AAllowError);
     end;
   TRdcLog.Write(Format('SSH via route: %s:%d (sleutel gecontroleerd als %s)', [lOptions.Host, lOptions.Port, lOptions.HostKeyAlias]));
-  aSession.Connect;
+  ASession.Connect;
 end;
 
-procedure TRdcSessionManager.EndpointOpened(aSession: TRdcSession; aSuccess: Boolean; const aError: string);
+procedure TRdcSessionManager.EndpointOpened(ASession: TRdcSession; ASuccess: Boolean; const AError: string);
 var
   lRoute: TRdcSessionRoute;
 begin
-  if not FRoutes.TryGetValue(aSession, lRoute) then
+  if not FRoutes.TryGetValue(ASession, lRoute) then
     Exit;
-  if not aSuccess then
+  if not ASuccess then
   begin
-    // aError may live in the endpoint: show it before the endpoint is freed.
-    aSession.PrepareFailed(aError);
-    ReleaseEndpoint(aSession);
+    // AError may live in the endpoint: show it before the endpoint is freed.
+    ASession.PrepareFailed(AError);
+    ReleaseEndpoint(ASession);
     Exit;
   end;
-  FinishRoute(aSession, lRoute);
+  FinishRoute(ASession, lRoute);
 end;
 
-procedure TRdcSessionManager.ReleaseEndpoint(aSession: TRdcSession);
+procedure TRdcSessionManager.ReleaseEndpoint(ASession: TRdcSession);
 begin
   // Frees the endpoint: it removes its forward and releases what the route started.
-  FRoutes.Remove(aSession);
+  FRoutes.Remove(ASession);
 end;
 
-procedure TRdcSessionManager.LoginTimerFired(aSender: TObject);
+procedure TRdcSessionManager.LoginTimerFired(ASender: TObject);
 begin
   OpenPendingLogins;
 end;
@@ -540,18 +540,18 @@ begin
     FLoginTimer.Enabled := False;
 end;
 
-function TRdcSessionManager.CredentialContextFor(aServer: TRdcServer): TRdcCredentialContext;
+function TRdcSessionManager.CredentialContextFor(AServer: TRdcServer): TRdcCredentialContext;
 var
   lError: string;
   lProvider: TRdcRouteProvider;
 begin
-  lProvider := RdcRouteProviderOf(aServer, lError);
+  lProvider := RdcRouteProviderOf(AServer, lError);
   if lProvider <> nil then
-    Result := lProvider.CredentialContext(aServer)
+    Result := lProvider.CredentialContext(AServer)
   else
   begin
     // Unknown route: the connect fails anyway; nothing to approve.
-    Result.HostText := aServer.Name;
+    Result.HostText := AServer.Name;
     Result.Hosts := [];
   end;
 end;
@@ -566,78 +566,78 @@ begin
       Result := Result + [lPair.Key];
 end;
 
-function TRdcSessionManager.Connect(aServer: TRdcServer): Boolean;
+function TRdcSessionManager.Connect(AServer: TRdcServer): Boolean;
 begin
   // The server's own protocol section decides the session type (it does not inherit).
-  if aServer.Settings.Protocol.IsTerminal then
-    Result := ConnectTerminal(aServer)
+  if AServer.Settings.Protocol.IsTerminal then
+    Result := ConnectTerminal(AServer)
   else
-    Result := ConnectRdp(aServer);
+    Result := ConnectRdp(AServer);
 end;
 
-function TRdcSessionManager.TerminalLaunchFor(aServer: TRdcServer; out aLaunch: TRdcTerminalLaunch; out aError: string): Boolean;
+function TRdcSessionManager.TerminalLaunchFor(AServer: TRdcServer; out ALaunch: TRdcTerminalLaunch; out AError: string): Boolean;
 var
   lOptions: TRdcSshOptions;
   lProvider: TRdcRouteProvider;
   lPs: TRdcxPsRemotingSettings;
   lPsOptions: TRdcPsRemotingOptions;
 begin
-  if aServer.Settings.Protocol.IsShell then
-    Exit(RdcShellLaunch(aServer.Settings.Protocol.Shell, aServer.Settings.Protocol.StartCommand, aServer.Settings.Protocol.StartFolder, aLaunch, aError));
-  if aServer.Settings.Protocol.IsPsRemoting then
+  if AServer.Settings.Protocol.IsShell then
+    Exit(RdcShellLaunch(AServer.Settings.Protocol.Shell, AServer.Settings.Protocol.StartCommand, AServer.Settings.Protocol.StartFolder, ALaunch, AError));
+  if AServer.Settings.Protocol.IsPsRemoting then
   begin
-    lPs := aServer.EffectivePsRemoting;
+    lPs := AServer.EffectivePsRemoting;
     lPsOptions := Default(TRdcPsRemotingOptions);
-    lPsOptions.Host := aServer.Name;
+    lPsOptions.Host := AServer.Name;
     lPsOptions.UseSsl := lPs.UseSsl;
     lPsOptions.Port := lPs.Port;
     lPsOptions.Authentication := lPs.Authentication;
     lPsOptions.UserName := RdcExpandUserVariables(lPs.UserName);
     lPsOptions.ConfigurationName := lPs.ConfigurationName;
     lPsOptions.Client := lPs.Client;
-    Result := RdcPsRemotingLaunch(lPsOptions, aLaunch, aError);
+    Result := RdcPsRemotingLaunch(lPsOptions, ALaunch, AError);
   end
   else
   begin
-    lOptions := SshOptionsFor(aServer);
-    Result := RdcSshLaunch(lOptions, aLaunch, aError);
+    lOptions := SshOptionsFor(AServer);
+    Result := RdcSshLaunch(lOptions, ALaunch, AError);
   end;
   if not Result then
     Exit;
-  lProvider := RdcRouteProviderOf(aServer, aError);
+  lProvider := RdcRouteProviderOf(AServer, AError);
   if lProvider = nil then
     Exit(False);
   if not SameText(lProvider.Id, cRdcRouteDirect) then
   begin
     // PowerShell remoting stays Direct (Kerberos/NTLM and the HTTPS certificate name do not work through 127.0.0.x
     // without loosening checks; issue #8). SSH goes through a route with a local forward.
-    if aServer.Settings.Protocol.IsPsRemoting then
+    if AServer.Settings.Protocol.IsPsRemoting then
     begin
-      aError := Format(_('PowerShell remoting via de route "%s" wordt niet ondersteund: aanmelden en de controle van het servercertificaat werken niet via een lokale doorverbinding. Kies de route Direct.'), [lProvider.Caption]);
+      AError := Format(_('PowerShell remoting via de route "%s" wordt niet ondersteund: aanmelden en de controle van het servercertificaat werken niet via een lokale doorverbinding. Kies de route Direct.'), [lProvider.Caption]);
       Exit(False);
     end;
     if not lProvider.UsesLocalEndpoint then
     begin
-      aError := Format(_('SSH via de route "%s" wordt niet ondersteund; kies Direct of een tunnelroute.'), [lProvider.Caption]);
+      AError := Format(_('SSH via de route "%s" wordt niet ondersteund; kies Direct of een tunnelroute.'), [lProvider.Caption]);
       Exit(False);
     end;
     if lOptions.JumpHost <> '' then
     begin
-      aError := _('Een jump host gaat niet samen met een tunnelroute (ssh zou de jump host buiten de tunnel om benaderen). Haal de jump host weg of kies de route Direct.');
+      AError := _('Een jump host gaat niet samen met een tunnelroute (ssh zou de jump host buiten de tunnel om benaderen). Haal de jump host weg of kies de route Direct.');
       Exit(False);
     end;
     // The tab starts once the route is ready; the key says it goes through the route.
-    aLaunch.Key := lProvider.Id + '|' + aLaunch.Key;
+    ALaunch.Key := lProvider.Id + '|' + ALaunch.Key;
   end;
 end;
 
-function TRdcSessionManager.SshOptionsFor(aServer: TRdcServer): TRdcSshOptions;
+function TRdcSessionManager.SshOptionsFor(AServer: TRdcServer): TRdcSshOptions;
 var
   lSsh: TRdcxSshSettings;
 begin
-  lSsh := aServer.EffectiveSsh;
+  lSsh := AServer.EffectiveSsh;
   Result := Default(TRdcSshOptions);
-  Result.Host := aServer.Name;
+  Result.Host := AServer.Name;
   Result.Port := lSsh.Port;
   // %USERNAME% etc.: a shared file can say "my own account" (issue #4).
   Result.UserName := RdcExpandUserVariables(lSsh.UserName);
@@ -647,17 +647,17 @@ begin
   Result.JumpHost := RdcExpandUserVariables(lSsh.JumpHost);
 end;
 
-function TRdcSessionManager.TerminalRouteOf(aServer: TRdcServer): TRdcRouteProvider;
+function TRdcSessionManager.TerminalRouteOf(AServer: TRdcServer): TRdcRouteProvider;
 var
   lError: string;
 begin
   // The route with a local forward an SSH tab goes through; nil = straight to the host.
-  Result := RdcRouteProviderOf(aServer, lError);
+  Result := RdcRouteProviderOf(AServer, lError);
   if (Result <> nil) and not Result.UsesLocalEndpoint then
     Result := nil;
 end;
 
-function TRdcSessionManager.ConnectTerminal(aServer: TRdcServer): Boolean;
+function TRdcSessionManager.ConnectTerminal(AServer: TRdcServer): Boolean;
 var
   lError: string;
   lExisting: TRdcSession;
@@ -667,47 +667,47 @@ var
   lProvider: TRdcRouteProvider;
   lSession: TRdcTerminalSession;
 begin
-  lExisting := Find(aServer);
+  lExisting := Find(AServer);
   if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
     Exit(True);
   // A start command or an administrator shell from the file runs on this PC: only after approval (cancelled = not
   // connected, like a password).
-  if aServer.Settings.Protocol.IsShell and ((aServer.Settings.Protocol.StartCommand <> '') or aServer.Settings.Protocol.RunAsAdmin)
-    and Assigned(FOnApproveStartCommand) and not FOnApproveStartCommand(aServer) then
+  if AServer.Settings.Protocol.IsShell and ((AServer.Settings.Protocol.StartCommand <> '') or AServer.Settings.Protocol.RunAsAdmin)
+    and Assigned(FOnApproveStartCommand) and not FOnApproveStartCommand(AServer) then
     Exit(False);
   // Without a user name ssh.exe would silently use the Windows user name: ask, like PuTTY.
   FSshUserName := '';
-  if aServer.Settings.Protocol.IsSsh and (aServer.EffectiveSsh.UserName = '') and Assigned(FOnAskSshUser) and not FOnAskSshUser(aServer, FSshUserName) then
+  if AServer.Settings.Protocol.IsSsh and (AServer.EffectiveSsh.UserName = '') and Assigned(FOnAskSshUser) and not FOnAskSshUser(AServer, FSshUserName) then
     Exit(False);
-  lOk := TerminalLaunchFor(aServer, lLaunch, lError);
+  lOk := TerminalLaunchFor(AServer, lLaunch, lError);
   // As administrator: a separate elevated window (UAC), no tab. Already elevated: simply a tab.
-  if lOk and aServer.Settings.Protocol.RunAsAdmin and not RdcIsProcessElevated then
+  if lOk and AServer.Settings.Protocol.RunAsAdmin and not RdcIsProcessElevated then
   begin
-    lOk := StartAdminShell(aServer, lError);
+    lOk := StartAdminShell(AServer, lError);
     if lOk or (lError = '') then
       Exit(lOk); // started, or No in the UAC prompt
   end;
   if not lOk then
-    lLaunch.Caption := aServer.Caption;
+    lLaunch.Caption := AServer.Caption;
   // A disconnected session of another type or that starts something else: release it, a new one follows.
   if (lExisting <> nil) and not ((lExisting is TRdcTerminalSession) and (TRdcTerminalSession(lExisting).LaunchKey = lLaunch.Key)) then
   begin
-    Release(aServer);
+    Release(AServer);
     lExisting := nil;
   end;
   lSession := TRdcTerminalSession(lExisting);
   if lSession = nil then
   begin
     lSession := TRdcTerminalSession.Create(FContainer, lLaunch);
-    AddSession(aServer, lSession);
+    AddSession(AServer, lSession);
   end;
   lProvider := nil;
-  if lOk and aServer.Settings.Protocol.IsSsh then
-    lProvider := TerminalRouteOf(aServer);
+  if lOk and AServer.Settings.Protocol.IsSsh then
+    lProvider := TerminalRouteOf(AServer);
   if lOk and (lProvider <> nil) then
   begin
-    lOptions := SshOptionsFor(aServer);
-    ConnectViaEndpoint(aServer, lSession, lOptions.Port, lProvider, False, lOptions);
+    lOptions := SshOptionsFor(AServer);
+    ConnectViaEndpoint(AServer, lSession, lOptions.Port, lProvider, False, lOptions);
   end
   else if lOk then
   begin
@@ -724,38 +724,38 @@ begin
   Result := True;
 end;
 
-function TRdcSessionManager.StartAdminShell(aServer: TRdcServer; out aError: string): Boolean;
+function TRdcSessionManager.StartAdminShell(AServer: TRdcServer; out AError: string): Boolean;
 var
   lProtocol: TRdcxProtocolSettings;
   lRequest: TRdcAdminShellRequest;
 begin
-  lProtocol := aServer.Settings.Protocol;
+  lProtocol := AServer.Settings.Protocol;
   lRequest.Shell := lProtocol.Shell;
   lRequest.Command := lProtocol.StartCommand;
   lRequest.Folder := '';
   if lProtocol.StartFolder <> '' then
     lRequest.Folder := RdcShellExpandFolder(lProtocol.StartFolder);
-  lRequest.Caption := aServer.Caption;
-  TRdcLog.Write(aServer.Caption + ': lokale shell als administrator starten (UAC)');
-  Result := RdcStartAdminShell(lRequest, GetAncestor(FContainer.Handle, GA_ROOT), aError);
-  if not Result and (aError = '') then
-    TRdcLog.Write(aServer.Caption + ': UAC-vraag geweigerd');
+  lRequest.Caption := AServer.Caption;
+  TRdcLog.Write(AServer.Caption + ': lokale shell als administrator starten (UAC)');
+  Result := RdcStartAdminShell(lRequest, GetAncestor(FContainer.Handle, GA_ROOT), AError);
+  if not Result and (AError = '') then
+    TRdcLog.Write(AServer.Caption + ': UAC-vraag geweigerd');
 end;
 
-procedure TRdcSessionManager.AddSession(aServer: TRdcServer; aSession: TRdcSession);
+procedure TRdcSessionManager.AddSession(AServer: TRdcServer; ASession: TRdcSession);
 begin
-  aSession.Host.Visible := False;
-  aSession.Host.OnActivated := HostActivated;
+  ASession.Host.Visible := False;
+  ASession.Host.OnActivated := HostActivated;
   if Assigned(FOnPlaceHost) then
-    FOnPlaceHost(aServer, aSession.Host);
-  aSession.Data := aServer;
-  aSession.OnLog := SessionLog;
-  aSession.OnStateChanged := SessionStateChanged;
-  aSession.OnDisplayChanged := SessionDisplayChanged;
-  FSessions.Add(aServer, aSession);
+    FOnPlaceHost(AServer, ASession.Host);
+  ASession.Data := AServer;
+  ASession.OnLog := SessionLog;
+  ASession.OnStateChanged := SessionStateChanged;
+  ASession.OnDisplayChanged := SessionDisplayChanged;
+  FSessions.Add(AServer, ASession);
 end;
 
-function TRdcSessionManager.ConnectRdp(aServer: TRdcServer): Boolean;
+function TRdcSessionManager.ConnectRdp(AServer: TRdcServer): Boolean;
 var
   lDomain: string;
   lAskLater: Boolean;
@@ -771,29 +771,29 @@ var
   lUserName: string;
 begin
   Result := False;
-  lExisting := Find(aServer);
+  lExisting := Find(AServer);
   if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
     Exit(True);
   // A disconnected session of another type (the protocol changed): release it, a new one follows.
   if (lExisting <> nil) and not (lExisting is TRdpSession) then
   begin
-    Release(aServer);
+    Release(AServer);
     lExisting := nil;
   end;
   lSession := TRdpSession(lExisting);
 
   // Route not usable (unknown route, gateway not found): do not ask a password; the error goes into the tab (below).
-  if BuildSettings(aServer, lSettings, lError) then
+  if BuildSettings(AServer, lSettings, lError) then
     lRouteError := ''
   else
     lRouteError := lError;
-  lProvider := RdcRouteProviderOf(aServer, lError);
+  lProvider := RdcRouteProviderOf(AServer, lError);
   lUserName := lSettings.UserName;
   lDomain := lSettings.Domain;
   lPassword := '';
   lFromVault := False;
   lAskLater := (lRouteError = '') and lProvider.UsesLocalEndpoint and lProvider.DefersCredentials and FDeferRouteCredentials;
-  if (lRouteError = '') and not lAskLater and Assigned(FOnCredentialRequest) and not FOnCredentialRequest(aServer, CredentialContextFor(aServer), lUserName, lDomain, lPassword, lFromVault) then
+  if (lRouteError = '') and not lAskLater and Assigned(FOnCredentialRequest) and not FOnCredentialRequest(AServer, CredentialContextFor(AServer), lUserName, lDomain, lPassword, lFromVault) then
   begin
     WipeString(lSettings.GatewayPassword);
     Exit;
@@ -802,7 +802,7 @@ begin
   lLevel := TRdcPasswordVault.AuthenticationLevelFor(lSettings.AuthenticationLevel, lFromVault, (lProvider <> nil) and lProvider.UsesLocalEndpoint);
   if lLevel <> lSettings.AuthenticationLevel then
   begin
-    TRdcLog.Write(Format('%s: AuthenticationLevel %d -> %d (wachtwoord uit de kluis)', [aServer.Caption, lSettings.AuthenticationLevel, lLevel]));
+    TRdcLog.Write(Format('%s: AuthenticationLevel %d -> %d (wachtwoord uit de kluis)', [AServer.Caption, lSettings.AuthenticationLevel, lLevel]));
     lSettings.AuthenticationLevel := lLevel;
   end;
   lSettings.UserName := lUserName;
@@ -813,8 +813,8 @@ begin
   if lSession = nil then
   begin
     lSession := TRdpSession.Create(FContainer);
-    AddSession(aServer, lSession);
-    TRdcLog.Write(Format('%s: RDP-control %s', [aServer.Caption, lSession.ControlClassName]));
+    AddSession(AServer, lSession);
+    TRdcLog.Write(Format('%s: RDP-control %s', [AServer.Caption, lSession.ControlClassName]));
   end;
 
   lSession.Settings := lSettings;
@@ -826,7 +826,7 @@ begin
     lSession.PrepareFailed(lRouteError);
   end
   else if lProvider.UsesLocalEndpoint then
-    ConnectViaEndpoint(aServer, lSession, lSession.Settings.Port, lProvider, lAskLater, Default(TRdcSshOptions))
+    ConnectViaEndpoint(AServer, lSession, lSession.Settings.Port, lProvider, lAskLater, Default(TRdcSshOptions))
   else
   begin
     // No route with a local endpoint (any more): clean up an old forward of this session.
@@ -836,11 +836,11 @@ begin
   Result := True;
 end;
 
-procedure TRdcSessionManager.Disconnect(aServer: TRdcServer);
+procedure TRdcSessionManager.Disconnect(AServer: TRdcServer);
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   if lSession <> nil then
     lSession.Disconnect;
 end;
@@ -853,25 +853,25 @@ begin
     lSession.Disconnect;
 end;
 
-function TRdcSessionManager.Find(aServer: TRdcServer): TRdcSession;
+function TRdcSessionManager.Find(AServer: TRdcServer): TRdcSession;
 begin
-  if (aServer = nil) or not FSessions.TryGetValue(aServer, Result) then
+  if (AServer = nil) or not FSessions.TryGetValue(AServer, Result) then
     Result := nil;
 end;
 
-function TRdcSessionManager.HasError(aServer: TRdcServer): Boolean;
+function TRdcSessionManager.HasError(AServer: TRdcServer): Boolean;
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   Result := (lSession <> nil) and (lSession.State = rssDisconnected) and (lSession.LastError <> '');
 end;
 
-function TRdcSessionManager.StateOf(aServer: TRdcServer): TRdcSessionState;
+function TRdcSessionManager.StateOf(AServer: TRdcServer): TRdcSessionState;
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   if lSession <> nil then
     Result := lSession.State
   else
@@ -909,16 +909,16 @@ begin
     lSession.NotifyDpiChanged;
 end;
 
-procedure TRdcSessionManager.Release(aServer: TRdcServer);
+procedure TRdcSessionManager.Release(AServer: TRdcServer);
 var
   lSession: TRdcSession;
 begin
-  if IsDetached(aServer) then
-    Reattach(aServer);
-  lSession := Find(aServer);
+  if IsDetached(AServer) then
+    Reattach(AServer);
+  lSession := Find(AServer);
   if lSession = nil then
     Exit;
-  FSessions.Remove(aServer);
+  FSessions.Remove(AServer);
   ReleaseEndpoint(lSession);
   lSession.Data := nil;
   lSession.OnDisplayChanged := nil;
@@ -932,12 +932,12 @@ begin
     lSession.Disconnect;
 end;
 
-procedure TRdcSessionManager.ShowServers(const aServers: array of TRdcServer; const aRects: array of TRect);
+procedure TRdcSessionManager.ShowServers(const AServers: array of TRdcServer; const ARects: array of TRect);
 
-  function IndexOfServer(aServer: TRdcServer): Integer;
+  function IndexOfServer(AServer: TRdcServer): Integer;
   begin
-    for Result := 0 to High(aServers) do
-      if aServers[Result] = aServer then
+    for Result := 0 to High(AServers) do
+      if AServers[Result] = AServer then
         Exit;
     Result := -1;
   end;
@@ -952,8 +952,8 @@ begin
     lIndex := IndexOfServer(lPair.Key);
     if (lIndex < 0) or IsDetached(lPair.Key) then
       Continue;
-    if lPair.Value.Host.BoundsRect <> aRects[lIndex] then
-      lPair.Value.Host.BoundsRect := aRects[lIndex];
+    if lPair.Value.Host.BoundsRect <> ARects[lIndex] then
+      lPair.Value.Host.BoundsRect := ARects[lIndex];
     lPair.Value.Host.Visible := True;
   end;
   for lPair in FSessions do
@@ -961,61 +961,61 @@ begin
       lPair.Value.Host.Visible := False;
 end;
 
-procedure TRdcSessionManager.Detach(aServer: TRdcServer; aParentWnd: HWND);
+procedure TRdcSessionManager.Detach(AServer: TRdcServer; AParentWnd: HWND);
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
-  if (lSession = nil) or (aParentWnd = 0) then
+  lSession := Find(AServer);
+  if (lSession = nil) or (AParentWnd = 0) then
     Exit;
-  Winapi.Windows.SetParent(lSession.Host.Handle, aParentWnd);
-  if not FDetached.Contains(aServer) then
-    FDetached.Add(aServer);
+  Winapi.Windows.SetParent(lSession.Host.Handle, AParentWnd);
+  if not FDetached.Contains(AServer) then
+    FDetached.Add(AServer);
   lSession.Host.Visible := True;
 end;
 
-procedure TRdcSessionManager.Reattach(aServer: TRdcServer);
+procedure TRdcSessionManager.Reattach(AServer: TRdcServer);
 var
   lSession: TRdcSession;
 begin
-  FDetached.Remove(aServer);
-  lSession := Find(aServer);
+  FDetached.Remove(AServer);
+  lSession := Find(AServer);
   if lSession = nil then
     Exit;
   lSession.Host.Visible := False;
   Winapi.Windows.SetParent(lSession.Host.Handle, FContainer.Handle);
 end;
 
-function TRdcSessionManager.IsDetached(aServer: TRdcServer): Boolean;
+function TRdcSessionManager.IsDetached(AServer: TRdcServer): Boolean;
 begin
-  Result := FDetached.Contains(aServer);
+  Result := FDetached.Contains(AServer);
 end;
 
-procedure TRdcSessionManager.PlaceDetached(aServer: TRdcServer; const aRect: TRect);
+procedure TRdcSessionManager.PlaceDetached(AServer: TRdcServer; const ARect: TRect);
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
-  if (lSession <> nil) and IsDetached(aServer) then
-    lSession.Host.BoundsRect := aRect;
+  lSession := Find(AServer);
+  if (lSession <> nil) and IsDetached(AServer) then
+    lSession.Host.BoundsRect := ARect;
 end;
 
-procedure TRdcSessionManager.SetDesktopScale(aServer: TRdcServer; aPercent: Cardinal);
+procedure TRdcSessionManager.SetDesktopScale(AServer: TRdcServer; APercent: Cardinal);
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   if lSession <> nil then
-    lSession.SetDesktopScale(aPercent);
+    lSession.SetDesktopScale(APercent);
 end;
 
 
 
-function TRdcSessionManager.LastDisconnectTextOf(aServer: TRdcServer): string;
+function TRdcSessionManager.LastDisconnectTextOf(AServer: TRdcServer): string;
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   if lSession <> nil then
     Result := lSession.LastDisconnectText
   else
@@ -1023,53 +1023,53 @@ begin
 end;
 
 
-function TRdcSessionManager.EndedNormally(aServer: TRdcServer): Boolean;
+function TRdcSessionManager.EndedNormally(AServer: TRdcServer): Boolean;
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   Result := (lSession <> nil) and (lSession.State = rssDisconnected) and not lSession.ReconnectPending and (lSession.LastError = '');
 end;
 
-function TRdcSessionManager.LastDisconnectReasonOf(aServer: TRdcServer): Integer;
+function TRdcSessionManager.LastDisconnectReasonOf(AServer: TRdcServer): Integer;
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   if lSession <> nil then
     Result := lSession.LastDisconnectReason
   else
     Result := 0;
 end;
 
-function TRdcSessionManager.DesktopScaleOf(aServer: TRdcServer): Integer;
+function TRdcSessionManager.DesktopScaleOf(AServer: TRdcServer): Integer;
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   if lSession <> nil then
     Result := lSession.DesktopScale
   else
     Result := -1;
 end;
 
-function TRdcSessionManager.ControlHandle(aServer: TRdcServer): HWND;
+function TRdcSessionManager.ControlHandle(AServer: TRdcServer): HWND;
 var
   lSession: TRdcSession;
 begin
-  lSession := Find(aServer);
+  lSession := Find(AServer);
   if lSession <> nil then
     Result := lSession.InputWindow
   else
     Result := 0;
 end;
 
-procedure TRdcSessionManager.HostActivated(aSender: TObject);
+procedure TRdcSessionManager.HostActivated(ASender: TObject);
 var
   lPair: TPair<TRdcServer, TRdcSession>;
 begin
   for lPair in FSessions do
-    if lPair.Value.Host = aSender then
+    if lPair.Value.Host = ASender then
     begin
       if Assigned(FOnActivated) then
         FOnActivated(Self, lPair.Key);
@@ -1077,9 +1077,9 @@ begin
     end;
 end;
 
-procedure TRdcSessionManager.PendingSessionStateChanged(aSender: TObject);
+procedure TRdcSessionManager.PendingSessionStateChanged(ASender: TObject);
 begin
-  if TRdcSession(aSender).State = rssDisconnected then
+  if TRdcSession(ASender).State = rssDisconnected then
     PostMessage(FMsgWnd, WM_RDCX_FREE_PENDING, 0, 0);
 end;
 
@@ -1100,44 +1100,44 @@ begin
   end;
 end;
 
-procedure TRdcSessionManager.MsgWndProc(var aMessage: TMessage);
+procedure TRdcSessionManager.MsgWndProc(var AMessage: TMessage);
 begin
-  if aMessage.Msg = WM_RDCX_FREE_PENDING then
+  if AMessage.Msg = WM_RDCX_FREE_PENDING then
     FreePendingSessions
   else
-    aMessage.Result := DefWindowProc(FMsgWnd, aMessage.Msg, aMessage.WParam, aMessage.LParam);
+    AMessage.Result := DefWindowProc(FMsgWnd, AMessage.Msg, AMessage.WParam, AMessage.LParam);
 end;
 
-procedure TRdcSessionManager.SessionStateChanged(aSender: TObject);
+procedure TRdcSessionManager.SessionStateChanged(ASender: TObject);
 var
   lServer: TRdcServer;
 begin
-  lServer := TRdcServer(TRdcSession(aSender).Data);
+  lServer := TRdcServer(TRdcSession(ASender).Data);
   if lServer = nil then
     Exit;
-  TRdcLog.Write(Format('%s: status %s', [lServer.Caption, cRdcSessionStateNames[TRdcSession(aSender).State]]));
+  TRdcLog.Write(Format('%s: status %s', [lServer.Caption, cRdcSessionStateNames[TRdcSession(ASender).State]]));
   if Assigned(FOnStateChanged) then
     FOnStateChanged(Self, lServer);
 end;
 
-procedure TRdcSessionManager.SessionDisplayChanged(aSender: TObject);
+procedure TRdcSessionManager.SessionDisplayChanged(ASender: TObject);
 var
   lServer: TRdcServer;
 begin
-  lServer := TRdcServer(TRdcSession(aSender).Data);
+  lServer := TRdcServer(TRdcSession(ASender).Data);
   if (lServer <> nil) and Assigned(FOnDisplayChanged) then
     FOnDisplayChanged(Self, lServer);
 end;
 
-procedure TRdcSessionManager.SessionLog(aSender: TObject; const aMessage: string);
+procedure TRdcSessionManager.SessionLog(ASender: TObject; const AMessage: string);
 var
   lServer: TRdcServer;
 begin
-  lServer := TRdcServer(TRdcSession(aSender).Data);
+  lServer := TRdcServer(TRdcSession(ASender).Data);
   if lServer <> nil then
-    TRdcLog.Write(lServer.Caption + ': ' + aMessage)
+    TRdcLog.Write(lServer.Caption + ': ' + AMessage)
   else
-    TRdcLog.Write(aMessage);
+    TRdcLog.Write(AMessage);
 end;
 
 end.

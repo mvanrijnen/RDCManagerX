@@ -33,7 +33,7 @@ type
     function ExpectedName: string;
     /// <summary>Sleutel voor resultaten: host (kleine letters) + ':' + poort.</summary>
     function Key: string;
-    class function Create(const aHost: string; aPort: Integer): TRdcPingTarget; static;
+    class function Create(const AHost: string; APort: Integer): TRdcPingTarget; static;
   end;
 
   TRdcPingResult = record
@@ -48,7 +48,7 @@ type
     ActualName: string;
   end;
 
-  TRdcPingResultsEvent = procedure(const aResults: TArray<TRdcPingResult>) of object;
+  TRdcPingResultsEvent = procedure(const AResults: TArray<TRdcPingResult>) of object;
 
   TRdcPinger = class(TThread)
   private
@@ -61,25 +61,25 @@ type
     procedure Execute; override;
     procedure TerminatedSet; override;
   public
-    constructor Create(const aOnResults: TRdcPingResultsEvent);
+    constructor Create(const AOnResults: TRdcPingResultsEvent);
     destructor Destroy; override;
     /// <summary>Nieuwe lijst doelen (vervangt de vorige); start meteen een nieuwe ronde.</summary>
-    procedure SetTargets(const aTargets: TArray<TRdcPingTarget>);
+    procedure SetTargets(const ATargets: TArray<TRdcPingTarget>);
     /// <summary>Wachttijd tussen twee rondes; een wijziging geldt meteen (de huidige wachttijd wordt afgebroken).</summary>
-    procedure SetInterval(aIntervalMs: Integer);
+    procedure SetInterval(AIntervalMs: Integer);
     property IntervalMs: Integer read FIntervalMs;
   end;
 
-/// <summary>Is aHost bereikbaar? ICMP, anders TCP naar aPort. Blokkerend (max. ongeveer 2 x aTimeoutMs).
-/// aAddress: het opgeloste IPv4-adres (0 als de naam niet kon worden opgelost).</summary>
-function RdcCheckHost(const aHost: string; aPort, aTimeoutMs: Integer; out aRoundTripMs: Integer): Boolean; overload;
-function RdcCheckHost(const aHost: string; aPort, aTimeoutMs: Integer; out aRoundTripMs: Integer; out aAddress: Cardinal): Boolean; overload;
-/// <summary>Computernaam op aAddress via NetBIOS (node status); leeg als er geen antwoord komt.</summary>
-function RdcNetBiosName(aAddress: Cardinal; aTimeoutMs: Integer): string;
+/// <summary>Is AHost bereikbaar? ICMP, anders TCP naar APort. Blokkerend (max. ongeveer 2 x ATimeoutMs).
+/// AAddress: het opgeloste IPv4-adres (0 als de naam niet kon worden opgelost).</summary>
+function RdcCheckHost(const AHost: string; APort, ATimeoutMs: Integer; out ARoundTripMs: Integer): Boolean; overload;
+function RdcCheckHost(const AHost: string; APort, ATimeoutMs: Integer; out ARoundTripMs: Integer; out AAddress: Cardinal): Boolean; overload;
+/// <summary>Computernaam op AAddress via NetBIOS (node status); leeg als er geen antwoord komt.</summary>
+function RdcNetBiosName(AAddress: Cardinal; ATimeoutMs: Integer): string;
 /// <summary>IPv4-adres als tekst (a.b.c.d).</summary>
-function RdcAddressText(aAddress: Cardinal): string;
-/// <summary>Is aName een IPv4-adres?</summary>
-function RdcIsIPv4(const aName: string): Boolean;
+function RdcAddressText(AAddress: Cardinal): string;
+/// <summary>Is AName een IPv4-adres?</summary>
+function RdcIsIPv4(const AName: string): Boolean;
 
 implementation
 
@@ -110,8 +110,8 @@ type
 // "delayed": resolved at first use, after mvr.Win.DllSearch restricted DLL loading to System32 (DLL planting).
 {$WARN SYMBOL_PLATFORM OFF}
 function IcmpCreateFile: THandle; stdcall; external 'iphlpapi.dll' name 'IcmpCreateFile' delayed;
-function IcmpCloseHandle(aIcmpHandle: THandle): BOOL; stdcall; external 'iphlpapi.dll' name 'IcmpCloseHandle' delayed;
-function IcmpSendEcho(aIcmpHandle: THandle; aDestinationAddress: Cardinal; aRequestData: Pointer; aRequestSize: Word; aRequestOptions: Pointer; aReplyBuffer: Pointer; aReplySize: DWORD; aTimeout: DWORD): DWORD; stdcall; external 'iphlpapi.dll' name 'IcmpSendEcho' delayed;
+function IcmpCloseHandle(AIcmpHandle: THandle): BOOL; stdcall; external 'iphlpapi.dll' name 'IcmpCloseHandle' delayed;
+function IcmpSendEcho(AIcmpHandle: THandle; ADestinationAddress: Cardinal; ARequestData: Pointer; ARequestSize: Word; ARequestOptions: Pointer; AReplyBuffer: Pointer; AReplySize: DWORD; ATimeout: DWORD): DWORD; stdcall; external 'iphlpapi.dll' name 'IcmpSendEcho' delayed;
 {$WARN SYMBOL_PLATFORM ON}
 
 var
@@ -119,10 +119,10 @@ var
 
 { TRdcPingTarget }
 
-class function TRdcPingTarget.Create(const aHost: string; aPort: Integer): TRdcPingTarget;
+class function TRdcPingTarget.Create(const AHost: string; APort: Integer): TRdcPingTarget;
 begin
-  Result.Host := Trim(aHost);
-  Result.Port := aPort;
+  Result.Host := Trim(AHost);
+  Result.Port := APort;
 end;
 
 function TRdcPingTarget.Key: string;
@@ -140,13 +140,13 @@ begin
   Result := Copy(Result, 1, 15); // NetBIOS-namen zijn maximaal 15 tekens
 end;
 
-function RdcIsIPv4(const aName: string): Boolean;
+function RdcIsIPv4(const AName: string): Boolean;
 var
   lPart: string;
   lParts: TArray<string>;
   lValue: Integer;
 begin
-  lParts := aName.Split(['.']);
+  lParts := AName.Split(['.']);
   Result := Length(lParts) = 4;
   if Result then
     for lPart in lParts do
@@ -154,32 +154,32 @@ begin
         Exit(False);
 end;
 
-function RdcAddressText(aAddress: Cardinal): string;
+function RdcAddressText(AAddress: Cardinal): string;
 begin
   // In het geheugen staat het adres in netwerkvolgorde: eerste byte = eerste getal.
-  Result := Format('%d.%d.%d.%d', [aAddress and $FF, (aAddress shr 8) and $FF, (aAddress shr 16) and $FF, (aAddress shr 24) and $FF]);
+  Result := Format('%d.%d.%d.%d', [AAddress and $FF, (AAddress shr 8) and $FF, (AAddress shr 16) and $FF, (AAddress shr 24) and $FF]);
 end;
 
 { Controle }
 
-function ResolveIPv4(const aHost: string; out aAddress: Cardinal): Boolean;
+function ResolveIPv4(const AHost: string; out AAddress: Cardinal): Boolean;
 var
   lHints: addrinfoW;
   lInfo: PaddrinfoW;
 begin
   Result := False;
-  aAddress := 0;
+  AAddress := 0;
   if not GWinsockReady then
     Exit;
   FillChar(lHints, SizeOf(lHints), 0);
   lHints.ai_family := AF_INET;
   lHints.ai_socktype := SOCK_STREAM;
-  if GetAddrInfoW(PChar(aHost), nil, lHints, lInfo) <> 0 then
+  if GetAddrInfoW(PChar(AHost), nil, lHints, lInfo) <> 0 then
     Exit;
   try
     if (lInfo <> nil) and (lInfo.ai_addr <> nil) then
     begin
-      aAddress := PSockAddrIn(lInfo.ai_addr).sin_addr.S_addr;
+      AAddress := PSockAddrIn(lInfo.ai_addr).sin_addr.S_addr;
       Result := True;
     end;
   finally
@@ -187,31 +187,31 @@ begin
   end;
 end;
 
-function IcmpEcho(aAddress: Cardinal; aTimeoutMs: Integer; out aRoundTripMs: Integer): Boolean;
+function IcmpEcho(AAddress: Cardinal; ATimeoutMs: Integer; out ARoundTripMs: Integer): Boolean;
 var
   lData: array[0..31] of Byte;
   lHandle: THandle;
   lReply: array[0..SizeOf(TIcmpEchoReply) + 64 - 1] of Byte;
 begin
   Result := False;
-  aRoundTripMs := -1;
+  ARoundTripMs := -1;
   lHandle := IcmpCreateFile;
   if lHandle = INVALID_HANDLE_VALUE then
     Exit;
   try
     FillChar(lData, SizeOf(lData), Ord('R'));
-    if IcmpSendEcho(lHandle, aAddress, @lData, SizeOf(lData), nil, @lReply, SizeOf(lReply), DWORD(aTimeoutMs)) > 0 then
+    if IcmpSendEcho(lHandle, AAddress, @lData, SizeOf(lData), nil, @lReply, SizeOf(lReply), DWORD(ATimeoutMs)) > 0 then
     begin
       Result := PIcmpEchoReply(@lReply).Status = 0; // IP_SUCCESS
       if Result then
-        aRoundTripMs := Integer(PIcmpEchoReply(@lReply).RoundTripTime);
+        ARoundTripMs := Integer(PIcmpEchoReply(@lReply).RoundTripTime);
     end;
   finally
     IcmpCloseHandle(lHandle);
   end;
 end;
 
-function TcpConnect(aAddress: Cardinal; aPort, aTimeoutMs: Integer; out aRoundTripMs: Integer): Boolean;
+function TcpConnect(AAddress: Cardinal; APort, ATimeoutMs: Integer; out ARoundTripMs: Integer): Boolean;
 var
   lAddr: TSockAddrIn;
   lError: TFDSet;
@@ -222,8 +222,8 @@ var
   lWrite: TFDSet;
 begin
   Result := False;
-  aRoundTripMs := -1;
-  if (aPort <= 0) or (aPort > 65535) then
+  ARoundTripMs := -1;
+  if (APort <= 0) or (APort > 65535) then
     Exit;
   lSocket := socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
   if lSocket = INVALID_SOCKET then
@@ -233,8 +233,8 @@ begin
     ioctlsocket(lSocket, Longint(FIONBIO), lMode); // niet-blokkerend: verbinden met time-out via select
     FillChar(lAddr, SizeOf(lAddr), 0);
     lAddr.sin_family := AF_INET;
-    lAddr.sin_port := htons(aPort);
-    lAddr.sin_addr.S_addr := aAddress;
+    lAddr.sin_port := htons(APort);
+    lAddr.sin_addr.S_addr := AAddress;
     lStart := GetTickCount64;
     if connect(lSocket, PSockAddr(@lAddr)^, SizeOf(lAddr)) = 0 then
       Result := True
@@ -244,35 +244,35 @@ begin
       lWrite.fd_array[0] := lSocket;
       lError.fd_count := 1;
       lError.fd_array[0] := lSocket;
-      lTimeout.tv_sec := aTimeoutMs div 1000;
-      lTimeout.tv_usec := (aTimeoutMs mod 1000) * 1000;
+      lTimeout.tv_sec := ATimeoutMs div 1000;
+      lTimeout.tv_usec := (ATimeoutMs mod 1000) * 1000;
       // Gelukt = schrijfbaar en niet in de foutset.
       Result := (select(0, nil, @lWrite, @lError, @lTimeout) > 0) and (lWrite.fd_count = 1) and (lError.fd_count = 0);
     end;
     if Result then
-      aRoundTripMs := Integer(GetTickCount64 - lStart);
+      ARoundTripMs := Integer(GetTickCount64 - lStart);
   finally
     closesocket(lSocket);
   end;
 end;
 
-function RdcCheckHost(const aHost: string; aPort, aTimeoutMs: Integer; out aRoundTripMs: Integer; out aAddress: Cardinal): Boolean;
+function RdcCheckHost(const AHost: string; APort, ATimeoutMs: Integer; out ARoundTripMs: Integer; out AAddress: Cardinal): Boolean;
 begin
-  aRoundTripMs := -1;
-  aAddress := 0;
-  if (aHost = '') or not ResolveIPv4(aHost, aAddress) then
+  ARoundTripMs := -1;
+  AAddress := 0;
+  if (AHost = '') or not ResolveIPv4(AHost, AAddress) then
     Exit(False);
-  Result := IcmpEcho(aAddress, aTimeoutMs, aRoundTripMs) or TcpConnect(aAddress, aPort, aTimeoutMs, aRoundTripMs);
+  Result := IcmpEcho(AAddress, ATimeoutMs, ARoundTripMs) or TcpConnect(AAddress, APort, ATimeoutMs, ARoundTripMs);
 end;
 
-function RdcCheckHost(const aHost: string; aPort, aTimeoutMs: Integer; out aRoundTripMs: Integer): Boolean;
+function RdcCheckHost(const AHost: string; APort, ATimeoutMs: Integer; out ARoundTripMs: Integer): Boolean;
 var
   lAddress: Cardinal;
 begin
-  Result := RdcCheckHost(aHost, aPort, aTimeoutMs, aRoundTripMs, lAddress);
+  Result := RdcCheckHost(AHost, APort, ATimeoutMs, ARoundTripMs, lAddress);
 end;
 
-function RdcNetBiosName(aAddress: Cardinal; aTimeoutMs: Integer): string;
+function RdcNetBiosName(AAddress: Cardinal; ATimeoutMs: Integer): string;
 const
   cNbStat = $21;
 var
@@ -318,13 +318,13 @@ begin
     FillChar(lAddr, SizeOf(lAddr), 0);
     lAddr.sin_family := AF_INET;
     lAddr.sin_port := htons(137);
-    lAddr.sin_addr.S_addr := aAddress;
+    lAddr.sin_addr.S_addr := AAddress;
     if sendto(lSocket, lRequest, SizeOf(lRequest), 0, PSockAddr(@lAddr), SizeOf(lAddr)) <> SizeOf(lRequest) then
       Exit;
     lRead.fd_count := 1;
     lRead.fd_array[0] := lSocket;
-    lTimeout.tv_sec := aTimeoutMs div 1000;
-    lTimeout.tv_usec := (aTimeoutMs mod 1000) * 1000;
+    lTimeout.tv_sec := ATimeoutMs div 1000;
+    lTimeout.tv_usec := (ATimeoutMs mod 1000) * 1000;
     if select(0, @lRead, nil, nil, @lTimeout) <= 0 then
       Exit;
     lFromLen := SizeOf(lFrom);
@@ -361,12 +361,12 @@ end;
 
 { TRdcPinger }
 
-constructor TRdcPinger.Create(const aOnResults: TRdcPingResultsEvent);
+constructor TRdcPinger.Create(const AOnResults: TRdcPingResultsEvent);
 begin
   FLock := TCriticalSection.Create;
   FWake := TEvent.Create(nil, False, False, '');
   FIntervalMs := 30000;
-  FOnResults := aOnResults;
+  FOnResults := AOnResults;
   inherited Create(False);
 end;
 
@@ -387,22 +387,22 @@ begin
   FWake.SetEvent;
 end;
 
-procedure TRdcPinger.SetTargets(const aTargets: TArray<TRdcPingTarget>);
+procedure TRdcPinger.SetTargets(const ATargets: TArray<TRdcPingTarget>);
 begin
   FLock.Enter;
   try
-    FTargets := Copy(aTargets);
+    FTargets := Copy(ATargets);
   finally
     FLock.Leave;
   end;
   FWake.SetEvent;
 end;
 
-procedure TRdcPinger.SetInterval(aIntervalMs: Integer);
+procedure TRdcPinger.SetInterval(AIntervalMs: Integer);
 begin
-  if aIntervalMs = FIntervalMs then
+  if AIntervalMs = FIntervalMs then
     Exit;
-  AtomicExchange(FIntervalMs, aIntervalMs);
+  AtomicExchange(FIntervalMs, AIntervalMs);
   FWake.SetEvent;
 end;
 
@@ -426,7 +426,7 @@ begin
       SetLength(lResults, Length(lTargets));
       // Parallel: een offline server kost tot ~2 s; achter elkaar zou een ronde met veel servers te lang duren.
       TParallel.For(0, High(lTargets),
-        procedure(aIndex: Integer)
+        procedure(AIndex: Integer)
         var
           lAddress: Cardinal;
           lActual: string;
@@ -435,20 +435,20 @@ begin
         begin
           if Terminated then
             Exit;
-          lResults[aIndex].Key := lTargets[aIndex].Key;
-          lResults[aIndex].Online := RdcCheckHost(lTargets[aIndex].Host, lTargets[aIndex].Port, 1000, lRoundTrip, lAddress);
-          lResults[aIndex].RoundTripMs := lRoundTrip;
+          lResults[AIndex].Key := lTargets[AIndex].Key;
+          lResults[AIndex].Online := RdcCheckHost(lTargets[AIndex].Host, lTargets[AIndex].Port, 1000, lRoundTrip, lAddress);
+          lResults[AIndex].RoundTripMs := lRoundTrip;
           if lAddress <> 0 then
-            lResults[aIndex].Address := RdcAddressText(lAddress);
+            lResults[AIndex].Address := RdcAddressText(lAddress);
           // Bereikbaar op naam: is het ook echt die computer? (verouderd DNS-record)
-          lExpected := lTargets[aIndex].ExpectedName;
-          if lResults[aIndex].Online and (lExpected <> '') then
+          lExpected := lTargets[AIndex].ExpectedName;
+          if lResults[AIndex].Online and (lExpected <> '') then
           begin
             lActual := RdcNetBiosName(lAddress, 1000);
             if (lActual <> '') and not SameText(lActual, lExpected) then
             begin
-              lResults[aIndex].Mismatch := True;
-              lResults[aIndex].ActualName := lActual;
+              lResults[AIndex].Mismatch := True;
+              lResults[AIndex].ActualName := lActual;
             end;
           end;
         end);

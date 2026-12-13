@@ -157,76 +157,76 @@ type
     FVerifyTimer: TTimer;
     FMsgWnd: HWND;
     FOriginalControlWndProc: TWndMethod;
-    procedure ApplyConnectSettings(aWidth, aHeight: Integer);
-    procedure ApplyConnectionOptions(aAdvanced: IMsRdpClientAdvancedSettings);
-    procedure ApplyExperience(const aAdv: IMsRdpClientAdvancedSettings);
+    procedure ApplyConnectSettings(AWidth, AHeight: Integer);
+    procedure ApplyConnectionOptions(AAdvanced: IMsRdpClientAdvancedSettings);
+    procedure ApplyExperience(const AAdv: IMsRdpClientAdvancedSettings);
     procedure ApplyGatewaySettings;
-    procedure ControlWndProc(var aMessage: TMessage);
+    procedure ControlWndProc(var AMessage: TMessage);
     procedure RecreateControl;
-    procedure SetError(const aText: string);
+    procedure SetError(const AText: string);
     procedure ApplyDisplayUpdate;
-    function ApplyScaleFactors(aDesktopScale, aDeviceScale: Cardinal): Boolean;
+    function ApplyScaleFactors(ADesktopScale, ADeviceScale: Cardinal): Boolean;
     procedure BindEvents;
     function ComputeConnectSize: TSize;
     procedure CreateControl;
     function CurrentDpi: Integer;
     procedure DoDisplayChanged;
-    procedure FallbackResize(aWidth, aHeight: Cardinal);
+    procedure FallbackResize(AWidth, AHeight: Cardinal);
     function GetDisplayInfo: TRdpDisplayInfo;
     function HostClientSize: TSize;
-    procedure HostDpiChanged(aSender: TObject);
-    procedure HostResized(aSender: TObject);
+    procedure HostDpiChanged(ASender: TObject);
+    procedure HostResized(ASender: TObject);
     function IsWindowMinimized: Boolean;
-    procedure MsgWndProc(var aMessage: TMessage);
-    procedure ResizeTimerFired(aSender: TObject);
-    procedure RestartResizeTimer(aIntervalMs: Integer);
-    procedure SetState(aState: TRdcSessionState);
-    procedure SetStatus(const aText: string);
-    procedure ShowControl(aVisible: Boolean);
+    procedure MsgWndProc(var AMessage: TMessage);
+    procedure ResizeTimerFired(ASender: TObject);
+    procedure RestartResizeTimer(AIntervalMs: Integer);
+    procedure SetState(AState: TRdcSessionState);
+    procedure SetStatus(const AText: string);
+    procedure ShowControl(AVisible: Boolean);
     procedure StopTimers;
-    procedure VerifyTimerFired(aSender: TObject);
+    procedure VerifyTimerFired(ASender: TObject);
     // RDP-events
-    procedure RdpAutoReconnected(aSender: TObject);
-    procedure RdpAutoReconnecting2(aSender: TObject; aDisconnectReason: Integer; aNetworkAvailable: WordBool; aAttemptCount: Integer; aMaxAttemptCount: Integer);
-    procedure RdpConnected(aSender: TObject);
-    procedure RdpConnecting(aSender: TObject);
-    procedure RdpDisconnected(aSender: TObject; aDiscReason: Integer);
-    procedure RdpFatalError(aSender: TObject; aErrorCode: Integer);
-    procedure RdpLoginComplete(aSender: TObject);
-    procedure RdpLogonError(aSender: TObject; aError: Integer);
-    procedure RdpRemoteDesktopSizeChange(aSender: TObject; aWidth: Integer; aHeight: Integer);
-    procedure RdpWarning(aSender: TObject; aWarningCode: Integer);
+    procedure RdpAutoReconnected(ASender: TObject);
+    procedure RdpAutoReconnecting2(ASender: TObject; ADisconnectReason: Integer; ANetworkAvailable: WordBool; AAttemptCount: Integer; AMaxAttemptCount: Integer);
+    procedure RdpConnected(ASender: TObject);
+    procedure RdpConnecting(ASender: TObject);
+    procedure RdpDisconnected(ASender: TObject; ADiscReason: Integer);
+    procedure RdpFatalError(ASender: TObject; AErrorCode: Integer);
+    procedure RdpLoginComplete(ASender: TObject);
+    procedure RdpLogonError(ASender: TObject; AError: Integer);
+    procedure RdpRemoteDesktopSizeChange(ASender: TObject; AWidth: Integer; AHeight: Integer);
+    procedure RdpWarning(ASender: TObject; AWarningCode: Integer);
   protected
     function GetLastDisconnectReason: Integer; override;
     function GetLastDisconnectText: string; override;
     function GetReconnectPending: Boolean; override;
   public
-    constructor Create(aParent: TWinControl);
+    constructor Create(AParent: TWinControl);
     destructor Destroy; override;
     procedure Connect; override;
-    /// <summary>Voorbereiden vóór Connect (bijv. Tailscale-netwerk starten): toont aText en de status "verbinden".
+    /// <summary>Voorbereiden vóór Connect (bijv. Tailscale-netwerk starten): toont AText en de status "verbinden".
     /// Daarna Connect (na SetEndpoint), of PrepareFailed.</summary>
-    procedure BeginPrepare(const aText: string); override;
+    procedure BeginPrepare(const AText: string); override;
     /// <summary>Simulated input (a tiny mouse move) so the remote session does not lock or start its screen saver.
     /// Only when logged in; the session manager decides when (setting KeepAlive, user not working in it).</summary>
     procedure KeepAlivePulse; override;
     function KeepAliveEnabled: Boolean; override;
-    procedure PrepareFailed(const aError: string); override;
+    procedure PrepareFailed(const AError: string); override;
     /// <summary>Adres en poort waarmee de control verbindt (de rest van de instellingen blijft).</summary>
     /// <summary>Credentials asked after the tunnel was ready (Tailscale route); the password is wiped after use.</summary>
-    procedure SetCredentials(const aUserName, aDomain, aPassword: string; aAuthenticationLevel: Cardinal);
-    /// <summary>aDisplayName (optional): name in the status texts, e.g. the server plus what the tailnet resolved.</summary>
-    procedure SetEndpoint(const aServer: string; aPort: Integer; const aDisplayName: string = '');
+    procedure SetCredentials(const AUserName, ADomain, APassword: string; AAuthenticationLevel: Cardinal);
+    /// <summary>ADisplayName (optional): name in the status texts, e.g. the server plus what the tailnet resolved.</summary>
+    procedure SetEndpoint(const AServer: string; APort: Integer; const ADisplayName: string = '');
     procedure Disconnect; override;
     procedure NotifyDpiChanged; override;
-    class function DesktopScaleFromDpi(aDpi: Integer): Cardinal; static;
+    class function DesktopScaleFromDpi(ADpi: Integer): Cardinal; static;
     /// <summary>Ingestelde schaal, of bij "automatisch" de schaal van de monitor.</summary>
     function EffectiveDesktopScale: Cardinal;
     /// <summary>Schaal wijzigen tijdens de sessie (0 = automatisch). Dynamisch: direct toegepast; anders bij de volgende verbinding.</summary>
-    procedure SetDesktopScale(aPercent: Cardinal); override;
+    procedure SetDesktopScale(APercent: Cardinal); override;
     function DesktopScale: Integer; override;
-    class function DeviceScaleFromDesktopScale(aDesktopScale: Cardinal): Cardinal; static;
-    class function NormalizeDesktopSize(aWidth, aHeight: Integer): TSize; static;
+    class function DeviceScaleFromDesktopScale(ADesktopScale: Cardinal): Cardinal; static;
+    class function NormalizeDesktopSize(AWidth, AHeight: Integer): TSize; static;
     property ControlClassName: string read FControlClassName;
     property DisplayInfo: TRdpDisplayInfo read GetDisplayInfo;
     /// <summary>Het wachtwoord in Settings wordt direct na doorgeven aan de control gewist en nooit bewaard.</summary>
@@ -239,9 +239,9 @@ const
   cRdpSizeModeNames: array[TRdpSizeMode] of string = ('dynamisch', 'venstergrootte bij verbinden', 'vaste grootte', 'volledig scherm');
 
 /// <summary>Dynamic-resolution support as UI text in the active language.</summary>
-function RdpDynamicSupportText(aSupport: TRdpDynamicSupport): string;
+function RdpDynamicSupportText(ASupport: TRdpDynamicSupport): string;
 /// <summary>Display mode as UI text in the active language.</summary>
-function RdpSizeModeText(aMode: TRdpSizeMode): string;
+function RdpSizeModeText(AMode: TRdpSizeMode): string;
 
 implementation
 
@@ -269,9 +269,9 @@ const
   cDiscRemoteByUser = 2;
   cDiscRemoteByServer = 3;
 
-function RdpDynamicSupportText(aSupport: TRdpDynamicSupport): string;
+function RdpDynamicSupportText(ASupport: TRdpDynamicSupport): string;
 begin
-  case aSupport of
+  case ASupport of
     rdsConfirmed: Result := _('werkt');
     rdsUnsupported: Result := _('niet ondersteund (opnieuw verbinden bij formaatwijziging)');
   else
@@ -279,9 +279,9 @@ begin
   end;
 end;
 
-function RdpSizeModeText(aMode: TRdpSizeMode): string;
+function RdpSizeModeText(AMode: TRdpSizeMode): string;
 begin
-  case aMode of
+  case AMode of
     rsmClientArea: Result := _('venstergrootte bij verbinden');
     rsmFixed: Result := _('vaste grootte');
     rsmFullScreen: Result := _('volledig scherm');
@@ -321,7 +321,7 @@ end;
 
 { TRdpSession }
 
-constructor TRdpSession.Create(aParent: TWinControl);
+constructor TRdpSession.Create(AParent: TWinControl);
 begin
   inherited Create;
   FSettings := TRdpConnectionSettings.Default;
@@ -336,7 +336,7 @@ begin
   FVerifyTimer.Interval := cVerifyTimeoutMs;
   FVerifyTimer.OnTimer := VerifyTimerFired;
 
-  CreateHost(aParent);
+  CreateHost(AParent);
   FHost.OnResized := HostResized;
   FHost.OnDpiChanged := HostDpiChanged;
 
@@ -433,7 +433,7 @@ begin
   CreateControl;
 end;
 
-procedure TRdpSession.ControlWndProc(var aMessage: TMessage);
+procedure TRdpSession.ControlWndProc(var AMessage: TMessage);
 var
   lActiveObject: IOleInPlaceActiveObject;
   lMsg: TMsg;
@@ -443,23 +443,23 @@ begin
   // dialoognavigatie (Tab, pijltjes, Enter -> Default-knop) en Alt (menubalk) afhandelen. Die toetsen zijn
   // dan weg voor de remote sessie. Daarom: alleen de control zelf (TranslateAccelerator) laten kijken, en
   // anders 0 teruggeven zodat het bericht gewoon naar de RDP-window gaat.
-  if (aMessage.Msg >= CN_BASE + WM_KEYFIRST) and (aMessage.Msg <= CN_BASE + WM_KEYLAST) then
+  if (AMessage.Msg >= CN_BASE + WM_KEYFIRST) and (AMessage.Msg <= CN_BASE + WM_KEYLAST) then
   begin
-    aMessage.Result := 0;
+    AMessage.Result := 0;
     if Supports(FControl.DefaultDispatch, IOleInPlaceActiveObject, lActiveObject) then
     begin
       lMsg.hwnd := FControl.Handle;
-      lMsg.message := aMessage.Msg - CN_BASE;
-      lMsg.wParam := aMessage.WParam;
-      lMsg.lParam := aMessage.LParam;
+      lMsg.message := AMessage.Msg - CN_BASE;
+      lMsg.wParam := AMessage.WParam;
+      lMsg.lParam := AMessage.LParam;
       lMsg.time := Cardinal(GetMessageTime);
       lMsg.pt := Point(0, 0);
       if lActiveObject.TranslateAccelerator(lMsg) = S_OK then
-        aMessage.Result := 1;
+        AMessage.Result := 1;
     end;
     Exit;
   end;
-  FOriginalControlWndProc(aMessage);
+  FOriginalControlWndProc(AMessage);
 end;
 
 procedure TRdpSession.BindEvents;
@@ -521,11 +521,11 @@ end;
 
 { Schaal en afmetingen }
 
-class function TRdpSession.DesktopScaleFromDpi(aDpi: Integer): Cardinal;
+class function TRdpSession.DesktopScaleFromDpi(ADpi: Integer): Cardinal;
 begin
-  if aDpi <= 0 then
-    aDpi := 96;
-  Result := EnsureRange(MulDiv(aDpi, 100, 96), 100, 500);
+  if ADpi <= 0 then
+    ADpi := 96;
+  Result := EnsureRange(MulDiv(ADpi, 100, 96), 100, 500);
 end;
 
 function TRdpSession.EffectiveDesktopScale: Cardinal;
@@ -536,34 +536,34 @@ begin
     Result := DesktopScaleFromDpi(CurrentDpi);
 end;
 
-procedure TRdpSession.SetDesktopScale(aPercent: Cardinal);
+procedure TRdpSession.SetDesktopScale(APercent: Cardinal);
 begin
-  FSettings.DesktopScale := aPercent;
-  if aPercent = 0 then
+  FSettings.DesktopScale := APercent;
+  if APercent = 0 then
     Log('Schaal: automatisch')
   else
-    Log(Format('Schaal: %d%%', [aPercent]));
+    Log(Format('Schaal: %d%%', [APercent]));
   DoDisplayChanged;
   // ApplyDisplayUpdate vergelijkt met de laatst verstuurde schaal en stuurt alleen bij een verschil.
   if (FSettings.SizeMode = rsmDynamic) and (FState = rssLoggedIn) then
     RestartResizeTimer(1);
 end;
 
-class function TRdpSession.DeviceScaleFromDesktopScale(aDesktopScale: Cardinal): Cardinal;
+class function TRdpSession.DeviceScaleFromDesktopScale(ADesktopScale: Cardinal): Cardinal;
 begin
-  if aDesktopScale < 140 then
+  if ADesktopScale < 140 then
     Result := 100
-  else if aDesktopScale < 180 then
+  else if ADesktopScale < 180 then
     Result := 140
   else
     Result := 180;
 end;
 
-class function TRdpSession.NormalizeDesktopSize(aWidth, aHeight: Integer): TSize;
+class function TRdpSession.NormalizeDesktopSize(AWidth, AHeight: Integer): TSize;
 begin
-  Result.cx := EnsureRange(aWidth, cMinDesktopSize, cMaxDesktopSize);
+  Result.cx := EnsureRange(AWidth, cMinDesktopSize, cMaxDesktopSize);
   Result.cx := Result.cx and not 1; // breedte moet even zijn
-  Result.cy := EnsureRange(aHeight, cMinDesktopSize, cMaxDesktopSize);
+  Result.cy := EnsureRange(AHeight, cMinDesktopSize, cMaxDesktopSize);
 end;
 
 function TRdpSession.CurrentDpi: Integer;
@@ -626,7 +626,7 @@ end;
 
 { Verbinden }
 
-function TRdpSession.ApplyScaleFactors(aDesktopScale, aDeviceScale: Cardinal): Boolean;
+function TRdpSession.ApplyScaleFactors(ADesktopScale, ADeviceScale: Cardinal): Boolean;
 var
   lExt: IMsRdpExtendedSettings;
   lHr: HResult;
@@ -640,13 +640,13 @@ begin
     Exit;
   end;
   Result := True;
-  lHr := lExt.Set_Property_('DesktopScaleFactor', OleVariant(aDesktopScale));
+  lHr := lExt.Set_Property_('DesktopScaleFactor', OleVariant(ADesktopScale));
   if Failed(lHr) then
   begin
     Log(Format('DesktopScaleFactor instellen mislukt (0x%.8x); schaal volgt na het aanmelden.', [lHr]));
     Result := False;
   end;
-  lHr := lExt.Set_Property_('DeviceScaleFactor', OleVariant(aDeviceScale));
+  lHr := lExt.Set_Property_('DeviceScaleFactor', OleVariant(ADeviceScale));
   if Failed(lHr) then
   begin
     Log(Format('DeviceScaleFactor instellen mislukt (0x%.8x); schaal volgt na het aanmelden.', [lHr]));
@@ -718,18 +718,18 @@ begin
   Log(Format('Gateway: %s (automatisch %s, lokaal overslaan %s, gedeelde aanmeldgegevens %s, bron %d)', [FSettings.GatewayHostName, BoolToStr(FSettings.GatewayAutoDetect, True), BoolToStr(FSettings.GatewayBypassLocal, True), BoolToStr(FSettings.GatewayCredSharing, True), FSettings.GatewayCredsSource]));
 end;
 
-procedure TRdpSession.ApplyConnectionOptions(aAdvanced: IMsRdpClientAdvancedSettings);
+procedure TRdpSession.ApplyConnectionOptions(AAdvanced: IMsRdpClientAdvancedSettings);
 var
   lAdv6: IMsRdpClientAdvancedSettings6;
   lSecured: IMsTscSecuredSettings;
 begin
   // Vanaf RDP 6.1 heet "console" de beheersessie (/admin); ConnectToServerConsole is dan verouderd.
-  if Supports(aAdvanced, IMsRdpClientAdvancedSettings6, lAdv6) then
+  if Supports(AAdvanced, IMsRdpClientAdvancedSettings6, lAdv6) then
     lAdv6.ConnectToAdministerServer := FSettings.ConnectToConsole
   else
-    aAdvanced.ConnectToServerConsole := FSettings.ConnectToConsole;
+    AAdvanced.ConnectToServerConsole := FSettings.ConnectToConsole;
   if FSettings.LoadBalanceInfo <> '' then
-    aAdvanced.LoadBalanceInfo := FSettings.LoadBalanceInfo;
+    AAdvanced.LoadBalanceInfo := FSettings.LoadBalanceInfo;
   if (FSettings.StartProgram <> '') and Supports(FClient.SecuredSettings2, IMsTscSecuredSettings, lSecured) then
   begin
     lSecured.StartProgram := FSettings.StartProgram;
@@ -737,7 +737,7 @@ begin
   end;
 end;
 
-procedure TRdpSession.ApplyConnectSettings(aWidth, aHeight: Integer);
+procedure TRdpSession.ApplyConnectSettings(AWidth, AHeight: Integer);
 var
   lAdv: IMsRdpClientAdvancedSettings;
   lAdv2: IMsRdpClientAdvancedSettings2;
@@ -755,8 +755,8 @@ begin
   FClient.Server := FSettings.Server;
   FClient.UserName := FSettings.UserName;
   FClient.Domain := FSettings.Domain;
-  FClient.DesktopWidth := aWidth;
-  FClient.DesktopHeight := aHeight;
+  FClient.DesktopWidth := AWidth;
+  FClient.DesktopHeight := AHeight;
   FClient.ColorDepth := FSettings.ColorDepth;
 
   lAdv := FClient.AdvancedSettings2;
@@ -818,8 +818,8 @@ begin
 
   lDesktopScale := EffectiveDesktopScale;
   lDeviceScale := DeviceScaleFromDesktopScale(lDesktopScale);
-  FSentWidth := Cardinal(aWidth);
-  FSentHeight := Cardinal(aHeight);
+  FSentWidth := Cardinal(AWidth);
+  FSentHeight := Cardinal(AHeight);
   FSentDesktopScale := lDesktopScale;
   FSentDeviceScale := lDeviceScale;
   // Not applied: forget it, so ApplyDisplayUpdate sends the scale after OnLoginComplete (dynamic mode).
@@ -828,11 +828,11 @@ begin
     FSentDesktopScale := 0;
     FSentDeviceScale := 0;
   end;
-  FRemoteWidth := aWidth;
-  FRemoteHeight := aHeight;
+  FRemoteWidth := AWidth;
+  FRemoteHeight := AHeight;
 end;
 
-procedure TRdpSession.ApplyExperience(const aAdv: IMsRdpClientAdvancedSettings);
+procedure TRdpSession.ApplyExperience(const AAdv: IMsRdpClientAdvancedSettings);
 const
   cAutoDetect = 7;
   cKeepAliveMs = 60000;
@@ -841,39 +841,39 @@ var
   lAdv8: IMsRdpClientAdvancedSettings8;
 begin
   // Connection type first: choosing one may preset the performance flags, which are set explicitly afterwards.
-  if Supports(aAdv, IMsRdpClientAdvancedSettings8, lAdv8) then
+  if Supports(AAdv, IMsRdpClientAdvancedSettings8, lAdv8) then
     lAdv8.BandwidthDetection := FSettings.NetworkConnectionType = cAutoDetect;
-  if Supports(aAdv, IMsRdpClientAdvancedSettings7, lAdv7) then
+  if Supports(AAdv, IMsRdpClientAdvancedSettings7, lAdv7) then
     lAdv7.NetworkConnectionType := FSettings.NetworkConnectionType;
-  aAdv.PerformanceFlags := FSettings.PerformanceFlags;
-  aAdv.BitmapPersistence := Ord(FSettings.BitmapCaching);
+  AAdv.PerformanceFlags := FSettings.PerformanceFlags;
+  AAdv.BitmapPersistence := Ord(FSettings.BitmapCaching);
   // Network keep-alive always (not only with "keep session active"): without it the client does not notice a
   // connection that died on the way (a sleeping laptop, a dropped Tailscale path), shows a black screen as
   // "connected" and never starts its automatic reconnect.
-  aAdv.keepAliveInterval := cKeepAliveMs;
+  AAdv.keepAliveInterval := cKeepAliveMs;
   Log(Format('Gebruikerservaring: verbindingstype %d, PerformanceFlags $%x, bitmapcache %s, automatisch opnieuw verbinden %s, actief houden %s', [FSettings.NetworkConnectionType, FSettings.PerformanceFlags, BoolToStr(FSettings.BitmapCaching, True), BoolToStr(FSettings.AutoReconnect, True), BoolToStr(FSettings.KeepAlive, True)]));
 end;
 
 type
   PHWND = ^HWND;
 
-function EnumFindInputWindow(aWnd: HWND; aResult: LPARAM): BOOL; stdcall;
+function EnumFindInputWindow(AWnd: HWND; AResult: LPARAM): BOOL; stdcall;
 var
   lClass: array[0..63] of Char;
 begin
   Result := True;
-  if (GetClassName(aWnd, lClass, Length(lClass)) > 0) and SameText(lClass, 'IHWindowClass') then
+  if (GetClassName(AWnd, lClass, Length(lClass)) > 0) and SameText(lClass, 'IHWindowClass') then
   begin
-    PHWND(aResult)^ := aWnd;
+    PHWND(AResult)^ := AWnd;
     Result := False;
   end;
 end;
 
-function FindInputWindow(aParent: HWND): HWND;
+function FindInputWindow(AParent: HWND): HWND;
 begin
   Result := 0;
-  if aParent <> 0 then
-    EnumChildWindows(aParent, @EnumFindInputWindow, LPARAM(@Result));
+  if AParent <> 0 then
+    EnumChildWindows(AParent, @EnumFindInputWindow, LPARAM(@Result));
 end;
 
 procedure TRdpSession.KeepAlivePulse;
@@ -896,7 +896,7 @@ begin
   Log('Sessie actief houden: muisbeweging verstuurd');
 end;
 
-procedure TRdpSession.BeginPrepare(const aText: string);
+procedure TRdpSession.BeginPrepare(const AText: string);
 begin
   if FState <> rssDisconnected then
     Exit;
@@ -904,36 +904,36 @@ begin
   FLastDisconnectReason := 0;
   FPreparing := True;
   SetState(rssConnecting);
-  SetStatus(aText);
+  SetStatus(AText);
 end;
 
-procedure TRdpSession.PrepareFailed(const aError: string);
+procedure TRdpSession.PrepareFailed(const AError: string);
 begin
   if not FPreparing then
     Exit;
   FPreparing := False;
   WipeString(FSettings.Password);
   WipeString(FSettings.GatewayPassword);
-  SetError(aError);
+  SetError(AError);
   SetState(rssDisconnected);
-  Log('Voorbereiden mislukt: ' + aError);
+  Log('Voorbereiden mislukt: ' + AError);
 end;
 
-procedure TRdpSession.SetCredentials(const aUserName, aDomain, aPassword: string; aAuthenticationLevel: Cardinal);
+procedure TRdpSession.SetCredentials(const AUserName, ADomain, APassword: string; AAuthenticationLevel: Cardinal);
 begin
-  FSettings.UserName := aUserName;
-  FSettings.Domain := aDomain;
+  FSettings.UserName := AUserName;
+  FSettings.Domain := ADomain;
   WipeString(FSettings.Password);
-  FSettings.Password := aPassword;
-  FSettings.AuthenticationLevel := aAuthenticationLevel;
+  FSettings.Password := APassword;
+  FSettings.AuthenticationLevel := AAuthenticationLevel;
 end;
 
-procedure TRdpSession.SetEndpoint(const aServer: string; aPort: Integer; const aDisplayName: string);
+procedure TRdpSession.SetEndpoint(const AServer: string; APort: Integer; const ADisplayName: string);
 begin
-  FSettings.Server := aServer;
-  FSettings.Port := aPort;
-  if aDisplayName <> '' then
-    FSettings.DisplayName := aDisplayName;
+  FSettings.Server := AServer;
+  FSettings.Port := APort;
+  if ADisplayName <> '' then
+    FSettings.DisplayName := ADisplayName;
 end;
 
 
@@ -1042,7 +1042,7 @@ end;
 
 { Dynamische resolutie }
 
-procedure TRdpSession.HostResized(aSender: TObject);
+procedure TRdpSession.HostResized(ASender: TObject);
 begin
   DoDisplayChanged;
   if FSettings.SizeMode <> rsmDynamic then
@@ -1052,7 +1052,7 @@ begin
     RestartResizeTimer(FSettings.ResizeDebounceMs);
 end;
 
-procedure TRdpSession.HostDpiChanged(aSender: TObject);
+procedure TRdpSession.HostDpiChanged(ASender: TObject);
 begin
   NotifyDpiChanged;
 end;
@@ -1065,14 +1065,14 @@ begin
     RestartResizeTimer(FSettings.ResizeDebounceMs);
 end;
 
-procedure TRdpSession.RestartResizeTimer(aIntervalMs: Integer);
+procedure TRdpSession.RestartResizeTimer(AIntervalMs: Integer);
 begin
   FResizeTimer.Enabled := False;
-  FResizeTimer.Interval := Cardinal(Max(aIntervalMs, 1));
+  FResizeTimer.Interval := Cardinal(Max(AIntervalMs, 1));
   FResizeTimer.Enabled := True;
 end;
 
-procedure TRdpSession.ResizeTimerFired(aSender: TObject);
+procedure TRdpSession.ResizeTimerFired(ASender: TObject);
 begin
   FResizeTimer.Enabled := False;
   if FDestroying or (FState <> rssLoggedIn) or (FSettings.SizeMode <> rsmDynamic) then
@@ -1178,7 +1178,7 @@ begin
   DoDisplayChanged;
 end;
 
-procedure TRdpSession.VerifyTimerFired(aSender: TObject);
+procedure TRdpSession.VerifyTimerFired(ASender: TObject);
 begin
   FVerifyTimer.Enabled := False;
   if FDestroying or (FState <> rssLoggedIn) or (FDynamicSupport <> rdsUnknown) then
@@ -1201,14 +1201,14 @@ begin
   DoDisplayChanged;
 end;
 
-procedure TRdpSession.FallbackResize(aWidth, aHeight: Cardinal);
+procedure TRdpSession.FallbackResize(AWidth, AHeight: Cardinal);
 var
   lClient8: IMsRdpClient8;
   lStatus: ControlReconnectStatus;
 begin
   // Niets opnieuw proberen tot de afmeting opnieuw wijzigt.
-  FSentWidth := aWidth;
-  FSentHeight := aHeight;
+  FSentWidth := AWidth;
+  FSentHeight := AHeight;
   FSentDesktopScale := EffectiveDesktopScale;
   FSentDeviceScale := DeviceScaleFromDesktopScale(FSentDesktopScale);
   if not FSettings.ReconnectOnResizeFallback then
@@ -1218,9 +1218,9 @@ begin
   end;
   // Afmeting gelijk aan die van de sessie (alleen de schaal wijkt af): niet opnieuw verbinden. Dat zou de sessie
   // voor niets riskeren (gezien op een domeincontroller: Reconnect direct na het aanmelden faalde met "interne fout").
-  if (Integer(aWidth) = FRemoteWidth) and (Integer(aHeight) = FRemoteHeight) then
+  if (Integer(AWidth) = FRemoteWidth) and (Integer(AHeight) = FRemoteHeight) then
   begin
-    Log(Format('Dynamische resolutie niet beschikbaar; afmeting %dx%d klopt al, dus geen reconnect.', [aWidth, aHeight]));
+    Log(Format('Dynamische resolutie niet beschikbaar; afmeting %dx%d klopt al, dus geen reconnect.', [AWidth, AHeight]));
     Exit;
   end;
   if FResizeReconnectFailed then
@@ -1232,10 +1232,10 @@ begin
   if Supports(FControl.DefaultDispatch, IMsRdpClient8, lClient8) then
   begin
     try
-      lStatus := lClient8.Reconnect(aWidth, aHeight);
+      lStatus := lClient8.Reconnect(AWidth, AHeight);
       if lStatus = controlReconnectStarted then
       begin
-        Log(Format('Reconnect gestart met %dx%d', [aWidth, aHeight]));
+        Log(Format('Reconnect gestart met %dx%d', [AWidth, AHeight]));
         FResizeReconnecting := True;
         Exit;
       end;
@@ -1262,7 +1262,7 @@ end;
 
 { RDP-events }
 
-procedure TRdpSession.RdpConnecting(aSender: TObject);
+procedure TRdpSession.RdpConnecting(ASender: TObject);
 begin
   if FDestroying then
     Exit;
@@ -1270,7 +1270,7 @@ begin
   SetState(rssConnecting);
 end;
 
-procedure TRdpSession.RdpConnected(aSender: TObject);
+procedure TRdpSession.RdpConnected(ASender: TObject);
 begin
   if FDestroying then
     Exit;
@@ -1278,7 +1278,7 @@ begin
   SetState(rssConnected);
 end;
 
-procedure TRdpSession.RdpLoginComplete(aSender: TObject);
+procedure TRdpSession.RdpLoginComplete(ASender: TObject);
 begin
   if FDestroying then
     Exit;
@@ -1296,7 +1296,7 @@ begin
     RestartResizeTimer(FSettings.ResizeDebounceMs);
 end;
 
-procedure TRdpSession.RdpDisconnected(aSender: TObject; aDiscReason: Integer);
+procedure TRdpSession.RdpDisconnected(ASender: TObject; ADiscReason: Integer);
 var
   lClient5: IMsRdpClient5;
   lDescription: string;
@@ -1317,13 +1317,13 @@ begin
   if Supports(FControl.DefaultDispatch, IMsRdpClient5, lClient5) then
   begin
     try
-      lDescription := lClient5.GetErrorDescription(Cardinal(aDiscReason), Cardinal(lExtended));
+      lDescription := lClient5.GetErrorDescription(Cardinal(ADiscReason), Cardinal(lExtended));
     except
       lDescription := '';
     end;
   end;
-  Log(Format('OnDisconnected: reden %d, uitgebreid %d: %s', [aDiscReason, lExtended, lDescription]));
-  FLastDisconnectReason := aDiscReason;
+  Log(Format('OnDisconnected: reden %d, uitgebreid %d: %s', [ADiscReason, lExtended, lDescription]));
+  FLastDisconnectReason := ADiscReason;
   FLastDisconnectText := lDescription;
 
   ShowControl(False);
@@ -1350,42 +1350,42 @@ begin
   end;
 
   // Status/fout zetten vóór de state-wissel, zodat OnStateChanged de juiste fouttoestand ziet.
-  if (FUserDisconnect and (aDiscReason = cDiscLocalByUser)) or (aDiscReason in [cDiscRemoteByUser, cDiscRemoteByServer]) then
+  if (FUserDisconnect and (ADiscReason = cDiscLocalByUser)) or (ADiscReason in [cDiscRemoteByUser, cDiscRemoteByServer]) then
     SetStatus(_('Verbinding verbroken.') + IfThen(lDescription <> '', #13#10#13#10 + lDescription, ''))
   else if lDescription <> '' then
-    SetError(Format(_('Verbinding verbroken: %s'#13#10#13#10'(code %d, uitgebreid %d)'), [lDescription, aDiscReason, lExtended]))
+    SetError(Format(_('Verbinding verbroken: %s'#13#10#13#10'(code %d, uitgebreid %d)'), [lDescription, ADiscReason, lExtended]))
   else
-    SetError(Format(_('Verbinding verbroken (code %d, uitgebreid %d).'), [aDiscReason, lExtended]));
+    SetError(Format(_('Verbinding verbroken (code %d, uitgebreid %d).'), [ADiscReason, lExtended]));
   SetState(rssDisconnected);
 end;
 
-procedure TRdpSession.RdpLogonError(aSender: TObject; aError: Integer);
+procedure TRdpSession.RdpLogonError(ASender: TObject; AError: Integer);
 begin
   if not FDestroying then
-    Log(Format('OnLogonError: %d', [aError]));
+    Log(Format('OnLogonError: %d', [AError]));
 end;
 
-procedure TRdpSession.RdpWarning(aSender: TObject; aWarningCode: Integer);
+procedure TRdpSession.RdpWarning(ASender: TObject; AWarningCode: Integer);
 begin
   if not FDestroying then
-    Log(Format('OnWarning: %d', [aWarningCode]));
+    Log(Format('OnWarning: %d', [AWarningCode]));
 end;
 
-procedure TRdpSession.RdpFatalError(aSender: TObject; aErrorCode: Integer);
+procedure TRdpSession.RdpFatalError(ASender: TObject; AErrorCode: Integer);
 begin
   if FDestroying then
     Exit;
-  Log(Format('OnFatalError: %d', [aErrorCode]));
-  SetStatus(Format(_('Fatale fout in de RDP-control (code %d).'), [aErrorCode]));
+  Log(Format('OnFatalError: %d', [AErrorCode]));
+  SetStatus(Format(_('Fatale fout in de RDP-control (code %d).'), [AErrorCode]));
 end;
 
-procedure TRdpSession.RdpRemoteDesktopSizeChange(aSender: TObject; aWidth: Integer; aHeight: Integer);
+procedure TRdpSession.RdpRemoteDesktopSizeChange(ASender: TObject; AWidth: Integer; AHeight: Integer);
 begin
   if FDestroying then
     Exit;
-  Log(Format('OnRemoteDesktopSizeChange: %dx%d', [aWidth, aHeight]));
-  FRemoteWidth := aWidth;
-  FRemoteHeight := aHeight;
+  Log(Format('OnRemoteDesktopSizeChange: %dx%d', [AWidth, AHeight]));
+  FRemoteWidth := AWidth;
+  FRemoteHeight := AHeight;
   if FVerifyTimer.Enabled then
   begin
     FVerifyTimer.Enabled := False;
@@ -1398,17 +1398,17 @@ begin
   DoDisplayChanged;
 end;
 
-procedure TRdpSession.RdpAutoReconnecting2(aSender: TObject; aDisconnectReason: Integer; aNetworkAvailable: WordBool; aAttemptCount: Integer; aMaxAttemptCount: Integer);
+procedure TRdpSession.RdpAutoReconnecting2(ASender: TObject; ADisconnectReason: Integer; ANetworkAvailable: WordBool; AAttemptCount: Integer; AMaxAttemptCount: Integer);
 begin
   if FDestroying then
     Exit;
   // The connection dropped: no keep-alive input into the control while it reconnects.
   FAutoReconnecting := True;
-  Log(Format('OnAutoReconnecting2: reden %d, poging %d/%d, netwerk %s', [aDisconnectReason, aAttemptCount, aMaxAttemptCount, BoolToStr(aNetworkAvailable, True)]));
-  SetStatus(Format(_('Automatisch opnieuw verbinden (poging %d van %d)...'), [aAttemptCount, aMaxAttemptCount]));
+  Log(Format('OnAutoReconnecting2: reden %d, poging %d/%d, netwerk %s', [ADisconnectReason, AAttemptCount, AMaxAttemptCount, BoolToStr(ANetworkAvailable, True)]));
+  SetStatus(Format(_('Automatisch opnieuw verbinden (poging %d van %d)...'), [AAttemptCount, AMaxAttemptCount]));
 end;
 
-procedure TRdpSession.RdpAutoReconnected(aSender: TObject);
+procedure TRdpSession.RdpAutoReconnected(ASender: TObject);
 begin
   if FDestroying then
     Exit;
@@ -1419,24 +1419,24 @@ end;
 
 { Overig }
 
-procedure TRdpSession.MsgWndProc(var aMessage: TMessage);
+procedure TRdpSession.MsgWndProc(var AMessage: TMessage);
 begin
-  if aMessage.Msg = WM_RDPX_DEFERRED then
+  if AMessage.Msg = WM_RDPX_DEFERRED then
   begin
-    if (aMessage.WParam = cDeferredConnect) and not FDestroying then
+    if (AMessage.WParam = cDeferredConnect) and not FDestroying then
     begin
       FReconnectPending := False;
       Connect;
     end;
   end
   else
-    aMessage.Result := DefWindowProc(FMsgWnd, aMessage.Msg, aMessage.WParam, aMessage.LParam);
+    AMessage.Result := DefWindowProc(FMsgWnd, AMessage.Msg, AMessage.WParam, AMessage.LParam);
 end;
 
-procedure TRdpSession.ShowControl(aVisible: Boolean);
+procedure TRdpSession.ShowControl(AVisible: Boolean);
 begin
   if FControl <> nil then
-    FControl.Visible := aVisible;
+    FControl.Visible := AVisible;
   FHost.Invalidate;
 end;
 
@@ -1448,12 +1448,12 @@ begin
     FVerifyTimer.Enabled := False;
 end;
 
-procedure TRdpSession.SetState(aState: TRdcSessionState);
+procedure TRdpSession.SetState(AState: TRdcSessionState);
 begin
-  if FState = aState then
+  if FState = AState then
     Exit;
-  FState := aState;
-  case aState of
+  FState := AState;
+  case AState of
     rssConnecting:
       SetStatus(Format(_('Verbinden met %s...'), [IfThen(FSettings.DisplayName <> '', FSettings.DisplayName, FSettings.Server)]));
     rssDisconnecting:
@@ -1463,15 +1463,15 @@ begin
     FOnStateChanged(Self);
 end;
 
-procedure TRdpSession.SetStatus(const aText: string);
+procedure TRdpSession.SetStatus(const AText: string);
 begin
-  FHost.StatusText := aText;
+  FHost.StatusText := AText;
 end;
 
-procedure TRdpSession.SetError(const aText: string);
+procedure TRdpSession.SetError(const AText: string);
 begin
-  FLastError := aText;
-  SetStatus(aText);
+  FLastError := AText;
+  SetStatus(AText);
 end;
 
 procedure TRdpSession.DoDisplayChanged;

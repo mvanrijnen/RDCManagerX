@@ -19,25 +19,25 @@ uses
 
 type
   /// <summary>The client-side opt-ins of a tailnet (see TRdcTailnetConfig.MatchHostName/AllowShared).</summary>
-  TRdcTailnetOptionsEvent = procedure(aDef: TRdcTailnetDef; out aMatchHostName, aAllowShared: Boolean) of object;
+  TRdcTailnetOptionsEvent = procedure(ADef: TRdcTailnetDef; out AMatchHostName, AAllowShared: Boolean) of object;
 
   TRdcTailscaleRouteProvider = class(TRdcRouteProvider)
   private
     FManager: TRdcTailnetManager;
     FOnOptions: TRdcTailnetOptionsEvent;
-    function FindDef(aServer: TRdcServer): TRdcTailnetDef;
-    function TargetHost(aServer: TRdcServer): string;
+    function FindDef(AServer: TRdcServer): TRdcTailnetDef;
+    function TargetHost(AServer: TRdcServer): string;
   public
     function Id: string; override;
     function Caption: string; override;
     function SortOrder: Integer; override;
     function UsesLocalEndpoint: Boolean; override;
     function DefersCredentials: Boolean; override;
-    procedure DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields); override;
-    function CredentialContext(aServer: TRdcServer): TRdcCredentialContext; override;
-    function ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean; override;
-    function EndpointKey(aServer: TRdcServer; aPort: Integer; out aKey, aError: string): Boolean; override;
-    function CreateEndpoint(aServer: TRdcServer; aPort: Integer; const aSecrets: IRdcSecretAccess; out aError: string): TRdcRouteEndpoint; override;
+    procedure DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields); override;
+    function CredentialContext(AServer: TRdcServer): TRdcCredentialContext; override;
+    function ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean; override;
+    function EndpointKey(AServer: TRdcServer; APort: Integer; out AKey, AError: string): Boolean; override;
+    function CreateEndpoint(AServer: TRdcServer; APort: Integer; const ASecrets: IRdcSecretAccess; out AError: string): TRdcRouteEndpoint; override;
     /// <summary>Of the main form; must outlive every session. nil = route not available.</summary>
     property Manager: TRdcTailnetManager read FManager write FManager;
     property OnOptions: TRdcTailnetOptionsEvent read FOnOptions write FOnOptions;
@@ -66,18 +66,18 @@ type
     FResolved: TRdcResolvedTarget;
     FGuard: ICallbackGuard;
     FAcquired: Boolean;
-    procedure NetworkReady(aSuccess: Boolean; const aStartError: string; const aDone: TRdcEndpointDone);
+    procedure NetworkReady(ASuccess: Boolean; const AStartError: string; const ADone: TRdcEndpointDone);
   public
     destructor Destroy; override;
-    procedure Open(const aDone: TRdcEndpointDone); override;
+    procedure Open(const ADone: TRdcEndpointDone); override;
     function IsAlive: Boolean; override;
-    function Revalidate(out aError: string): Boolean; override;
+    function Revalidate(out AError: string): Boolean; override;
     function CredentialContext: TRdcCredentialContext; override;
     function OpeningText: string; override;
-    function StatusName(const aDisplayName: string): string; override;
+    function StatusName(const ADisplayName: string): string; override;
     function PendingLoginUrl: string; override;
-    function LoginStatusText(const aUrl: string): string; override;
-    function AllowProcess(aPid: Cardinal; out aError: string): Boolean; override;
+    function LoginStatusText(const AUrl: string): string; override;
+    function AllowProcess(APid: Cardinal; out AError: string): Boolean; override;
   end;
 
 var
@@ -105,7 +105,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcTailnetEndpoint.Open(const aDone: TRdcEndpointDone);
+procedure TRdcTailnetEndpoint.Open(const ADone: TRdcEndpointDone);
 var
   lGuard: ICallbackGuard;
   lSelf: TRdcTailnetEndpoint;
@@ -116,26 +116,26 @@ begin
   FAcquired := True;
   // Acquire wipes FConfig (secrets); the result comes through the message queue.
   FManager.Acquire(FConfig,
-    procedure(aSuccess: Boolean; const aStartError: string)
+    procedure(ASuccess: Boolean; const AStartError: string)
     begin
       if lGuard.IsValid then
-        lSelf.NetworkReady(aSuccess, aStartError, aDone);
+        lSelf.NetworkReady(ASuccess, AStartError, ADone);
     end);
 end;
 
-procedure TRdcTailnetEndpoint.NetworkReady(aSuccess: Boolean; const aStartError: string; const aDone: TRdcEndpointDone);
+procedure TRdcTailnetEndpoint.NetworkReady(ASuccess: Boolean; const AStartError: string; const ADone: TRdcEndpointDone);
 var
   lError: string;
 begin
-  if not aSuccess then
+  if not ASuccess then
   begin
-    aDone(False, Format(_('Het Tailscale-netwerk "%s" kon niet worden gestart: %s'), [FTailnetName, aStartError]));
+    ADone(False, Format(_('Het Tailscale-netwerk "%s" kon niet worden gestart: %s'), [FTailnetName, AStartError]));
     Exit;
   end;
   // Target offline or not in the tailnet: a clear message now, instead of a general RDP error later.
   if not FManager.CheckTarget(FTailnetId, FTarget, lError, FResolved) then
   begin
-    aDone(False, lError);
+    ADone(False, lError);
     Exit;
   end;
   try
@@ -144,12 +144,12 @@ begin
   except
     on E: Exception do
     begin
-      aDone(False, E.Message);
+      ADone(False, E.Message);
       Exit;
     end;
   end;
   TRdcLog.Write(Format('Tailscale-forward %s:%d -> %s = %s', [FLocalAddress, FPort, FTarget, FResolved.Text]));
-  aDone(True, '');
+  ADone(True, '');
 end;
 
 function TRdcTailnetEndpoint.IsAlive: Boolean;
@@ -157,9 +157,9 @@ begin
   Result := FManager.IsRunning(FTailnetId);
 end;
 
-function TRdcTailnetEndpoint.Revalidate(out aError: string): Boolean;
+function TRdcTailnetEndpoint.Revalidate(out AError: string): Boolean;
 begin
-  Result := FManager.CheckTarget(FTailnetId, FTarget, aError, FResolved);
+  Result := FManager.CheckTarget(FTailnetId, FTarget, AError, FResolved);
   if Result then
     TRdcLog.Write(Format('Via Tailscale "%s", bestaande forward %s:%d -> %s = %s', [FTailnetName, FLocalAddress, FPort, FTarget, FResolved.Text]));
 end;
@@ -181,14 +181,14 @@ begin
   Result := Format(_('Verbinden met Tailscale-netwerk "%s"...'), [FTailnetName]);
 end;
 
-function TRdcTailnetEndpoint.StatusName(const aDisplayName: string): string;
+function TRdcTailnetEndpoint.StatusName(const ADisplayName: string): string;
 begin
   // The status shows which device the tailnet picked: "Verbinden met srv01 via Tailscale: srv01.tail1234.ts.net
   // (100.64.0.10)...".
   if FResolved.Text = '' then
     Result := ''
   else
-    Result := Format(_('%s via Tailscale: %s'), [aDisplayName, FResolved.Text]);
+    Result := Format(_('%s via Tailscale: %s'), [ADisplayName, FResolved.Text]);
 end;
 
 function TRdcTailnetEndpoint.PendingLoginUrl: string;
@@ -200,14 +200,14 @@ begin
     Result := lStatus.AuthUrl;
 end;
 
-function TRdcTailnetEndpoint.LoginStatusText(const aUrl: string): string;
+function TRdcTailnetEndpoint.LoginStatusText(const AUrl: string): string;
 begin
-  Result := Format(_('Inloggen bij Tailscale-netwerk "%s": de login-pagina is in de browser geopend.'#13#10#13#10'%s'), [FTailnetName, aUrl]);
+  Result := Format(_('Inloggen bij Tailscale-netwerk "%s": de login-pagina is in de browser geopend.'#13#10#13#10'%s'), [FTailnetName, AUrl]);
 end;
 
-function TRdcTailnetEndpoint.AllowProcess(aPid: Cardinal; out aError: string): Boolean;
+function TRdcTailnetEndpoint.AllowProcess(APid: Cardinal; out AError: string): Boolean;
 begin
-  Result := (FPort > 0) and FManager.AllowPid(FTailnetId, FPort, aPid, aError);
+  Result := (FPort > 0) and FManager.AllowPid(FTailnetId, FPort, APid, AError);
 end;
 
 { TRdcTailscaleRouteProvider }
@@ -237,21 +237,21 @@ begin
   Result := True;
 end;
 
-function TRdcTailscaleRouteProvider.FindDef(aServer: TRdcServer): TRdcTailnetDef;
+function TRdcTailscaleRouteProvider.FindDef(AServer: TRdcServer): TRdcTailnetDef;
 begin
   Result := nil;
-  if aServer.RdcFile <> nil then
-    Result := aServer.RdcFile.FindTailnet(aServer.EffectiveRoute.TailnetId);
+  if AServer.RdcFile <> nil then
+    Result := AServer.RdcFile.FindTailnet(AServer.EffectiveRoute.TailnetId);
 end;
 
-function TRdcTailscaleRouteProvider.TargetHost(aServer: TRdcServer): string;
+function TRdcTailscaleRouteProvider.TargetHost(AServer: TRdcServer): string;
 begin
-  Result := Trim(aServer.EffectiveRoute.TailnetHost);
+  Result := Trim(AServer.EffectiveRoute.TailnetHost);
   if Result = '' then
-    Result := aServer.Name;
+    Result := AServer.Name;
 end;
 
-procedure TRdcTailscaleRouteProvider.DescribeFields(aFile: TRdcFile; const aFields: IRdcRouteFields);
+procedure TRdcTailscaleRouteProvider.DescribeFields(AFile: TRdcFile; const AFields: IRdcRouteFields);
 var
   lCaptions: TArray<string>;
   lIds: TArray<string>;
@@ -259,85 +259,85 @@ var
 begin
   lIds := [''];
   lCaptions := [_('(geen)')];
-  if aFile <> nil then
-    for lTailnet in aFile.Tailnets do
+  if AFile <> nil then
+    for lTailnet in AFile.Tailnets do
     begin
       lIds := lIds + [lTailnet.Id];
       lCaptions := lCaptions + [lTailnet.Name];
     end;
-  aFields.AddChoice('tailnetId', _('Tailscale-netwerk'), lIds, lCaptions, _('Het Tailscale-netwerk waarlangs verbonden wordt (beheer via Bestand > Tailscale-netwerken).'));
-  aFields.AddText('tailnetHost', _('Adres in het tailnet'),
+  AFields.AddChoice('tailnetId', _('Tailscale-netwerk'), lIds, lCaptions, _('Het Tailscale-netwerk waarlangs verbonden wordt (beheer via Bestand > Tailscale-netwerken).'));
+  AFields.AddText('tailnetHost', _('Adres in het tailnet'),
     _('Naam of adres van de server in het tailnet: de machinenaam uit de Tailscale-console of het 100.x-adres. Leeg = de servernaam.'));
-  aFields.AddHint(_('Adres in het tailnet: de machinenaam (MagicDNS) of het 100.x-adres van de server; leeg = de servernaam. Netwerken beheer je via Bestand > Tailscale-netwerken.'));
+  AFields.AddHint(_('Adres in het tailnet: de machinenaam (MagicDNS) of het 100.x-adres van de server; leeg = de servernaam. Netwerken beheer je via Bestand > Tailscale-netwerken.'));
 end;
 
-function TRdcTailscaleRouteProvider.CredentialContext(aServer: TRdcServer): TRdcCredentialContext;
+function TRdcTailscaleRouteProvider.CredentialContext(AServer: TRdcServer): TRdcCredentialContext;
 var
   lDef: TRdcTailnetDef;
   lNetworkName: string;
 begin
   // The device (and so the vault key) is only known once the network runs and resolved the target: the endpoint
   // gives the context then. Nothing to approve in advance (group connect).
-  lDef := FindDef(aServer);
-  lNetworkName := aServer.EffectiveRoute.TailnetId;
+  lDef := FindDef(AServer);
+  lNetworkName := AServer.EffectiveRoute.TailnetId;
   if lDef <> nil then
     lNetworkName := lDef.Name;
-  Result.HostText := Format(_('%s (via Tailscale-netwerk "%s")'), [TargetHost(aServer), lNetworkName]);
+  Result.HostText := Format(_('%s (via Tailscale-netwerk "%s")'), [TargetHost(AServer), lNetworkName]);
   Result.Hosts := [];
 end;
 
-function TRdcTailscaleRouteProvider.ApplyRdpSettings(aServer: TRdcServer; var aSettings: TRdpConnectionSettings; const aSecrets: IRdcSecretAccess; out aError: string): Boolean;
+function TRdcTailscaleRouteProvider.ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean;
 begin
-  aError := '';
+  AError := '';
   // The gatewaySettings from the .rdg do not apply through Tailscale ("gateway via tailnet" is not built).
-  aSettings.GatewayEnabled := False;
+  ASettings.GatewayEnabled := False;
   Result := True;
 end;
 
-function TRdcTailscaleRouteProvider.EndpointKey(aServer: TRdcServer; aPort: Integer; out aKey, aError: string): Boolean;
+function TRdcTailscaleRouteProvider.EndpointKey(AServer: TRdcServer; APort: Integer; out AKey, AError: string): Boolean;
 var
   lDef: TRdcTailnetDef;
   lHost: string;
 begin
-  aKey := '';
-  aError := '';
-  lDef := FindDef(aServer);
+  AKey := '';
+  AError := '';
+  lDef := FindDef(AServer);
   if lDef = nil then
   begin
-    aError := _('De route "Via Tailscale-netwerk" verwijst naar een netwerk dat niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een netwerk.');
+    AError := _('De route "Via Tailscale-netwerk" verwijst naar een netwerk dat niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een netwerk.');
     Exit(False);
   end;
   if (FManager = nil) or not TRdcTsBridge.Available then
   begin
-    aError := Format(_('Verbinden via Tailscale is niet beschikbaar: %s'), [TRdcTsBridge.LoadError]);
+    AError := Format(_('Verbinden via Tailscale is niet beschikbaar: %s'), [TRdcTsBridge.LoadError]);
     Exit(False);
   end;
-  lHost := TargetHost(aServer);
+  lHost := TargetHost(AServer);
   if Pos('@', lHost) > 0 then
   begin
-    aError := Format(_('"%s" is een e-mailadres (het Tailscale-account), geen apparaat. Vul in Eigenschappen > Route bij "Adres in het tailnet" de machinenaam in (adminconsole > Machines, bijv. thuis-pc) of het 100.x-adres.'), [lHost]);
+    AError := Format(_('"%s" is een e-mailadres (het Tailscale-account), geen apparaat. Vul in Eigenschappen > Route bij "Adres in het tailnet" de machinenaam in (adminconsole > Machines, bijv. thuis-pc) of het 100.x-adres.'), [lHost]);
     Exit(False);
   end;
-  aKey := Id + '|' + LowerCase(lDef.Id) + '|' + LowerCase(RdcTailnetTarget(lHost, aPort));
+  AKey := Id + '|' + LowerCase(lDef.Id) + '|' + LowerCase(RdcTailnetTarget(lHost, APort));
   Result := True;
 end;
 
-function TRdcTailscaleRouteProvider.CreateEndpoint(aServer: TRdcServer; aPort: Integer; const aSecrets: IRdcSecretAccess; out aError: string): TRdcRouteEndpoint;
+function TRdcTailscaleRouteProvider.CreateEndpoint(AServer: TRdcServer; APort: Integer; const ASecrets: IRdcSecretAccess; out AError: string): TRdcRouteEndpoint;
 var
   lDef: TRdcTailnetDef;
   lEndpoint: TRdcTailnetEndpoint;
   lKey: string;
 begin
   Result := nil;
-  if not EndpointKey(aServer, aPort, lKey, aError) then
+  if not EndpointKey(AServer, APort, lKey, AError) then
     Exit;
-  lDef := FindDef(aServer);
+  lDef := FindDef(AServer);
   lEndpoint := TRdcTailnetEndpoint.Create(lKey);
   try
     // The config holds secrets: built straight into the endpoint, which wipes it (Acquire or the destructor).
-    if not RdcBuildTailnetConfig(lDef, aSecrets, '', lEndpoint.FConfig, aError) then
+    if not RdcBuildTailnetConfig(lDef, ASecrets, '', lEndpoint.FConfig, AError) then
     begin
-      aError := Format(_('Tailscale-netwerk "%s": %s'), [lDef.Name, aError]);
+      AError := Format(_('Tailscale-netwerk "%s": %s'), [lDef.Name, AError]);
       FreeAndNil(lEndpoint);
       Exit;
     end;
@@ -349,12 +349,12 @@ begin
     lEndpoint.FTailnetName := lDef.Name;
     lEndpoint.FControlUrl := lDef.ControlUrl;
     lEndpoint.FLocalAddress := RdcTailnetLocalAddress(lDef);
-    lEndpoint.FTarget := RdcTailnetTarget(TargetHost(aServer), aPort);
+    lEndpoint.FTarget := RdcTailnetTarget(TargetHost(AServer), APort);
   except
     lEndpoint.Free;
     raise;
   end;
-  TRdcLog.Write(Format('%s: via Tailscale "%s" naar %s', [aServer.Caption, lDef.Name, lEndpoint.FTarget]));
+  TRdcLog.Write(Format('%s: via Tailscale "%s" naar %s', [AServer.Caption, lDef.Name, lEndpoint.FTarget]));
   Result := lEndpoint;
 end;
 

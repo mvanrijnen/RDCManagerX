@@ -23,7 +23,7 @@ uses
 type
   TRdcSessionState = (rssDisconnected, rssConnecting, rssConnected, rssLoggedIn, rssDisconnecting);
 
-  TRdcSessionLogEvent = procedure(aSender: TObject; const aMessage: string) of object;
+  TRdcSessionLogEvent = procedure(ASender: TObject; const AMessage: string) of object;
 
   TRdcSession = class abstract
   protected
@@ -34,20 +34,20 @@ type
     FOnDisplayChanged: TNotifyEvent;
     FOnLog: TRdcSessionLogEvent;
     FOnStateChanged: TNotifyEvent;
-    /// <summary>Creates the host in aParent (the whole client area until the manager places it).</summary>
-    procedure CreateHost(aParent: TWinControl);
+    /// <summary>Creates the host in AParent (the whole client area until the manager places it).</summary>
+    procedure CreateHost(AParent: TWinControl);
     function GetLastDisconnectReason: Integer; virtual;
     function GetLastDisconnectText: string; virtual;
     function GetReconnectPending: Boolean; virtual;
-    procedure Log(const aMessage: string);
+    procedure Log(const AMessage: string);
   public
     destructor Destroy; override;
     procedure Connect; virtual; abstract;
     procedure Disconnect; virtual; abstract;
-    /// <summary>Preparation before Connect (for example a route that opens first): shows aText and the state
+    /// <summary>Preparation before Connect (for example a route that opens first): shows AText and the state
     /// "connecting". Then Connect, or PrepareFailed.</summary>
-    procedure BeginPrepare(const aText: string); virtual; abstract;
-    procedure PrepareFailed(const aError: string); virtual; abstract;
+    procedure BeginPrepare(const AText: string); virtual; abstract;
+    procedure PrepareFailed(const AError: string); virtual; abstract;
     /// <summary>Keep the remote side from locking (only when KeepAliveEnabled). Default: nothing.</summary>
     procedure KeepAlivePulse; virtual;
     function KeepAliveEnabled: Boolean; virtual;
@@ -56,7 +56,7 @@ type
     /// <summary>Scale in the session in percent (0 = automatic), or -1 when the session type has none.</summary>
     function DesktopScale: Integer; virtual;
     /// <summary>Change the scale during the session (0 = automatic). Default: nothing.</summary>
-    procedure SetDesktopScale(aPercent: Cardinal); virtual;
+    procedure SetDesktopScale(APercent: Cardinal); virtual;
     /// <summary>Window that should get the keyboard focus, or 0. Default: the host's first child window.</summary>
     function InputWindow: HWND; virtual;
     /// <summary>Free to use by the owner (the TRdcServer object).</summary>
@@ -79,16 +79,16 @@ const
   cRdcSessionStateNames: array[TRdcSessionState] of string = ('Niet verbonden', 'Verbinden', 'Verbonden', 'Ingelogd', 'Verbreken');
 
 /// <summary>Session state as UI text in the active language (cRdcSessionStateNames stays Dutch for the log).</summary>
-function RdcSessionStateText(aState: TRdcSessionState): string;
+function RdcSessionStateText(AState: TRdcSessionState): string;
 
 implementation
 
 uses
   mvr.Core.Lang;
 
-function RdcSessionStateText(aState: TRdcSessionState): string;
+function RdcSessionStateText(AState: TRdcSessionState): string;
 begin
-  case aState of
+  case AState of
     rssConnecting: Result := _('Bezig met verbinden');
     rssConnected: Result := _('Verbonden');
     rssLoggedIn: Result := _('Ingelogd');
@@ -106,14 +106,14 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcSession.CreateHost(aParent: TWinControl);
+procedure TRdcSession.CreateHost(AParent: TWinControl);
 begin
   FHost := TRdcSessionHost.Create(nil);
-  FHost.Parent := aParent;
+  FHost.Parent := AParent;
   // No alClient: the owner (RdcmX.UI.SessionPanes) sets the position, so a host can sit in any pane without its VCL
   // Parent ever changing. Until then the whole session area.
   FHost.Align := alNone;
-  FHost.BoundsRect := aParent.ClientRect;
+  FHost.BoundsRect := AParent.ClientRect;
   FHost.StatusText := _('Niet verbonden');
 end;
 
@@ -132,10 +132,10 @@ begin
   Result := False;
 end;
 
-procedure TRdcSession.Log(const aMessage: string);
+procedure TRdcSession.Log(const AMessage: string);
 begin
   if Assigned(FOnLog) then
-    FOnLog(Self, aMessage);
+    FOnLog(Self, AMessage);
 end;
 
 procedure TRdcSession.KeepAlivePulse;
@@ -158,7 +158,7 @@ begin
   Result := -1;
 end;
 
-procedure TRdcSession.SetDesktopScale(aPercent: Cardinal);
+procedure TRdcSession.SetDesktopScale(APercent: Cardinal);
 begin
   // Nothing by default.
 end;

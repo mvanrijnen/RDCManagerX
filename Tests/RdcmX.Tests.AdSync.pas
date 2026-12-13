@@ -17,8 +17,8 @@ type
   private
     FFile: TRdcFile;
     FGroup: TRdcGroup;
-    function Sync(const aEntries: TArray<TRdcAdEntry>): TRdcAdSyncResult;
-    function FindServer(const aCaption: string): TRdcServer;
+    function Sync(const AEntries: TArray<TRdcAdEntry>): TRdcAdSyncResult;
+    function FindServer(const ACaption: string): TRdcServer;
   public
     [Setup]
     procedure Setup;
@@ -81,16 +81,16 @@ begin
   FFile.Free;
 end;
 
-function TAdSyncTests.Sync(const aEntries: TArray<TRdcAdEntry>): TRdcAdSyncResult;
+function TAdSyncTests.Sync(const AEntries: TArray<TRdcAdEntry>): TRdcAdSyncResult;
 begin
-  Result := RdcAdSync(FGroup, aEntries, nil, nil);
+  Result := RdcAdSync(FGroup, AEntries, nil, nil);
 end;
 
-function TAdSyncTests.FindServer(const aCaption: string): TRdcServer;
+function TAdSyncTests.FindServer(const ACaption: string): TRdcServer;
 var
   lNode: TRdcNode;
 begin
-  lNode := FFile.FindByPath('Contoso\AD servers\' + aCaption);
+  lNode := FFile.FindByPath('Contoso\AD servers\' + ACaption);
   if lNode is TRdcServer then
     Result := TRdcServer(lNode)
   else
@@ -173,9 +173,9 @@ begin
   lManual := TRdcServer(TRdcGroup(FFile.FindByPath('Contoso\AD servers\Datacenter\SQL')).Add(TRdcServer.Create('manual.contoso.com')));
   // Everything gone from AD; DC01 has an open session.
   lResult := RdcAdSync(FGroup, [],
-    function(aServer: TRdcServer): Boolean
+    function(AServer: TRdcServer): Boolean
     begin
-      Result := SameText(aServer.Name, 'dc01.contoso.com');
+      Result := SameText(AServer.Name, 'dc01.contoso.com');
     end, nil);
   Assert.IsNotNull(FindServer('Datacenter\DC01'), 'busy server stays');
   Assert.IsNotNull(FFile.FindByPath('Contoso\AD servers\Datacenter\SQL\manual.contoso.com'), 'manual server stays');

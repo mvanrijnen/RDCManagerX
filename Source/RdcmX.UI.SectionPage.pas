@@ -51,7 +51,7 @@ type
   end;
 
   /// <summary>Is het veld (element) nu van toepassing? Bijv. alleen bij een bepaalde keuze in een ander veld.</summary>
-  TRdcFieldApplies = reference to function(const aElement: string): Boolean;
+  TRdcFieldApplies = reference to function(const AElement: string): Boolean;
 
   TRdcSectionPage = class
   private
@@ -68,47 +68,47 @@ type
     procedure UpdateEnabled;
     procedure InheritClick(Sender: TObject);
     procedure FieldChanged(Sender: TObject);
-    function Scale(aValue: Integer): Integer;
-    function NewLabel(const aCaption: string): TLabel;
-    function AddField(aKind: TRdcFieldKind; const aElement, aCaption: string; aControl: TWinControl; aLabel: TLabel): TRdcFieldBinding;
-    function FindField(const aElement: string): TRdcFieldBinding;
-    function FieldOfControl(aControl: TObject): TRdcFieldBinding;
-    function ChoiceIndex(aField: TRdcFieldBinding; const aStored: string): Integer;
-    function ControlText(aField: TRdcFieldBinding): string;
-    function NormalizedText(aField: TRdcFieldBinding; const aStored: string): string;
-    procedure ShowField(aField: TRdcFieldBinding; const aStored: string);
-    procedure ShowValues(aInherited: Boolean);
-    procedure StoreInto(aSection: TRdcPageSection);
+    function Scale(AValue: Integer): Integer;
+    function NewLabel(const ACaption: string): TLabel;
+    function AddField(AKind: TRdcFieldKind; const AElement, ACaption: string; AControl: TWinControl; ALabel: TLabel): TRdcFieldBinding;
+    function FindField(const AElement: string): TRdcFieldBinding;
+    function FieldOfControl(AControl: TObject): TRdcFieldBinding;
+    function ChoiceIndex(AField: TRdcFieldBinding; const AStored: string): Integer;
+    function ControlText(AField: TRdcFieldBinding): string;
+    function NormalizedText(AField: TRdcFieldBinding; const AStored: string): string;
+    procedure ShowField(AField: TRdcFieldBinding; const AStored: string);
+    procedure ShowValues(AInherited: Boolean);
+    procedure StoreInto(ASection: TRdcPageSection);
     procedure UseInheritedAsStart;
     procedure PrepareOnce;
     procedure InheritToggled;
-    procedure FieldEdited(aSender: TObject);
+    procedure FieldEdited(ASender: TObject);
     function GetIsOwn: Boolean;
   public
-    constructor Create(aPageControl: TPageControl; const aCaption, aInheritCaption: string; aWork, aInherited: TRdcSettingsGroup);
+    constructor Create(APageControl: TPageControl; const ACaption, AInheritCaption: string; AWork, AInherited: TRdcSettingsGroup);
     destructor Destroy; override;
     /// <summary>Nog een sectie op dit tabblad (de volgende Add*-velden horen erbij); valt onder hetzelfde vinkje.</summary>
-    procedure AddSection(aWork, aInherited: TRdcSettingsGroup);
+    procedure AddSection(AWork, AInherited: TRdcSettingsGroup);
     /// <summary>Volgende Add*-velden horen bij deze (eerder toegevoegde) sectie.</summary>
-    procedure UseSection(aWork: TRdcSettingsGroup);
-    function AddCheck(const aElement, aCaption: string): TCheckBox;
-    function AddText(const aElement, aCaption: string; aWidth: Integer = 300): TEdit;
-    function AddNumber(const aElement, aCaption: string; aMin, aMax: Integer): TEdit;
-    function AddChoice(const aElement, aCaption: string; const aValues, aCaptions: array of string): TComboBox;
+    procedure UseSection(AWork: TRdcSettingsGroup);
+    function AddCheck(const AElement, ACaption: string): TCheckBox;
+    function AddText(const AElement, ACaption: string; AWidth: Integer = 300): TEdit;
+    function AddNumber(const AElement, ACaption: string; AMin, AMax: Integer): TEdit;
+    function AddChoice(const AElement, ACaption: string; const AValues, ACaptions: array of string): TComboBox;
     /// <summary>Vrije tekst met suggesties (bijv. de schermgrootte "1920 x 1080").</summary>
-    function AddSuggestions(const aElement, aCaption: string; const aItems: array of string): TComboBox;
-    procedure AddHint(const aText: string);
+    function AddSuggestions(const AElement, ACaption: string; const AItems: array of string): TComboBox;
+    procedure AddHint(const AText: string);
     /// <summary>Velden vullen volgens het vinkje (geërfd of eigen) en in-/uitschakelen.</summary>
     procedure Refresh;
     /// <summary>Inherit-vlaggen en gewijzigde waarden naar de werkkopie (bij OK).</summary>
     procedure ApplyToWork;
-    function Validate(out aControl: TWinControl; out aMessage: string): Boolean;
+    function Validate(out AControl: TWinControl; out AMessage: string): Boolean;
     /// <summary>Huidige waarde van een veld als RDCMan-tekst.</summary>
-    function FieldValue(const aElement: string): string;
+    function FieldValue(const AElement: string): string;
     /// <summary>Veld programmatisch zetten (alleen als het tabblad eigen waarden heeft); geen OnChanged.</summary>
-    procedure SetFieldValue(const aElement, aText: string);
+    procedure SetFieldValue(const AElement, AText: string);
     /// <summary>Uitleg (tooltip) bij een veld en zijn label; onbekend veld = niets doen.</summary>
-    procedure SetHint(const aElement, aHint: string);
+    procedure SetHint(const AElement, AHint: string);
     /// <summary>For a section that does not inherit (AD link): no inherit check box, always own values.</summary>
     procedure HideInherit;
     property IsOwn: Boolean read GetIsOwn;
@@ -131,24 +131,24 @@ const
   cRowHeight = 30;
   cCheckHeight = 24;
 
-constructor TRdcSectionPage.Create(aPageControl: TPageControl; const aCaption, aInheritCaption: string; aWork, aInherited: TRdcSettingsGroup);
+constructor TRdcSectionPage.Create(APageControl: TPageControl; const ACaption, AInheritCaption: string; AWork, AInherited: TRdcSettingsGroup);
 begin
   inherited Create;
   FSections := TObjectList<TRdcPageSection>.Create(True);
   FFields := TObjectList<TRdcFieldBinding>.Create(True);
-  FSheet := TTabSheet.Create(aPageControl.Owner);
-  FSheet.PageControl := aPageControl;
-  FSheet.Caption := aCaption;
+  FSheet := TTabSheet.Create(APageControl.Owner);
+  FSheet.PageControl := APageControl;
+  FSheet.Caption := ACaption;
   FTop := Scale(14);
   FInheritBox := TCheckBox.Create(FSheet);
   FInheritBox.Parent := FSheet;
   FInheritBox.SetBounds(Scale(cLeft), FTop, Scale(cControlLeft + cControlWidth - cLeft), Scale(17));
   FInheritBox.Hint := _('Aan: deze instellingen komen van de bovenliggende groep (of de standaard). Uit: eigen instellingen voor deze server of groep.');
   FInheritBox.ShowHint := True;
-  FInheritBox.Caption := aInheritCaption;
+  FInheritBox.Caption := AInheritCaption;
   FInheritBox.OnClick := InheritClick;
   Inc(FTop, Scale(34));
-  AddSection(aWork, aInherited);
+  AddSection(AWork, AInherited);
 end;
 
 destructor TRdcSectionPage.Destroy;
@@ -158,15 +158,15 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcSectionPage.AddSection(aWork, aInherited: TRdcSettingsGroup);
+procedure TRdcSectionPage.AddSection(AWork, AInherited: TRdcSettingsGroup);
 var
   lAllInherit: Boolean;
   lSection: TRdcPageSection;
 begin
   FCurrent := TRdcPageSection.Create;
-  FCurrent.Work := aWork;
-  FCurrent.InheritedFrom := aInherited;
-  FCurrent.InitiallyInherited := aWork.Inherit;
+  FCurrent.Work := AWork;
+  FCurrent.InheritedFrom := AInherited;
+  FCurrent.InitiallyInherited := AWork.Inherit;
   FSections.Add(FCurrent);
   // Het vinkje staat alleen aan als álle secties van dit tabblad erven.
   lAllInherit := True;
@@ -180,12 +180,12 @@ begin
   end;
 end;
 
-procedure TRdcSectionPage.UseSection(aWork: TRdcSettingsGroup);
+procedure TRdcSectionPage.UseSection(AWork: TRdcSettingsGroup);
 var
   lSection: TRdcPageSection;
 begin
   for lSection in FSections do
-    if lSection.Work = aWork then
+    if lSection.Work = AWork then
     begin
       FCurrent := lSection;
       Exit;
@@ -193,107 +193,107 @@ begin
   raise EArgumentException.Create('Sectie hoort niet bij dit tabblad');
 end;
 
-function TRdcSectionPage.Scale(aValue: Integer): Integer;
+function TRdcSectionPage.Scale(AValue: Integer): Integer;
 begin
-  Result := MulDiv(aValue, FSheet.PageControl.CurrentPPI, 96);
+  Result := MulDiv(AValue, FSheet.PageControl.CurrentPPI, 96);
 end;
 
-function TRdcSectionPage.NewLabel(const aCaption: string): TLabel;
+function TRdcSectionPage.NewLabel(const ACaption: string): TLabel;
 begin
   Result := TLabel.Create(FSheet);
   Result.Parent := FSheet;
   Result.Left := Scale(cLeft);
   Result.Top := FTop + Scale(4);
-  Result.Caption := aCaption;
+  Result.Caption := ACaption;
 end;
 
-function TRdcSectionPage.AddField(aKind: TRdcFieldKind; const aElement, aCaption: string; aControl: TWinControl; aLabel: TLabel): TRdcFieldBinding;
+function TRdcSectionPage.AddField(AKind: TRdcFieldKind; const AElement, ACaption: string; AControl: TWinControl; ALabel: TLabel): TRdcFieldBinding;
 begin
   Result := TRdcFieldBinding.Create;
   Result.Section := FCurrent;
-  Result.Kind := aKind;
-  Result.Element := aElement;
-  Result.Caption := aCaption;
-  Result.Control := aControl;
-  Result.LabelControl := aLabel;
+  Result.Kind := AKind;
+  Result.Element := AElement;
+  Result.Caption := ACaption;
+  Result.Control := AControl;
+  Result.LabelControl := ALabel;
   FFields.Add(Result);
 end;
 
-function TRdcSectionPage.AddCheck(const aElement, aCaption: string): TCheckBox;
+function TRdcSectionPage.AddCheck(const AElement, ACaption: string): TCheckBox;
 begin
   Result := TCheckBox.Create(FSheet);
   Result.Parent := FSheet;
   Result.SetBounds(Scale(cLeft), FTop, Scale(cControlLeft + cControlWidth - cLeft), Scale(17));
-  Result.Caption := aCaption;
+  Result.Caption := ACaption;
   Result.OnClick := FieldChanged;
-  AddField(fkBool, aElement, aCaption, Result, nil);
+  AddField(fkBool, AElement, ACaption, Result, nil);
   Inc(FTop, Scale(cCheckHeight));
 end;
 
-function TRdcSectionPage.AddText(const aElement, aCaption: string; aWidth: Integer): TEdit;
+function TRdcSectionPage.AddText(const AElement, ACaption: string; AWidth: Integer): TEdit;
 var
   lLabel: TLabel;
 begin
-  lLabel := NewLabel(aCaption);
+  lLabel := NewLabel(ACaption);
   Result := TEdit.Create(FSheet);
   Result.Parent := FSheet;
-  Result.SetBounds(Scale(cControlLeft), FTop, Scale(aWidth), Result.Height);
+  Result.SetBounds(Scale(cControlLeft), FTop, Scale(AWidth), Result.Height);
   Result.OnChange := FieldChanged;
-  AddField(fkText, aElement, aCaption, Result, lLabel);
+  AddField(fkText, AElement, ACaption, Result, lLabel);
   Inc(FTop, Scale(cRowHeight));
 end;
 
-function TRdcSectionPage.AddNumber(const aElement, aCaption: string; aMin, aMax: Integer): TEdit;
+function TRdcSectionPage.AddNumber(const AElement, ACaption: string; AMin, AMax: Integer): TEdit;
 var
   lField: TRdcFieldBinding;
 begin
-  Result := AddText(aElement, aCaption, 80);
+  Result := AddText(AElement, ACaption, 80);
   Result.NumbersOnly := True;
   lField := FFields.Last;
   lField.Kind := fkInt;
-  lField.MinValue := aMin;
-  lField.MaxValue := aMax;
+  lField.MinValue := AMin;
+  lField.MaxValue := AMax;
 end;
 
-function TRdcSectionPage.AddChoice(const aElement, aCaption: string; const aValues, aCaptions: array of string): TComboBox;
+function TRdcSectionPage.AddChoice(const AElement, ACaption: string; const AValues, ACaptions: array of string): TComboBox;
 var
   lCaption: string;
   lField: TRdcFieldBinding;
   lLabel: TLabel;
   lValue: string;
 begin
-  lLabel := NewLabel(aCaption);
+  lLabel := NewLabel(ACaption);
   Result := TComboBox.Create(FSheet);
   Result.Parent := FSheet;
   Result.Style := csDropDownList;
   Result.SetBounds(Scale(cControlLeft), FTop, Scale(cControlWidth), Result.Height);
-  for lCaption in aCaptions do
+  for lCaption in ACaptions do
     Result.Items.Add(lCaption);
   Result.OnChange := FieldChanged;
-  lField := AddField(fkChoice, aElement, aCaption, Result, lLabel);
-  for lValue in aValues do
+  lField := AddField(fkChoice, AElement, ACaption, Result, lLabel);
+  for lValue in AValues do
     lField.Values := lField.Values + [lValue];
   Inc(FTop, Scale(cRowHeight));
 end;
 
-function TRdcSectionPage.AddSuggestions(const aElement, aCaption: string; const aItems: array of string): TComboBox;
+function TRdcSectionPage.AddSuggestions(const AElement, ACaption: string; const AItems: array of string): TComboBox;
 var
   lItem: string;
   lLabel: TLabel;
 begin
-  lLabel := NewLabel(aCaption);
+  lLabel := NewLabel(ACaption);
   Result := TComboBox.Create(FSheet);
   Result.Parent := FSheet;
   Result.Style := csDropDown;
   Result.SetBounds(Scale(cControlLeft), FTop, Scale(160), Result.Height);
-  for lItem in aItems do
+  for lItem in AItems do
     Result.Items.Add(lItem);
   Result.OnChange := FieldChanged;
-  AddField(fkText, aElement, aCaption, Result, lLabel);
+  AddField(fkText, AElement, ACaption, Result, lLabel);
   Inc(FTop, Scale(cRowHeight));
 end;
 
-procedure TRdcSectionPage.AddHint(const aText: string);
+procedure TRdcSectionPage.AddHint(const AText: string);
 var
   lLabel: TLabel;
 begin
@@ -304,135 +304,135 @@ begin
   lLabel.WordWrap := True;
   lLabel.SetBounds(Scale(cLeft), FTop, Scale(cControlLeft + cControlWidth - cLeft), Scale(48));
   lLabel.Font.Color := clGrayText;
-  lLabel.Caption := aText;
+  lLabel.Caption := AText;
   Inc(FTop, Scale(52));
 end;
 
-procedure TRdcSectionPage.SetHint(const aElement, aHint: string);
+procedure TRdcSectionPage.SetHint(const AElement, AHint: string);
 var
   lField: TRdcFieldBinding;
 begin
   for lField in FFields do
-    if lField.Element = aElement then
+    if lField.Element = AElement then
     begin
-      lField.Control.Hint := aHint;
+      lField.Control.Hint := AHint;
       lField.Control.ShowHint := True;
       if lField.LabelControl <> nil then
       begin
-        lField.LabelControl.Hint := aHint;
+        lField.LabelControl.Hint := AHint;
         lField.LabelControl.ShowHint := True;
       end;
     end;
 end;
 
-function TRdcSectionPage.FindField(const aElement: string): TRdcFieldBinding;
+function TRdcSectionPage.FindField(const AElement: string): TRdcFieldBinding;
 var
   lField: TRdcFieldBinding;
 begin
   for lField in FFields do
-    if lField.Element = aElement then
+    if lField.Element = AElement then
       Exit(lField);
-  raise EArgumentException.CreateFmt('Onbekend veld %s', [aElement]);
+  raise EArgumentException.CreateFmt('Onbekend veld %s', [AElement]);
 end;
 
-function TRdcSectionPage.FieldOfControl(aControl: TObject): TRdcFieldBinding;
+function TRdcSectionPage.FieldOfControl(AControl: TObject): TRdcFieldBinding;
 var
   lField: TRdcFieldBinding;
 begin
   for lField in FFields do
-    if lField.Control = aControl then
+    if lField.Control = AControl then
       Exit(lField);
   Result := nil;
 end;
 
-function TRdcSectionPage.ChoiceIndex(aField: TRdcFieldBinding; const aStored: string): Integer;
+function TRdcSectionPage.ChoiceIndex(AField: TRdcFieldBinding; const AStored: string): Integer;
 var
   lIndex: Integer;
 begin
-  for lIndex := 0 to High(aField.Values) do
-    if SameText(aField.Values[lIndex], aStored) then
+  for lIndex := 0 to High(AField.Values) do
+    if SameText(AField.Values[lIndex], AStored) then
       Exit(lIndex);
   // Onbekende waarde: de default tonen (de waarde zelf blijft bewaard zolang het veld niet gewijzigd wordt).
-  for lIndex := 0 to High(aField.Values) do
-    if SameText(aField.Values[lIndex], aField.Section.Work.DefaultFor(aField.Element)) then
+  for lIndex := 0 to High(AField.Values) do
+    if SameText(AField.Values[lIndex], AField.Section.Work.DefaultFor(AField.Element)) then
       Exit(lIndex);
   Result := 0;
 end;
 
-function TRdcSectionPage.ControlText(aField: TRdcFieldBinding): string;
+function TRdcSectionPage.ControlText(AField: TRdcFieldBinding): string;
 begin
-  case aField.Kind of
+  case AField.Kind of
     fkBool:
-      Result := RdcBoolText(TCheckBox(aField.Control).Checked);
+      Result := RdcBoolText(TCheckBox(AField.Control).Checked);
     fkChoice:
-      if TComboBox(aField.Control).ItemIndex >= 0 then
-        Result := aField.Values[TComboBox(aField.Control).ItemIndex]
+      if TComboBox(AField.Control).ItemIndex >= 0 then
+        Result := AField.Values[TComboBox(AField.Control).ItemIndex]
       else
         Result := '';
     fkInt:
-      Result := IntToStr(StrToIntDef(Trim(TEdit(aField.Control).Text), StrToIntDef(aField.Section.Work.DefaultFor(aField.Element), 0)));
+      Result := IntToStr(StrToIntDef(Trim(TEdit(AField.Control).Text), StrToIntDef(AField.Section.Work.DefaultFor(AField.Element), 0)));
   else
-    if aField.Control is TComboBox then
-      Result := Trim(TComboBox(aField.Control).Text)
+    if AField.Control is TComboBox then
+      Result := Trim(TComboBox(AField.Control).Text)
     else
-      Result := Trim(TEdit(aField.Control).Text);
+      Result := Trim(TEdit(AField.Control).Text);
   end;
 end;
 
-function TRdcSectionPage.NormalizedText(aField: TRdcFieldBinding; const aStored: string): string;
+function TRdcSectionPage.NormalizedText(AField: TRdcFieldBinding; const AStored: string): string;
 begin
-  case aField.Kind of
+  case AField.Kind of
     fkBool:
-      Result := RdcBoolText(RdcTextToBool(aStored, RdcTextToBool(aField.Section.Work.DefaultFor(aField.Element), False)));
+      Result := RdcBoolText(RdcTextToBool(AStored, RdcTextToBool(AField.Section.Work.DefaultFor(AField.Element), False)));
     fkChoice:
-      Result := aField.Values[ChoiceIndex(aField, aStored)];
+      Result := AField.Values[ChoiceIndex(AField, AStored)];
     fkInt:
-      Result := IntToStr(StrToIntDef(aStored, StrToIntDef(aField.Section.Work.DefaultFor(aField.Element), 0)));
+      Result := IntToStr(StrToIntDef(AStored, StrToIntDef(AField.Section.Work.DefaultFor(AField.Element), 0)));
   else
-    Result := Trim(aStored);
+    Result := Trim(AStored);
   end;
 end;
 
-procedure TRdcSectionPage.ShowField(aField: TRdcFieldBinding; const aStored: string);
+procedure TRdcSectionPage.ShowField(AField: TRdcFieldBinding; const AStored: string);
 begin
-  case aField.Kind of
+  case AField.Kind of
     fkBool:
-      TCheckBox(aField.Control).Checked := RdcTextToBool(NormalizedText(aField, aStored), False);
+      TCheckBox(AField.Control).Checked := RdcTextToBool(NormalizedText(AField, AStored), False);
     fkChoice:
-      TComboBox(aField.Control).ItemIndex := ChoiceIndex(aField, aStored);
+      TComboBox(AField.Control).ItemIndex := ChoiceIndex(AField, AStored);
     fkInt:
-      TEdit(aField.Control).Text := NormalizedText(aField, aStored);
+      TEdit(AField.Control).Text := NormalizedText(AField, AStored);
   else
-    if aField.Control is TComboBox then
-      TComboBox(aField.Control).Text := aStored
+    if AField.Control is TComboBox then
+      TComboBox(AField.Control).Text := AStored
     else
-      TEdit(aField.Control).Text := aStored;
+      TEdit(AField.Control).Text := AStored;
   end;
 end;
 
-procedure TRdcSectionPage.ShowValues(aInherited: Boolean);
+procedure TRdcSectionPage.ShowValues(AInherited: Boolean);
 var
   lField: TRdcFieldBinding;
 begin
   for lField in FFields do
-    if aInherited then
+    if AInherited then
       ShowField(lField, lField.Section.InheritedFrom.Values[lField.Element])
     else
       ShowField(lField, lField.Section.Work.Values[lField.Element]);
 end;
 
-procedure TRdcSectionPage.StoreInto(aSection: TRdcPageSection);
+procedure TRdcSectionPage.StoreInto(ASection: TRdcPageSection);
 var
   lField: TRdcFieldBinding;
   lText: string;
 begin
   for lField in FFields do
   begin
-    if lField.Section <> aSection then
+    if lField.Section <> ASection then
       Continue;
     lText := ControlText(lField);
-    if NormalizedText(lField, aSection.Work.Values[lField.Element]) <> lText then
-      aSection.Work.Values[lField.Element] := lText;
+    if NormalizedText(lField, ASection.Work.Values[lField.Element]) <> lText then
+      ASection.Work.Values[lField.Element] := lText;
   end;
 end;
 
@@ -491,13 +491,13 @@ begin
   FieldEdited(Sender);
 end;
 
-procedure TRdcSectionPage.FieldEdited(aSender: TObject);
+procedure TRdcSectionPage.FieldEdited(ASender: TObject);
 var
   lField: TRdcFieldBinding;
 begin
   if FLoading then
     Exit;
-  lField := FieldOfControl(aSender);
+  lField := FieldOfControl(ASender);
   if lField <> nil then
     lField.Section.Touched := True;
   UpdateEnabled;
@@ -551,37 +551,37 @@ begin
   end;
 end;
 
-function TRdcSectionPage.Validate(out aControl: TWinControl; out aMessage: string): Boolean;
+function TRdcSectionPage.Validate(out AControl: TWinControl; out AMessage: string): Boolean;
 var
   lField: TRdcFieldBinding;
   lValue: Integer;
 begin
-  aControl := nil;
-  aMessage := '';
+  AControl := nil;
+  AMessage := '';
   if FInheritBox.Checked then
     Exit(True);
   for lField in FFields do
     if (lField.Kind = fkInt) and (not TryStrToInt(Trim(TEdit(lField.Control).Text), lValue) or (lValue < lField.MinValue) or (lValue > lField.MaxValue)) then
     begin
-      aControl := lField.Control;
-      aMessage := Format(_('"%s" moet een getal tussen %d en %d zijn.'), [lField.Caption, lField.MinValue, lField.MaxValue]);
+      AControl := lField.Control;
+      AMessage := Format(_('"%s" moet een getal tussen %d en %d zijn.'), [lField.Caption, lField.MinValue, lField.MaxValue]);
       Exit(False);
     end;
   Result := True;
 end;
 
-function TRdcSectionPage.FieldValue(const aElement: string): string;
+function TRdcSectionPage.FieldValue(const AElement: string): string;
 begin
-  Result := ControlText(FindField(aElement));
+  Result := ControlText(FindField(AElement));
 end;
 
-procedure TRdcSectionPage.SetFieldValue(const aElement, aText: string);
+procedure TRdcSectionPage.SetFieldValue(const AElement, AText: string);
 begin
   if FInheritBox.Checked then
     Exit;
   FLoading := True;
   try
-    ShowField(FindField(aElement), aText);
+    ShowField(FindField(AElement), AText);
   finally
     FLoading := False;
   end;

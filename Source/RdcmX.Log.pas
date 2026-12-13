@@ -25,17 +25,17 @@ type
   public
     class constructor Create;
     class destructor Destroy;
-    // aEnabled: the setting debugLog; /debuglog on the command line turns it on as well.
-    class procedure Initialize(aEnabled: Boolean);
+    // AEnabled: the setting debugLog; /debuglog on the command line turns it on as well.
+    class procedure Initialize(AEnabled: Boolean);
     // Switch at runtime (Help > Debuglog).
-    class procedure SetEnabled(aValue: Boolean); static;
+    class procedure SetEnabled(AValue: Boolean); static;
     // Empties the file; returns False when that failed (for example locked by another program).
     class function Clear: Boolean; static;
     class function FileExists: Boolean; static;
-    class procedure Write(const aMessage: string);
+    class procedure Write(const AMessage: string);
     // Unexpected exception: class, message, address as module+offset (look it up in the .map file next to the
     // Release exe) and the call stack captured when it was raised. Call it inside the except block.
-    class procedure WriteException(E: Exception; const aContext: string);
+    class procedure WriteException(E: Exception; const AContext: string);
     class property Enabled: Boolean read GetEnabled;
     class property FileName: string read GetFileName;
   end;
@@ -73,16 +73,16 @@ begin
   Result := FLogger.FileName;
 end;
 
-class procedure TRdcLog.Initialize(aEnabled: Boolean);
+class procedure TRdcLog.Initialize(AEnabled: Boolean);
 begin
-  SetEnabled(aEnabled or FindCmdLineSwitch('debuglog', True));
+  SetEnabled(AEnabled or FindCmdLineSwitch('debuglog', True));
 end;
 
-class procedure TRdcLog.SetEnabled(aValue: Boolean);
+class procedure TRdcLog.SetEnabled(AValue: Boolean);
 begin
-  if aValue = FLogger.Enabled then
+  if AValue = FLogger.Enabled then
     Exit;
-  if not aValue then
+  if not AValue then
   begin
     Write('--- Debuglog uit');
     FLogger.Enabled := False;
@@ -107,17 +107,17 @@ begin
     Write('--- Debuglog geleegd ' + ParamStr(0));
 end;
 
-class procedure TRdcLog.Write(const aMessage: string);
+class procedure TRdcLog.Write(const AMessage: string);
 begin
-  FLogger.Info(aMessage);
+  FLogger.Info(AMessage);
 end;
 
-class procedure TRdcLog.WriteException(E: Exception; const aContext: string);
+class procedure TRdcLog.WriteException(E: Exception; const AContext: string);
 begin
   if not FLogger.Enabled or (E = nil) then
     Exit;
   try
-    FLogger.Error(TStackTrace.ExceptionText(aContext, E));
+    FLogger.Error(TStackTrace.ExceptionText(AContext, E));
   except
     // logging must never make the app fail
   end;

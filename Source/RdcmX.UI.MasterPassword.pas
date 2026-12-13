@@ -38,15 +38,15 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
   private
     FMode: TRdcMasterPasswordMode;
-    procedure ApplyMode(aMode: TRdcMasterPasswordMode; const aInfo: string);
+    procedure ApplyMode(AMode: TRdcMasterPasswordMode; const AInfo: string);
     procedure FocusFirstField;
     function ValidateInput: Boolean;
     procedure WipeFields;
   protected
     procedure DoCreate; override;
   public
-    /// <summary>aPassword: het (nieuwe) hoofdwachtwoord; aOldPassword: alleen bij Wijzigen. Aanroeper wist beide na gebruik.</summary>
-    class function Execute(aMode: TRdcMasterPasswordMode; const aInfo: string; out aPassword, aOldPassword: string): TRdcMasterPasswordResult; static;
+    /// <summary>APassword: het (nieuwe) hoofdwachtwoord; AOldPassword: alleen bij Wijzigen. Aanroeper wist beide na gebruik.</summary>
+    class function Execute(AMode: TRdcMasterPasswordMode; const AInfo: string; out APassword, AOldPassword: string): TRdcMasterPasswordResult; static;
   end;
 
 implementation
@@ -64,21 +64,21 @@ begin
   inherited;
 end;
 
-class function TfrmMasterPassword.Execute(aMode: TRdcMasterPasswordMode; const aInfo: string; out aPassword, aOldPassword: string): TRdcMasterPasswordResult;
+class function TfrmMasterPassword.Execute(AMode: TRdcMasterPasswordMode; const AInfo: string; out APassword, AOldPassword: string): TRdcMasterPasswordResult;
 var
   lForm: TfrmMasterPassword;
 begin
-  aPassword := '';
-  aOldPassword := '';
+  APassword := '';
+  AOldPassword := '';
   lForm := TfrmMasterPassword.Create(Application);
   try
-    lForm.ApplyMode(aMode, aInfo);
+    lForm.ApplyMode(AMode, AInfo);
     case lForm.ShowModal of
       mrOk:
         begin
           Result := mprOk;
-          aPassword := lForm.edtNew.Text;
-          aOldPassword := lForm.edtOld.Text;
+          APassword := lForm.edtNew.Text;
+          AOldPassword := lForm.edtOld.Text;
         end;
       mrRetry:
         Result := mprForgot;
@@ -101,16 +101,16 @@ begin
   CanClose := (ModalResult <> mrOk) or ValidateInput;
 end;
 
-procedure TfrmMasterPassword.ApplyMode(aMode: TRdcMasterPasswordMode; const aInfo: string);
+procedure TfrmMasterPassword.ApplyMode(AMode: TRdcMasterPasswordMode; const AInfo: string);
 begin
-  FMode := aMode;
-  lblInfo.Caption := aInfo;
-  lblOld.Visible := aMode = mpmChange;
-  edtOld.Visible := aMode = mpmChange;
-  lblConfirm.Visible := aMode <> mpmUnlock;
-  edtConfirm.Visible := aMode <> mpmUnlock;
-  btnForgot.Visible := aMode = mpmUnlock;
-  case aMode of
+  FMode := AMode;
+  lblInfo.Caption := AInfo;
+  lblOld.Visible := AMode = mpmChange;
+  edtOld.Visible := AMode = mpmChange;
+  lblConfirm.Visible := AMode <> mpmUnlock;
+  edtConfirm.Visible := AMode <> mpmUnlock;
+  btnForgot.Visible := AMode = mpmUnlock;
+  case AMode of
     mpmUnlock:
       begin
         Caption := _('Wachtwoordkluis ontgrendelen');

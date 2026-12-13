@@ -25,15 +25,15 @@ type
     FRequest: TRdcAdminShellRequest;
     FSession: TRdcTerminalSession;
     FStarted: Boolean;
-    procedure FormActivated(aSender: TObject);
-    procedure FormShown(aSender: TObject);
+    procedure FormActivated(ASender: TObject);
+    procedure FormShown(ASender: TObject);
     procedure FocusTerminal;
-    procedure SessionStateChanged(aSender: TObject);
+    procedure SessionStateChanged(ASender: TObject);
     procedure StartShell;
-    procedure WMStartShell(var aMessage: TMessage); message WM_RDC_START_SHELL;
+    procedure WMStartShell(var AMessage: TMessage); message WM_RDC_START_SHELL;
   public
     /// <summary>Without a DFM: the window is built in code.</summary>
-    constructor Create(aOwner: TComponent); override;
+    constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
   end;
 
@@ -60,14 +60,14 @@ end;
 
 { TfrmAdminShell }
 
-constructor TfrmAdminShell.Create(aOwner: TComponent);
+constructor TfrmAdminShell.Create(AOwner: TComponent);
 var
   lCaption: string;
   lError: string;
   lLaunch: TRdcTerminalLaunch;
   lOk: Boolean;
 begin
-  CreateNew(aOwner);
+  CreateNew(AOwner);
   RdcAdminShellRequested(FRequest);
   Position := poDefaultPosOnly;
   Width := MulDiv(1000, Screen.PixelsPerInch, 96);
@@ -105,12 +105,12 @@ begin
   inherited Destroy;
 end;
 
-procedure TfrmAdminShell.FormShown(aSender: TObject);
+procedure TfrmAdminShell.FormShown(ASender: TObject);
 begin
   StartShell;
 end;
 
-procedure TfrmAdminShell.FormActivated(aSender: TObject);
+procedure TfrmAdminShell.FormActivated(ASender: TObject);
 begin
   FocusTerminal;
 end;
@@ -125,7 +125,7 @@ begin
   PostMessage(Handle, WM_RDC_START_SHELL, 0, 0);
 end;
 
-procedure TfrmAdminShell.WMStartShell(var aMessage: TMessage);
+procedure TfrmAdminShell.WMStartShell(var AMessage: TMessage);
 begin
   FSession.Connect;
 end;
@@ -141,7 +141,7 @@ begin
     Winapi.Windows.SetFocus(lWindow);
 end;
 
-procedure TfrmAdminShell.SessionStateChanged(aSender: TObject);
+procedure TfrmAdminShell.SessionStateChanged(ASender: TObject);
 begin
   if FSession.State = rssLoggedIn then
     FocusTerminal

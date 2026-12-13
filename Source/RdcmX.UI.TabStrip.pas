@@ -36,18 +36,18 @@ type
     FOnGetImageIndex: TRdcTabImageIndexEvent;
     FOnTabClose: TRdcTabCloseEvent;
     procedure TabsChanged(Sender: TObject);
-    procedure SetTabIndex(aValue: Integer);
-    procedure SetImages(aValue: TCustomImageList);
-    procedure SetActiveIndicator(aValue: Boolean);
-    function Scale(aValue: Integer): Integer;
-    function NaturalWidth(aIndex: Integer): Integer;
+    procedure SetTabIndex(AValue: Integer);
+    procedure SetImages(AValue: TCustomImageList);
+    procedure SetActiveIndicator(AValue: Boolean);
+    function Scale(AValue: Integer): Integer;
+    function NaturalWidth(AIndex: Integer): Integer;
     function TabWidths: TArray<Integer>;
-    function TabRect(aIndex: Integer): TRect;
-    function CloseRect(const aTabRect: TRect): TRect;
-    function ShowsClose(aIndex: Integer): Boolean;
+    function TabRect(AIndex: Integer): TRect;
+    function CloseRect(const ATabRect: TRect): TRect;
+    function ShowsClose(AIndex: Integer): Boolean;
     procedure UpdateHot(X, Y: Integer);
-    procedure CMMouseLeave(var aMessage: TMessage); message CM_MOUSELEAVE;
-    procedure WMEraseBkgnd(var aMessage: TWMEraseBkgnd); message WM_ERASEBKGND;
+    procedure CMMouseLeave(var AMessage: TMessage); message CM_MOUSELEAVE;
+    procedure WMEraseBkgnd(var AMessage: TWMEraseBkgnd); message WM_ERASEBKGND;
   protected
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
@@ -55,13 +55,13 @@ type
     procedure Paint; override;
     procedure Resize; override;
   public
-    constructor Create(aOwner: TComponent); override;
+    constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     function IndexOfTabAt(X, Y: Integer): Integer;
-    /// <summary>Plaats van tab aIndex (client-coördinaten).</summary>
-    function TabBounds(aIndex: Integer): TRect;
-    /// <summary>Tab aFrom naar positie aTo verplaatsen (de geselecteerde tab blijft geselecteerd).</summary>
-    procedure MoveTab(aFrom, aTo: Integer);
+    /// <summary>Plaats van tab AIndex (client-coördinaten).</summary>
+    function TabBounds(AIndex: Integer): TRect;
+    /// <summary>Tab AFrom naar positie ATo verplaatsen (de geselecteerde tab blijft geselecteerd).</summary>
+    procedure MoveTab(AFrom, ATo: Integer);
     /// <summary>Statusiconen opnieuw ophalen (zelfde naam als TTabControl).</summary>
     procedure UpdateTabImages;
     property Tabs: TStringList read FTabs;
@@ -88,17 +88,17 @@ const
   cCloseSize = 18;
   cAccentHeight = 2;
 
-function BlendColor(aColor1, aColor2: TColor; aPercent2: Integer): TColor;
+function BlendColor(AColor1, AColor2: TColor; APercent2: Integer): TColor;
 var
   lColor1: TColorRef;
   lColor2: TColorRef;
 begin
-  lColor1 := ColorToRGB(aColor1);
-  lColor2 := ColorToRGB(aColor2);
+  lColor1 := ColorToRGB(AColor1);
+  lColor2 := ColorToRGB(AColor2);
   Result := RGB(
-    (GetRValue(lColor1) * (100 - aPercent2) + GetRValue(lColor2) * aPercent2) div 100,
-    (GetGValue(lColor1) * (100 - aPercent2) + GetGValue(lColor2) * aPercent2) div 100,
-    (GetBValue(lColor1) * (100 - aPercent2) + GetBValue(lColor2) * aPercent2) div 100);
+    (GetRValue(lColor1) * (100 - APercent2) + GetRValue(lColor2) * APercent2) div 100,
+    (GetGValue(lColor1) * (100 - APercent2) + GetGValue(lColor2) * APercent2) div 100,
+    (GetBValue(lColor1) * (100 - APercent2) + GetBValue(lColor2) * APercent2) div 100);
 end;
 
 function IconFontName: string;
@@ -112,9 +112,9 @@ end;
 
 { TRdcTabStrip }
 
-constructor TRdcTabStrip.Create(aOwner: TComponent);
+constructor TRdcTabStrip.Create(AOwner: TComponent);
 begin
-  inherited Create(aOwner);
+  inherited Create(AOwner);
   ControlStyle := ControlStyle + [csOpaque] - [csAcceptsControls];
   StyleElements := [];
   DoubleBuffered := True;
@@ -135,9 +135,9 @@ begin
   inherited Destroy;
 end;
 
-function TRdcTabStrip.Scale(aValue: Integer): Integer;
+function TRdcTabStrip.Scale(AValue: Integer): Integer;
 begin
-  Result := MulDiv(aValue, CurrentPPI, 96);
+  Result := MulDiv(AValue, CurrentPPI, 96);
 end;
 
 procedure TRdcTabStrip.TabsChanged(Sender: TObject);
@@ -148,27 +148,27 @@ begin
   Invalidate;
 end;
 
-procedure TRdcTabStrip.SetTabIndex(aValue: Integer);
+procedure TRdcTabStrip.SetTabIndex(AValue: Integer);
 begin
-  if (aValue < -1) or (aValue >= FTabs.Count) then
-    aValue := -1;
-  if aValue = FTabIndex then
+  if (AValue < -1) or (AValue >= FTabs.Count) then
+    AValue := -1;
+  if AValue = FTabIndex then
     Exit;
-  FTabIndex := aValue;
+  FTabIndex := AValue;
   Invalidate;
 end;
 
-procedure TRdcTabStrip.SetImages(aValue: TCustomImageList);
+procedure TRdcTabStrip.SetImages(AValue: TCustomImageList);
 begin
-  FImages := aValue;
+  FImages := AValue;
   Invalidate;
 end;
 
-procedure TRdcTabStrip.SetActiveIndicator(aValue: Boolean);
+procedure TRdcTabStrip.SetActiveIndicator(AValue: Boolean);
 begin
-  if aValue = FActiveIndicator then
+  if AValue = FActiveIndicator then
     Exit;
-  FActiveIndicator := aValue;
+  FActiveIndicator := AValue;
   Invalidate;
 end;
 
@@ -177,7 +177,7 @@ begin
   Invalidate;
 end;
 
-function TRdcTabStrip.NaturalWidth(aIndex: Integer): Integer;
+function TRdcTabStrip.NaturalWidth(AIndex: Integer): Integer;
 var
   lTextWidth: Integer;
 begin
@@ -186,10 +186,10 @@ begin
   if HandleAllocated then
   begin
     Canvas.Font := Font;
-    lTextWidth := Canvas.TextWidth(FTabs[aIndex]);
+    lTextWidth := Canvas.TextWidth(FTabs[AIndex]);
   end
   else
-    lTextWidth := Scale(7) * Length(FTabs[aIndex]);
+    lTextWidth := Scale(7) * Length(FTabs[AIndex]);
   Result := Scale(cPadding) + lTextWidth + Scale(4) + Scale(cCloseSize) + Scale(6);
   if FImages <> nil then
     Inc(Result, FImages.Width + Scale(6));
@@ -206,13 +206,13 @@ var
   lNatural: TArray<Integer>;
   lTotal: Integer;
 
-  function TotalWithCap(aCap: Integer): Integer;
+  function TotalWithCap(ACap: Integer): Integer;
   var
     lItem: Integer;
   begin
     Result := 0;
     for lItem in lNatural do
-      Inc(Result, Min(lItem, aCap));
+      Inc(Result, Min(lItem, ACap));
   end;
 
 begin
@@ -242,7 +242,7 @@ begin
     Result[lIndex] := Min(Result[lIndex], lCap);
 end;
 
-function TRdcTabStrip.TabRect(aIndex: Integer): TRect;
+function TRdcTabStrip.TabRect(AIndex: Integer): TRect;
 var
   lIndex: Integer;
   lLeft: Integer;
@@ -250,43 +250,43 @@ var
 begin
   lWidths := TabWidths;
   lLeft := 0;
-  for lIndex := 0 to aIndex - 1 do
+  for lIndex := 0 to AIndex - 1 do
     Inc(lLeft, lWidths[lIndex]);
-  Result := Rect(lLeft, 0, lLeft + lWidths[aIndex], ClientHeight);
+  Result := Rect(lLeft, 0, lLeft + lWidths[AIndex], ClientHeight);
 end;
 
-function TRdcTabStrip.CloseRect(const aTabRect: TRect): TRect;
+function TRdcTabStrip.CloseRect(const ATabRect: TRect): TRect;
 var
   lSize: Integer;
 begin
   lSize := Scale(cCloseSize);
-  Result.Right := aTabRect.Right - Scale(6);
+  Result.Right := ATabRect.Right - Scale(6);
   Result.Left := Result.Right - lSize;
-  Result.Top := aTabRect.Top + (aTabRect.Height - lSize) div 2;
+  Result.Top := ATabRect.Top + (ATabRect.Height - lSize) div 2;
   Result.Bottom := Result.Top + lSize;
 end;
 
-function TRdcTabStrip.ShowsClose(aIndex: Integer): Boolean;
+function TRdcTabStrip.ShowsClose(AIndex: Integer): Boolean;
 begin
-  Result := (aIndex = FTabIndex) or (aIndex = FHotIndex);
+  Result := (AIndex = FTabIndex) or (AIndex = FHotIndex);
 end;
 
-function TRdcTabStrip.TabBounds(aIndex: Integer): TRect;
+function TRdcTabStrip.TabBounds(AIndex: Integer): TRect;
 begin
-  Result := TabRect(aIndex);
+  Result := TabRect(AIndex);
 end;
 
-procedure TRdcTabStrip.MoveTab(aFrom, aTo: Integer);
+procedure TRdcTabStrip.MoveTab(AFrom, ATo: Integer);
 var
   lSelected: TObject;
 begin
-  if (aFrom = aTo) or (aFrom < 0) or (aTo < 0) or (aFrom >= FTabs.Count) or (aTo >= FTabs.Count) then
+  if (AFrom = ATo) or (AFrom < 0) or (ATo < 0) or (AFrom >= FTabs.Count) or (ATo >= FTabs.Count) then
     Exit;
   if FTabIndex >= 0 then
     lSelected := FTabs.Objects[FTabIndex]
   else
     lSelected := nil;
-  FTabs.Move(aFrom, aTo);
+  FTabs.Move(AFrom, ATo);
   if lSelected <> nil then
     FTabIndex := FTabs.IndexOfObject(lSelected);
   Invalidate;
@@ -326,7 +326,7 @@ begin
   end;
 end;
 
-procedure TRdcTabStrip.CMMouseLeave(var aMessage: TMessage);
+procedure TRdcTabStrip.CMMouseLeave(var AMessage: TMessage);
 begin
   inherited;
   FHotIndex := -1;
@@ -334,9 +334,9 @@ begin
   Invalidate;
 end;
 
-procedure TRdcTabStrip.WMEraseBkgnd(var aMessage: TWMEraseBkgnd);
+procedure TRdcTabStrip.WMEraseBkgnd(var AMessage: TWMEraseBkgnd);
 begin
-  aMessage.Result := 1;
+  AMessage.Result := 1;
 end;
 
 procedure TRdcTabStrip.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

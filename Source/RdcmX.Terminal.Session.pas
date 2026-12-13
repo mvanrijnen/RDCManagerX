@@ -41,29 +41,29 @@ type
     FOnProcessCreated: TRdcPtyProcessCreated;
     /// <summary>BeginPrepare ran (a route opens): Connect may follow while the state is already connecting.</summary>
     FPreparing: Boolean;
-    procedure BrowserCreated(aSender: TCustomEdgeBrowser; aResult: HRESULT);
-    procedure BrowserNavigationStarting(aSender: TCustomEdgeBrowser; aArgs: TNavigationStartingEventArgs);
-    procedure BrowserNewWindow(aSender: TCustomEdgeBrowser; aArgs: TNewWindowRequestedEventArgs);
-    procedure BrowserMessage(aSender: TCustomEdgeBrowser; aArgs: TWebMessageReceivedEventArgs);
+    procedure BrowserCreated(ASender: TCustomEdgeBrowser; AResult: HRESULT);
+    procedure BrowserNavigationStarting(ASender: TCustomEdgeBrowser; AArgs: TNavigationStartingEventArgs);
+    procedure BrowserNewWindow(ASender: TCustomEdgeBrowser; AArgs: TNewWindowRequestedEventArgs);
+    procedure BrowserMessage(ASender: TCustomEdgeBrowser; AArgs: TWebMessageReceivedEventArgs);
     procedure ConfigureBrowser;
-    procedure Fail(const aError: string);
-    procedure HandleMessage(const aJson: string);
-    procedure PostJson(const aJson: string);
-    procedure PtyOutput(aSender: TObject; const aData: TBytes);
-    procedure PtyExit(aSender: TObject; aExitCode: Cardinal);
-    procedure SetState(aState: TRdcSessionState);
+    procedure Fail(const AError: string);
+    procedure HandleMessage(const AJson: string);
+    procedure PostJson(const AJson: string);
+    procedure PtyOutput(ASender: TObject; const AData: TBytes);
+    procedure PtyExit(ASender: TObject; AExitCode: Cardinal);
+    procedure SetState(AState: TRdcSessionState);
     procedure StartShell;
-    procedure WriteLine(const aText: string);
+    procedure WriteLine(const AText: string);
   public
-    constructor Create(aParent: TWinControl; const aLaunch: TRdcTerminalLaunch);
+    constructor Create(AParent: TWinControl; const ALaunch: TRdcTerminalLaunch);
     destructor Destroy; override;
     procedure Connect; override;
     procedure Disconnect; override;
-    procedure BeginPrepare(const aText: string); override;
-    procedure PrepareFailed(const aError: string); override;
+    procedure BeginPrepare(const AText: string); override;
+    procedure PrepareFailed(const AError: string); override;
     function InputWindow: HWND; override;
     /// <summary>Replaces what the tab starts (same key), e.g. once a route's forward is known.</summary>
-    procedure SetLaunch(const aLaunch: TRdcTerminalLaunch);
+    procedure SetLaunch(const ALaunch: TRdcTerminalLaunch);
     /// <summary>What this tab starts; a connect with another key needs a new session.</summary>
     property LaunchKey: string read FLaunch.Key;
     /// <summary>Passed to the pseudo console: the program starts suspended until this allowed it (route forward).</summary>
@@ -86,13 +86,13 @@ const
   // Enough for ssh's last error lines; older output is dropped.
   cOutputTailChars = 4096;
 
-function ClipboardSetText(const aText: string): Boolean;
+function ClipboardSetText(const AText: string): Boolean;
 var
   lTry: Integer;
 begin
   for lTry := 1 to cClipboardTries do
     try
-      Clipboard.AsText := aText;
+      Clipboard.AsText := AText;
       Exit(True);
     except
       on EClipboardException do
@@ -101,16 +101,16 @@ begin
   Result := False;
 end;
 
-function ClipboardGetText(out aText: string): Boolean;
+function ClipboardGetText(out AText: string): Boolean;
 var
   lTry: Integer;
 begin
-  aText := '';
+  AText := '';
   for lTry := 1 to cClipboardTries do
     try
       if not Clipboard.HasFormat(CF_UNICODETEXT) then
         Exit(False);
-      aText := Clipboard.AsText;
+      AText := Clipboard.AsText;
       Exit(True);
     except
       on EClipboardException do
@@ -121,11 +121,11 @@ end;
 
 { TRdcTerminalSession }
 
-constructor TRdcTerminalSession.Create(aParent: TWinControl; const aLaunch: TRdcTerminalLaunch);
+constructor TRdcTerminalSession.Create(AParent: TWinControl; const ALaunch: TRdcTerminalLaunch);
 begin
   inherited Create;
-  FLaunch := aLaunch;
-  CreateHost(aParent);
+  FLaunch := ALaunch;
+  CreateHost(AParent);
 end;
 
 destructor TRdcTerminalSession.Destroy;
@@ -135,39 +135,39 @@ begin
   inherited Destroy;
 end;
 
-procedure TRdcTerminalSession.SetState(aState: TRdcSessionState);
+procedure TRdcTerminalSession.SetState(AState: TRdcSessionState);
 begin
-  if FState = aState then
+  if FState = AState then
     Exit;
-  FState := aState;
-  Log('Status: ' + cRdcSessionStateNames[aState]);
+  FState := AState;
+  Log('Status: ' + cRdcSessionStateNames[AState]);
   if Assigned(FOnStateChanged) then
     FOnStateChanged(Self);
 end;
 
-procedure TRdcTerminalSession.Fail(const aError: string);
+procedure TRdcTerminalSession.Fail(const AError: string);
 begin
   FreeAndNil(FPty);
-  FLastError := aError;
-  Log('Fout: ' + aError);
+  FLastError := AError;
+  Log('Fout: ' + AError);
   if FBrowser <> nil then
     FBrowser.Visible := False;
-  FHost.StatusText := aError;
+  FHost.StatusText := AError;
   SetState(rssDisconnected);
 end;
 
-procedure TRdcTerminalSession.BeginPrepare(const aText: string);
+procedure TRdcTerminalSession.BeginPrepare(const AText: string);
 begin
   FLastError := '';
-  FHost.StatusText := aText;
+  FHost.StatusText := AText;
   FPreparing := True;
   SetState(rssConnecting);
 end;
 
-procedure TRdcTerminalSession.PrepareFailed(const aError: string);
+procedure TRdcTerminalSession.PrepareFailed(const AError: string);
 begin
   FPreparing := False;
-  Fail(aError);
+  Fail(AError);
 end;
 
 procedure TRdcTerminalSession.Connect;
@@ -212,11 +212,11 @@ begin
   end;
 end;
 
-procedure TRdcTerminalSession.BrowserCreated(aSender: TCustomEdgeBrowser; aResult: HRESULT);
+procedure TRdcTerminalSession.BrowserCreated(ASender: TCustomEdgeBrowser; AResult: HRESULT);
 begin
-  if Failed(aResult) then
+  if Failed(AResult) then
   begin
-    Fail(Format(_('WebView2 kon niet starten (%s). Is de WebView2 Runtime geïnstalleerd?'), [SysErrorMessage(Cardinal(aResult))]));
+    Fail(Format(_('WebView2 kon niet starten (%s). Is de WebView2 Runtime geïnstalleerd?'), [SysErrorMessage(Cardinal(AResult))]));
     Exit;
   end;
   ConfigureBrowser;
@@ -244,29 +244,29 @@ begin
   end;
 end;
 
-procedure TRdcTerminalSession.BrowserNavigationStarting(aSender: TCustomEdgeBrowser; aArgs: TNavigationStartingEventArgs);
+procedure TRdcTerminalSession.BrowserNavigationStarting(ASender: TCustomEdgeBrowser; AArgs: TNavigationStartingEventArgs);
 begin
   // Only our own page (NavigateToString); links, drops and scripts may not navigate anywhere.
   if FPageLoading then
     FPageLoading := False
   else
   begin
-    aArgs.ArgsInterface.Set_Cancel(1);
+    AArgs.ArgsInterface.Set_Cancel(1);
     Log('navigatie in de terminal geweigerd');
   end;
 end;
 
-procedure TRdcTerminalSession.BrowserNewWindow(aSender: TCustomEdgeBrowser; aArgs: TNewWindowRequestedEventArgs);
+procedure TRdcTerminalSession.BrowserNewWindow(ASender: TCustomEdgeBrowser; AArgs: TNewWindowRequestedEventArgs);
 begin
-  aArgs.ArgsInterface.Set_Handled(1); // no window
+  AArgs.ArgsInterface.Set_Handled(1); // no window
 end;
 
-procedure TRdcTerminalSession.BrowserMessage(aSender: TCustomEdgeBrowser; aArgs: TWebMessageReceivedEventArgs);
+procedure TRdcTerminalSession.BrowserMessage(ASender: TCustomEdgeBrowser; AArgs: TWebMessageReceivedEventArgs);
 var
   lText: PWideChar;
 begin
   lText := nil;
-  if Succeeded(aArgs.ArgsInterface.Get_webMessageAsJson(lText)) and (lText <> nil) then
+  if Succeeded(AArgs.ArgsInterface.Get_webMessageAsJson(lText)) and (lText <> nil) then
     try
       HandleMessage(lText);
     finally
@@ -274,14 +274,14 @@ begin
     end;
 end;
 
-procedure TRdcTerminalSession.HandleMessage(const aJson: string);
+procedure TRdcTerminalSession.HandleMessage(const AJson: string);
 var
   lKind: string;
   lMessage: TJSONObject;
   lText: string;
   lValue: TJSONValue;
 begin
-  lValue := TJSONObject.ParseJSONValue(aJson);
+  lValue := TJSONObject.ParseJSONValue(AJson);
   try
     if not (lValue is TJSONObject) then
       Exit;
@@ -361,53 +361,53 @@ begin
   PostJson('{"t":"focus"}');
 end;
 
-procedure TRdcTerminalSession.SetLaunch(const aLaunch: TRdcTerminalLaunch);
+procedure TRdcTerminalSession.SetLaunch(const ALaunch: TRdcTerminalLaunch);
 begin
-  FLaunch := aLaunch;
+  FLaunch := ALaunch;
 end;
 
-procedure TRdcTerminalSession.PostJson(const aJson: string);
+procedure TRdcTerminalSession.PostJson(const AJson: string);
 begin
   if (FBrowser <> nil) and (FBrowser.DefaultInterface <> nil) then
-    FBrowser.DefaultInterface.PostWebMessageAsJson(PChar(aJson));
+    FBrowser.DefaultInterface.PostWebMessageAsJson(PChar(AJson));
 end;
 
-procedure TRdcTerminalSession.PtyOutput(aSender: TObject; const aData: TBytes);
+procedure TRdcTerminalSession.PtyOutput(ASender: TObject; const AData: TBytes);
 var
   lEncoding: TBase64Encoding;
 begin
   if FLaunch.ExitRule = terSshStatus then
   begin
-    FOutputTail := FOutputTail + TEncoding.UTF8.GetString(aData);
+    FOutputTail := FOutputTail + TEncoding.UTF8.GetString(AData);
     if Length(FOutputTail) > cOutputTailChars then
       FOutputTail := Copy(FOutputTail, Length(FOutputTail) - cOutputTailChars + 1, cOutputTailChars);
   end;
   lEncoding := TBase64Encoding.Create(0); // no line breaks
   try
     // Base64 is plain JSON-safe text, so it can be put in the message as is.
-    PostJson('{"t":"out","d":"' + lEncoding.EncodeBytesToString(aData) + '"}');
+    PostJson('{"t":"out","d":"' + lEncoding.EncodeBytesToString(AData) + '"}');
   finally
     lEncoding.Free;
   end;
 end;
 
-procedure TRdcTerminalSession.WriteLine(const aText: string);
+procedure TRdcTerminalSession.WriteLine(const AText: string);
 var
   lBytes: TBytes;
 begin
-  lBytes := TEncoding.UTF8.GetBytes(#13#10 + aText + #13#10);
+  lBytes := TEncoding.UTF8.GetBytes(#13#10 + AText + #13#10);
   PtyOutput(Self, lBytes);
 end;
 
-procedure TRdcTerminalSession.PtyExit(aSender: TObject; aExitCode: Cardinal);
+procedure TRdcTerminalSession.PtyExit(ASender: TObject; AExitCode: Cardinal);
 var
   lHint: string;
 begin
-  Log(Format('Afgesloten met code %d', [aExitCode]));
-  if not RdcTerminalExitIsNormal(FLaunch.ExitRule, aExitCode) then
+  Log(Format('Afgesloten met code %d', [AExitCode]));
+  if not RdcTerminalExitIsNormal(FLaunch.ExitRule, AExitCode) then
   begin
     // Keep the output visible: the tab stays open with the reason.
-    FLastError := Format(_('%s is afgesloten met code %d.'), [FLaunch.Caption, aExitCode]);
+    FLastError := Format(_('%s is afgesloten met code %d.'), [FLaunch.Caption, AExitCode]);
     WriteLine('[' + FLastError + ']');
     if FLaunch.ExitRule = terSshStatus then
     begin

@@ -17,8 +17,8 @@ interface
 uses
   RdcmX.AdSync;
 
-/// <summary>False with aError on an invalid OU/server or a failed query (message from ADSI).</summary>
-function RdcAdQuery(const aServer, aOuDn: string; out aEntries: TArray<TRdcAdEntry>; out aError: string): Boolean;
+/// <summary>False with AError on an invalid OU/server or a failed query (message from ADSI).</summary>
+function RdcAdQuery(const AServer, AOuDn: string; out AEntries: TArray<TRdcAdEntry>; out AError: string): Boolean;
 type
   /// <summary>Where a query goes and what deserves a warning (ConfirmAdQuery).</summary>
   TRdcAdTarget = record
@@ -32,13 +32,13 @@ type
   end;
 
 /// <summary>"OU=x,DC=contoso,DC=com" -> "contoso.com" (lower case; '' without DC= parts).</summary>
-function RdcAdDomainOfDn(const aDn: string): string;
+function RdcAdDomainOfDn(const ADn: string): string;
 /// <summary>DNS domain of this PC ('' when not in a domain).</summary>
 function RdcThisPcDomain: string;
-function RdcAdTargetOf(const aServer, aOuDn, aPcDomain: string): TRdcAdTarget;
+function RdcAdTargetOf(const AServer, AOuDn, APcDomain: string): TRdcAdTarget;
 
 /// <summary>OU and server usable in an ADsPath (no &lt; &gt; ; or line breaks; server without / or spaces).</summary>
-function RdcAdIsValidPath(const aServer, aOuDn: string; out aError: string): Boolean;
+function RdcAdIsValidPath(const AServer, AOuDn: string; out AError: string): Boolean;
 
 implementation
 
@@ -60,12 +60,12 @@ const
   /// <summary>Seconds; a hanging server must not block the refresh of this group forever.</summary>
   cTimeoutSeconds = 60;
 
-function RdcAdDomainOfDn(const aDn: string): string;
+function RdcAdDomainOfDn(const ADn: string): string;
 var
   lPart: string;
 begin
   Result := '';
-  for lPart in RdcAdNormalizeDn(aDn).Split([',']) do
+  for lPart in RdcAdNormalizeDn(ADn).Split([',']) do
     if lPart.StartsWith('dc=') then
     begin
       if Result <> '' then
@@ -86,70 +86,70 @@ begin
     Result := '';
 end;
 
-function IsIpAddress(const aHost: string): Boolean;
+function IsIpAddress(const AHost: string): Boolean;
 var
   lChar: Char;
 begin
-  if aHost.Contains(':') then
+  if AHost.Contains(':') then
     Exit(True); // IPv6
-  Result := aHost <> '';
-  for lChar in aHost do
+  Result := AHost <> '';
+  for lChar in AHost do
     if not CharInSet(lChar, ['0'..'9', '.']) then
       Exit(False);
 end;
 
-function RdcAdTargetOf(const aServer, aOuDn, aPcDomain: string): TRdcAdTarget;
+function RdcAdTargetOf(const AServer, AOuDn, APcDomain: string): TRdcAdTarget;
 var
   lPcDomain: string;
 begin
   Result := Default(TRdcAdTarget);
-  Result.ServerGiven := Trim(aServer) <> '';
+  Result.ServerGiven := Trim(AServer) <> '';
   if Result.ServerGiven then
-    Result.Target := LowerCase(Trim(aServer))
+    Result.Target := LowerCase(Trim(AServer))
   else
-    Result.Target := RdcAdDomainOfDn(aOuDn);
+    Result.Target := RdcAdDomainOfDn(AOuDn);
   Result.IsIpAddress := IsIpAddress(Result.Target);
-  lPcDomain := LowerCase(Trim(aPcDomain));
+  lPcDomain := LowerCase(Trim(APcDomain));
   Result.OutsidePcDomain := (lPcDomain = '') or Result.IsIpAddress or
     not (SameText(Result.Target, lPcDomain) or Result.Target.EndsWith('.' + lPcDomain));
 end;
 
-function RdcAdIsValidPath(const aServer, aOuDn: string; out aError: string): Boolean;
+function RdcAdIsValidPath(const AServer, AOuDn: string; out AError: string): Boolean;
 var
   lChar: Char;
 begin
-  aError := '';
+  AError := '';
   Result := False;
-  if Trim(aOuDn) = '' then
+  if Trim(AOuDn) = '' then
   begin
-    aError := _('Geen OU opgegeven.');
+    AError := _('Geen OU opgegeven.');
     Exit;
   end;
-  for lChar in aOuDn do
+  for lChar in AOuDn do
     if CharInSet(lChar, ['<', '>', ';', #10, #13]) then
     begin
-      aError := Format(_('De OU "%s" bevat een ongeldig teken.'), [aOuDn]);
+      AError := Format(_('De OU "%s" bevat een ongeldig teken.'), [AOuDn]);
       Exit;
     end;
-  if not aOuDn.Contains('=') then
+  if not AOuDn.Contains('=') then
   begin
-    aError := Format(_('"%s" is geen distinguished name (bijv. OU=Computers,DC=contoso,DC=com).'), [aOuDn]);
+    AError := Format(_('"%s" is geen distinguished name (bijv. OU=Computers,DC=contoso,DC=com).'), [AOuDn]);
     Exit;
   end;
-  for lChar in aServer do
+  for lChar in AServer do
     if CharInSet(lChar, ['<', '>', ';', '/', '\', ' ', #10, #13]) then
     begin
-      aError := Format(_('De domeincontroller "%s" bevat een ongeldig teken.'), [aServer]);
+      AError := Format(_('De domeincontroller "%s" bevat een ongeldig teken.'), [AServer]);
       Exit;
     end;
   Result := True;
 end;
 
-function FieldText(const aRecordSet: OleVariant; const aName: string): string;
+function FieldText(const ARecordSet: OleVariant; const AName: string): string;
 var
   lValue: OleVariant;
 begin
-  lValue := aRecordSet.Fields[aName].Value;
+  lValue := ARecordSet.Fields[AName].Value;
   if VarIsNull(lValue) or VarIsEmpty(lValue) then
     Result := ''
   else if VarIsArray(lValue) then
@@ -158,7 +158,7 @@ begin
     Result := VarToStr(lValue);
 end;
 
-function QueryWithFlags(const aBase: string; aFlags: Integer; out aEntries: TArray<TRdcAdEntry>; out aError: string): Boolean;
+function QueryWithFlags(const ABase: string; AFlags: Integer; out AEntries: TArray<TRdcAdEntry>; out AError: string): Boolean;
 var
   lCommand: OleVariant;
   lConnection: OleVariant;
@@ -167,22 +167,22 @@ var
   lStep: string;
   lUac: Integer;
 
-  procedure AddEntry(const aEntry: TRdcAdEntry);
+  procedure AddEntry(const AEntry: TRdcAdEntry);
   begin
     if lList.Count >= cMaxEntries then
       raise Exception.CreateFmt(_('Meer dan %d objecten in deze OU; kies een kleinere OU of gebruik het naamfilter.'), [cMaxEntries]);
-    lList.Add(aEntry);
+    lList.Add(AEntry);
   end;
 
-  procedure Run(const aFilter, aAttributes: string);
+  procedure Run(const AFilter, AAttributes: string);
   begin
-    lCommand.CommandText := Format('<%s>;%s;%s;subtree', [aBase, aFilter, aAttributes]);
+    lCommand.CommandText := Format('<%s>;%s;%s;subtree', [ABase, AFilter, AAttributes]);
     lRecords := lCommand.Execute;
   end;
 
 begin
-  aEntries := [];
-  aError := '';
+  AEntries := [];
+  AError := '';
   lList := TList<TRdcAdEntry>.Create;
   try
     lList.Capacity := cPageSize;
@@ -191,7 +191,7 @@ begin
     lConnection.Provider := 'ADsDSOObject';
     // A variable goes by reference (VT_BYREF) in a late-bound call, which ADO refuses for Property.Value ("the
     // property value is not valid"): pass a value.
-    lConnection.Properties.Item['ADSI Flag'].Value := VarAsType(aFlags, varInteger);
+    lConnection.Properties.Item['ADSI Flag'].Value := VarAsType(AFlags, varInteger);
     lConnection.Open('Active Directory Provider');
     try
       lCommand := CreateOleObject('ADODB.Command');
@@ -224,13 +224,13 @@ begin
     finally
       lConnection.Close;
     end;
-    aEntries := lList.ToArray;
+    AEntries := lList.ToArray;
     Result := True;
   except
     on E: Exception do
     begin
-      aError := Format('%s (%s, ADSI flags $%x)', [E.Message, lStep, aFlags]);
-      aEntries := [];
+      AError := Format('%s (%s, ADSI flags $%x)', [E.Message, lStep, AFlags]);
+      AEntries := [];
       Result := False;
     end;
   end;
@@ -240,29 +240,29 @@ begin
   lConnection := Unassigned;
 end;
 
-function RdcAdQuery(const aServer, aOuDn: string; out aEntries: TArray<TRdcAdEntry>; out aError: string): Boolean;
+function RdcAdQuery(const AServer, AOuDn: string; out AEntries: TArray<TRdcAdEntry>; out AError: string): Boolean;
 var
   lBase: string;
   lFlags: Integer;
 begin
-  aEntries := [];
-  aError := '';
-  if not RdcAdIsValidPath(aServer, aOuDn, aError) then
+  AEntries := [];
+  AError := '';
+  if not RdcAdIsValidPath(AServer, AOuDn, AError) then
     Exit(False);
   // ADsPath: LDAP://[server/]DN; a '/' inside the DN must be escaped.
   lBase := 'LDAP://';
-  if aServer <> '' then
-    lBase := lBase + aServer + '/';
-  lBase := lBase + StringReplace(Trim(aOuDn), '/', '\/', [rfReplaceAll]);
+  if AServer <> '' then
+    lBase := lBase + AServer + '/';
+  lBase := lBase + StringReplace(Trim(AOuDn), '/', '\/', [rfReplaceAll]);
   lFlags := ADS_SECURE_AUTHENTICATION;
-  if aServer <> '' then
+  if AServer <> '' then
     lFlags := lFlags or ADS_SERVER_BIND;
 
   CoInitializeEx(nil, COINIT_APARTMENTTHREADED);
   try
     // Always signed and sealed; no retry without them: an attacker in between could force that fallback unseen
     // (third security review).
-    Result := QueryWithFlags(lBase, lFlags or ADS_USE_SIGNING or ADS_USE_SEALING, aEntries, aError);
+    Result := QueryWithFlags(lBase, lFlags or ADS_USE_SIGNING or ADS_USE_SEALING, AEntries, AError);
   finally
     CoUninitialize;
   end;

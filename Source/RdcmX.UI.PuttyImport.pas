@@ -11,8 +11,8 @@ interface
 uses
   RdcmX.PuttyImport;
 
-/// <summary>False on Cancel. aSelected: the checked importable sessions (may be empty).</summary>
-function RdcSelectPuttySessions(const aSessions: TArray<TRdcPuttySession>; out aSelected: TArray<TRdcPuttySession>): Boolean;
+/// <summary>False on Cancel. ASelected: the checked importable sessions (may be empty).</summary>
+function RdcSelectPuttySessions(const ASessions: TArray<TRdcPuttySession>; out ASelected: TArray<TRdcPuttySession>): Boolean;
 
 implementation
 
@@ -21,15 +21,15 @@ uses
   Vcl.CheckLst, Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms, Vcl.StdCtrls,
   mvr.Core.Lang;
 
-function SessionText(const aSession: TRdcPuttySession): string;
+function SessionText(const ASession: TRdcPuttySession): string;
 begin
-  if aSession.UserName <> '' then
-    Result := Format('%s  (%s@%s:%d)', [aSession.Name, aSession.UserName, aSession.Host, aSession.Port])
+  if ASession.UserName <> '' then
+    Result := Format('%s  (%s@%s:%d)', [ASession.Name, ASession.UserName, ASession.Host, ASession.Port])
   else
-    Result := Format('%s  (%s:%d)', [aSession.Name, aSession.Host, aSession.Port]);
+    Result := Format('%s  (%s:%d)', [ASession.Name, ASession.Host, ASession.Port]);
 end;
 
-function RdcSelectPuttySessions(const aSessions: TArray<TRdcPuttySession>; out aSelected: TArray<TRdcPuttySession>): Boolean;
+function RdcSelectPuttySessions(const ASessions: TArray<TRdcPuttySession>; out ASelected: TArray<TRdcPuttySession>): Boolean;
 var
   lButtons: TPanel;
   lCancel: TButton;
@@ -43,10 +43,10 @@ var
   lSkipped: TLabel;
   lSkippedText: string;
 begin
-  aSelected := [];
+  ASelected := [];
   lImportable := [];
   lSkippedText := '';
-  for lSession in aSessions do
+  for lSession in ASessions do
     if lSession.SkipReason = '' then
       lImportable := lImportable + [lSession]
     else
@@ -118,7 +118,7 @@ begin
     if Result then
       for lIndex := 0 to High(lImportable) do
         if lList.Checked[lIndex] then
-          aSelected := aSelected + [lImportable[lIndex]];
+          ASelected := ASelected + [lImportable[lIndex]];
   finally
     lForm.Free;
   end;

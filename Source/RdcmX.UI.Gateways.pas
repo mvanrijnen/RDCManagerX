@@ -76,8 +76,8 @@ type
     FChanged: Boolean;
     FLoading: Boolean;
     procedure LoadGateways;
-    procedure FillList(aSelect: TRdcGatewayEdit);
-    procedure UpdateListItem(aItem: TListItem);
+    procedure FillList(ASelect: TRdcGatewayEdit);
+    procedure UpdateListItem(AItem: TListItem);
     function SelectedEdit: TRdcGatewayEdit;
     procedure ShowSelected;
     procedure UpdateControls;
@@ -85,17 +85,17 @@ type
     procedure AddGateway;
     procedure DeleteSelectedGateway;
     procedure ClearSelectedPassword;
-    function UniqueName(const aBase: string): string;
+    function UniqueName(const ABase: string): string;
     function ValidateAll: Boolean;
     function SaveSecrets: Boolean;
-    function AddressChanged(aEdit: TRdcGatewayEdit): Boolean;
+    function AddressChanged(AEdit: TRdcGatewayEdit): Boolean;
     procedure ApplyToFile;
   protected
     /// <summary>Translates the DFM texts after loading, before OnCreate.</summary>
     procedure DoCreate; override;
   public
     /// <summary>True als er iets gewijzigd is (en toegepast op het bestand).</summary>
-    class function Execute(aFile: TRdcFile; const aSecrets: IRdcSecretAccess; const aIdInUseElsewhere: TFunc<string, Boolean>): Boolean; static;
+    class function Execute(AFile: TRdcFile; const ASecrets: IRdcSecretAccess; const AIdInUseElsewhere: TFunc<string, Boolean>): Boolean; static;
   end;
 
 implementation
@@ -106,9 +106,9 @@ uses
 {$R *.dfm}
 
 /// <summary>Short caption of a credentials mode for the list, in the active language.</summary>
-function GatewayCredsModeCaption(aMode: TRdcGatewayCredsMode): string;
+function GatewayCredsModeCaption(AMode: TRdcGatewayCredsMode): string;
 begin
-  case aMode of
+  case AMode of
     gcmSession: Result := _('Sessie');
     gcmSeparate: Result := _('Eigen');
     gcmAsk: Result := _('Vragen');
@@ -134,15 +134,15 @@ end;
 
 { TfrmGateways }
 
-class function TfrmGateways.Execute(aFile: TRdcFile; const aSecrets: IRdcSecretAccess; const aIdInUseElsewhere: TFunc<string, Boolean>): Boolean;
+class function TfrmGateways.Execute(AFile: TRdcFile; const ASecrets: IRdcSecretAccess; const AIdInUseElsewhere: TFunc<string, Boolean>): Boolean;
 var
   lForm: TfrmGateways;
 begin
   lForm := TfrmGateways.Create(Application);
   try
-    lForm.FFile := aFile;
-    lForm.FSecrets := aSecrets;
-    lForm.FIdInUseElsewhere := aIdInUseElsewhere;
+    lForm.FFile := AFile;
+    lForm.FSecrets := ASecrets;
+    lForm.FIdInUseElsewhere := AIdInUseElsewhere;
     lForm.LoadGateways;
     Result := (lForm.ShowModal = mrOk) and lForm.FChanged;
     if Result then
@@ -226,7 +226,7 @@ begin
     FillList(nil);
 end;
 
-procedure TfrmGateways.FillList(aSelect: TRdcGatewayEdit);
+procedure TfrmGateways.FillList(ASelect: TRdcGatewayEdit);
 var
   lEdit: TRdcGatewayEdit;
   lItem: TListItem;
@@ -242,7 +242,7 @@ begin
       lItem.SubItems.Add('');
       lItem.SubItems.Add('');
       UpdateListItem(lItem);
-      if lEdit = aSelect then
+      if lEdit = ASelect then
         lItem.Selected := True;
     end;
   finally
@@ -254,14 +254,14 @@ begin
   ShowSelected;
 end;
 
-procedure TfrmGateways.UpdateListItem(aItem: TListItem);
+procedure TfrmGateways.UpdateListItem(AItem: TListItem);
 var
   lEdit: TRdcGatewayEdit;
 begin
-  lEdit := TRdcGatewayEdit(aItem.Data);
-  aItem.Caption := lEdit.Def.Name;
-  aItem.SubItems[0] := lEdit.Def.Address;
-  aItem.SubItems[1] := GatewayCredsModeCaption(lEdit.Def.CredsMode);
+  lEdit := TRdcGatewayEdit(AItem.Data);
+  AItem.Caption := lEdit.Def.Name;
+  AItem.SubItems[0] := lEdit.Def.Address;
+  AItem.SubItems[1] := GatewayCredsModeCaption(lEdit.Def.CredsMode);
 end;
 
 function TfrmGateways.SelectedEdit: TRdcGatewayEdit;
@@ -384,14 +384,14 @@ begin
   FChanged := True;
 end;
 
-function TfrmGateways.UniqueName(const aBase: string): string;
+function TfrmGateways.UniqueName(const ABase: string): string;
 var
   lEdit: TRdcGatewayEdit;
   lNumber: Integer;
   lUsed: Boolean;
 begin
   lNumber := 1;
-  Result := aBase;
+  Result := ABase;
   repeat
     lUsed := False;
     for lEdit in FEdits do
@@ -400,7 +400,7 @@ begin
     if lUsed then
     begin
       Inc(lNumber);
-      Result := Format('%s %d', [aBase, lNumber]);
+      Result := Format('%s %d', [ABase, lNumber]);
     end;
   until not lUsed;
 end;
@@ -462,12 +462,12 @@ end;
 
 function TfrmGateways.ValidateAll: Boolean;
 
-  function Fail(aEdit: TRdcGatewayEdit; aControl: TWinControl; const aMessage: string): Boolean;
+  function Fail(AEdit: TRdcGatewayEdit; AControl: TWinControl; const AMessage: string): Boolean;
   begin
-    FillList(aEdit);
-    if aControl.CanFocus then
-      aControl.SetFocus;
-    MessageDlg(aMessage, mtWarning, [mbOK], 0);
+    FillList(AEdit);
+    if AControl.CanFocus then
+      AControl.SetFocus;
+    MessageDlg(AMessage, mtWarning, [mbOK], 0);
     Result := False;
   end;
 
@@ -497,9 +497,9 @@ begin
   Result := True;
 end;
 
-function TfrmGateways.AddressChanged(aEdit: TRdcGatewayEdit): Boolean;
+function TfrmGateways.AddressChanged(AEdit: TRdcGatewayEdit): Boolean;
 begin
-  Result := not aEdit.IsNew and not SameText(Trim(aEdit.Def.Address), Trim(aEdit.OriginalAddress));
+  Result := not AEdit.IsNew and not SameText(Trim(AEdit.Def.Address), Trim(AEdit.OriginalAddress));
 end;
 
 function TfrmGateways.SaveSecrets: Boolean;

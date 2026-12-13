@@ -15,11 +15,11 @@ type
     FFile: TRdcFile;
     FSampleFileName: string;
     FTempDir: string;
-    function FindNode(const aCaption: string): TRdcNode;
-    function FindServerByHost(const aHost: string; aOccurrence: Integer = 1): TRdcServer;
+    function FindNode(const ACaption: string): TRdcNode;
+    function FindServerByHost(const AHost: string; AOccurrence: Integer = 1): TRdcServer;
     function OriginalText: string;
-    function TextOf(const aBytes: TBytes): string;
-    function BytesOf(const aText: string): TBytes;
+    function TextOf(const ABytes: TBytes): string;
+    function BytesOf(const AText: string): TBytes;
   public
     [Setup]
     procedure Setup;
@@ -54,7 +54,7 @@ type
     [TestCase('Machine-account', 'vm-win11-dev\Developer,vm-win11-dev,vm-win11-dev,Developer')]
     [TestCase('Machine als domein', 'Developer,VM-DEV-04,VM-DEV-04,Developer')]
     [TestCase('UPN', 'user@contoso.local,CONTOSO,,user@contoso.local')]
-    procedure SplitLogon(const aRawUser, aRawDomain, aExpectedDomain, aExpectedUser: string);
+    procedure SplitLogon(const ARawUser, ARawDomain, AExpectedDomain, AExpectedUser: string);
     [Test]
     procedure ResolveLogonOnNodes;
     [Test]
@@ -80,12 +80,12 @@ type
     [TestCase('Dubbele punten', '00:11:22:AA:BB:CC')]
     [TestCase('Cisco', '0011.22aa.bbcc')]
     [TestCase('Kaal', '001122AABBCC')]
-    procedure MagicPacket(const aMac: string);
+    procedure MagicPacket(const AMac: string);
     [Test]
     [TestCase('Te kort', '00-11-22-33-44')]
     [TestCase('Ongeldig teken', '00-11-22-33-44-GG')]
     [TestCase('Leeg', '')]
-    procedure InvalidMacIsRejected(const aMac: string);
+    procedure InvalidMacIsRejected(const AMac: string);
     [Test]
     procedure FavoriteSurvivesRenameAndReload;
     [Test]
@@ -99,7 +99,7 @@ type
     [TestCase('Lokaal met punt', 'srv01,.,Admin,RDCManagerX:server:srv01:admin')]
     [TestCase('Lokaal zonder domein', 'SRV01,,admin,RDCManagerX:server:srv01:admin')]
     [TestCase('Lokaal met machinenaam', 'pc-07.corp.local,PC-07,admin,RDCManagerX:server:pc-07.corp.local:admin')]
-    procedure CredentialTargets(const aHost, aDomain, aUser, aExpected: string);
+    procedure CredentialTargets(const AHost, ADomain, AUser, AExpected: string);
     [Test]
     procedure RouteDefaultsToDirect;
     [Test]
@@ -112,7 +112,7 @@ type
 
 implementation
 
-function FindSample(const aName: string): string;
+function FindSample(const AName: string): string;
 var
   lDir: string;
   lIndex: Integer;
@@ -121,7 +121,7 @@ begin
   lDir := ExtractFilePath(ParamStr(0));
   for lIndex := 0 to 6 do
   begin
-    Result := TPath.Combine(TPath.Combine(lDir, 'Samples'), aName);
+    Result := TPath.Combine(TPath.Combine(lDir, 'Samples'), AName);
     if TFile.Exists(Result) then
       Exit;
     lDir := ExtractFilePath(ExcludeTrailingPathDelimiter(lDir));
@@ -148,15 +148,15 @@ begin
     TDirectory.Delete(FTempDir, True);
 end;
 
-function TStorageTests.TextOf(const aBytes: TBytes): string;
+function TStorageTests.TextOf(const ABytes: TBytes): string;
 begin
-  Result := TEncoding.UTF8.GetString(aBytes);
+  Result := TEncoding.UTF8.GetString(ABytes);
 end;
 
-function TStorageTests.BytesOf(const aText: string): TBytes;
+function TStorageTests.BytesOf(const AText: string): TBytes;
 begin
   // Origineel heeft een BOM; tekst bevat die (als U+FEFF) al wanneer hij met TextOf is gemaakt.
-  Result := TEncoding.UTF8.GetBytes(aText);
+  Result := TEncoding.UTF8.GetBytes(AText);
 end;
 
 function TStorageTests.OriginalText: string;
@@ -164,7 +164,7 @@ begin
   Result := TextOf(FBytes);
 end;
 
-function TStorageTests.FindNode(const aCaption: string): TRdcNode;
+function TStorageTests.FindNode(const ACaption: string): TRdcNode;
 var
   lNode: TRdcNode;
   lNodes: TList<TRdcNode>;
@@ -174,14 +174,14 @@ begin
   try
     FFile.CollectNodes(lNodes);
     for lNode in lNodes do
-      if lNode.Caption = aCaption then
+      if lNode.Caption = ACaption then
         Exit(lNode);
   finally
     lNodes.Free;
   end;
 end;
 
-function TStorageTests.FindServerByHost(const aHost: string; aOccurrence: Integer): TRdcServer;
+function TStorageTests.FindServerByHost(const AHost: string; AOccurrence: Integer): TRdcServer;
 var
   lFound: Integer;
   lNode: TRdcNode;
@@ -193,10 +193,10 @@ begin
   try
     FFile.CollectServers(lNodes);
     for lNode in lNodes do
-      if SameText(lNode.Name, aHost) then
+      if SameText(lNode.Name, AHost) then
       begin
         Inc(lFound);
-        if lFound = aOccurrence then
+        if lFound = AOccurrence then
           Exit(TRdcServer(lNode));
       end;
   finally
@@ -416,26 +416,26 @@ begin
   end;
 end;
 
-procedure TStorageTests.SplitLogon(const aRawUser, aRawDomain, aExpectedDomain, aExpectedUser: string);
+procedure TStorageTests.SplitLogon(const ARawUser, ARawDomain, AExpectedDomain, AExpectedUser: string);
 var
   lDomain: string;
   lUser: string;
 begin
-  TRdcCredentialsSettings.SplitLogon(aRawUser, aRawDomain, lDomain, lUser);
-  Assert.AreEqual(aExpectedDomain, lDomain, 'domein');
-  Assert.AreEqual(aExpectedUser, lUser, 'gebruiker');
+  TRdcCredentialsSettings.SplitLogon(ARawUser, ARawDomain, lDomain, lUser);
+  Assert.AreEqual(AExpectedDomain, lDomain, 'domein');
+  Assert.AreEqual(AExpectedUser, lUser, 'gebruiker');
 end;
 
 procedure TStorageTests.ResolveLogonOnNodes;
 
-  procedure Check(const aHost, aDomain, aUser: string);
+  procedure Check(const AHost, ADomain, AUser: string);
   var
     lDomain: string;
     lUser: string;
   begin
-    Assert.IsTrue(FindServerByHost(aHost).ResolveLogon(lDomain, lUser), aHost);
-    Assert.AreEqual(aDomain, lDomain, aHost + ' domein');
-    Assert.AreEqual(aUser, lUser, aHost + ' gebruiker');
+    Assert.IsTrue(FindServerByHost(AHost).ResolveLogon(lDomain, lUser), AHost);
+    Assert.AreEqual(ADomain, lDomain, AHost + ' domein');
+    Assert.AreEqual(AUser, lUser, AHost + ' gebruiker');
   end;
 
 begin
@@ -519,19 +519,19 @@ begin
     Assert.IsTrue(TRdcStorage.HasExternalChange(lLoaded));
     lCalls := 0;
     Assert.AreEqual(srCancelled, TRdcStorage.Save(lLoaded, '',
-      function(aFile: TRdcFile): TRdcExternalChangeAction
+      function(AFile: TRdcFile): TRdcExternalChangeAction
       begin
         Inc(lCalls);
         Result := ecaCancel;
       end));
     Assert.AreEqual(1, lCalls);
     Assert.AreEqual(srReloadRequested, TRdcStorage.Save(lLoaded, '',
-      function(aFile: TRdcFile): TRdcExternalChangeAction
+      function(AFile: TRdcFile): TRdcExternalChangeAction
       begin
         Result := ecaReload;
       end));
     Assert.AreEqual(srSaved, TRdcStorage.Save(lLoaded, '',
-      function(aFile: TRdcFile): TRdcExternalChangeAction
+      function(AFile: TRdcFile): TRdcExternalChangeAction
       begin
         Result := ecaOverwrite;
       end));
@@ -601,7 +601,7 @@ var
   lDocument: string;
   lSecret: string;
 
-  procedure CheckRefused(const aXml, aWhat: string);
+  procedure CheckRefused(const AXml, AWhat: string);
   var
     lLoaded: TRdcFile;
   begin
@@ -610,16 +610,16 @@ var
     lLoaded := nil;
     try
       try
-        lLoaded := TRdcRdgFormat.Read(TEncoding.UTF8.GetBytes(aXml));
+        lLoaded := TRdcRdgFormat.Read(TEncoding.UTF8.GetBytes(AXml));
       except
         on E: Exception do
         begin
-          Assert.IsFalse(E.Message.Contains(cMarker), aWhat + ': error message shows the referenced file');
+          Assert.IsFalse(E.Message.Contains(cMarker), AWhat + ': error message shows the referenced file');
           Exit;
         end;
       end;
-      Assert.IsFalse(TEncoding.UTF8.GetString(TRdcRdgFormat.Write(lLoaded)).Contains(cMarker), aWhat + ': entity was resolved');
-      Assert.Fail(aWhat + ': a document with a DOCTYPE must be refused');
+      Assert.IsFalse(TEncoding.UTF8.GetString(TRdcRdgFormat.Write(lLoaded)).Contains(cMarker), AWhat + ': entity was resolved');
+      Assert.Fail(AWhat + ': a document with a DOCTYPE must be refused');
     finally
       lLoaded.Free;
     end;
@@ -890,13 +890,13 @@ begin
   Assert.StartsWith(TRdcPasswordVault.GatewayTargetPrefix('{AA}'), TRdcPasswordVault.GatewayTarget('{AA}', 'x'));
 end;
 
-procedure TStorageTests.MagicPacket(const aMac: string);
+procedure TStorageTests.MagicPacket(const AMac: string);
 var
   lIndex: Integer;
   lMac: TRdcMacAddress;
   lPacket: TBytes;
 begin
-  Assert.IsTrue(TRdcWakeOnLan.TryParseMac(aMac, lMac));
+  Assert.IsTrue(TRdcWakeOnLan.TryParseMac(AMac, lMac));
   Assert.AreEqual('00-11-22-AA-BB-CC', TRdcWakeOnLan.FormatMac(lMac));
   lPacket := TRdcWakeOnLan.BuildMagicPacket(lMac);
   Assert.AreEqual(102, Integer(Length(lPacket)));
@@ -909,11 +909,11 @@ begin
   end;
 end;
 
-procedure TStorageTests.InvalidMacIsRejected(const aMac: string);
+procedure TStorageTests.InvalidMacIsRejected(const AMac: string);
 var
   lMac: TRdcMacAddress;
 begin
-  Assert.IsFalse(TRdcWakeOnLan.TryParseMac(aMac, lMac));
+  Assert.IsFalse(TRdcWakeOnLan.TryParseMac(AMac, lMac));
 end;
 
 procedure TStorageTests.FavoriteSurvivesRenameAndReload;
@@ -1012,9 +1012,9 @@ begin
   end;
 end;
 
-procedure TStorageTests.CredentialTargets(const aHost, aDomain, aUser, aExpected: string);
+procedure TStorageTests.CredentialTargets(const AHost, ADomain, AUser, AExpected: string);
 begin
-  Assert.AreEqual(aExpected, TRdcPasswordVault.TargetFor(aHost, aDomain, aUser));
+  Assert.AreEqual(AExpected, TRdcPasswordVault.TargetFor(AHost, ADomain, AUser));
 end;
 
 initialization

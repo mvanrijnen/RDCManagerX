@@ -362,164 +362,164 @@ type
     /// <summary>At startup, at most once a day and only with the option on (in the background, no question when
     /// nothing is new).</summary>
     procedure StartAutomaticUpdateCheck;
-    /// <summary>Asks GitHub for the latest release in a background thread; aInteractive (Help menu) always reports
+    /// <summary>Asks GitHub for the latest release in a background thread; AInteractive (Help menu) always reports
     /// the result.</summary>
-    procedure CheckForUpdates(aInteractive: Boolean);
-    procedure UpdateCheckFinished(aOk: Boolean; const aRelease: TReleaseInfo; const aError: string; aInteractive: Boolean);
+    procedure CheckForUpdates(AInteractive: Boolean);
+    procedure UpdateCheckFinished(AOk: Boolean; const ARelease: TReleaseInfo; const AError: string; AInteractive: Boolean);
     procedure WarnIfStartedFromDownloads;
     procedure UpdatePingTargets;
-    procedure PingResultsArrived(const aResults: TArray<TRdcPingResult>);
-    function PingKeyOf(aServer: TRdcServer; out aKey: string): Boolean;
+    procedure PingResultsArrived(const AResults: TArray<TRdcPingResult>);
+    function PingKeyOf(AServer: TRdcServer; out AKey: string): Boolean;
     /// <summary>The server's effective route reaches it by its own name (ping and name check make sense).</summary>
-    function RouteReachesTargetDirectly(aServer: TRdcServer): Boolean;
+    function RouteReachesTargetDirectly(AServer: TRdcServer): Boolean;
     /// <summary>TCP port for the ping fallback: the SSH port for SSH servers, otherwise the RDP port.</summary>
-    function PingPortOf(aServer: TRdcServer): Integer;
-    function PingStateOf(aServer: TRdcServer): TRdcPingState;
+    function PingPortOf(AServer: TRdcServer): Integer;
+    function PingStateOf(AServer: TRdcServer): TRdcPingState;
     procedure ShowPingStatusOfSelected;
     procedure UpdateTreeHint(X, Y: Integer);
-    function TreeNodeHint(aTreeNode: TTreeNode): string;
-    function ServerHint(aServer: TRdcServer): string;
+    function TreeNodeHint(ATreeNode: TTreeNode): string;
+    function ServerHint(AServer: TRdcServer): string;
     // Layout
     function MonitorConfigKey: string;
     procedure RestoreWindowLayout;
     procedure StoreWindowLayout;
-    function CurrentRectInWorkspace(var aRect: TRect): Boolean;
+    function CurrentRectInWorkspace(var ARect: TRect): Boolean;
     procedure RestoreTreeWidth;
     // Boom
-    function AddTreeNode(aParent: TTreeNode; aNode: TRdcNode): TTreeNode;
+    function AddTreeNode(AParent: TTreeNode; ANode: TRdcNode): TTreeNode;
     procedure BuildTree;
-    function CompareTreeNodes(aNode1, aNode2: TTreeNode): Integer;
+    function CompareTreeNodes(ANode1, ANode2: TTreeNode): Integer;
     procedure ApplyTreeFilter;
     procedure SelectFirstFileTreeNode;
     // Favorieten en Recent (bovenaan de boom)
-    function AddShortcutSection(aHeaderKind: TRdcTreeShortcutKind; const aCaption: string; aImageIndex: Integer; const aServers: TArray<TRdcServer>; aItemKind: TRdcTreeShortcutKind; aCollapsed: Boolean): TTreeNode;
-    function NewShortcutData(aKind: TRdcTreeShortcutKind; aServer: TRdcServer; aOrder: Integer): TRdcTreeShortcut;
-    function NodeOfTreeNode(aTreeNode: TTreeNode): TRdcNode;
-    procedure TreeNodesRecreating(aSender: TObject);
-    procedure TreeNodesRecreated(aSender: TObject);
+    function AddShortcutSection(AHeaderKind: TRdcTreeShortcutKind; const ACaption: string; AImageIndex: Integer; const AServers: TArray<TRdcServer>; AItemKind: TRdcTreeShortcutKind; ACollapsed: Boolean): TTreeNode;
+    function NewShortcutData(AKind: TRdcTreeShortcutKind; AServer: TRdcServer; AOrder: Integer): TRdcTreeShortcut;
+    function NodeOfTreeNode(ATreeNode: TTreeNode): TRdcNode;
+    procedure TreeNodesRecreating(ASender: TObject);
+    procedure TreeNodesRecreated(ASender: TObject);
     procedure RebuildShortcutNodes;
     function SortedConnectedServers: TArray<TRdcServer>;
     procedure UpdateConnectedSection;
     procedure RemoveSelectedShortcut;
     function SelectedShortcut: TRdcTreeShortcut;
-    function ShortcutCaption(aServer: TRdcServer): string;
-    function ShortcutOf(aTreeNode: TTreeNode): TRdcTreeShortcut;
+    function ShortcutCaption(AServer: TRdcServer): string;
+    function ShortcutOf(ATreeNode: TTreeNode): TRdcTreeShortcut;
     procedure StoreShortcuts;
     procedure ToggleFavoriteSelected;
-    procedure UpdateShortcutImages(aNode: TRdcNode);
+    procedure UpdateShortcutImages(ANode: TRdcNode);
     procedure RefreshAfterRename;
     procedure ShowOptions;
-    procedure AnnounceLanguageChange(aLanguage: TUiLanguage);
+    procedure AnnounceLanguageChange(ALanguage: TUiLanguage);
     procedure FocusSearch;
-    function HandleSearchKey(aKey: Word): Boolean;
-    function NodeMatchesFilter(aNode: TRdcNode): Boolean;
-    function HandleTreeKey(aKey: Word; aShift: TShiftState): Boolean;
-    function NodeImageIndex(aNode: TRdcNode): Integer;
+    function HandleSearchKey(AKey: Word): Boolean;
+    function NodeMatchesFilter(ANode: TRdcNode): Boolean;
+    function HandleTreeKey(AKey: Word; AShift: TShiftState): Boolean;
+    function NodeImageIndex(ANode: TRdcNode): Integer;
     procedure RebuildImages;
-    procedure RemoveTreeMapping(aNode: TRdcNode);
+    procedure RemoveTreeMapping(ANode: TRdcNode);
     function SelectedNode: TRdcNode;
     function SelectedServer: TRdcServer;
-    procedure SelectNode(aNode: TRdcNode);
-    procedure SetGroupExpanded(aTreeNode: TTreeNode; aExpanded: Boolean);
+    procedure SelectNode(ANode: TRdcNode);
+    procedure SetGroupExpanded(ATreeNode: TTreeNode; AExpanded: Boolean);
     procedure SortTree;
     function TargetGroup: TRdcGroup;
-    procedure UpdateNodeCaption(aNode: TRdcNode);
-    procedure UpdateNodeImage(aNode: TRdcNode);
+    procedure UpdateNodeCaption(ANode: TRdcNode);
+    procedure UpdateNodeImage(ANode: TRdcNode);
     // Boom: bewerken
     procedure AddNewGroup;
     /// <summary>PuTTY's saved SSH sessions as servers in the subgroup PuTTY of the target group.</summary>
     procedure ImportPuttySessions;
     procedure AddNewServer;
     procedure DuplicateSelectedServer;
-    procedure AddNodeToTree(aGroup: TRdcGroup; aNode: TRdcNode);
-    function ApplyRename(aTreeNode: TTreeNode; const aText: string): string;
+    procedure AddNodeToTree(AGroup: TRdcGroup; ANode: TRdcNode);
+    function ApplyRename(ATreeNode: TTreeNode; const AText: string): string;
     procedure DeleteSelectedNode;
     procedure EditSelectedProperties;
-    procedure ApplyScaleToOpenSessions(aNode: TRdcNode);
+    procedure ApplyScaleToOpenSessions(ANode: TRdcNode);
     procedure EditProfilesOfSelectedFile;
     procedure EditTailnetsOfSelectedFile;
     procedure EditGatewaysOfSelectedFile;
     procedure EditWireGuardsOfSelectedFile;
-    function IdInOtherFile(aFile: TRdcFile; const aId: string): Boolean;
+    function IdInOtherFile(AFile: TRdcFile; const AId: string): Boolean;
     // IRdcSecretAccess (kluis voor de beheerschermen van Tailscale-netwerken en gateways)
     function CanStoreSecrets: Boolean;
-    function HasSecret(const aTarget: string): Boolean;
-    function LoadSecret(const aTarget, aReason: string; out aSecret: string): Boolean;
-    function SaveSecret(const aTarget, aAccount, aSecret, aReason: string): Boolean;
-    procedure DeleteSecret(const aTarget: string);
-    procedure DeleteSecretsWithPrefix(const aPrefix: string);
+    function HasSecret(const ATarget: string): Boolean;
+    function LoadSecret(const ATarget, AReason: string; out ASecret: string): Boolean;
+    function SaveSecret(const ATarget, AAccount, ASecret, AReason: string): Boolean;
+    procedure DeleteSecret(const ATarget: string);
+    procedure DeleteSecretsWithPrefix(const APrefix: string);
     // IRdcLocalProfiles (local credential profiles in settings.json, issue #4)
     function IRdcLocalProfiles.Find = LocalProfileFind;
     procedure IRdcLocalProfiles.Store = LocalProfileStore;
     function IRdcLocalProfiles.Names = LocalProfileNames;
-    function LocalProfileFind(const aName: string; out aLogon: string): Boolean;
-    procedure LocalProfileStore(const aName, aLogon: string);
+    function LocalProfileFind(const AName: string; out ALogon: string): Boolean;
+    procedure LocalProfileStore(const AName, ALogon: string);
     function LocalProfileNames: TArray<string>;
     procedure WakeSelectedServer;
     procedure StartRenameSelected;
     // Boom: slepen
-    function CanDropAt(aSource: TObject; X, Y: Integer): Boolean;
+    function CanDropAt(ASource: TObject; X, Y: Integer): Boolean;
     procedure DropSelectedNodeAt(X, Y: Integer);
-    function DropTarget(aDragged: TRdcNode; X, Y: Integer; out aTargetGroup: TRdcGroup; out aBefore: TRdcNode): Boolean;
-    procedure StartTreeDrag(aButton: TMouseButton; aShift: TShiftState; X, Y: Integer);
-    procedure SelectNodeForContextMenu(const aMousePos: TPoint);
+    function DropTarget(ADragged: TRdcNode; X, Y: Integer; out ATargetGroup: TRdcGroup; out ABefore: TRdcNode): Boolean;
+    procedure StartTreeDrag(AButton: TMouseButton; AShift: TShiftState; X, Y: Integer);
+    procedure SelectNodeForContextMenu(const AMousePos: TPoint);
     // Bestanden
-    procedure AddFile(aFile: TRdcFile);
-    function CloseFile(aFile: TRdcFile; aAskSave: Boolean): Boolean;
+    procedure AddFile(AFile: TRdcFile);
+    function CloseFile(AFile: TRdcFile; AAskSave: Boolean): Boolean;
     procedure CloseSelectedFile;
-    function ConfirmSaveFile(aFile: TRdcFile): Boolean;
-    function ExternalChangePrompt(aFile: TRdcFile): TRdcExternalChangeAction;
-    function FileDisplayText(aFile: TRdcFile): string;
-    procedure MarkModified(aNode: TRdcNode);
+    function ConfirmSaveFile(AFile: TRdcFile): Boolean;
+    function ExternalChangePrompt(AFile: TRdcFile): TRdcExternalChangeAction;
+    function FileDisplayText(AFile: TRdcFile): string;
+    procedure MarkModified(ANode: TRdcNode);
     procedure AutoSaveTimerFired(Sender: TObject);
     procedure AutoSaveModifiedFiles;
     procedure ScheduleAutoSave;
     procedure NewFile;
     procedure CloseUntouchedNewFiles;
-    function OpenFile(const aFileName: string; aQuiet: Boolean = False): TRdcFile;
+    function OpenFile(const AFileName: string; AQuiet: Boolean = False): TRdcFile;
     procedure OpenFilesWithDialog;
-    procedure OpenRecentFile(aIndex: Integer);
+    procedure OpenRecentFile(AIndex: Integer);
     procedure RecentFileClick(Sender: TObject);
-    procedure ReloadFile(aFile: TRdcFile);
+    procedure ReloadFile(AFile: TRdcFile);
     procedure SaveAllFiles;
-    function SaveFile(aFile: TRdcFile; aSaveAs: Boolean): Boolean;
-    procedure SaveSelectedFile(aSaveAs: Boolean);
+    function SaveFile(AFile: TRdcFile; ASaveAs: Boolean): Boolean;
+    procedure SaveSelectedFile(ASaveAs: Boolean);
     function SelectedFile: TRdcFile;
-    procedure ShowLoadWarnings(aFile: TRdcFile);
-    procedure WarnAboutRedirections(aFile: TRdcFile);
-    function AdRootOf(aNode: TRdcNode): TRdcGroup;
-    function AdApprovalKey(aGroup: TRdcGroup): string;
-    function ConfirmAdQuery(aGroup: TRdcGroup): Boolean;
+    procedure ShowLoadWarnings(AFile: TRdcFile);
+    procedure WarnAboutRedirections(AFile: TRdcFile);
+    function AdRootOf(ANode: TRdcNode): TRdcGroup;
+    function AdApprovalKey(AGroup: TRdcGroup): string;
+    function ConfirmAdQuery(AGroup: TRdcGroup): Boolean;
     procedure RefreshSelectedAdGroup;
-    procedure RefreshAdGroup(aGroup: TRdcGroup; aInteractive: Boolean);
-    procedure AdQueryFinished(aFile: TRdcFile; const aPath, aKey: string; aOk: Boolean; const aEntries: TArray<TRdcAdEntry>; const aError: string; aInteractive: Boolean);
-    procedure RefreshAdGroupsOnOpen(aFile: TRdcFile);
-    procedure ShowAdSyncSummary(aGroup: TRdcGroup; const aResult: TRdcAdSyncResult);
-    procedure AcceptRedirectionsOf(aFile: TRdcFile);
-    procedure UpdateFileNodeText(aFile: TRdcFile);
+    procedure RefreshAdGroup(AGroup: TRdcGroup; AInteractive: Boolean);
+    procedure AdQueryFinished(AFile: TRdcFile; const APath, AKey: string; AOk: Boolean; const AEntries: TArray<TRdcAdEntry>; const AError: string; AInteractive: Boolean);
+    procedure RefreshAdGroupsOnOpen(AFile: TRdcFile);
+    procedure ShowAdSyncSummary(AGroup: TRdcGroup; const AResult: TRdcAdSyncResult);
+    procedure AcceptRedirectionsOf(AFile: TRdcFile);
+    procedure UpdateFileNodeText(AFile: TRdcFile);
     procedure UpdateRecentMenu;
     // Sessies en tabs
-    procedure ActivateServerTab(aServer: TRdcServer);
+    procedure ActivateServerTab(AServer: TRdcServer);
     procedure ActiveTabChanged;
     function ActiveServer: TRdcServer;
-    procedure CloseServerTab(aServer: TRdcServer);
+    procedure CloseServerTab(AServer: TRdcServer);
     procedure CloseTabServer;
     procedure ConnectNodeAtCursor;
     procedure ConnectSelectedServer;
-    procedure ConnectServer(aServer: TRdcServer);
+    procedure ConnectServer(AServer: TRdcServer);
     procedure ConnectSelectedGroup;
     // Onthouden wachtwoorden
-    function CredentialTargetFor(aServer: TRdcServer; const aUserName, aDomain: string): string;
-    function LoadRememberedPassword(aServer: TRdcServer; const aContext: TRdcCredentialContext; const aUserName, aDomain: string; out aPassword: string): TRdcLoadResult;
-    procedure RememberPassword(aServer: TRdcServer; const aContext: TRdcCredentialContext; const aUserName, aDomain, aPassword: string);
-    function ConfirmHostApproval(const aAccount: string; const aMissing: TArray<TRdcHostRef>): Boolean;
-    procedure RememberUserName(aNode: TRdcNode; const aUserName, aDomain: string);
-    function ApproveGroupHosts(const aServers: TArray<TRdcServer>; const aUserName, aDomain: string): Boolean;
-    function HasRememberedPassword(aServer: TRdcServer; const aUserName, aDomain: string): Boolean;
-    function AccountText(const aUserName, aDomain: string): string;
+    function CredentialTargetFor(AServer: TRdcServer; const AUserName, ADomain: string): string;
+    function LoadRememberedPassword(AServer: TRdcServer; const AContext: TRdcCredentialContext; const AUserName, ADomain: string; out APassword: string): TRdcLoadResult;
+    procedure RememberPassword(AServer: TRdcServer; const AContext: TRdcCredentialContext; const AUserName, ADomain, APassword: string);
+    function ConfirmHostApproval(const AAccount: string; const AMissing: TArray<TRdcHostRef>): Boolean;
+    procedure RememberUserName(ANode: TRdcNode; const AUserName, ADomain: string);
+    function ApproveGroupHosts(const AServers: TArray<TRdcServer>; const AUserName, ADomain: string): Boolean;
+    function HasRememberedPassword(AServer: TRdcServer; const AUserName, ADomain: string): Boolean;
+    function AccountText(const AUserName, ADomain: string): string;
     // Wachtwoordkluis (hoofdwachtwoord)
     function CreateVault: Boolean;
-    function EnsureVaultUnlocked(const aReason: string): Boolean;
+    function EnsureVaultUnlocked(const AReason: string): Boolean;
     procedure ResetVaultAfterForgotten;
     procedure LockVault;
     procedure ChangeMasterPassword;
@@ -528,63 +528,63 @@ type
     procedure UpdateVaultStatus;
     procedure DropLegacyPasswords;
     procedure ForgetSelectedPassword;
-    procedure HandleRejectedPassword(aServer: TRdcServer);
+    procedure HandleRejectedPassword(AServer: TRdcServer);
     procedure ApplicationException(Sender: TObject; E: Exception);
     procedure ReportUnexpectedException(E: Exception);
     function ConfirmForgetAllPasswords: Boolean;
-    function ApplyRememberPasswordsOption(aWanted: Boolean): Boolean;
+    function ApplyRememberPasswordsOption(AWanted: Boolean): Boolean;
     // Losmaken (eigen venster / volledig scherm)
-    procedure DetachServer(aServer: TRdcServer; aFullScreen: Boolean);
+    procedure DetachServer(AServer: TRdcServer; AFullScreen: Boolean);
     // Schaal van een open sessie (tab-menu)
-    procedure SetTabServerScale(aPercent: Integer);
+    procedure SetTabServerScale(APercent: Integer);
     procedure UpdateScaleMenu;
-    procedure DockServer(aServer: TRdcServer);
+    procedure DockServer(AServer: TRdcServer);
     procedure DockAllServers;
-    procedure FocusDetachedSession(aServer: TRdcServer);
-    function SessionWindowOf(aServer: TRdcServer): TfrmSessionWindow;
-    procedure SessionWindowActivated(aSender: TObject; aServer: TRdcServer);
-    procedure SessionWindowDockRequest(aSender: TObject; aServer: TRdcServer);
-    procedure SessionWindowFullScreenToggle(aSender: TObject; aServer: TRdcServer);
-    procedure SessionWindowHostResized(aSender: TObject; aServer: TRdcServer);
+    procedure FocusDetachedSession(AServer: TRdcServer);
+    function SessionWindowOf(AServer: TRdcServer): TfrmSessionWindow;
+    procedure SessionWindowActivated(ASender: TObject; AServer: TRdcServer);
+    procedure SessionWindowDockRequest(ASender: TObject; AServer: TRdcServer);
+    procedure SessionWindowFullScreenToggle(ASender: TObject; AServer: TRdcServer);
+    procedure SessionWindowHostResized(ASender: TObject; AServer: TRdcServer);
     procedure DisconnectSelectedGroup;
     function SelectedGroupServers: TArray<TRdcServer>;
-    function CredentialRequest(aServer: TRdcServer; const aContext: TRdcCredentialContext; var aUserName, aDomain: string; out aPassword: string; out aFromVault: Boolean): Boolean;
+    function CredentialRequest(AServer: TRdcServer; const AContext: TRdcCredentialContext; var AUserName, ADomain: string; out APassword: string; out AFromVault: Boolean): Boolean;
     /// <summary>Asks once per PC whether a local shell's start command may run (it comes from the file).</summary>
-    function ApproveStartCommand(aServer: TRdcServer): Boolean;
-    function AskSshUser(aServer: TRdcServer; out aUserName: string): Boolean;
-    procedure RememberSshUser(aServer: TRdcServer; const aUserName: string);
-    function StartCommandKeyOf(aNode: TRdcNode): string;
+    function ApproveStartCommand(AServer: TRdcServer): Boolean;
+    function AskSshUser(AServer: TRdcServer; out AUserName: string): Boolean;
+    procedure RememberSshUser(AServer: TRdcServer; const AUserName: string);
+    function StartCommandKeyOf(ANode: TRdcNode): string;
     /// <summary>The user set or changed the start command in the properties dialog: that counts as approval.</summary>
-    procedure ApproveEditedStartCommand(aNode: TRdcNode; const aKeyBefore: string);
-    procedure TailnetOptions(aDef: TRdcTailnetDef; out aMatchHostName, aAllowShared: Boolean);
+    procedure ApproveEditedStartCommand(ANode: TRdcNode; const AKeyBefore: string);
+    procedure TailnetOptions(ADef: TRdcTailnetDef; out AMatchHostName, AAllowShared: Boolean);
     procedure DisconnectSelectedServer;
     procedure ShowTabOfSelectedServer;
-    function OpenSessionsCloseQuestion(aActive: Integer): string;
-    procedure CloseTabAfterDisconnect(aServer: TRdcServer);
+    function OpenSessionsCloseQuestion(AActive: Integer): string;
+    procedure CloseTabAfterDisconnect(AServer: TRdcServer);
     procedure DisconnectTabServer;
     procedure MoveTabServerToOtherPane;
-    procedure PanesActiveChanged(aSender: TObject);
-    procedure PanesCloseRequest(aSender: TObject; aServer: TRdcServer);
-    procedure PanesLayoutChanged(aSender: TObject);
-    procedure PlaceNewHost(aServer: TRdcServer; aHost: TControl);
+    procedure PanesActiveChanged(ASender: TObject);
+    procedure PanesCloseRequest(ASender: TObject; AServer: TRdcServer);
+    procedure PanesLayoutChanged(ASender: TObject);
+    procedure PlaceNewHost(AServer: TRdcServer; AHost: TControl);
     procedure ReconnectTabServer;
     procedure RestoreGrid;
     procedure StoreGrid;
-    procedure ApplyGridPreset(aPresetTag: Integer);
+    procedure ApplyGridPreset(APresetTag: Integer);
     procedure ChooseCustomGrid;
     procedure EqualizeGrid;
-    procedure SetGrid(aColumns, aRows: Integer);
+    procedure SetGrid(AColumns, ARows: Integer);
     procedure UpdateGridActions;
-    procedure SessionsActivated(aSender: TObject; aServer: TRdcServer);
+    procedure SessionsActivated(ASender: TObject; AServer: TRdcServer);
     // Thema
-    procedure SetTheme(aTheme: TUiTheme);
-    procedure SwitchThemeNowOrLater(aTheme: TUiTheme; aAnnounce: Boolean);
+    procedure SetTheme(ATheme: TUiTheme);
+    procedure SwitchThemeNowOrLater(ATheme: TUiTheme; AAnnounce: Boolean);
     procedure SystemThemeChanged;
-    procedure WMSettingChange(var aMessage: TWMSettingChange); message WM_SETTINGCHANGE;
-    procedure SessionsDisplayChanged(aSender: TObject; aServer: TRdcServer);
-    procedure SessionsStateChanged(aSender: TObject; aServer: TRdcServer);
+    procedure WMSettingChange(var AMessage: TWMSettingChange); message WM_SETTINGCHANGE;
+    procedure SessionsDisplayChanged(ASender: TObject; AServer: TRdcServer);
+    procedure SessionsStateChanged(ASender: TObject; AServer: TRdcServer);
     procedure ShowActiveSession;
-    function TabImageFor(aServer: TRdcServer): Integer;
+    function TabImageFor(AServer: TRdcServer): Integer;
     function TabMenuServer: TRdcServer;
     procedure UpdateActionStates;
     procedure UpdateStatusBar;
@@ -922,10 +922,10 @@ begin
   SetTheme(TUiTheme.Dark);
 end;
 
-procedure TfrmMain.WMSettingChange(var aMessage: TWMSettingChange);
+procedure TfrmMain.WMSettingChange(var AMessage: TWMSettingChange);
 begin
   inherited;
-  if (aMessage.Section <> nil) and SameText(aMessage.Section, 'ImmersiveColorSet') then
+  if (AMessage.Section <> nil) and SameText(AMessage.Section, 'ImmersiveColorSet') then
     SystemThemeChanged;
 end;
 
@@ -1243,44 +1243,44 @@ begin
   end;
 end;
 
-function TfrmMain.PingKeyOf(aServer: TRdcServer; out aKey: string): Boolean;
+function TfrmMain.PingKeyOf(AServer: TRdcServer; out AKey: string): Boolean;
 begin
   // Only for a route that reaches the server by its own name (Direct): through Tailscale or a gateway the server is
   // not directly reachable from this PC.
-  aKey := '';
-  Result := aServer.EffectiveRoute.PingEnabled and RouteReachesTargetDirectly(aServer) and (Trim(aServer.Name) <> '');
+  AKey := '';
+  Result := AServer.EffectiveRoute.PingEnabled and RouteReachesTargetDirectly(AServer) and (Trim(AServer.Name) <> '');
   if Result then
-    aKey := TRdcPingTarget.Create(aServer.Name, PingPortOf(aServer)).Key;
+    AKey := TRdcPingTarget.Create(AServer.Name, PingPortOf(AServer)).Key;
 end;
 
-function TfrmMain.PingPortOf(aServer: TRdcServer): Integer;
+function TfrmMain.PingPortOf(AServer: TRdcServer): Integer;
 begin
-  if aServer.Settings.Protocol.IsSsh then
-    Result := aServer.EffectiveSsh.Port
-  else if aServer.Settings.Protocol.IsPsRemoting then
-    Result := aServer.EffectivePsRemoting.Port
+  if AServer.Settings.Protocol.IsSsh then
+    Result := AServer.EffectiveSsh.Port
+  else if AServer.Settings.Protocol.IsPsRemoting then
+    Result := AServer.EffectivePsRemoting.Port
   else
-    Result := aServer.EffectiveConnection.Port;
+    Result := AServer.EffectiveConnection.Port;
 end;
 
-function TfrmMain.RouteReachesTargetDirectly(aServer: TRdcServer): Boolean;
+function TfrmMain.RouteReachesTargetDirectly(AServer: TRdcServer): Boolean;
 var
   lError: string;
   lProvider: TRdcRouteProvider;
 begin
   // A local shell has no target to reach.
-  if aServer.Settings.Protocol.IsShell then
+  if AServer.Settings.Protocol.IsShell then
     Exit(False);
-  lProvider := RdcRouteProviderOf(aServer, lError);
+  lProvider := RdcRouteProviderOf(AServer, lError);
   Result := (lProvider <> nil) and lProvider.ReachesTargetDirectly;
 end;
 
-function TfrmMain.PingStateOf(aServer: TRdcServer): TRdcPingState;
+function TfrmMain.PingStateOf(AServer: TRdcServer): TRdcPingState;
 var
   lKey: string;
   lResult: TRdcPingResult;
 begin
-  if (FPingStates = nil) or not PingKeyOf(aServer, lKey) or not FPingStates.TryGetValue(lKey, lResult) then
+  if (FPingStates = nil) or not PingKeyOf(AServer, lKey) or not FPingStates.TryGetValue(lKey, lResult) then
     Exit(psUnknown);
   if lResult.Online and lResult.Mismatch then
     Result := psWrongHost
@@ -1329,7 +1329,7 @@ begin
   FPinger.SetTargets(lTargets);
 end;
 
-procedure TfrmMain.PingResultsArrived(const aResults: TArray<TRdcPingResult>);
+procedure TfrmMain.PingResultsArrived(const AResults: TArray<TRdcPingResult>);
 var
   lChanged: Boolean;
   lNode: TRdcNode;
@@ -1339,7 +1339,7 @@ begin
   if FClosing or (FPingStates = nil) then
     Exit;
   lChanged := False;
-  for lResult in aResults do
+  for lResult in AResults do
   begin
     if not FPingStates.TryGetValue(lResult.Key, lOld) or (lOld.Online <> lResult.Online) then
     begin
@@ -1378,7 +1378,7 @@ begin
   Application.CancelHint;
 end;
 
-function TfrmMain.TreeNodeHint(aTreeNode: TTreeNode): string;
+function TfrmMain.TreeNodeHint(ATreeNode: TTreeNode): string;
 var
   lCount: Integer;
   lNode: TRdcNode;
@@ -1387,14 +1387,14 @@ var
   lShortcut: TRdcTreeShortcut;
   lState: TRdcPingState;
 begin
-  lShortcut := ShortcutOf(aTreeNode);
+  lShortcut := ShortcutOf(ATreeNode);
   if (lShortcut <> nil) and (lShortcut.Kind = tskFavoritesHeader) then
     Exit(_('Favoriete servers (Server > Aan favorieten toevoegen)'));
   if (lShortcut <> nil) and (lShortcut.Kind = tskRecentHeader) then
     Exit(_('Laatst verbonden servers, nieuwste bovenaan (aantal: Bestand > Opties)'));
   if (lShortcut <> nil) and (lShortcut.Kind = tskConnectedHeader) then
     Exit(_('Servers met een open sessie; ze verdwijnen hier weer bij verbreken'));
-  lNode := NodeOfTreeNode(aTreeNode);
+  lNode := NodeOfTreeNode(ATreeNode);
   if lNode is TRdcServer then
     Exit(ServerHint(TRdcServer(lNode)));
   if not (lNode is TRdcGroup) then
@@ -1414,19 +1414,19 @@ begin
   finally
     lServers.Free;
   end;
-  if TObject(aTreeNode.Data) is TRdcFile then
-    Result := Format(_('%s'#13#10'%d server(s)'), [IfThen(TRdcFile(aTreeNode.Data).FileName <> '', TRdcFile(aTreeNode.Data).FileName, _('Nog niet opgeslagen')), lCount])
+  if TObject(ATreeNode.Data) is TRdcFile then
+    Result := Format(_('%s'#13#10'%d server(s)'), [IfThen(TRdcFile(ATreeNode.Data).FileName <> '', TRdcFile(ATreeNode.Data).FileName, _('Nog niet opgeslagen')), lCount])
   else
-    Result := Format(_('%s'#13#10'%d server(s)'), [TRdcNode(aTreeNode.Data).Caption, lCount]);
+    Result := Format(_('%s'#13#10'%d server(s)'), [TRdcNode(ATreeNode.Data).Caption, lCount]);
   if lOnline > 0 then
     Result := Result + Format(_(', %d bereikbaar'), [lOnline]);
 end;
 
-function TfrmMain.ServerHint(aServer: TRdcServer): string;
+function TfrmMain.ServerHint(AServer: TRdcServer): string;
 
-  function SessionText(aState: TRdcSessionState): string;
+  function SessionText(AState: TRdcSessionState): string;
   begin
-    case aState of
+    case AState of
       rssConnecting:
         Result := _('Verbinden...');
       rssConnected:
@@ -1450,18 +1450,18 @@ var
 begin
   lLines := TStringList.Create;
   try
-    lLines.Add(aServer.Caption);
-    if not SameText(aServer.Caption, aServer.Name) then
-      lLines.Add(Format(_('Server: %s'), [aServer.Name]));
+    lLines.Add(AServer.Caption);
+    if not SameText(AServer.Caption, AServer.Name) then
+      lLines.Add(Format(_('Server: %s'), [AServer.Name]));
     // Sessie
-    if FSessions.StateOf(aServer) <> rssDisconnected then
-      lLines.Add(Format(_('Sessie: %s'), [SessionText(FSessions.StateOf(aServer))]))
-    else if FSessions.HasError(aServer) then
+    if FSessions.StateOf(AServer) <> rssDisconnected then
+      lLines.Add(Format(_('Sessie: %s'), [SessionText(FSessions.StateOf(AServer))]))
+    else if FSessions.HasError(AServer) then
       lLines.Add(_('Sessie: fout bij de laatste verbinding'));
     // Bereikbaarheid
-    if not PingKeyOf(aServer, lKey) then
+    if not PingKeyOf(AServer, lKey) then
     begin
-      if not RouteReachesTargetDirectly(aServer) then
+      if not RouteReachesTargetDirectly(AServer) then
         lLines.Add(_('Bereikbaarheid: niet gecontroleerd (de route gaat niet rechtstreeks naar de server)'))
       else
         lLines.Add(_('Bereikbaarheid: niet gecontroleerd (zet aan via Eigenschappen > Route)'));
@@ -1485,8 +1485,8 @@ begin
       if FPingChecked.TryGetValue(lKey, lChecked) then
         lLines.Add(Format(_('Laatste controle: %s'), [FormatDateTime('hh:nn:ss', lChecked)]));
     end;
-    if aServer.Comment <> '' then
-      lLines.Add(Format(_('Opmerking: %s'), [aServer.Comment]));
+    if AServer.Comment <> '' then
+      lLines.Add(Format(_('Opmerking: %s'), [AServer.Comment]));
     Result := lLines.Text.TrimRight;
   finally
     lLines.Free;
@@ -1550,12 +1550,12 @@ begin
     CheckForUpdates(False);
 end;
 
-procedure TfrmMain.CheckForUpdates(aInteractive: Boolean);
+procedure TfrmMain.CheckForUpdates(AInteractive: Boolean);
 var
   lGuard: ICallbackGuard;
 begin
   lGuard := FAdGuard; // valid as long as the form lives
-  if aInteractive then
+  if AInteractive then
     sbStatus.Panels[0].Text := _('Controleren op een nieuwe versie...');
   TThread.CreateAnonymousThread(
     procedure
@@ -1569,46 +1569,46 @@ begin
         procedure
         begin
           if lGuard.IsValid then
-            UpdateCheckFinished(lOk, lRelease, lError, aInteractive);
+            UpdateCheckFinished(lOk, lRelease, lError, AInteractive);
         end);
     end).Start;
 end;
 
-procedure TfrmMain.UpdateCheckFinished(aOk: Boolean; const aRelease: TReleaseInfo; const aError: string; aInteractive: Boolean);
+procedure TfrmMain.UpdateCheckFinished(AOk: Boolean; const ARelease: TReleaseInfo; const AError: string; AInteractive: Boolean);
 var
   lCurrent: string;
 begin
   if FClosing then
     Exit;
-  if not aOk then
+  if not AOk then
   begin
-    TRdcLog.Write('Update check failed: ' + aError);
-    if aInteractive then
+    TRdcLog.Write('Update check failed: ' + AError);
+    if AInteractive then
     begin
       sbStatus.Panels[0].Text := '';
-      MessageDlg(Format(_('Controleren op een nieuwe versie is mislukt: %s'), [aError]), mtWarning, [mbOK], 0);
+      MessageDlg(Format(_('Controleren op een nieuwe versie is mislukt: %s'), [AError]), mtWarning, [mbOK], 0);
     end;
     Exit;
   end;
   FAppSettings.LastUpdateCheck := FormatDateTime('yyyy-mm-dd', Date);
   lCurrent := AppVersionNumber;
-  TRdcLog.Write(Format('Update check: latest %s, this %s', [aRelease.Version, lCurrent]));
-  if (lCurrent <> '') and not TAppVersion.IsNewer(aRelease.Version, lCurrent) then
+  TRdcLog.Write(Format('Update check: latest %s, this %s', [ARelease.Version, lCurrent]));
+  if (lCurrent <> '') and not TAppVersion.IsNewer(ARelease.Version, lCurrent) then
   begin
-    if aInteractive then
+    if AInteractive then
     begin
       sbStatus.Panels[0].Text := '';
       MessageDlg(Format(_('U hebt de nieuwste versie (%s).'), [lCurrent]), mtInformation, [mbOK], 0);
     end;
     Exit;
   end;
-  sbStatus.Panels[0].Text := Format(_('Nieuwe versie %s beschikbaar (Help > Controleren op updates)'), [aRelease.Version]);
+  sbStatus.Panels[0].Text := Format(_('Nieuwe versie %s beschikbaar (Help > Controleren op updates)'), [ARelease.Version]);
   // At startup only once per version; from the Help menu always.
-  if not aInteractive and SameText(FAppSettings.AnnouncedVersion, aRelease.Version) then
+  if not AInteractive and SameText(FAppSettings.AnnouncedVersion, ARelease.Version) then
     Exit;
-  FAppSettings.AnnouncedVersion := aRelease.Version;
-  if MessageDlg(Format(_('Versie %s van RDCManagerX is beschikbaar (u hebt %s).'#13#10#13#10'De downloadpagina openen? Er wordt niets automatisch gedownload of geïnstalleerd.'), [aRelease.Version, lCurrent]), mtInformation, [mbYes, mbNo], 0, mbYes) = mrYes then
-    TShellHelper.OpenHttpsUrl(aRelease.PageUrl); // always a github.com release page (TUpdateCheck.ParseRelease)
+  FAppSettings.AnnouncedVersion := ARelease.Version;
+  if MessageDlg(Format(_('Versie %s van RDCManagerX is beschikbaar (u hebt %s).'#13#10#13#10'De downloadpagina openen? Er wordt niets automatisch gedownload of geïnstalleerd.'), [ARelease.Version, lCurrent]), mtInformation, [mbYes, mbNo], 0, mbYes) = mrYes then
+    TShellHelper.OpenHttpsUrl(ARelease.PageUrl); // always a github.com release page (TUpdateCheck.ParseRelease)
 end;
 
 procedure TfrmMain.CollapseAllFiles;
@@ -1645,7 +1645,7 @@ begin
   UpdateStatusBar;
 end;
 
-function TfrmMain.OpenSessionsCloseQuestion(aActive: Integer): string;
+function TfrmMain.OpenSessionsCloseQuestion(AActive: Integer): string;
 const
   cMaxListed = 10;
 var
@@ -1664,7 +1664,7 @@ begin
   end;
   if lCount > cMaxListed then
     lNames := lNames + #13#10 + Format(_('  ... en nog %d'), [lCount - cMaxListed]);
-  Result := Format(_('Er zijn nog %d open sessie(s):%s'#13#10#13#10'Weet u zeker dat u RDCManagerX wilt afsluiten? Alle sessies worden verbroken (niet afgemeld).'), [aActive, lNames]);
+  Result := Format(_('Er zijn nog %d open sessie(s):%s'#13#10#13#10'Weet u zeker dat u RDCManagerX wilt afsluiten? Alle sessies worden verbroken (niet afgemeld).'), [AActive, lNames]);
 end;
 
 function TfrmMain.CanCloseApplication: Boolean;
@@ -1758,7 +1758,7 @@ begin
     WindowState := wsMaximized;
 end;
 
-function TfrmMain.CurrentRectInWorkspace(var aRect: TRect): Boolean;
+function TfrmMain.CurrentRectInWorkspace(var ARect: TRect): Boolean;
 var
   lMonitor: HMONITOR;
   lMonitorInfo: TMonitorInfo;
@@ -1773,7 +1773,7 @@ begin
   if not GetMonitorInfo(lMonitor, @lMonitorInfo) then
     Exit;
   lWindowRect.Offset(-(lMonitorInfo.rcWork.Left - lMonitorInfo.rcMonitor.Left), -(lMonitorInfo.rcWork.Top - lMonitorInfo.rcMonitor.Top));
-  aRect := lWindowRect;
+  ARect := lWindowRect;
   Result := True;
 end;
 
@@ -1831,28 +1831,28 @@ end;
 
 { Boom }
 
-function TfrmMain.AddTreeNode(aParent: TTreeNode; aNode: TRdcNode): TTreeNode;
+function TfrmMain.AddTreeNode(AParent: TTreeNode; ANode: TRdcNode): TTreeNode;
 var
   lIndex: Integer;
 begin
   Result := nil;
   // Met een zoekfilter alleen wat overeenkomt (plus de groepen erboven); bestanden blijven altijd staan.
-  if (FFilter <> '') and not (aNode is TRdcFile) and not NodeMatchesFilter(aNode) then
+  if (FFilter <> '') and not (ANode is TRdcFile) and not NodeMatchesFilter(ANode) then
     Exit;
-  if aNode is TRdcFile then
-    Result := tvServers.Items.AddChildObject(aParent, FileDisplayText(TRdcFile(aNode)), aNode)
+  if ANode is TRdcFile then
+    Result := tvServers.Items.AddChildObject(AParent, FileDisplayText(TRdcFile(ANode)), ANode)
   else
-    Result := tvServers.Items.AddChildObject(aParent, aNode.Caption, aNode);
-  FTreeNodes.AddOrSetValue(aNode, Result);
-  Result.ImageIndex := NodeImageIndex(aNode);
+    Result := tvServers.Items.AddChildObject(AParent, ANode.Caption, ANode);
+  FTreeNodes.AddOrSetValue(ANode, Result);
+  Result.ImageIndex := NodeImageIndex(ANode);
   Result.SelectedIndex := Result.ImageIndex;
-  if aNode is TRdcGroup then
+  if ANode is TRdcGroup then
   begin
-    for lIndex := 0 to TRdcGroup(aNode).Count - 1 do
-      AddTreeNode(Result, TRdcGroup(aNode)[lIndex]);
+    for lIndex := 0 to TRdcGroup(ANode).Count - 1 do
+      AddTreeNode(Result, TRdcGroup(ANode)[lIndex]);
     // Uitklapstand uit het bestand (RDCMan: <expanded>); een bestand staat open tenzij de gebruiker het inklapte
     // (of bij starten); bij zoeken alles open.
-    if (FFilter <> '') or ((aNode is TRdcFile) and not FCollapsedFiles.Contains(TRdcFile(aNode))) or (not (aNode is TRdcFile) and TRdcGroup(aNode).Expanded) then
+    if (FFilter <> '') or ((ANode is TRdcFile) and not FCollapsedFiles.Contains(TRdcFile(ANode))) or (not (ANode is TRdcFile) and TRdcGroup(ANode).Expanded) then
       Result.Expand(False);
   end;
 end;
@@ -1877,7 +1877,7 @@ begin
   RebuildShortcutNodes;
 end;
 
-function TfrmMain.CompareTreeNodes(aNode1, aNode2: TTreeNode): Integer;
+function TfrmMain.CompareTreeNodes(ANode1, ANode2: TTreeNode): Integer;
 const
   // Volgorde bovenin de boom: Verbonden, Recent, dan Favorieten (items only compare among siblings).
   cShortcutKindOrder: array[TRdcTreeShortcutKind] of Integer = (2, 1, 4, 3, 0, 5);
@@ -1889,8 +1889,8 @@ var
 begin
   // Alleen de weergave wordt gesorteerd; de volgorde in het bestand blijft ongewijzigd (round-trip met RDCMan).
   // Recent en Favorieten bovenaan (Recent eerst, gebruikerswens); favorieten alfabetisch, recent nieuwste eerst.
-  lShortcut1 := ShortcutOf(aNode1);
-  lShortcut2 := ShortcutOf(aNode2);
+  lShortcut1 := ShortcutOf(ANode1);
+  lShortcut2 := ShortcutOf(ANode2);
   if (lShortcut1 <> nil) or (lShortcut2 <> nil) then
   begin
     if lShortcut1 = nil then
@@ -1901,10 +1901,10 @@ begin
       Exit(cShortcutKindOrder[lShortcut1.Kind] - cShortcutKindOrder[lShortcut2.Kind]);
     if lShortcut1.Kind = tskRecent then
       Exit(lShortcut1.Order - lShortcut2.Order);
-    Exit(CompareText(aNode1.Text, aNode2.Text));
+    Exit(CompareText(ANode1.Text, ANode2.Text));
   end;
-  lNode1 := TRdcNode(aNode1.Data);
-  lNode2 := TRdcNode(aNode2.Data);
+  lNode1 := TRdcNode(ANode1.Data);
+  lNode2 := TRdcNode(ANode2.Data);
   if (lNode1 is TRdcFile) and (lNode2 is TRdcFile) then
     Exit(FFiles.IndexOf(TRdcFile(lNode1)) - FFiles.IndexOf(TRdcFile(lNode2))); // bestanden: volgorde van openen
   if (lNode1 is TRdcGroup) <> (lNode2 is TRdcGroup) then
@@ -1919,15 +1919,15 @@ begin
     Result := CompareStr(lNode1.Caption, lNode2.Caption);
 end;
 
-function TfrmMain.NodeMatchesFilter(aNode: TRdcNode): Boolean;
+function TfrmMain.NodeMatchesFilter(ANode: TRdcNode): Boolean;
 var
   lIndex: Integer;
 begin
   // Server: weergavenaam of hostnaam bevat de zoektekst. Groep: naam bevat hem, of een node eronder.
-  Result := ContainsText(aNode.Caption, FFilter) or ((aNode is TRdcServer) and ContainsText(aNode.Name, FFilter));
-  if not Result and (aNode is TRdcGroup) then
-    for lIndex := 0 to TRdcGroup(aNode).Count - 1 do
-      if NodeMatchesFilter(TRdcGroup(aNode)[lIndex]) then
+  Result := ContainsText(ANode.Caption, FFilter) or ((ANode is TRdcServer) and ContainsText(ANode.Name, FFilter));
+  if not Result and (ANode is TRdcGroup) then
+    for lIndex := 0 to TRdcGroup(ANode).Count - 1 do
+      if NodeMatchesFilter(TRdcGroup(ANode)[lIndex]) then
         Exit(True);
 end;
 
@@ -1964,13 +1964,13 @@ begin
   sbSearch.SelectAll;
 end;
 
-function TfrmMain.HandleSearchKey(aKey: Word): Boolean;
+function TfrmMain.HandleSearchKey(AKey: Word): Boolean;
 var
   lIndex: Integer;
 begin
   // Esc: zoeken wissen; pijl omlaag/Enter: naar de eerste gevonden server in de boom; F1: handleiding.
   Result := True;
-  case aKey of
+  case AKey of
     VK_F1:
       ShowOnlineManual;
     VK_ESCAPE:
@@ -1995,19 +1995,19 @@ end;
 
 { Favorieten en Recent }
 
-function TfrmMain.NodeOfTreeNode(aTreeNode: TTreeNode): TRdcNode;
+function TfrmMain.NodeOfTreeNode(ATreeNode: TTreeNode): TRdcNode;
 begin
-  if aTreeNode = nil then
+  if ATreeNode = nil then
     Result := nil
-  else if TObject(aTreeNode.Data) is TRdcNode then
-    Result := TRdcNode(aTreeNode.Data)
-  else if TObject(aTreeNode.Data) is TRdcTreeShortcut then
-    Result := TRdcTreeShortcut(aTreeNode.Data).Server // nil bij een kopje
+  else if TObject(ATreeNode.Data) is TRdcNode then
+    Result := TRdcNode(ATreeNode.Data)
+  else if TObject(ATreeNode.Data) is TRdcTreeShortcut then
+    Result := TRdcTreeShortcut(ATreeNode.Data).Server // nil bij een kopje
   else
     Result := nil;
 end;
 
-procedure TfrmMain.TreeNodesRecreating(aSender: TObject);
+procedure TfrmMain.TreeNodesRecreating(ASender: TObject);
 begin
   if FTreeNodes = nil then
     Exit;
@@ -2020,7 +2020,7 @@ begin
   FHintTreeNode := nil;
 end;
 
-procedure TfrmMain.TreeNodesRecreated(aSender: TObject);
+procedure TfrmMain.TreeNodesRecreated(ASender: TObject);
 var
   lTreeNode: TTreeNode;
 begin
@@ -2048,10 +2048,10 @@ begin
   TreeView_SetItemHeight(tvServers.Handle, MulDiv(26, CurrentPPI, 96));
 end;
 
-function TfrmMain.ShortcutOf(aTreeNode: TTreeNode): TRdcTreeShortcut;
+function TfrmMain.ShortcutOf(ATreeNode: TTreeNode): TRdcTreeShortcut;
 begin
-  if (aTreeNode <> nil) and (TObject(aTreeNode.Data) is TRdcTreeShortcut) then
-    Result := TRdcTreeShortcut(aTreeNode.Data)
+  if (ATreeNode <> nil) and (TObject(ATreeNode.Data) is TRdcTreeShortcut) then
+    Result := TRdcTreeShortcut(ATreeNode.Data)
   else
     Result := nil;
 end;
@@ -2061,42 +2061,42 @@ begin
   Result := ShortcutOf(tvServers.Selected);
 end;
 
-function TfrmMain.NewShortcutData(aKind: TRdcTreeShortcutKind; aServer: TRdcServer; aOrder: Integer): TRdcTreeShortcut;
+function TfrmMain.NewShortcutData(AKind: TRdcTreeShortcutKind; AServer: TRdcServer; AOrder: Integer): TRdcTreeShortcut;
 begin
   Result := TRdcTreeShortcut.Create;
-  Result.Kind := aKind;
-  Result.Server := aServer;
-  Result.Order := aOrder;
+  Result.Kind := AKind;
+  Result.Server := AServer;
+  Result.Order := AOrder;
   FShortcutData.Add(Result);
 end;
 
-function TfrmMain.ShortcutCaption(aServer: TRdcServer): string;
+function TfrmMain.ShortcutCaption(AServer: TRdcServer): string;
 begin
   // Bij meerdere open bestanden het bestand erachter, anders is niet te zien waar een server bij hoort.
-  if (FFiles.Count > 1) and (aServer.RdcFile <> nil) then
-    Result := Format('%s  (%s)', [aServer.Caption, aServer.RdcFile.Caption])
+  if (FFiles.Count > 1) and (AServer.RdcFile <> nil) then
+    Result := Format('%s  (%s)', [AServer.Caption, AServer.RdcFile.Caption])
   else
-    Result := aServer.Caption;
+    Result := AServer.Caption;
 end;
 
-function TfrmMain.AddShortcutSection(aHeaderKind: TRdcTreeShortcutKind; const aCaption: string; aImageIndex: Integer; const aServers: TArray<TRdcServer>; aItemKind: TRdcTreeShortcutKind; aCollapsed: Boolean): TTreeNode;
+function TfrmMain.AddShortcutSection(AHeaderKind: TRdcTreeShortcutKind; const ACaption: string; AImageIndex: Integer; const AServers: TArray<TRdcServer>; AItemKind: TRdcTreeShortcutKind; ACollapsed: Boolean): TTreeNode;
 var
   lIndex: Integer;
   lItem: TTreeNode;
 begin
   Result := nil;
-  if Length(aServers) = 0 then
+  if Length(AServers) = 0 then
     Exit;
-  Result := tvServers.Items.AddObjectFirst(nil, aCaption, NewShortcutData(aHeaderKind, nil, 0));
-  Result.ImageIndex := aImageIndex;
-  Result.SelectedIndex := aImageIndex;
-  for lIndex := 0 to High(aServers) do
+  Result := tvServers.Items.AddObjectFirst(nil, ACaption, NewShortcutData(AHeaderKind, nil, 0));
+  Result.ImageIndex := AImageIndex;
+  Result.SelectedIndex := AImageIndex;
+  for lIndex := 0 to High(AServers) do
   begin
-    lItem := tvServers.Items.AddChildObject(Result, ShortcutCaption(aServers[lIndex]), NewShortcutData(aItemKind, aServers[lIndex], lIndex));
-    lItem.ImageIndex := NodeImageIndex(aServers[lIndex]);
+    lItem := tvServers.Items.AddChildObject(Result, ShortcutCaption(AServers[lIndex]), NewShortcutData(AItemKind, AServers[lIndex], lIndex));
+    lItem.ImageIndex := NodeImageIndex(AServers[lIndex]);
     lItem.SelectedIndex := lItem.ImageIndex;
   end;
-  if not aCollapsed then
+  if not ACollapsed then
     Result.Expand(False);
 end;
 
@@ -2139,9 +2139,9 @@ begin
     Exit;
   Result := FSessions.ConnectedServers;
   TArray.Sort<TRdcServer>(Result, TComparer<TRdcServer>.Construct(
-    function(const aLeft, aRight: TRdcServer): Integer
+    function(const ALeft, ARight: TRdcServer): Integer
     begin
-      Result := CompareText(aLeft.Caption, aRight.Caption);
+      Result := CompareText(ALeft.Caption, ARight.Caption);
     end));
 end;
 
@@ -2161,7 +2161,7 @@ begin
     RebuildShortcutNodes;
 end;
 
-procedure TfrmMain.UpdateShortcutImages(aNode: TRdcNode);
+procedure TfrmMain.UpdateShortcutImages(ANode: TRdcNode);
 var
   lHeader: TTreeNode;
   lItem: TTreeNode;
@@ -2173,9 +2173,9 @@ begin
     lItem := lHeader.getFirstChild;
     while lItem <> nil do
     begin
-      if NodeOfTreeNode(lItem) = aNode then
+      if NodeOfTreeNode(lItem) = ANode then
       begin
-        lItem.ImageIndex := NodeImageIndex(aNode);
+        lItem.ImageIndex := NodeImageIndex(ANode);
         lItem.SelectedIndex := lItem.ImageIndex;
       end;
       lItem := lItem.getNextSibling;
@@ -2279,26 +2279,26 @@ begin
     AnnounceLanguageChange(lOptions.Language);
 end;
 
-procedure TfrmMain.AnnounceLanguageChange(aLanguage: TUiLanguage);
+procedure TfrmMain.AnnounceLanguageChange(ALanguage: TUiLanguage);
 begin
   // The language is applied at startup only (forms translate while loading), like a theme with open sessions.
-  if ResolveLanguageCode(aLanguage) <> UiLanguageCode then
+  if ResolveLanguageCode(ALanguage) <> UiLanguageCode then
     MessageDlg(_('De nieuwe taal wordt gebruikt vanaf de volgende start van RDCManagerX.'), mtInformation, [mbOK], 0);
 end;
 
-function TfrmMain.ApplyRememberPasswordsOption(aWanted: Boolean): Boolean;
+function TfrmMain.ApplyRememberPasswordsOption(AWanted: Boolean): Boolean;
 begin
   // Uitzetten: kluis wissen na bevestiging (annuleren laat de optie aan).
-  if FAppSettings.RememberPasswords and not aWanted then
+  if FAppSettings.RememberPasswords and not AWanted then
     Exit(not ConfirmForgetAllPasswords);
   // Aanzetten zonder kluis: eerst een hoofdwachtwoord instellen; annuleren laat de optie uit.
-  if aWanted and not FVault.IsInitialized then
+  if AWanted and not FVault.IsInitialized then
   begin
     Result := CreateVault;
     UpdateVaultStatus;
     Exit;
   end;
-  Result := aWanted;
+  Result := AWanted;
 end;
 
 procedure TfrmMain.SortTree;
@@ -2306,90 +2306,90 @@ begin
   tvServers.AlphaSort(True);
 end;
 
-procedure TfrmMain.SetGroupExpanded(aTreeNode: TTreeNode; aExpanded: Boolean);
+procedure TfrmMain.SetGroupExpanded(ATreeNode: TTreeNode; AExpanded: Boolean);
 begin
   // Uitklapstand bijhouden (RDCMan bewaart die ook), zonder het bestand als gewijzigd te markeren.
   // The shortcut headers are the user's choice, also while searching (they are not expanded by the filter).
-  if ShortcutOf(aTreeNode) <> nil then
+  if ShortcutOf(ATreeNode) <> nil then
   begin
     // Kopjes Favorieten/Recent: alleen in het geheugen onthouden (zolang het programma draait).
-    if ShortcutOf(aTreeNode).Kind = tskFavoritesHeader then
-      FFavoritesCollapsed := not aExpanded
-    else if ShortcutOf(aTreeNode).Kind = tskRecentHeader then
-      FRecentCollapsed := not aExpanded
-    else if ShortcutOf(aTreeNode).Kind = tskConnectedHeader then
-      FConnectedCollapsed := not aExpanded;
+    if ShortcutOf(ATreeNode).Kind = tskFavoritesHeader then
+      FFavoritesCollapsed := not AExpanded
+    else if ShortcutOf(ATreeNode).Kind = tskRecentHeader then
+      FRecentCollapsed := not AExpanded
+    else if ShortcutOf(ATreeNode).Kind = tskConnectedHeader then
+      FConnectedCollapsed := not AExpanded;
     Exit;
   end;
   // Not while searching: then every group is open without the user choosing that.
   if FFilter <> '' then
     Exit;
-  if TObject(aTreeNode.Data) is TRdcFile then
+  if TObject(ATreeNode.Data) is TRdcFile then
   begin
     // Hoofdknoop van een bestand: alleen in het geheugen (komt niet in het bestand).
-    if aExpanded then
-      FCollapsedFiles.Remove(TRdcFile(aTreeNode.Data))
-    else if not FCollapsedFiles.Contains(TRdcFile(aTreeNode.Data)) then
-      FCollapsedFiles.Add(TRdcFile(aTreeNode.Data));
+    if AExpanded then
+      FCollapsedFiles.Remove(TRdcFile(ATreeNode.Data))
+    else if not FCollapsedFiles.Contains(TRdcFile(ATreeNode.Data)) then
+      FCollapsedFiles.Add(TRdcFile(ATreeNode.Data));
   end
-  else if TObject(aTreeNode.Data) is TRdcGroup then
-    TRdcGroup(aTreeNode.Data).Expanded := aExpanded;
+  else if TObject(ATreeNode.Data) is TRdcGroup then
+    TRdcGroup(ATreeNode.Data).Expanded := AExpanded;
 end;
 
-function TfrmMain.HandleTreeKey(aKey: Word; aShift: TShiftState): Boolean;
+function TfrmMain.HandleTreeKey(AKey: Word; AShift: TShiftState): Boolean;
 begin
   Result := False;
   if tvServers.IsEditing then
     Exit;
   Result := True;
-  if (aKey = VK_RETURN) and (aShift = [ssAlt]) then
+  if (AKey = VK_RETURN) and (AShift = [ssAlt]) then
     actProperties.Execute
-  else if (aKey = VK_RETURN) and (aShift = []) then
+  else if (AKey = VK_RETURN) and (AShift = []) then
     ConnectSelectedServer
-  else if (aKey = VK_DELETE) and (aShift = []) then
+  else if (AKey = VK_DELETE) and (AShift = []) then
     actDelete.Execute
-  else if (aKey = VK_F2) and (aShift = []) then
+  else if (AKey = VK_F2) and (AShift = []) then
     actRename.Execute
-  else if (aKey = Ord('N')) and (aShift = [ssCtrl]) then
+  else if (AKey = Ord('N')) and (AShift = [ssCtrl]) then
     actNewServer.Execute
-  else if (aKey = Ord('G')) and (aShift = [ssCtrl]) then
+  else if (AKey = Ord('G')) and (AShift = [ssCtrl]) then
     actNewGroup.Execute
-  else if (aKey = Ord('D')) and (aShift = [ssCtrl]) then
+  else if (AKey = Ord('D')) and (AShift = [ssCtrl]) then
     actDisconnect.Execute
-  else if (aKey = Ord('D')) and (aShift = [ssCtrl, ssShift]) then
+  else if (AKey = Ord('D')) and (AShift = [ssCtrl, ssShift]) then
     actDuplicateServer.Execute
-  else if (aKey = Ord('S')) and (aShift = [ssCtrl]) then
+  else if (AKey = Ord('S')) and (AShift = [ssCtrl]) then
     actSave.Execute
-  else if (aKey = Ord('O')) and (aShift = [ssCtrl]) then
+  else if (AKey = Ord('O')) and (AShift = [ssCtrl]) then
     actOpen.Execute
-  else if (aKey = VK_F1) and (aShift = []) then
+  else if (AKey = VK_F1) and (AShift = []) then
   begin
     ShowOnlineManual;
     Result := True;
   end
-  else if (aKey = Ord('F')) and (aShift = [ssCtrl]) then
+  else if (AKey = Ord('F')) and (AShift = [ssCtrl]) then
     FocusSearch
   else
     Result := False;
 end;
 
-procedure TfrmMain.RemoveTreeMapping(aNode: TRdcNode);
+procedure TfrmMain.RemoveTreeMapping(ANode: TRdcNode);
 var
   lIndex: Integer;
 begin
-  FTreeNodes.Remove(aNode);
-  if aNode is TRdcGroup then
-    for lIndex := 0 to TRdcGroup(aNode).Count - 1 do
-      RemoveTreeMapping(TRdcGroup(aNode)[lIndex]);
+  FTreeNodes.Remove(ANode);
+  if ANode is TRdcGroup then
+    for lIndex := 0 to TRdcGroup(ANode).Count - 1 do
+      RemoveTreeMapping(TRdcGroup(ANode)[lIndex]);
 end;
 
-function TfrmMain.NodeImageIndex(aNode: TRdcNode): Integer;
+function TfrmMain.NodeImageIndex(ANode: TRdcNode): Integer;
 var
   lServer: TRdcServer;
 begin
-  if not (aNode is TRdcServer) then
+  if not (ANode is TRdcServer) then
     Exit(ciGroup);
-  lServer := TRdcServer(aNode);
+  lServer := TRdcServer(ANode);
   case FSessions.StateOf(lServer) of
     rssConnecting, rssConnected, rssDisconnecting:
       Result := ciServerConnecting;
@@ -2412,29 +2412,29 @@ begin
   end;
 end;
 
-procedure TfrmMain.UpdateNodeImage(aNode: TRdcNode);
+procedure TfrmMain.UpdateNodeImage(ANode: TRdcNode);
 var
   lTreeNode: TTreeNode;
 begin
-  if FTreeNodes.TryGetValue(aNode, lTreeNode) then
+  if FTreeNodes.TryGetValue(ANode, lTreeNode) then
   begin
-    lTreeNode.ImageIndex := NodeImageIndex(aNode);
+    lTreeNode.ImageIndex := NodeImageIndex(ANode);
     lTreeNode.SelectedIndex := lTreeNode.ImageIndex;
   end;
-  UpdateShortcutImages(aNode);
+  UpdateShortcutImages(ANode);
 end;
 
-procedure TfrmMain.UpdateNodeCaption(aNode: TRdcNode);
+procedure TfrmMain.UpdateNodeCaption(ANode: TRdcNode);
 begin
-  if aNode is TRdcFile then
-    UpdateFileNodeText(TRdcFile(aNode))
-  else if FTreeNodes.ContainsKey(aNode) then
-    FTreeNodes[aNode].Text := aNode.Caption;
-  if aNode is TRdcServer then
+  if ANode is TRdcFile then
+    UpdateFileNodeText(TRdcFile(ANode))
+  else if FTreeNodes.ContainsKey(ANode) then
+    FTreeNodes[ANode].Text := ANode.Caption;
+  if ANode is TRdcServer then
   begin
-    FPanes.UpdateCaption(TRdcServer(aNode));
-    if SessionWindowOf(TRdcServer(aNode)) <> nil then
-      SessionWindowOf(TRdcServer(aNode)).UpdateCaption;
+    FPanes.UpdateCaption(TRdcServer(ANode));
+    if SessionWindowOf(TRdcServer(ANode)) <> nil then
+      SessionWindowOf(TRdcServer(ANode)).UpdateCaption;
   end;
   RebuildShortcutNodes;
 end;
@@ -2456,11 +2456,11 @@ begin
     Result := nil;
 end;
 
-procedure TfrmMain.SelectNode(aNode: TRdcNode);
+procedure TfrmMain.SelectNode(ANode: TRdcNode);
 var
   lTreeNode: TTreeNode;
 begin
-  if (aNode <> nil) and FTreeNodes.TryGetValue(aNode, lTreeNode) then
+  if (ANode <> nil) and FTreeNodes.TryGetValue(ANode, lTreeNode) then
   begin
     lTreeNode.MakeVisible;
     lTreeNode.Selected := True;
@@ -2484,14 +2484,14 @@ end;
 
 { Boom: bewerken }
 
-procedure TfrmMain.AddNodeToTree(aGroup: TRdcGroup; aNode: TRdcNode);
+procedure TfrmMain.AddNodeToTree(AGroup: TRdcGroup; ANode: TRdcNode);
 begin
-  aGroup.Add(aNode);
-  AddTreeNode(FTreeNodes[aGroup], aNode);
-  FTreeNodes[aGroup].Expand(False);
-  MarkModified(aNode);
+  AGroup.Add(ANode);
+  AddTreeNode(FTreeNodes[AGroup], ANode);
+  FTreeNodes[AGroup].Expand(False);
+  MarkModified(ANode);
   SortTree;
-  SelectNode(aNode);
+  SelectNode(ANode);
 end;
 
 procedure TfrmMain.AddNewServer;
@@ -2618,15 +2618,15 @@ begin
   tvServers.Selected.EditText;
 end;
 
-function TfrmMain.ApplyRename(aTreeNode: TTreeNode; const aText: string): string;
+function TfrmMain.ApplyRename(ATreeNode: TTreeNode; const AText: string): string;
 var
   lNode: TRdcNode;
 begin
   FRenaming := False;
-  Result := Trim(aText);
+  Result := Trim(AText);
   if Result = '' then
-    Exit(aTreeNode.Text);
-  lNode := TRdcNode(aTreeNode.Data);
+    Exit(ATreeNode.Text);
+  lNode := TRdcNode(ATreeNode.Data);
   if lNode is TRdcServer then
   begin
     // Server: de weergavenaam wijzigt, de hostnaam (Name) niet.
@@ -2697,13 +2697,13 @@ begin
     MarkModified(lFile);
 end;
 
-function TfrmMain.IdInOtherFile(aFile: TRdcFile; const aId: string): Boolean;
+function TfrmMain.IdInOtherFile(AFile: TRdcFile; const AId: string): Boolean;
 var
   lFile: TRdcFile;
 begin
   // Zelfde netwerk/gateway (id) in een ander open bestand (bijv. een kopie): dan de geheimen laten staan.
   for lFile in FFiles do
-    if (lFile <> aFile) and ((lFile.FindTailnet(aId) <> nil) or (lFile.FindGateway(aId) <> nil) or (lFile.FindWireGuard(aId) <> nil)) then
+    if (lFile <> AFile) and ((lFile.FindTailnet(AId) <> nil) or (lFile.FindGateway(AId) <> nil) or (lFile.FindWireGuard(AId) <> nil)) then
       Exit(True);
   Result := False;
 end;
@@ -2716,9 +2716,9 @@ begin
   if lFile = nil then
     Exit;
   if TfrmTailnets.Execute(lFile, Self, FTailnetManager, FAppSettings,
-    function(aId: string): Boolean
+    function(AId: string): Boolean
     begin
-      Result := IdInOtherFile(lFile, aId);
+      Result := IdInOtherFile(lFile, AId);
     end) then
     MarkModified(lFile);
   UpdateVaultStatus;
@@ -2732,9 +2732,9 @@ begin
   if lFile = nil then
     Exit;
   if TfrmGateways.Execute(lFile, Self,
-    function(aId: string): Boolean
+    function(AId: string): Boolean
     begin
-      Result := IdInOtherFile(lFile, aId);
+      Result := IdInOtherFile(lFile, AId);
     end) then
     MarkModified(lFile);
   UpdateVaultStatus;
@@ -2748,44 +2748,44 @@ begin
   if lFile = nil then
     Exit;
   if TfrmWireGuards.Execute(lFile, Self,
-    function(aId: string): Boolean
+    function(AId: string): Boolean
     begin
-      Result := IdInOtherFile(lFile, aId);
+      Result := IdInOtherFile(lFile, AId);
     end) then
     MarkModified(lFile);
   UpdateVaultStatus;
 end;
 
-function TfrmMain.LocalProfileFind(const aName: string; out aLogon: string): Boolean;
+function TfrmMain.LocalProfileFind(const AName: string; out ALogon: string): Boolean;
 var
   lIndex: Integer;
 begin
-  lIndex := FAppSettings.LocalProfiles.IndexOfName(aName);
+  lIndex := FAppSettings.LocalProfiles.IndexOfName(AName);
   Result := lIndex >= 0;
   if Result then
-    aLogon := FAppSettings.LocalProfiles.ValueFromIndex[lIndex]
+    ALogon := FAppSettings.LocalProfiles.ValueFromIndex[lIndex]
   else
-    aLogon := '';
+    ALogon := '';
 end;
 
-procedure TfrmMain.LocalProfileStore(const aName, aLogon: string);
+procedure TfrmMain.LocalProfileStore(const AName, ALogon: string);
 var
   lIndex: Integer;
 begin
-  if (Trim(aName) = '') or (Pos('=', aName) > 0) then
+  if (Trim(AName) = '') or (Pos('=', AName) > 0) then
     Exit;
-  lIndex := FAppSettings.LocalProfiles.IndexOfName(aName);
-  if Trim(aLogon) = '' then
+  lIndex := FAppSettings.LocalProfiles.IndexOfName(AName);
+  if Trim(ALogon) = '' then
   begin
     if lIndex >= 0 then
       FAppSettings.LocalProfiles.Delete(lIndex);
   end
   else if lIndex >= 0 then
-    FAppSettings.LocalProfiles.ValueFromIndex[lIndex] := Trim(aLogon)
+    FAppSettings.LocalProfiles.ValueFromIndex[lIndex] := Trim(ALogon)
   else
-    FAppSettings.LocalProfiles.Add(Trim(aName) + '=' + Trim(aLogon));
+    FAppSettings.LocalProfiles.Add(Trim(AName) + '=' + Trim(ALogon));
   FAppSettings.Save;
-  TRdcLog.Write(Format('Lokaal profiel %s opgeslagen', [aName]));
+  TRdcLog.Write(Format('Lokaal profiel %s opgeslagen', [AName]));
 end;
 
 function TfrmMain.LocalProfileNames: TArray<string>;
@@ -2802,37 +2802,37 @@ begin
   Result := FAppSettings.RememberPasswords and FVault.IsInitialized;
 end;
 
-function TfrmMain.HasSecret(const aTarget: string): Boolean;
+function TfrmMain.HasSecret(const ATarget: string): Boolean;
 begin
-  Result := FVault.HasPassword(aTarget);
+  Result := FVault.HasPassword(ATarget);
 end;
 
-function TfrmMain.LoadSecret(const aTarget, aReason: string; out aSecret: string): Boolean;
+function TfrmMain.LoadSecret(const ATarget, AReason: string; out ASecret: string): Boolean;
 begin
-  aSecret := '';
-  Result := FVault.HasPassword(aTarget) and EnsureVaultUnlocked(aReason) and FVault.TryLoad(aTarget, aSecret);
+  ASecret := '';
+  Result := FVault.HasPassword(ATarget) and EnsureVaultUnlocked(AReason) and FVault.TryLoad(ATarget, ASecret);
 end;
 
-function TfrmMain.SaveSecret(const aTarget, aAccount, aSecret, aReason: string): Boolean;
+function TfrmMain.SaveSecret(const ATarget, AAccount, ASecret, AReason: string): Boolean;
 begin
-  Result := CanStoreSecrets and EnsureVaultUnlocked(aReason) and FVault.Save(aTarget, aAccount, aSecret);
+  Result := CanStoreSecrets and EnsureVaultUnlocked(AReason) and FVault.Save(ATarget, AAccount, ASecret);
   if Result then
-    TRdcLog.Write('Geheim opgeslagen in de kluis: ' + aTarget);
+    TRdcLog.Write('Geheim opgeslagen in de kluis: ' + ATarget);
 end;
 
-procedure TfrmMain.DeleteSecret(const aTarget: string);
+procedure TfrmMain.DeleteSecret(const ATarget: string);
 begin
-  if FVault.HasPassword(aTarget) then
+  if FVault.HasPassword(ATarget) then
   begin
-    FVault.Delete(aTarget);
-    TRdcLog.Write('Geheim verwijderd uit de kluis: ' + aTarget);
+    FVault.Delete(ATarget);
+    TRdcLog.Write('Geheim verwijderd uit de kluis: ' + ATarget);
   end;
 end;
 
-procedure TfrmMain.DeleteSecretsWithPrefix(const aPrefix: string);
+procedure TfrmMain.DeleteSecretsWithPrefix(const APrefix: string);
 begin
-  FVault.DeleteByPrefix(aPrefix);
-  TRdcLog.Write('Geheimen verwijderd uit de kluis: ' + aPrefix + '*');
+  FVault.DeleteByPrefix(APrefix);
+  TRdcLog.Write('Geheimen verwijderd uit de kluis: ' + APrefix + '*');
 end;
 
 procedure TfrmMain.WakeSelectedServer;
@@ -2851,7 +2851,7 @@ begin
   end;
 end;
 
-procedure TfrmMain.ApplyScaleToOpenSessions(aNode: TRdcNode);
+procedure TfrmMain.ApplyScaleToOpenSessions(ANode: TRdcNode);
 var
   lNode: TRdcNode;
   lNodes: TList<TRdcNode>;
@@ -2859,10 +2859,10 @@ begin
   // De schaal kan zonder opnieuw verbinden worden aangepast: geldt meteen voor open sessies onder deze node.
   lNodes := TList<TRdcNode>.Create;
   try
-    if aNode is TRdcGroup then
-      TRdcGroup(aNode).CollectServers(lNodes)
+    if ANode is TRdcGroup then
+      TRdcGroup(ANode).CollectServers(lNodes)
     else
-      lNodes.Add(aNode);
+      lNodes.Add(ANode);
     for lNode in lNodes do
       if (lNode is TRdcServer) and (FSessions.DesktopScaleOf(TRdcServer(lNode)) >= 0) and (FSessions.DesktopScaleOf(TRdcServer(lNode)) <> lNode.EffectiveExtras.DesktopScale) then
         FSessions.SetDesktopScale(TRdcServer(lNode), Cardinal(lNode.EffectiveExtras.DesktopScale));
@@ -2892,26 +2892,26 @@ end;
 
 { Boom: slepen }
 
-procedure TfrmMain.SelectNodeForContextMenu(const aMousePos: TPoint);
+procedure TfrmMain.SelectNodeForContextMenu(const AMousePos: TPoint);
 var
   lHit: TTreeNode;
 begin
   // Echt selecteren: met RightClickSelect markeert de VCL de node maar tijdelijk en voert het menu de actie
   // daarna uit op de vorige selectie (bijv. nieuwe server in de verkeerde groep, of de verkeerde node verwijderen).
   // MousePos (-1,-1) = contextmenu via het toetsenbord: dan geldt de huidige selectie.
-  if (aMousePos.X = -1) and (aMousePos.Y = -1) then
+  if (AMousePos.X = -1) and (AMousePos.Y = -1) then
     Exit;
-  lHit := tvServers.GetNodeAt(aMousePos.X, aMousePos.Y);
+  lHit := tvServers.GetNodeAt(AMousePos.X, AMousePos.Y);
   if lHit <> nil then
     tvServers.Selected := lHit;
 end;
 
-procedure TfrmMain.StartTreeDrag(aButton: TMouseButton; aShift: TShiftState; X, Y: Integer);
+procedure TfrmMain.StartTreeDrag(AButton: TMouseButton; AShift: TShiftState; X, Y: Integer);
 var
   lHit: TTreeNode;
 begin
   // Handmatig slepen met drempel, zodat gewone klikken en dubbelklikken niet als slepen beginnen.
-  if (aButton <> mbLeft) or (ssDouble in aShift) then
+  if (AButton <> mbLeft) or (ssDouble in AShift) then
     Exit;
   lHit := tvServers.GetNodeAt(X, Y);
   // Bestanden en de items onder Favorieten/Recent worden niet gesleept.
@@ -2919,41 +2919,41 @@ begin
     tvServers.BeginDrag(False, Mouse.DragThreshold);
 end;
 
-function TfrmMain.DropTarget(aDragged: TRdcNode; X, Y: Integer; out aTargetGroup: TRdcGroup; out aBefore: TRdcNode): Boolean;
+function TfrmMain.DropTarget(ADragged: TRdcNode; X, Y: Integer; out ATargetGroup: TRdcGroup; out ABefore: TRdcNode): Boolean;
 var
   lHit: TTreeNode;
   lHitNode: TRdcNode;
 begin
   Result := False;
-  aTargetGroup := nil;
-  aBefore := nil;
+  ATargetGroup := nil;
+  ABefore := nil;
   lHit := tvServers.GetNodeAt(X, Y);
-  if (lHit = nil) or (aDragged = nil) or (aDragged is TRdcFile) or not (TObject(lHit.Data) is TRdcNode) then
+  if (lHit = nil) or (ADragged = nil) or (ADragged is TRdcFile) or not (TObject(lHit.Data) is TRdcNode) then
     Exit;
   lHitNode := TRdcNode(lHit.Data);
-  if lHitNode = aDragged then
+  if lHitNode = ADragged then
     Exit;
   if lHitNode is TRdcGroup then
-    aTargetGroup := TRdcGroup(lHitNode)
+    ATargetGroup := TRdcGroup(lHitNode)
   else
   begin
     // Neerzetten op een server: in dezelfde groep (in het bestand vóór die server).
-    aTargetGroup := lHitNode.Parent;
-    aBefore := lHitNode;
+    ATargetGroup := lHitNode.Parent;
+    ABefore := lHitNode;
   end;
-  if aTargetGroup = nil then
+  if ATargetGroup = nil then
     Exit;
-  if (aDragged is TRdcGroup) and ((aTargetGroup = aDragged) or aTargetGroup.IsDescendantOf(TRdcGroup(aDragged))) then
+  if (ADragged is TRdcGroup) and ((ATargetGroup = ADragged) or ATargetGroup.IsDescendantOf(TRdcGroup(ADragged))) then
     Exit;
   Result := True;
 end;
 
-function TfrmMain.CanDropAt(aSource: TObject; X, Y: Integer): Boolean;
+function TfrmMain.CanDropAt(ASource: TObject; X, Y: Integer): Boolean;
 var
   lBefore: TRdcNode;
   lGroup: TRdcGroup;
 begin
-  Result := (aSource = tvServers) and DropTarget(SelectedNode, X, Y, lGroup, lBefore);
+  Result := (ASource = tvServers) and DropTarget(SelectedNode, X, Y, lGroup, lBefore);
 end;
 
 procedure TfrmMain.DropSelectedNodeAt(X, Y: Integer);
@@ -2993,28 +2993,28 @@ end;
 
 { Bestanden }
 
-function TfrmMain.FileDisplayText(aFile: TRdcFile): string;
+function TfrmMain.FileDisplayText(AFile: TRdcFile): string;
 begin
-  Result := aFile.Caption;
-  if aFile.Modified then
+  Result := AFile.Caption;
+  if AFile.Modified then
     Result := Result + ' *';
 end;
 
-procedure TfrmMain.UpdateFileNodeText(aFile: TRdcFile);
+procedure TfrmMain.UpdateFileNodeText(AFile: TRdcFile);
 var
   lTreeNode: TTreeNode;
 begin
-  if FTreeNodes.TryGetValue(aFile, lTreeNode) then
-    lTreeNode.Text := FileDisplayText(aFile);
+  if FTreeNodes.TryGetValue(AFile, lTreeNode) then
+    lTreeNode.Text := FileDisplayText(AFile);
 end;
 
-procedure TfrmMain.MarkModified(aNode: TRdcNode);
+procedure TfrmMain.MarkModified(ANode: TRdcNode);
 var
   lFile: TRdcFile;
 begin
-  if aNode = nil then
+  if ANode = nil then
     Exit;
-  lFile := aNode.RdcFile;
+  lFile := ANode.RdcFile;
   if lFile = nil then
     Exit;
   lFile.Modified := True;
@@ -3064,13 +3064,13 @@ begin
     Result := nil;
 end;
 
-procedure TfrmMain.AddFile(aFile: TRdcFile);
+procedure TfrmMain.AddFile(AFile: TRdcFile);
 begin
-  FFiles.Add(aFile);
-  FShortcuts.FileOpened(aFile);
-  AddTreeNode(nil, aFile);
+  FFiles.Add(AFile);
+  FShortcuts.FileOpened(AFile);
+  AddTreeNode(nil, AFile);
   RebuildShortcutNodes;
-  SelectNode(aFile);
+  SelectNode(AFile);
   UpdatePingTargets;
 end;
 
@@ -3089,35 +3089,35 @@ begin
       CloseFile(FFiles[lIndex], False);
 end;
 
-function TfrmMain.OpenFile(const aFileName: string; aQuiet: Boolean): TRdcFile;
+function TfrmMain.OpenFile(const AFileName: string; AQuiet: Boolean): TRdcFile;
 var
   lFile: TRdcFile;
 begin
   Result := nil;
   for lFile in FFiles do
-    if SameFileName(lFile.FileName, aFileName) then
+    if SameFileName(lFile.FileName, AFileName) then
     begin
       SelectNode(lFile);
       Exit(lFile);
     end;
-  if not FileExists(aFileName) then
+  if not FileExists(AFileName) then
   begin
-    if not aQuiet then
-      MessageDlg(Format(_('Het bestand "%s" bestaat niet (meer).'), [aFileName]), mtWarning, [mbOK], 0);
+    if not AQuiet then
+      MessageDlg(Format(_('Het bestand "%s" bestaat niet (meer).'), [AFileName]), mtWarning, [mbOK], 0);
     Exit;
   end;
   try
-    Result := TRdcStorage.Load(aFileName);
+    Result := TRdcStorage.Load(AFileName);
   except
     on E: Exception do
     begin
-      MessageDlg(Format(_('Kan "%s" niet openen:'#13#10#13#10'%s'), [aFileName, E.Message]), mtError, [mbOK], 0);
+      MessageDlg(Format(_('Kan "%s" niet openen:'#13#10#13#10'%s'), [AFileName, E.Message]), mtError, [mbOK], 0);
       Exit(nil);
     end;
   end;
   CloseUntouchedNewFiles;
   AddFile(Result);
-  FAppSettings.AddRecent(aFileName);
+  FAppSettings.AddRecent(AFileName);
   UpdateRecentMenu;
   ShowLoadWarnings(Result);
   WarnAboutRedirections(Result);
@@ -3126,24 +3126,24 @@ end;
 
 { Active Directory }
 
-function TfrmMain.AdRootOf(aNode: TRdcNode): TRdcGroup;
+function TfrmMain.AdRootOf(ANode: TRdcNode): TRdcGroup;
 begin
   // The linked group itself, or the nearest linked group above (a sub-OU group refreshes its whole AD group).
   Result := nil;
-  while aNode <> nil do
+  while ANode <> nil do
   begin
-    if (aNode is TRdcGroup) and aNode.Settings.Ad.IsLinked then
-      Exit(TRdcGroup(aNode));
-    aNode := aNode.Parent;
+    if (ANode is TRdcGroup) and ANode.Settings.Ad.IsLinked then
+      Exit(TRdcGroup(ANode));
+    ANode := ANode.Parent;
   end;
 end;
 
-function TfrmMain.AdApprovalKey(aGroup: TRdcGroup): string;
+function TfrmMain.AdApprovalKey(AGroup: TRdcGroup): string;
 begin
-  Result := LowerCase(aGroup.Settings.Ad.Server) + '|' + RdcAdNormalizeDn(aGroup.Settings.Ad.OuDn);
+  Result := LowerCase(AGroup.Settings.Ad.Server) + '|' + RdcAdNormalizeDn(AGroup.Settings.Ad.OuDn);
 end;
 
-function TfrmMain.ConfirmAdQuery(aGroup: TRdcGroup): Boolean;
+function TfrmMain.ConfirmAdQuery(AGroup: TRdcGroup): Boolean;
 var
   lDefault: TMsgDlgBtn;
   lPcDomain: string;
@@ -3154,10 +3154,10 @@ begin
   // Once per domain controller + OU on this PC: a file from someone else could name an LDAP server of an attacker,
   // to which Windows might authenticate with this account (NTLM). The server comes first and gets a warning when it
   // is an IP address or outside this PC's domain.
-  if FAppSettings.AdApprovals.IndexOf(AdApprovalKey(aGroup)) >= 0 then
+  if FAppSettings.AdApprovals.IndexOf(AdApprovalKey(AGroup)) >= 0 then
     Exit(True);
   lPcDomain := RdcThisPcDomain;
-  lTarget := RdcAdTargetOf(aGroup.Settings.Ad.Server, aGroup.Settings.Ad.OuDn, lPcDomain);
+  lTarget := RdcAdTargetOf(AGroup.Settings.Ad.Server, AGroup.Settings.Ad.OuDn, lPcDomain);
   if lTarget.ServerGiven then
     lServer := lTarget.Target
   else
@@ -3176,34 +3176,34 @@ begin
     lDefault := mbNo
   else
     lDefault := mbYes;
-  Result := MessageDlg(Format(_('Computers ophalen uit Active Directory?'#13#10#13#10'Server: %s'#13#10'OU: %s'#13#10#13#10'%sDit gebruikt uw Windows-account. Kies alleen Ja als u deze server vertrouwt; het antwoord wordt op deze pc onthouden.'), [lServer, aGroup.Settings.Ad.OuDn, lWarning]), mtConfirmation, [mbYes, mbNo], 0, lDefault) = mrYes;
+  Result := MessageDlg(Format(_('Computers ophalen uit Active Directory?'#13#10#13#10'Server: %s'#13#10'OU: %s'#13#10#13#10'%sDit gebruikt uw Windows-account. Kies alleen Ja als u deze server vertrouwt; het antwoord wordt op deze pc onthouden.'), [lServer, AGroup.Settings.Ad.OuDn, lWarning]), mtConfirmation, [mbYes, mbNo], 0, lDefault) = mrYes;
   if Result then
-    FAppSettings.AdApprovals.Add(AdApprovalKey(aGroup));
+    FAppSettings.AdApprovals.Add(AdApprovalKey(AGroup));
 end;
 
-function TfrmMain.StartCommandKeyOf(aNode: TRdcNode): string;
+function TfrmMain.StartCommandKeyOf(ANode: TRdcNode): string;
 var
   lProtocol: TRdcxProtocolSettings;
 begin
   Result := '';
-  if not (aNode is TRdcServer) then
+  if not (ANode is TRdcServer) then
     Exit;
-  lProtocol := aNode.Settings.Protocol;
+  lProtocol := ANode.Settings.Protocol;
   if lProtocol.IsShell and ((lProtocol.StartCommand <> '') or lProtocol.RunAsAdmin) then
     Result := RdcShellApprovalKey(lProtocol.Shell, lProtocol.StartCommand, lProtocol.StartFolder, lProtocol.RunAsAdmin);
 end;
 
-procedure TfrmMain.ApproveEditedStartCommand(aNode: TRdcNode; const aKeyBefore: string);
+procedure TfrmMain.ApproveEditedStartCommand(ANode: TRdcNode; const AKeyBefore: string);
 var
   lKey: string;
 begin
   // Only a command the user just entered or changed; an unchanged command from someone else's file still asks.
-  lKey := StartCommandKeyOf(aNode);
-  if (lKey <> '') and (lKey <> aKeyBefore) then
+  lKey := StartCommandKeyOf(ANode);
+  if (lKey <> '') and (lKey <> AKeyBefore) then
     FAppSettings.ApproveShellCommand(lKey);
 end;
 
-function TfrmMain.ApproveStartCommand(aServer: TRdcServer): Boolean;
+function TfrmMain.ApproveStartCommand(AServer: TRdcServer): Boolean;
 var
   lCommand: string;
   lFileName: string;
@@ -3213,13 +3213,13 @@ var
 begin
   // A start command runs on this PC with this account. The file may come from someone else, so it runs only after the
   // user saw it once on this PC (or entered it here). The answer is remembered per shell + command + folder.
-  lProtocol := aServer.Settings.Protocol;
-  lKey := StartCommandKeyOf(aServer);
+  lProtocol := AServer.Settings.Protocol;
+  lKey := StartCommandKeyOf(AServer);
   if (lKey = '') or (FAppSettings.ShellCommandApprovals.IndexOf(lKey) >= 0) then
     Exit(True);
   lFileName := '';
-  if aServer.RdcFile <> nil then
-    lFileName := aServer.RdcFile.FileName;
+  if AServer.RdcFile <> nil then
+    lFileName := AServer.RdcFile.FileName;
   lFolder := lProtocol.StartFolder;
   if lFolder = '' then
     lFolder := _('(je profielmap)');
@@ -3229,51 +3229,51 @@ begin
     if lCommand = '' then
       lCommand := _('(geen, alleen de prompt)');
     Result := MessageDlg(Format(_('Deze shell als administrator starten op deze pc?'#13#10#13#10'Item: %s'#13#10'Bestand: %s'#13#10'Shell: %s'#13#10'Opdracht: %s'#13#10'Map: %s'#13#10#13#10'De instelling "Als administrator" komt uit het bestand. Alles wat in deze shell draait heeft beheerdersrechten op deze pc. Kies alleen Ja als je dit item herkent; het antwoord wordt op deze pc onthouden. Windows vraagt daarna bij elke start nog om toestemming (UAC).'),
-      [aServer.Caption, lFileName, RdcShellCaption(lProtocol.Shell), lCommand, lFolder]), mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes;
+      [AServer.Caption, lFileName, RdcShellCaption(lProtocol.Shell), lCommand, lFolder]), mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes;
     if Result then
       FAppSettings.ApproveShellCommand(lKey);
     Exit;
   end;
   Result := MessageDlg(Format(_('Deze opdracht uitvoeren op deze pc?'#13#10#13#10'%s'#13#10#13#10'Item: %s'#13#10'Bestand: %s'#13#10'Shell: %s'#13#10'Map: %s'#13#10#13#10'De opdracht komt uit het bestand en draait met jouw Windows-account. Kies alleen Ja als je hem herkent; het antwoord wordt op deze pc onthouden.'),
-    [lProtocol.StartCommand, aServer.Caption, lFileName, RdcShellCaption(lProtocol.Shell), lFolder]), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes;
+    [lProtocol.StartCommand, AServer.Caption, lFileName, RdcShellCaption(lProtocol.Shell), lFolder]), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes;
   if Result then
     FAppSettings.ApproveShellCommand(lKey);
 end;
 
-function TfrmMain.AskSshUser(aServer: TRdcServer; out aUserName: string): Boolean;
+function TfrmMain.AskSshUser(AServer: TRdcServer; out AUserName: string): Boolean;
 var
   lRemember: Boolean;
 begin
   // Group connect: the user name typed once for the group, if it is a valid SSH user name.
   if FBatchActive and RdcSshIsValidUser(FBatchUserName) then
   begin
-    aUserName := FBatchUserName;
+    AUserName := FBatchUserName;
     Exit(True);
   end;
-  Result := RdcAskSshUserName(aServer.Caption, aServer.Name, aUserName, lRemember);
+  Result := RdcAskSshUserName(AServer.Caption, AServer.Name, AUserName, lRemember);
   if Result and lRemember then
-    RememberSshUser(aServer, aUserName);
+    RememberSshUser(AServer, AUserName);
 end;
 
-procedure TfrmMain.RememberSshUser(aServer: TRdcServer; const aUserName: string);
+procedure TfrmMain.RememberSshUser(AServer: TRdcServer; const AUserName: string);
 var
   lEffective: TRdcxSshSettings;
   lElement: string;
   lOwn: TRdcxSshSettings;
 begin
   // Into the server's own SSH section; when it inherited, start from the inherited values (port, key, jump host).
-  lOwn := aServer.Settings.Ssh;
+  lOwn := AServer.Settings.Ssh;
   if lOwn.Inherit then
   begin
-    lEffective := aServer.EffectiveSsh;
+    lEffective := AServer.EffectiveSsh;
     lOwn.Inherit := False;
     for lElement in TRdcxSshSettings.ElementOrder do
       if lEffective.Values[lElement] <> '' then
         lOwn.Values[lElement] := lEffective.Values[lElement];
   end;
-  lOwn.Values['userName'] := aUserName;
-  MarkModified(aServer);
-  TRdcLog.Write(Format('%s: SSH-gebruikersnaam onthouden (%s)', [aServer.Caption, aUserName]));
+  lOwn.Values['userName'] := AUserName;
+  MarkModified(AServer);
+  TRdcLog.Write(Format('%s: SSH-gebruikersnaam onthouden (%s)', [AServer.Caption, AUserName]));
 end;
 
 procedure TfrmMain.RefreshSelectedAdGroup;
@@ -3285,7 +3285,7 @@ begin
     RefreshAdGroup(lGroup, True);
 end;
 
-procedure TfrmMain.RefreshAdGroup(aGroup: TRdcGroup; aInteractive: Boolean);
+procedure TfrmMain.RefreshAdGroup(AGroup: TRdcGroup; AInteractive: Boolean);
 var
   lFile: TRdcFile;
   lGuard: ICallbackGuard;
@@ -3294,26 +3294,26 @@ var
   lPath: string;
   lServer: string;
 begin
-  lFile := aGroup.RdcFile;
+  lFile := AGroup.RdcFile;
   if lFile = nil then
     Exit;
-  if aInteractive and not ConfirmAdQuery(aGroup) then
+  if AInteractive and not ConfirmAdQuery(AGroup) then
     Exit;
-  if not aInteractive and (FAppSettings.AdApprovals.IndexOf(AdApprovalKey(aGroup)) < 0) then
+  if not AInteractive and (FAppSettings.AdApprovals.IndexOf(AdApprovalKey(AGroup)) < 0) then
     Exit;
   // Found back by path after the query: the group may have been deleted or the file closed meanwhile.
-  if aGroup = lFile then
+  if AGroup = lFile then
     lPath := ''
   else
-    lPath := aGroup.Path(True);
-  lKey := AdApprovalKey(aGroup);
+    lPath := AGroup.Path(True);
+  lKey := AdApprovalKey(AGroup);
   if FAdRefreshing.ContainsKey(lKey) then
     Exit;
   FAdRefreshing.Add(lKey, True);
-  lServer := aGroup.Settings.Ad.Server;
-  lOu := aGroup.Settings.Ad.OuDn;
+  lServer := AGroup.Settings.Ad.Server;
+  lOu := AGroup.Settings.Ad.OuDn;
   lGuard := FAdGuard;
-  sbStatus.Panels[0].Text := Format(_('%s: ophalen uit Active Directory...'), [aGroup.Caption]);
+  sbStatus.Panels[0].Text := Format(_('%s: ophalen uit Active Directory...'), [AGroup.Caption]);
   TThread.CreateAnonymousThread(
     procedure
     var
@@ -3326,50 +3326,50 @@ begin
         procedure
         begin
           if lGuard.IsValid then
-            AdQueryFinished(lFile, lPath, lKey, lOk, lEntries, lError, aInteractive);
+            AdQueryFinished(lFile, lPath, lKey, lOk, lEntries, lError, AInteractive);
         end);
     end).Start;
 end;
 
-procedure TfrmMain.AdQueryFinished(aFile: TRdcFile; const aPath, aKey: string; aOk: Boolean; const aEntries: TArray<TRdcAdEntry>; const aError: string; aInteractive: Boolean);
+procedure TfrmMain.AdQueryFinished(AFile: TRdcFile; const APath, AKey: string; AOk: Boolean; const AEntries: TArray<TRdcAdEntry>; const AError: string; AInteractive: Boolean);
 var
   lGroup: TRdcGroup;
   lNode: TRdcNode;
   lResult: TRdcAdSyncResult;
 begin
-  FAdRefreshing.Remove(aKey);
-  if not FFiles.Contains(aFile) then
+  FAdRefreshing.Remove(AKey);
+  if not FFiles.Contains(AFile) then
     Exit;
-  if aPath = '' then
-    lNode := aFile
+  if APath = '' then
+    lNode := AFile
   else
-    lNode := aFile.FindByPath(aPath);
-  if not (lNode is TRdcGroup) or not lNode.Settings.Ad.IsLinked or (AdApprovalKey(TRdcGroup(lNode)) <> aKey) then
+    lNode := AFile.FindByPath(APath);
+  if not (lNode is TRdcGroup) or not lNode.Settings.Ad.IsLinked or (AdApprovalKey(TRdcGroup(lNode)) <> AKey) then
     Exit; // deleted, moved or relinked meanwhile
   lGroup := TRdcGroup(lNode);
-  if not aOk then
+  if not AOk then
   begin
     sbStatus.Panels[0].Text := Format(_('%s: ophalen uit Active Directory mislukt.'), [lGroup.Caption]);
-    TRdcLog.Write(Format('%s: AD-query mislukt: %s', [lGroup.Caption, aError]));
-    if aInteractive then
-      MessageDlg(Format(_('Ophalen uit Active Directory mislukt:'#13#10#13#10'%s'), [aError]), mtError, [mbOK], 0);
+    TRdcLog.Write(Format('%s: AD-query mislukt: %s', [lGroup.Caption, AError]));
+    if AInteractive then
+      MessageDlg(Format(_('Ophalen uit Active Directory mislukt:'#13#10#13#10'%s'), [AError]), mtError, [mbOK], 0);
     Exit;
   end;
-  lResult := RdcAdSync(lGroup, aEntries,
-    function(aServer: TRdcServer): Boolean
+  lResult := RdcAdSync(lGroup, AEntries,
+    function(AServer: TRdcServer): Boolean
     begin
-      Result := FPanes.Contains(aServer) or (FSessions.StateOf(aServer) <> rssDisconnected);
+      Result := FPanes.Contains(AServer) or (FSessions.StateOf(AServer) <> rssDisconnected);
     end,
-    procedure(aNode: TRdcNode)
+    procedure(ANode: TRdcNode)
     begin
-      FShortcuts.NodeRemoved(aNode);
-      if aNode is TRdcServer then
-        FStoredPasswordUsed.Remove(TRdcServer(aNode));
+      FShortcuts.NodeRemoved(ANode);
+      if ANode is TRdcServer then
+        FStoredPasswordUsed.Remove(TRdcServer(ANode));
     end);
   if lResult.InvalidFilter then
   begin
     sbStatus.Panels[0].Text := Format(_('%s: het naamfilter "%s" is ongeldig; er is niets gewijzigd.'), [lGroup.Caption, lGroup.Settings.Ad.NameFilter]);
-    if aInteractive then
+    if AInteractive then
       MessageDlg(Format(_('Het naamfilter "%s" is ongeldig (gebruik * en ?; [ ] alleen als paar). Er is niets gewijzigd; pas het filter aan in Eigenschappen > Active Directory.'), [lGroup.Settings.Ad.NameFilter]), mtWarning, [mbOK], 0);
     Exit;
   end;
@@ -3384,78 +3384,78 @@ begin
   if Length(lResult.SkippedNames) > 0 then
     TRdcLog.Write(Format('%s: AD overgeslagen: %s', [lGroup.Caption, string.Join('; ', lResult.SkippedNames)]));
   // Never silent: a manual refresh shows what changed (renamed servers need a new approval for the vault).
-  if aInteractive and (Length(lResult.AddedNames) + Length(lResult.RenamedNames) + Length(lResult.RemovedNames) + Length(lResult.SkippedNames) > 0) then
+  if AInteractive and (Length(lResult.AddedNames) + Length(lResult.RenamedNames) + Length(lResult.RemovedNames) + Length(lResult.SkippedNames) > 0) then
     ShowAdSyncSummary(lGroup, lResult);
   TRdcLog.Write(Format('%s: AD ververst: %d nieuw, %d bijgewerkt, %d verwijderd, %d behouden', [lGroup.Caption, lResult.Added, lResult.Updated, lResult.Removed, lResult.Kept]));
 end;
 
-procedure TfrmMain.ShowAdSyncSummary(aGroup: TRdcGroup; const aResult: TRdcAdSyncResult);
+procedure TfrmMain.ShowAdSyncSummary(AGroup: TRdcGroup; const AResult: TRdcAdSyncResult);
 const
   cMaxLines = 12;
 var
   lText: string;
 
-  procedure AddSection(const aTitle: string; const aNames: TArray<string>);
+  procedure AddSection(const ATitle: string; const ANames: TArray<string>);
   var
     lIndex: Integer;
   begin
-    if Length(aNames) = 0 then
+    if Length(ANames) = 0 then
       Exit;
-    lText := lText + #13#10 + Format('%s (%d):', [aTitle, Length(aNames)]) + #13#10;
-    for lIndex := 0 to Min(High(aNames), cMaxLines - 1) do
-      lText := lText + '  ' + aNames[lIndex] + #13#10;
-    if Length(aNames) > cMaxLines then
-      lText := lText + '  ' + Format(_('... en nog %d'), [Length(aNames) - cMaxLines]) + #13#10;
+    lText := lText + #13#10 + Format('%s (%d):', [ATitle, Length(ANames)]) + #13#10;
+    for lIndex := 0 to Min(High(ANames), cMaxLines - 1) do
+      lText := lText + '  ' + ANames[lIndex] + #13#10;
+    if Length(ANames) > cMaxLines then
+      lText := lText + '  ' + Format(_('... en nog %d'), [Length(ANames) - cMaxLines]) + #13#10;
   end;
 
 begin
-  lText := Format(_('Active Directory ververst voor "%s".'), [aGroup.Caption]) + #13#10;
-  AddSection(_('Nieuw'), aResult.AddedNames);
-  AddSection(_('Hernoemd (vraagt opnieuw om goedkeuring voor een onthouden wachtwoord)'), aResult.RenamedNames);
-  AddSection(_('Verwijderd'), aResult.RemovedNames);
-  AddSection(_('Overgeslagen (ongeldige hostnaam)'), aResult.SkippedNames);
+  lText := Format(_('Active Directory ververst voor "%s".'), [AGroup.Caption]) + #13#10;
+  AddSection(_('Nieuw'), AResult.AddedNames);
+  AddSection(_('Hernoemd (vraagt opnieuw om goedkeuring voor een onthouden wachtwoord)'), AResult.RenamedNames);
+  AddSection(_('Verwijderd'), AResult.RemovedNames);
+  AddSection(_('Overgeslagen (ongeldige hostnaam)'), AResult.SkippedNames);
   MessageDlg(lText, mtInformation, [mbOK], 0);
 end;
 
-procedure TfrmMain.RefreshAdGroupsOnOpen(aFile: TRdcFile);
+procedure TfrmMain.RefreshAdGroupsOnOpen(AFile: TRdcFile);
 
-  procedure Visit(aGroup: TRdcGroup);
+  procedure Visit(AGroup: TRdcGroup);
   var
     lIndex: Integer;
   begin
-    if aGroup.Settings.Ad.IsLinked and aGroup.Settings.Ad.RefreshOnOpen then
-      RefreshAdGroup(aGroup, False); // only already approved OUs (RefreshAdGroup checks)
-    for lIndex := 0 to aGroup.Count - 1 do
-      if aGroup[lIndex] is TRdcGroup then
-        Visit(TRdcGroup(aGroup[lIndex]));
+    if AGroup.Settings.Ad.IsLinked and AGroup.Settings.Ad.RefreshOnOpen then
+      RefreshAdGroup(AGroup, False); // only already approved OUs (RefreshAdGroup checks)
+    for lIndex := 0 to AGroup.Count - 1 do
+      if AGroup[lIndex] is TRdcGroup then
+        Visit(TRdcGroup(AGroup[lIndex]));
   end;
 
 begin
-  Visit(aFile);
+  Visit(AFile);
 end;
 
-procedure TfrmMain.WarnAboutRedirections(aFile: TRdcFile);
+procedure TfrmMain.WarnAboutRedirections(AFile: TRdcFile);
 var
   lFindings: TArray<TRdcRedirectionFinding>;
   lFingerprint: string;
 begin
   // Once per set of risky settings: a file from someone else can switch on drive/port redirection or a start
   // program, which is applied silently at connect.
-  lFindings := RdcRiskyRedirections(aFile);
-  lFingerprint := RdcRedirectionFingerprint(aFile, lFindings);
+  lFindings := RdcRiskyRedirections(AFile);
+  lFingerprint := RdcRedirectionFingerprint(AFile, lFindings);
   if (lFingerprint = '') or (FAppSettings.AcceptedRedirections.IndexOf(lFingerprint) >= 0) then
     Exit;
   FAppSettings.AcceptRedirections(lFingerprint);
-  MessageDlg(RdcRedirectionWarning(aFile, lFindings), mtWarning, [mbOK], 0);
+  MessageDlg(RdcRedirectionWarning(AFile, lFindings), mtWarning, [mbOK], 0);
 end;
 
-procedure TfrmMain.AcceptRedirectionsOf(aFile: TRdcFile);
+procedure TfrmMain.AcceptRedirectionsOf(AFile: TRdcFile);
 begin
   // Saved by the user: the current settings are theirs, no warning at the next open.
-  FAppSettings.AcceptRedirections(RdcRedirectionFingerprint(aFile, RdcRiskyRedirections(aFile)));
+  FAppSettings.AcceptRedirections(RdcRedirectionFingerprint(AFile, RdcRiskyRedirections(AFile)));
 end;
 
-procedure TfrmMain.ShowLoadWarnings(aFile: TRdcFile);
+procedure TfrmMain.ShowLoadWarnings(AFile: TRdcFile);
 const
   cMaxShown = 15;
 var
@@ -3463,28 +3463,28 @@ var
   lMissing: TArray<string>;
   lWarnings: string;
 begin
-  if aFile.Warnings.Count = 0 then
+  if AFile.Warnings.Count = 0 then
     Exit;
-  lWarnings := aFile.Warnings.Text;
-  if aFile.Warnings.Count > cMaxShown then
-    lWarnings := string.Join(sLineBreak, Copy(aFile.Warnings.ToStringArray, 0, cMaxShown)) + sLineBreak + Format(_('... en nog %d melding(en).'), [aFile.Warnings.Count - cMaxShown]);
+  lWarnings := AFile.Warnings.Text;
+  if AFile.Warnings.Count > cMaxShown then
+    lWarnings := string.Join(sLineBreak, Copy(AFile.Warnings.ToStringArray, 0, cMaxShown)) + sLineBreak + Format(_('... en nog %d melding(en).'), [AFile.Warnings.Count - cMaxShown]);
   // Sidecar entries whose server or group is gone are kept (it may have been renamed outside RDCManagerX), but then
   // they would warn forever after the user deleted the node: offer to clean them up (user report 2026-12-08).
   lMissing := [];
-  for lKey in aFile.SidecarOrphans.Keys do
-    if aFile.FindByPath(lKey) = nil then
+  for lKey in AFile.SidecarOrphans.Keys do
+    if AFile.FindByPath(lKey) = nil then
       lMissing := lMissing + [lKey];
   if Length(lMissing) = 0 then
   begin
-    MessageDlg(Format(_('Meldingen bij het openen van "%s":'#13#10#13#10'%s'), [ExtractFileName(aFile.FileName), lWarnings]), mtInformation, [mbOK], 0);
+    MessageDlg(Format(_('Meldingen bij het openen van "%s":'#13#10#13#10'%s'), [ExtractFileName(AFile.FileName), lWarnings]), mtInformation, [mbOK], 0);
     Exit;
   end;
   if MessageDlg(Format(_('Meldingen bij het openen van "%s":'#13#10#13#10'%s'#13#10'%d sidecar-entry(s) horen bij een server of groep die niet meer bestaat (verwijderd, of hernoemd buiten RDCManagerX). Opruimen? Hun RDCManagerX-instellingen gaan dan verloren; het bestand wordt bij de volgende keer opslaan bijgewerkt.'),
-    [ExtractFileName(aFile.FileName), lWarnings, Length(lMissing)]), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes then
+    [ExtractFileName(AFile.FileName), lWarnings, Length(lMissing)]), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes then
     Exit;
   for lKey in lMissing do
-    aFile.SidecarOrphans.Remove(lKey);
-  MarkModified(aFile);
+    AFile.SidecarOrphans.Remove(lKey);
+  MarkModified(AFile);
 end;
 
 procedure TfrmMain.OpenFilesWithDialog;
@@ -3497,13 +3497,13 @@ begin
     OpenFile(lFileName);
 end;
 
-procedure TfrmMain.OpenRecentFile(aIndex: Integer);
+procedure TfrmMain.OpenRecentFile(AIndex: Integer);
 begin
-  if (aIndex >= 0) and (aIndex < FAppSettings.RecentFiles.Count) then
-    OpenFile(FAppSettings.RecentFiles[aIndex]);
+  if (AIndex >= 0) and (AIndex < FAppSettings.RecentFiles.Count) then
+    OpenFile(FAppSettings.RecentFiles[AIndex]);
 end;
 
-function TfrmMain.ExternalChangePrompt(aFile: TRdcFile): TRdcExternalChangeAction;
+function TfrmMain.ExternalChangePrompt(AFile: TRdcFile): TRdcExternalChangeAction;
 const
   cReload = 100;
   cOverwrite = 101;
@@ -3515,7 +3515,7 @@ begin
   try
     lDialog.Caption := _('Bestand gewijzigd');
     lDialog.Title := _('Het bestand is buiten RDCManX gewijzigd');
-    lDialog.Text := Format(_('"%s" is gewijzigd sinds het werd geopend (bijvoorbeeld in RDCMan).'), [aFile.FileName]);
+    lDialog.Text := Format(_('"%s" is gewijzigd sinds het werd geopend (bijvoorbeeld in RDCMan).'), [AFile.FileName]);
     lDialog.MainIcon := tdiWarning;
     lDialog.CommonButtons := [];
     lDialog.Flags := [tfAllowDialogCancellation];
@@ -3543,21 +3543,21 @@ begin
   end;
 end;
 
-function TfrmMain.SaveFile(aFile: TRdcFile; aSaveAs: Boolean): Boolean;
+function TfrmMain.SaveFile(AFile: TRdcFile; ASaveAs: Boolean): Boolean;
 var
   lFileName: string;
   lResult: TRdcSaveResult;
 begin
   Result := False;
-  lFileName := aFile.FileName;
-  if aSaveAs or (lFileName = '') then
+  lFileName := AFile.FileName;
+  if ASaveAs or (lFileName = '') then
   begin
     if lFileName <> '' then
       dlgSave.FileName := ChangeFileExt(ExtractFileName(lFileName), '')
     else
-      dlgSave.FileName := aFile.Caption;
+      dlgSave.FileName := AFile.Caption;
     // Nieuw bestand: standaard .rdcx (gebruikerswens); een bestaand bestand houdt zijn eigen formaat.
-    if (lFileName = '') or (aFile.Format = ffRdcx) then
+    if (lFileName = '') or (AFile.Format = ffRdcx) then
     begin
       dlgSave.FilterIndex := 2;
       dlgSave.DefaultExt := 'rdcx';
@@ -3579,7 +3579,7 @@ begin
     end;
   end;
   try
-    lResult := TRdcStorage.Save(aFile, lFileName, ExternalChangePrompt);
+    lResult := TRdcStorage.Save(AFile, lFileName, ExternalChangePrompt);
   except
     on E: Exception do
     begin
@@ -3590,21 +3590,21 @@ begin
   case lResult of
     srSaved:
       begin
-        UpdateFileNodeText(aFile);
-        AcceptRedirectionsOf(aFile);
-        FAppSettings.AddRecent(aFile.FileName);
+        UpdateFileNodeText(AFile);
+        AcceptRedirectionsOf(AFile);
+        FAppSettings.AddRecent(AFile.FileName);
         UpdateRecentMenu;
         Result := True;
       end;
     srReloadRequested:
-      ReloadFile(aFile);
+      ReloadFile(AFile);
   end;
 end;
 
-procedure TfrmMain.SaveSelectedFile(aSaveAs: Boolean);
+procedure TfrmMain.SaveSelectedFile(ASaveAs: Boolean);
 begin
   if SelectedFile <> nil then
-    SaveFile(SelectedFile, aSaveAs);
+    SaveFile(SelectedFile, ASaveAs);
 end;
 
 procedure TfrmMain.SaveAllFiles;
@@ -3618,14 +3618,14 @@ begin
       Exit;
 end;
 
-function TfrmMain.ConfirmSaveFile(aFile: TRdcFile): Boolean;
+function TfrmMain.ConfirmSaveFile(AFile: TRdcFile): Boolean;
 begin
   Result := True;
-  if not aFile.Modified then
+  if not AFile.Modified then
     Exit;
-  case MessageDlg(Format(_('Wijzigingen in "%s" opslaan?'), [aFile.Caption]), mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
+  case MessageDlg(Format(_('Wijzigingen in "%s" opslaan?'), [AFile.Caption]), mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
     mrYes:
-      Result := SaveFile(aFile, False);
+      Result := SaveFile(AFile, False);
     mrNo:
       Result := True;
   else
@@ -3633,33 +3633,33 @@ begin
   end;
 end;
 
-function TfrmMain.CloseFile(aFile: TRdcFile; aAskSave: Boolean): Boolean;
+function TfrmMain.CloseFile(AFile: TRdcFile; AAskSave: Boolean): Boolean;
 var
   lServer: TRdcNode;
   lServers: TList<TRdcNode>;
   lTreeNode: TTreeNode;
 begin
   Result := False;
-  if aAskSave and not ConfirmSaveFile(aFile) then
+  if AAskSave and not ConfirmSaveFile(AFile) then
     Exit;
   // Open sessies van dit bestand sluiten (verbreken + tab weg).
   lServers := TList<TRdcNode>.Create;
   try
-    aFile.CollectServers(lServers);
+    AFile.CollectServers(lServers);
     for lServer in lServers do
       CloseServerTab(TRdcServer(lServer));
   finally
     lServers.Free;
   end;
-  FShortcuts.FileClosing(aFile);
+  FShortcuts.FileClosing(AFile);
   StoreShortcuts;
-  if FTreeNodes.TryGetValue(aFile, lTreeNode) then
+  if FTreeNodes.TryGetValue(AFile, lTreeNode) then
   begin
-    RemoveTreeMapping(aFile);
+    RemoveTreeMapping(AFile);
     lTreeNode.Delete;
   end;
-  FCollapsedFiles.Remove(aFile);
-  FFiles.Remove(aFile);
+  FCollapsedFiles.Remove(AFile);
+  FFiles.Remove(AFile);
   RebuildShortcutNodes;
   UpdatePingTargets;
   Result := True;
@@ -3671,12 +3671,12 @@ begin
     CloseFile(SelectedFile, True);
 end;
 
-procedure TfrmMain.ReloadFile(aFile: TRdcFile);
+procedure TfrmMain.ReloadFile(AFile: TRdcFile);
 var
   lFileName: string;
 begin
-  lFileName := aFile.FileName;
-  if CloseFile(aFile, False) then
+  lFileName := AFile.FileName;
+  if CloseFile(AFile, False) then
     OpenFile(lFileName);
 end;
 
@@ -3707,9 +3707,9 @@ begin
   Result := FPanes.ActiveServer;
 end;
 
-procedure TfrmMain.ActivateServerTab(aServer: TRdcServer);
+procedure TfrmMain.ActivateServerTab(AServer: TRdcServer);
 begin
-  FPanes.Activate(aServer);
+  FPanes.Activate(AServer);
   ShowActiveSession;
 end;
 
@@ -3721,13 +3721,13 @@ begin
   ShowActiveSession;
 end;
 
-procedure TfrmMain.CloseServerTab(aServer: TRdcServer);
+procedure TfrmMain.CloseServerTab(AServer: TRdcServer);
 begin
-  DockServer(aServer);
+  DockServer(AServer);
   // Release verbreekt (indien nodig) en geeft de sessie daarna uitgesteld vrij.
-  FSessions.Release(aServer);
-  FPanes.Remove(aServer);
-  UpdateNodeImage(aServer);
+  FSessions.Release(AServer);
+  FPanes.Remove(AServer);
+  UpdateNodeImage(AServer);
   ShowActiveSession;
 end;
 
@@ -3762,9 +3762,9 @@ begin
   FPanes.UpdateImages;
 end;
 
-function TfrmMain.TabImageFor(aServer: TRdcServer): Integer;
+function TfrmMain.TabImageFor(AServer: TRdcServer): Integer;
 begin
-  Result := NodeImageIndex(aServer);
+  Result := NodeImageIndex(AServer);
 end;
 
 function TfrmMain.TabMenuServer: TRdcServer;
@@ -3781,47 +3781,47 @@ begin
     FPanes.MoveToNextPane(TabMenuServer);
 end;
 
-procedure TfrmMain.PanesActiveChanged(aSender: TObject);
+procedure TfrmMain.PanesActiveChanged(ASender: TObject);
 begin
   ActiveTabChanged;
 end;
 
-procedure TfrmMain.PanesCloseRequest(aSender: TObject; aServer: TRdcServer);
+procedure TfrmMain.PanesCloseRequest(ASender: TObject; AServer: TRdcServer);
 begin
-  CloseServerTab(aServer);
+  CloseServerTab(AServer);
 end;
 
-procedure TfrmMain.PanesLayoutChanged(aSender: TObject);
+procedure TfrmMain.PanesLayoutChanged(ASender: TObject);
 begin
   ShowActiveSession;
 end;
 
-procedure TfrmMain.SessionsActivated(aSender: TObject; aServer: TRdcServer);
+procedure TfrmMain.SessionsActivated(ASender: TObject; AServer: TRdcServer);
 begin
-  FPanes.ActivatePaneOf(aServer);
+  FPanes.ActivatePaneOf(AServer);
 end;
 
-procedure TfrmMain.PlaceNewHost(aServer: TRdcServer; aHost: TControl);
+procedure TfrmMain.PlaceNewHost(AServer: TRdcServer; AHost: TControl);
 var
   lPane: Integer;
 begin
   // Een nieuwe sessie opent in het actieve vak (of in het vak waar zijn tab al staat): daar de beginresolutie op afstemmen.
-  lPane := FPanes.PaneOf(aServer);
+  lPane := FPanes.PaneOf(AServer);
   if lPane < 0 then
     lPane := FPanes.ActivePane;
-  aHost.BoundsRect := FPanes.HostRect(lPane);
+  AHost.BoundsRect := FPanes.HostRect(lPane);
 end;
 
-procedure TfrmMain.SetGrid(aColumns, aRows: Integer);
+procedure TfrmMain.SetGrid(AColumns, ARows: Integer);
 begin
-  FPanes.SetGrid(aColumns, aRows);
+  FPanes.SetGrid(AColumns, ARows);
   StoreGrid;
 end;
 
-procedure TfrmMain.ApplyGridPreset(aPresetTag: Integer);
+procedure TfrmMain.ApplyGridPreset(APresetTag: Integer);
 begin
   // Tag van een indelingsactie = kolommen * 10 + rijen.
-  SetGrid(aPresetTag div 10, aPresetTag mod 10);
+  SetGrid(APresetTag div 10, APresetTag mod 10);
 end;
 
 procedure TfrmMain.ChooseCustomGrid;
@@ -3872,11 +3872,11 @@ begin
   actGridEqualize.Enabled := FPanes.IsSplit;
 end;
 
-procedure TfrmMain.SetTheme(aTheme: TUiTheme);
+procedure TfrmMain.SetTheme(ATheme: TUiTheme);
 begin
-  FAppSettings.Theme := cUiThemeNames[aTheme];
+  FAppSettings.Theme := cUiThemeNames[ATheme];
   FAppSettings.Save;
-  SwitchThemeNowOrLater(aTheme, True);
+  SwitchThemeNowOrLater(ATheme, True);
 end;
 
 procedure TfrmMain.SystemThemeChanged;
@@ -3886,16 +3886,16 @@ begin
     SwitchThemeNowOrLater(TUiTheme.System, False);
 end;
 
-procedure TfrmMain.SwitchThemeNowOrLater(aTheme: TUiTheme; aAnnounce: Boolean);
+procedure TfrmMain.SwitchThemeNowOrLater(ATheme: TUiTheme; AAnnounce: Boolean);
 begin
   // Een stijlwissel maakt alle vensters opnieuw aan; dat zou open RDP-sessies verbreken (see mvr.UI.Theme).
   if FPanes.TabCount > 0 then
   begin
-    if aAnnounce then
+    if AAnnounce then
       MessageDlg(_('Het thema wordt toegepast bij de volgende start van het programma.'#13#10#13#10'Nu omschakelen zou de open sessies verbreken.'), mtInformation, [mbOK], 0);
     Exit;
   end;
-  if ApplyTheme(aTheme) then
+  if ApplyTheme(ATheme) then
   begin
     FPanes.ApplyColors(IsActiveStyleDark);
     RebuildImages;
@@ -3929,25 +3929,25 @@ begin
     CloseServerTab(TabMenuServer);
 end;
 
-procedure TfrmMain.ConnectServer(aServer: TRdcServer);
+procedure TfrmMain.ConnectServer(AServer: TRdcServer);
 begin
   // Al open: alleen de tab activeren.
-  if FSessions.StateOf(aServer) <> rssDisconnected then
+  if FSessions.StateOf(AServer) <> rssDisconnected then
   begin
-    ActivateServerTab(aServer);
+    ActivateServerTab(AServer);
     Exit;
   end;
-  if FSessions.Connect(aServer) then
+  if FSessions.Connect(AServer) then
   begin
-    ActivateServerTab(aServer);
+    ActivateServerTab(AServer);
     // Een hele groep verbinden vult de lijst Recent niet.
     if not FBatchActive then
     begin
-      FShortcuts.AddRecent(aServer);
+      FShortcuts.AddRecent(AServer);
       StoreShortcuts;
       RebuildShortcutNodes;
     end;
-    UpdateNodeImage(aServer);
+    UpdateNodeImage(AServer);
   end;
 end;
 
@@ -3987,13 +3987,13 @@ begin
   end;
 end;
 
-procedure TfrmMain.CloseTabAfterDisconnect(aServer: TRdcServer);
+procedure TfrmMain.CloseTabAfterDisconnect(AServer: TRdcServer);
 begin
   // Opnieuw controleren: intussen kan de tab al gesloten of de server opnieuw verbonden zijn.
-  if FClosing or not FPanes.Contains(aServer) or not FSessions.EndedNormally(aServer) then
+  if FClosing or not FPanes.Contains(AServer) or not FSessions.EndedNormally(AServer) then
     Exit;
-  sbStatus.Panels[0].Text := Format(_('Verbinding met %s verbroken (reden %d)%s'), [aServer.Caption, FSessions.LastDisconnectReasonOf(aServer), IfThen(FSessions.LastDisconnectTextOf(aServer) <> '', ': ' + FSessions.LastDisconnectTextOf(aServer), '.')]);
-  CloseServerTab(aServer);
+  sbStatus.Panels[0].Text := Format(_('Verbinding met %s verbroken (reden %d)%s'), [AServer.Caption, FSessions.LastDisconnectReasonOf(AServer), IfThen(FSessions.LastDisconnectTextOf(AServer) <> '', ': ' + FSessions.LastDisconnectTextOf(AServer), '.')]);
+  CloseServerTab(AServer);
 end;
 
 procedure TfrmMain.DisconnectSelectedServer;
@@ -4002,40 +4002,40 @@ begin
     FSessions.Disconnect(SelectedServer);
 end;
 
-function TfrmMain.CredentialRequest(aServer: TRdcServer; const aContext: TRdcCredentialContext; var aUserName, aDomain: string; out aPassword: string; out aFromVault: Boolean): Boolean;
+function TfrmMain.CredentialRequest(AServer: TRdcServer; const AContext: TRdcCredentialContext; var AUserName, ADomain: string; out APassword: string; out AFromVault: Boolean): Boolean;
 var
   lRemember: Boolean;
   lRememberUser: Boolean;
 begin
-  aFromVault := False;
+  AFromVault := False;
   if FBatchActive then
   begin
     // Groep verbinden: de eenmalig gevraagde gegevens voor alle servers.
-    aUserName := FBatchUserName;
-    aDomain := FBatchDomain;
-    aPassword := FBatchPassword;
+    AUserName := FBatchUserName;
+    ADomain := FBatchDomain;
+    APassword := FBatchPassword;
     if FBatchRemember then
-      RememberPassword(aServer, aContext, aUserName, aDomain, aPassword);
+      RememberPassword(AServer, AContext, AUserName, ADomain, APassword);
     Exit(True);
   end;
   // Remembered password for this account: without a prompt, but only for hosts approved for it (asked once per new
   // host). Declined: the normal prompt below.
-  if FAppSettings.RememberPasswords and (LoadRememberedPassword(aServer, aContext, aUserName, aDomain, aPassword) = rlrLoaded) then
+  if FAppSettings.RememberPasswords and (LoadRememberedPassword(AServer, AContext, AUserName, ADomain, APassword) = rlrLoaded) then
   begin
-    aFromVault := True;
+    AFromVault := True;
     Exit(True);
   end;
   // "Wachtwoord onthouden" staat nooit standaard aan: alleen onthouden als de gebruiker het zelf aanvinkt.
   lRemember := False;
   lRememberUser := False;
-  Result := TfrmCredentialPrompt.Execute(Format('%s (%s)', [aServer.Caption, aContext.HostText]), aUserName, aDomain, aPassword, FAppSettings.RememberPasswords, lRemember, lRememberUser);
+  Result := TfrmCredentialPrompt.Execute(Format('%s (%s)', [AServer.Caption, AContext.HostText]), AUserName, ADomain, APassword, FAppSettings.RememberPasswords, lRemember, lRememberUser);
   if Result and lRemember then
-    RememberPassword(aServer, aContext, aUserName, aDomain, aPassword);
+    RememberPassword(AServer, AContext, AUserName, ADomain, APassword);
   if Result and lRememberUser then
-    RememberUserName(aServer, aUserName, aDomain);
+    RememberUserName(AServer, AUserName, ADomain);
 end;
 
-procedure TfrmMain.RememberUserName(aNode: TRdcNode; const aUserName, aDomain: string);
+procedure TfrmMain.RememberUserName(ANode: TRdcNode; const AUserName, ADomain: string);
 var
   lDomain: string;
   lLogon: TRdcLogonCredentials;
@@ -4044,19 +4044,19 @@ var
   lUser: string;
 begin
   // User name and domain only (never the password) into the node's own logon settings, as on the Logon tab.
-  TRdcCredentialsSettings.SplitLogon(aUserName, aDomain, lDomain, lUser);
+  TRdcCredentialsSettings.SplitLogon(AUserName, ADomain, lDomain, lUser);
   if lUser = '' then
     Exit;
-  if aNode.ResolveLogon(lOldDomain, lOldUser) and SameText(lOldUser, lUser) and SameText(lOldDomain, lDomain) then
+  if ANode.ResolveLogon(lOldDomain, lOldUser) and SameText(lOldUser, lUser) and SameText(lOldDomain, lDomain) then
     Exit; // already what the node uses
   // The node uses a local profile (scope="Local", e.g. from a shared file): fill in that profile on this PC and
   // leave the file alone (issue #4).
-  if aNode.EffectiveLogon.IsExternalProfile then
+  if ANode.EffectiveLogon.IsExternalProfile then
   begin
-    LocalProfileStore(aNode.EffectiveLogon.ProfileName, RdcJoinLogon(lUser, lDomain));
+    LocalProfileStore(ANode.EffectiveLogon.ProfileName, RdcJoinLogon(lUser, lDomain));
     Exit;
   end;
-  lLogon := aNode.Settings.Logon;
+  lLogon := ANode.Settings.Logon;
   if lLogon.Inherit then
   begin
     lLogon.Inherit := False;
@@ -4071,117 +4071,117 @@ begin
   end;
   lLogon.UserName := lUser;
   lLogon.Domain := lDomain;
-  MarkModified(aNode);
-  TRdcLog.Write(Format('%s: gebruikersnaam onthouden (%s)', [aNode.Caption, AccountText(lUser, lDomain)]));
+  MarkModified(ANode);
+  TRdcLog.Write(Format('%s: gebruikersnaam onthouden (%s)', [ANode.Caption, AccountText(lUser, lDomain)]));
 end;
 
-procedure TfrmMain.TailnetOptions(aDef: TRdcTailnetDef; out aMatchHostName, aAllowShared: Boolean);
+procedure TfrmMain.TailnetOptions(ADef: TRdcTailnetDef; out AMatchHostName, AAllowShared: Boolean);
 var
   lKey: string;
 begin
   // Client-side opt-ins (Tailscale networks dialog), bound to id + control URL like the tailnet's secrets.
-  lKey := TRdcPasswordVault.TailnetBindingKey(aDef.Id, aDef.ControlUrl);
-  aMatchHostName := FAppSettings.TailnetHostNameMatch.IndexOf(lKey) >= 0;
-  aAllowShared := FAppSettings.TailnetAllowShared.IndexOf(lKey) >= 0;
+  lKey := TRdcPasswordVault.TailnetBindingKey(ADef.Id, ADef.ControlUrl);
+  AMatchHostName := FAppSettings.TailnetHostNameMatch.IndexOf(lKey) >= 0;
+  AAllowShared := FAppSettings.TailnetAllowShared.IndexOf(lKey) >= 0;
 end;
 
-function TfrmMain.CredentialTargetFor(aServer: TRdcServer; const aUserName, aDomain: string): string;
+function TfrmMain.CredentialTargetFor(AServer: TRdcServer; const AUserName, ADomain: string): string;
 var
   lDomain: string;
   lUserName: string;
 begin
   // Zelfde splitsing als bij verbinden (DOMEIN\gebruiker, .\gebruiker, UPN), zodat de sleutel overeenkomt.
-  TRdcCredentialsSettings.SplitLogon(aUserName, aDomain, lDomain, lUserName);
-  Result := TRdcPasswordVault.TargetFor(aServer.Name, lDomain, lUserName);
+  TRdcCredentialsSettings.SplitLogon(AUserName, ADomain, lDomain, lUserName);
+  Result := TRdcPasswordVault.TargetFor(AServer.Name, lDomain, lUserName);
 end;
 
-function TfrmMain.AccountText(const aUserName, aDomain: string): string;
+function TfrmMain.AccountText(const AUserName, ADomain: string): string;
 var
   lDomain: string;
   lUserName: string;
 begin
-  TRdcCredentialsSettings.SplitLogon(aUserName, aDomain, lDomain, lUserName);
+  TRdcCredentialsSettings.SplitLogon(AUserName, ADomain, lDomain, lUserName);
   if lDomain <> '' then
     Result := lDomain + '\' + lUserName
   else
     Result := lUserName;
 end;
 
-function TfrmMain.HasRememberedPassword(aServer: TRdcServer; const aUserName, aDomain: string): Boolean;
+function TfrmMain.HasRememberedPassword(AServer: TRdcServer; const AUserName, ADomain: string): Boolean;
 begin
-  Result := FAppSettings.RememberPasswords and (Trim(aUserName) <> '') and FVault.HasPassword(CredentialTargetFor(aServer, aUserName, aDomain));
+  Result := FAppSettings.RememberPasswords and (Trim(AUserName) <> '') and FVault.HasPassword(CredentialTargetFor(AServer, AUserName, ADomain));
 end;
 
-function TfrmMain.LoadRememberedPassword(aServer: TRdcServer; const aContext: TRdcCredentialContext; const aUserName, aDomain: string; out aPassword: string): TRdcLoadResult;
+function TfrmMain.LoadRememberedPassword(AServer: TRdcServer; const AContext: TRdcCredentialContext; const AUserName, ADomain: string; out APassword: string): TRdcLoadResult;
 var
   lAccount: string;
   lTarget: string;
 begin
-  aPassword := '';
+  APassword := '';
   Result := rlrNone;
-  if not HasRememberedPassword(aServer, aUserName, aDomain) then
+  if not HasRememberedPassword(AServer, AUserName, ADomain) then
     Exit;
   // The real host next to the caption: the caption comes from the file and can say anything.
-  if not EnsureVaultUnlocked(Format(_('Ontgrendel de wachtwoordkluis om met %s (%s) te verbinden.'), [aServer.Caption, aContext.HostText])) then
+  if not EnsureVaultUnlocked(Format(_('Ontgrendel de wachtwoordkluis om met %s (%s) te verbinden.'), [AServer.Caption, AContext.HostText])) then
     Exit;
-  lTarget := CredentialTargetFor(aServer, aUserName, aDomain);
-  lAccount := AccountText(aUserName, aDomain);
-  Result := FVault.LoadApproved(lTarget, lAccount, aContext.Hosts,
-    function(const aMissing: TArray<TRdcHostRef>): Boolean
+  lTarget := CredentialTargetFor(AServer, AUserName, ADomain);
+  lAccount := AccountText(AUserName, ADomain);
+  Result := FVault.LoadApproved(lTarget, lAccount, AContext.Hosts,
+    function(const AMissing: TArray<TRdcHostRef>): Boolean
     var
       lHost: TRdcHostRef;
       lAllDeclined: Boolean;
     begin
       // Left unchecked in the group connect list just now: straight to the normal prompt.
       lAllDeclined := True;
-      for lHost in aMissing do
+      for lHost in AMissing do
         lAllDeclined := lAllDeclined and (FBatchDeclinedKeys.IndexOf(lHost.Key) >= 0);
       if lAllDeclined then
         Exit(False);
-      Result := ConfirmHostApproval(lAccount, aMissing);
-    end, aPassword);
+      Result := ConfirmHostApproval(lAccount, AMissing);
+    end, APassword);
   if Result = rlrDeclined then
-    TRdcLog.Write(Format('%s: onthouden wachtwoord niet gebruikt, host niet goedgekeurd (%s)', [aServer.Caption, lTarget]));
+    TRdcLog.Write(Format('%s: onthouden wachtwoord niet gebruikt, host niet goedgekeurd (%s)', [AServer.Caption, lTarget]));
   if Result = rlrLoaded then
   begin
-    FStoredPasswordUsed.AddOrSetValue(aServer, lTarget);
-    TRdcLog.Write(Format('%s: onthouden wachtwoord gebruikt (%s)', [aServer.Caption, lTarget])); // doelnaam, nooit het wachtwoord
+    FStoredPasswordUsed.AddOrSetValue(AServer, lTarget);
+    TRdcLog.Write(Format('%s: onthouden wachtwoord gebruikt (%s)', [AServer.Caption, lTarget])); // doelnaam, nooit het wachtwoord
   end;
 end;
 
-procedure TfrmMain.RememberPassword(aServer: TRdcServer; const aContext: TRdcCredentialContext; const aUserName, aDomain, aPassword: string);
+procedure TfrmMain.RememberPassword(AServer: TRdcServer; const AContext: TRdcCredentialContext; const AUserName, ADomain, APassword: string);
 var
   lTarget: string;
 begin
-  if not FAppSettings.RememberPasswords or (Trim(aUserName) = '') or (aPassword = '') then
+  if not FAppSettings.RememberPasswords or (Trim(AUserName) = '') or (APassword = '') then
     Exit;
   if not EnsureVaultUnlocked(_('Ontgrendel de wachtwoordkluis om het wachtwoord te onthouden.')) then
   begin
     sbStatus.Panels[0].Text := _('Wachtwoord niet onthouden (kluis niet ontgrendeld).');
     Exit;
   end;
-  lTarget := CredentialTargetFor(aServer, aUserName, aDomain);
+  lTarget := CredentialTargetFor(AServer, AUserName, ADomain);
   // The hosts of this connection are approved: the user typed the password for them.
-  if FVault.SaveAccount(lTarget, AccountText(aUserName, aDomain), aPassword, aContext.Hosts) then
+  if FVault.SaveAccount(lTarget, AccountText(AUserName, ADomain), APassword, AContext.Hosts) then
   begin
-    FStoredPasswordUsed.AddOrSetValue(aServer, lTarget);
-    TRdcLog.Write(Format('%s: wachtwoord onthouden (%s)', [aServer.Caption, lTarget]));
+    FStoredPasswordUsed.AddOrSetValue(AServer, lTarget);
+    TRdcLog.Write(Format('%s: wachtwoord onthouden (%s)', [AServer.Caption, lTarget]));
   end;
 end;
 
-function TfrmMain.ConfirmHostApproval(const aAccount: string; const aMissing: TArray<TRdcHostRef>): Boolean;
+function TfrmMain.ConfirmHostApproval(const AAccount: string; const AMissing: TArray<TRdcHostRef>): Boolean;
 var
   lHost: TRdcHostRef;
   lList: string;
 begin
   lList := '';
-  for lHost in aMissing do
+  for lHost in AMissing do
     lList := lList + #13#10'  - ' + lHost.Display;
   // Default No: a file can name any host for a remembered account.
-  Result := MessageDlg(Format(_('Onthouden wachtwoord voor %s gebruiken op:%s'#13#10#13#10'Dit wachtwoord is nog niet voor deze host(s) gebruikt. Kies alleen Ja als u ze vertrouwt; het antwoord wordt onthouden. Bij Nee typt u het wachtwoord zelf in.'), [aAccount, lList]), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes;
+  Result := MessageDlg(Format(_('Onthouden wachtwoord voor %s gebruiken op:%s'#13#10#13#10'Dit wachtwoord is nog niet voor deze host(s) gebruikt. Kies alleen Ja als u ze vertrouwt; het antwoord wordt onthouden. Bij Nee typt u het wachtwoord zelf in.'), [AAccount, lList]), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes;
 end;
 
-function TfrmMain.ApproveGroupHosts(const aServers: TArray<TRdcServer>; const aUserName, aDomain: string): Boolean;
+function TfrmMain.ApproveGroupHosts(const AServers: TArray<TRdcServer>; const AUserName, ADomain: string): Boolean;
 var
   lAccount: string;
   lApproved: TArray<TRdcHostRef>;
@@ -4191,22 +4191,22 @@ var
   lServer: TRdcServer;
   lTarget: string;
 
-  function Listed(const aKey: string): Boolean;
+  function Listed(const AKey: string): Boolean;
   var
     lItem: TRdcHostRef;
   begin
     for lItem in lMissing do
-      if SameText(lItem.Key, aKey) then
+      if SameText(lItem.Key, AKey) then
         Exit(True);
     Result := False;
   end;
 
-  function Listed2(const aKey: string): Boolean;
+  function Listed2(const AKey: string): Boolean;
   var
     lItem: TRdcHostRef;
   begin
     for lItem in lApproved do
-      if SameText(lItem.Key, aKey) then
+      if SameText(lItem.Key, AKey) then
         Exit(True);
     Result := False;
   end;
@@ -4218,13 +4218,13 @@ begin
   // another account ask for themselves.
   Result := False;
   FBatchDeclinedKeys.Clear;
-  lTarget := CredentialTargetFor(aServers[0], aUserName, aDomain);
-  lAccount := AccountText(aUserName, aDomain);
-  if not EnsureVaultUnlocked(Format(_('Ontgrendel de wachtwoordkluis om met %d servers te verbinden.'), [Length(aServers)])) then
+  lTarget := CredentialTargetFor(AServers[0], AUserName, ADomain);
+  lAccount := AccountText(AUserName, ADomain);
+  if not EnsureVaultUnlocked(Format(_('Ontgrendel de wachtwoordkluis om met %d servers te verbinden.'), [Length(AServers)])) then
     Exit;
   lMissing := [];
-  for lServer in aServers do
-    if SameText(CredentialTargetFor(lServer, aUserName, aDomain), lTarget) then
+  for lServer in AServers do
+    if SameText(CredentialTargetFor(lServer, AUserName, ADomain), lTarget) then
       for lHost in FVault.MissingHosts(lTarget, FSessions.CredentialContextFor(lServer).Hosts) do
         if not Listed(lHost.Key) then
         begin
@@ -4254,7 +4254,7 @@ begin
   sbStatus.Panels[0].Text := Format(_('Onthouden wachtwoord vergeten voor %s'), [AccountText(lUserName, lDomain)]);
 end;
 
-procedure TfrmMain.HandleRejectedPassword(aServer: TRdcServer);
+procedure TfrmMain.HandleRejectedPassword(AServer: TRdcServer);
 const
   // discReason bij geweigerde aanmeldgegevens. ONZEKER: 2055 = aanmelding mislukt, 2567 = gebruiker onbekend
   // (de meest voorkomende); andere codes laten het onthouden wachtwoord staan.
@@ -4264,22 +4264,22 @@ var
   lRejected: Boolean;
   lTarget: string;
 begin
-  if not FStoredPasswordUsed.TryGetValue(aServer, lTarget) then
+  if not FStoredPasswordUsed.TryGetValue(AServer, lTarget) then
     Exit;
-  case FSessions.StateOf(aServer) of
+  case FSessions.StateOf(AServer) of
     rssLoggedIn:
-      FStoredPasswordUsed.Remove(aServer); // werkte: niets meer te doen
+      FStoredPasswordUsed.Remove(AServer); // werkte: niets meer te doen
     rssDisconnected:
       begin
         lRejected := False;
         for lReason in cRejectedReasons do
-          lRejected := lRejected or (FSessions.LastDisconnectReasonOf(aServer) = lReason);
-        FStoredPasswordUsed.Remove(aServer);
+          lRejected := lRejected or (FSessions.LastDisconnectReasonOf(AServer) = lReason);
+        FStoredPasswordUsed.Remove(AServer);
         if lRejected then
         begin
           FVault.Delete(lTarget);
-          TRdcLog.Write(Format('%s: onthouden wachtwoord geweigerd en vergeten (%s)', [aServer.Caption, lTarget]));
-          sbStatus.Panels[0].Text := Format(_('%s: aanmelding geweigerd; het onthouden wachtwoord is vergeten.'), [aServer.Caption]);
+          TRdcLog.Write(Format('%s: onthouden wachtwoord geweigerd en vergeten (%s)', [AServer.Caption, lTarget]));
+          sbStatus.Panels[0].Text := Format(_('%s: aanmelding geweigerd; het onthouden wachtwoord is vergeten.'), [AServer.Caption]);
         end;
       end;
   end;
@@ -4323,7 +4323,7 @@ begin
   WipeString(lOld);
 end;
 
-function TfrmMain.EnsureVaultUnlocked(const aReason: string): Boolean;
+function TfrmMain.EnsureVaultUnlocked(const AReason: string): Boolean;
 var
   lOld: string;
   lOk: Boolean;
@@ -4335,7 +4335,7 @@ begin
   if FVault.IsUnlocked then
     Exit(True);
   repeat
-    case TfrmMasterPassword.Execute(mpmUnlock, aReason, lPassword, lOld) of
+    case TfrmMasterPassword.Execute(mpmUnlock, AReason, lPassword, lOld) of
       mprOk:
         begin
           lOk := FVault.Unlock(lPassword);
@@ -4536,12 +4536,12 @@ end;
 
 { Schaal }
 
-procedure TfrmMain.SetTabServerScale(aPercent: Integer);
+procedure TfrmMain.SetTabServerScale(APercent: Integer);
 begin
   // Alleen voor deze open sessie; blijvend instellen kan per server/groep in Eigenschappen > Dynamische resolutie.
   if TabMenuServer = nil then
     Exit;
-  FSessions.SetDesktopScale(TabMenuServer, Cardinal(aPercent));
+  FSessions.SetDesktopScale(TabMenuServer, Cardinal(APercent));
   UpdateStatusBar;
 end;
 
@@ -4558,40 +4558,40 @@ end;
 
 { Losmaken }
 
-function TfrmMain.SessionWindowOf(aServer: TRdcServer): TfrmSessionWindow;
+function TfrmMain.SessionWindowOf(AServer: TRdcServer): TfrmSessionWindow;
 begin
-  if (aServer = nil) or not FSessionWindows.TryGetValue(aServer, Result) then
+  if (AServer = nil) or not FSessionWindows.TryGetValue(AServer, Result) then
     Result := nil;
 end;
 
-procedure TfrmMain.DetachServer(aServer: TRdcServer; aFullScreen: Boolean);
+procedure TfrmMain.DetachServer(AServer: TRdcServer; AFullScreen: Boolean);
 var
   lArea: TRect;
   lNew: TfrmSessionWindow;
   lOld: TfrmSessionWindow;
 begin
-  if (aServer = nil) or (FSessions.Find(aServer) = nil) then
+  if (AServer = nil) or (FSessions.Find(AServer) = nil) then
     Exit;
-  lOld := SessionWindowOf(aServer);
-  if (lOld <> nil) and (lOld.FullScreen = aFullScreen) then
+  lOld := SessionWindowOf(AServer);
+  if (lOld <> nil) and (lOld.FullScreen = AFullScreen) then
   begin
-    FocusDetachedSession(aServer);
+    FocusDetachedSession(AServer);
     Exit;
   end;
   // Venster/volledig scherm op de monitor waar de sessie nu staat.
   if lOld <> nil then
   begin
-    if aFullScreen then
+    if AFullScreen then
       lArea := lOld.Monitor.BoundsRect
     else
       lArea := lOld.Monitor.WorkareaRect;
   end
-  else if aFullScreen then
+  else if AFullScreen then
     lArea := Monitor.BoundsRect
   else
     lArea := Monitor.WorkareaRect;
-  TRdcLog.Write(Format('%s: losmaken naar %s', [aServer.Caption, IfThen(aFullScreen, 'volledig scherm', 'eigen venster')]));
-  lNew := TfrmSessionWindow.CreateFor(aServer, aFullScreen, lArea);
+  TRdcLog.Write(Format('%s: losmaken naar %s', [AServer.Caption, IfThen(AFullScreen, 'volledig scherm', 'eigen venster')]));
+  lNew := TfrmSessionWindow.CreateFor(AServer, AFullScreen, lArea);
   lNew.OnActivated := SessionWindowActivated;
   lNew.OnDockRequest := SessionWindowDockRequest;
   lNew.OnFullScreenToggle := SessionWindowFullScreenToggle;
@@ -4599,27 +4599,27 @@ begin
   // Eerst de sessie in het (nog onzichtbare) venster zetten en op maat brengen, dan pas tonen: geen leeg
   // venster dat daarna nog verspringt.
   lNew.HandleNeeded;
-  FSessions.Detach(aServer, lNew.HostParentHandle);
-  FSessions.PlaceDetached(aServer, lNew.HostRect);
-  FSessionWindows.AddOrSetValue(aServer, lNew);
+  FSessions.Detach(AServer, lNew.HostParentHandle);
+  FSessions.PlaceDetached(AServer, lNew.HostRect);
+  FSessionWindows.AddOrSetValue(AServer, lNew);
   lNew.Show;
   // Het oude venster pas opruimen nu de host eruit is (en niet binnen zijn eigen event: Release).
   if lOld <> nil then
     lOld.Release;
   ShowActiveSession;
-  FocusDetachedSession(aServer);
+  FocusDetachedSession(AServer);
 end;
 
-procedure TfrmMain.DockServer(aServer: TRdcServer);
+procedure TfrmMain.DockServer(AServer: TRdcServer);
 var
   lWindow: TfrmSessionWindow;
 begin
-  lWindow := SessionWindowOf(aServer);
+  lWindow := SessionWindowOf(AServer);
   if lWindow = nil then
     Exit;
-  TRdcLog.Write(Format('%s: terugzetten in het hoofdvenster', [aServer.Caption]));
-  FSessions.Reattach(aServer);
-  FSessionWindows.Remove(aServer);
+  TRdcLog.Write(Format('%s: terugzetten in het hoofdvenster', [AServer.Caption]));
+  FSessions.Reattach(AServer);
+  FSessionWindows.Remove(AServer);
   lWindow.OnActivated := nil;
   lWindow.OnDockRequest := nil;
   lWindow.OnFullScreenToggle := nil;
@@ -4642,48 +4642,48 @@ begin
   end;
 end;
 
-procedure TfrmMain.FocusDetachedSession(aServer: TRdcServer);
+procedure TfrmMain.FocusDetachedSession(AServer: TRdcServer);
 var
   lControl: HWND;
   lWindow: TfrmSessionWindow;
 begin
-  lWindow := SessionWindowOf(aServer);
+  lWindow := SessionWindowOf(AServer);
   if lWindow = nil then
     Exit;
   if lWindow.WindowState = wsMinimized then
     lWindow.WindowState := wsNormal;
   lWindow.Show;
   SetForegroundWindow(lWindow.Handle);
-  lControl := FSessions.ControlHandle(aServer);
+  lControl := FSessions.ControlHandle(AServer);
   if lControl <> 0 then
     Winapi.Windows.SetFocus(lControl);
 end;
 
-procedure TfrmMain.SessionWindowActivated(aSender: TObject; aServer: TRdcServer);
+procedure TfrmMain.SessionWindowActivated(ASender: TObject; AServer: TRdcServer);
 var
   lControl: HWND;
 begin
   // Toetsenbord naar de sessie, zodat typen direct in de remote sessie terechtkomt.
-  lControl := FSessions.ControlHandle(aServer);
+  lControl := FSessions.ControlHandle(AServer);
   if lControl <> 0 then
     Winapi.Windows.SetFocus(lControl);
 end;
 
-procedure TfrmMain.SessionWindowDockRequest(aSender: TObject; aServer: TRdcServer);
+procedure TfrmMain.SessionWindowDockRequest(ASender: TObject; AServer: TRdcServer);
 begin
-  TRdcLog.Write(Format('%s: sessievenster vraagt terugzetten', [aServer.Caption]));
-  DockServer(aServer);
+  TRdcLog.Write(Format('%s: sessievenster vraagt terugzetten', [AServer.Caption]));
+  DockServer(AServer);
 end;
 
-procedure TfrmMain.SessionWindowFullScreenToggle(aSender: TObject; aServer: TRdcServer);
+procedure TfrmMain.SessionWindowFullScreenToggle(ASender: TObject; AServer: TRdcServer);
 begin
-  TRdcLog.Write(Format('%s: sessievenster vraagt wissel venster/volledig scherm', [aServer.Caption]));
-  DetachServer(aServer, not TfrmSessionWindow(aSender).FullScreen);
+  TRdcLog.Write(Format('%s: sessievenster vraagt wissel venster/volledig scherm', [AServer.Caption]));
+  DetachServer(AServer, not TfrmSessionWindow(ASender).FullScreen);
 end;
 
-procedure TfrmMain.SessionWindowHostResized(aSender: TObject; aServer: TRdcServer);
+procedure TfrmMain.SessionWindowHostResized(ASender: TObject; AServer: TRdcServer);
 begin
-  FSessions.PlaceDetached(aServer, TfrmSessionWindow(aSender).HostRect);
+  FSessions.PlaceDetached(AServer, TfrmSessionWindow(ASender).HostRect);
 end;
 
 procedure TfrmMain.DisconnectSelectedGroup;
@@ -4694,10 +4694,10 @@ begin
     FSessions.Disconnect(lServer);
 end;
 
-procedure TfrmMain.SessionsStateChanged(aSender: TObject; aServer: TRdcServer);
+procedure TfrmMain.SessionsStateChanged(ASender: TObject; AServer: TRdcServer);
 begin
-  HandleRejectedPassword(aServer);
-  UpdateNodeImage(aServer);
+  HandleRejectedPassword(AServer);
+  UpdateNodeImage(AServer);
   UpdateTabImages;
   UpdateStatusBar;
   // "Connected" section: rebuilt via the queue, never inside the RDP event.
@@ -4705,11 +4705,11 @@ begin
     TThread.ForceQueue(nil, UpdateConnectedSection);
   // Normaal verbroken (gebruiker, afgemeld, server): tab sluiten. Bij een fout blijft de tab staan met de melding.
   // Niet vanuit het RDP-event zelf sluiten (de sessie wordt dan vrijgegeven); via de message queue.
-  if not FClosing and FSessions.EndedNormally(aServer) and FPanes.Contains(aServer) then
+  if not FClosing and FSessions.EndedNormally(AServer) and FPanes.Contains(AServer) then
     TThread.ForceQueue(nil,
       procedure
       begin
-        CloseTabAfterDisconnect(aServer);
+        CloseTabAfterDisconnect(AServer);
       end);
   if FClosing and (FSessions.ActiveCount = 0) then
   begin
@@ -4719,9 +4719,9 @@ begin
   end;
 end;
 
-procedure TfrmMain.SessionsDisplayChanged(aSender: TObject; aServer: TRdcServer);
+procedure TfrmMain.SessionsDisplayChanged(ASender: TObject; AServer: TRdcServer);
 begin
-  if aServer = ActiveServer then
+  if AServer = ActiveServer then
     UpdateStatusBar;
 end;
 

@@ -29,11 +29,11 @@ uses
 type
   TRdcSidecar = class abstract
   public
-    class function FileNameFor(const aRdgFileName: string): string; static;
+    class function FileNameFor(const ARdgFileName: string): string; static;
     /// <summary>JSON-tekst voor de sidecar, of '' als er niets te bewaren is.</summary>
-    class function Build(aFile: TRdcFile): string; static;
+    class function Build(AFile: TRdcFile): string; static;
     /// <summary>Past de sidecar toe op een net ingelezen .rdg-model.</summary>
-    class procedure Apply(aFile: TRdcFile; const aJson: string); static;
+    class procedure Apply(AFile: TRdcFile; const AJson: string); static;
   end;
 
 implementation
@@ -47,12 +47,12 @@ const
   cSidecarExtension = '.rdcx.json';
   cSidecarFormatVersion = 1;
 
-class function TRdcSidecar.FileNameFor(const aRdgFileName: string): string;
+class function TRdcSidecar.FileNameFor(const ARdgFileName: string): string;
 begin
-  Result := aRdgFileName + cSidecarExtension;
+  Result := ARdgFileName + cSidecarExtension;
 end;
 
-class function TRdcSidecar.Build(aFile: TRdcFile): string;
+class function TRdcSidecar.Build(AFile: TRdcFile): string;
 var
   lEntry: TJSONObject;
   lNode: TRdcNode;
@@ -68,8 +68,8 @@ begin
     lRoot.AddPair('formatVersion', TJSONNumber.Create(cSidecarFormatVersion));
     lNodesObject := TJSONObject.Create;
     lRoot.AddPair('nodes', lNodesObject);
-    lNodes.Add(aFile);
-    aFile.CollectNodes(lNodes);
+    lNodes.Add(AFile);
+    AFile.CollectNodes(lNodes);
     for lNode in lNodes do
     begin
       lEntry := nil;
@@ -84,11 +84,11 @@ begin
           lEntry.AddPair(lSection.XmlName, TRdcJsonFormat.SectionToJson(lSection));
         end;
     end;
-    for lOrphan in aFile.SidecarOrphans do
+    for lOrphan in AFile.SidecarOrphans do
       if lNodesObject.GetValue(lOrphan.Key) = nil then
         lNodesObject.AddPair(lOrphan.Key, TJSONObject.ParseJSONValue(lOrphan.Value));
-    TRdcJsonFormat.DefinitionsToJson(aFile, lRoot);
-    if (lNodesObject.Count = 0) and (aFile.Tailnets.Count = 0) and (aFile.Gateways.Count = 0) and (aFile.WireGuards.Count = 0) then
+    TRdcJsonFormat.DefinitionsToJson(AFile, lRoot);
+    if (lNodesObject.Count = 0) and (AFile.Tailnets.Count = 0) and (AFile.Gateways.Count = 0) and (AFile.WireGuards.Count = 0) then
       Result := ''
     else
       Result := TRdcJsonFormat.FormatJson(lRoot);
@@ -98,7 +98,7 @@ begin
   end;
 end;
 
-class procedure TRdcSidecar.Apply(aFile: TRdcFile; const aJson: string);
+class procedure TRdcSidecar.Apply(AFile: TRdcFile; const AJson: string);
 var
   lNode: TRdcNode;
   lNodes: TJSONValue;
@@ -108,25 +108,25 @@ var
   lSectionPair: TJSONPair;
   lUsable: Boolean;
 begin
-  lRoot := TJSONObject.ParseJSONValue(aJson);
+  lRoot := TJSONObject.ParseJSONValue(AJson);
   try
     if not (lRoot is TJSONObject) then
     begin
-      aFile.Warnings.Add(_('Sidecar-bestand is geen geldige JSON en is genegeerd.'));
+      AFile.Warnings.Add(_('Sidecar-bestand is geen geldige JSON en is genegeerd.'));
       Exit;
     end;
     if TJSONObject(lRoot).GetValue<Integer>('formatVersion', 0) > cSidecarFormatVersion then
     begin
-      aFile.Warnings.Add(_('Sidecar-bestand heeft een nieuwere formatVersion en is genegeerd.'));
+      AFile.Warnings.Add(_('Sidecar-bestand heeft een nieuwere formatVersion en is genegeerd.'));
       Exit;
     end;
-    TRdcJsonFormat.JsonToDefinitions(TJSONObject(lRoot), aFile);
+    TRdcJsonFormat.JsonToDefinitions(TJSONObject(lRoot), AFile);
     lNodes := TJSONObject(lRoot).GetValue('nodes');
     if not (lNodes is TJSONObject) then
       Exit;
     for lPair in TJSONObject(lNodes) do
     begin
-      lNode := aFile.FindByPath(lPair.JsonString.Value);
+      lNode := AFile.FindByPath(lPair.JsonString.Value);
       // Bruikbaar: bestaande node met alleen bekende RDCManX-secties; anders ongewijzigd bewaren.
       lUsable := (lNode <> nil) and (lPair.JsonValue is TJSONObject) and (TJSONObject(lPair.JsonValue).Count > 0);
       if lUsable then
@@ -138,8 +138,8 @@ begin
         end;
       if not lUsable then
       begin
-        aFile.Warnings.Add(Format(_('Sidecar-entry "%s" hoort bij geen bestaande node; wordt bewaard.'), [lPair.JsonString.Value]));
-        aFile.SidecarOrphans.AddOrSetValue(lPair.JsonString.Value, lPair.JsonValue.ToJSON);
+        AFile.Warnings.Add(Format(_('Sidecar-entry "%s" hoort bij geen bestaande node; wordt bewaard.'), [lPair.JsonString.Value]));
+        AFile.SidecarOrphans.AddOrSetValue(lPair.JsonString.Value, lPair.JsonValue.ToJSON);
         Continue;
       end;
       for lSectionPair in TJSONObject(lPair.JsonValue) do

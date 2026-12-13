@@ -23,11 +23,11 @@ uses
   System.Classes, System.SysUtils;
 
 type
-  TRdcPtyOutputEvent = procedure(aSender: TObject; const aData: TBytes) of object;
-  TRdcPtyExitEvent = procedure(aSender: TObject; aExitCode: Cardinal) of object;
+  TRdcPtyOutputEvent = procedure(ASender: TObject; const AData: TBytes) of object;
+  TRdcPtyExitEvent = procedure(ASender: TObject; AExitCode: Cardinal) of object;
   /// <summary>Called with the new process still suspended (e.g. to let it use a route's forward before it runs);
-  /// False with aError ends it before it ran.</summary>
-  TRdcPtyProcessCreated = reference to function(aPid: Cardinal; out aError: string): Boolean;
+  /// False with AError ends it before it ran.</summary>
+  TRdcPtyProcessCreated = reference to function(APid: Cardinal; out AError: string): Boolean;
 
   TRdcPseudoConsole = class
   private
@@ -44,18 +44,18 @@ type
     FPending: TBytes;
     FLastOutputTick: UInt64;
     FClosing: Boolean;
-    procedure AddOutput(const aData: TBytes; aCount: Integer; out aWasEmpty: Boolean);
+    procedure AddOutput(const AData: TBytes; ACount: Integer; out AWasEmpty: Boolean);
     procedure DrainOutput;
-    procedure DeliverExit(aExitCode: Cardinal);
+    procedure DeliverExit(AExitCode: Cardinal);
     procedure CloseConsole;
   public
     constructor Create;
     destructor Destroy; override;
-    /// <summary>Starts aApplication (full path) with aCommandLine in aDirectory, aCols x aRows cells. False with
-    /// aError (system message) when it fails.</summary>
-    function Start(const aApplication, aCommandLine, aDirectory: string; aCols, aRows: Integer; out aError: string): Boolean;
-    procedure Write(const aText: string);
-    procedure Resize(aCols, aRows: Integer);
+    /// <summary>Starts AApplication (full path) with ACommandLine in ADirectory, ACols x ARows cells. False with
+    /// AError (system message) when it fails.</summary>
+    function Start(const AApplication, ACommandLine, ADirectory: string; ACols, ARows: Integer; out AError: string): Boolean;
+    procedure Write(const AText: string);
+    procedure Resize(ACols, ARows: Integer);
     /// <summary>Ends the program (if still running) and frees the console. No events after this.</summary>
     procedure Close;
     function Running: Boolean;
@@ -86,27 +86,27 @@ const
   PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE = $00020016;
 
 // kernel32, but only since Windows 10 1809: delayed, so the exe still starts on older Windows.
-function CreatePseudoConsole(aSize: TCoord; aInput, aOutput: THandle; aFlags: DWORD; out aConsole: HPCON): HRESULT; stdcall; external kernel32 delayed;
-function ResizePseudoConsole(aConsole: HPCON; aSize: TCoord): HRESULT; stdcall; external kernel32 delayed;
-procedure ClosePseudoConsole(aConsole: HPCON); stdcall; external kernel32 delayed;
+function CreatePseudoConsole(ASize: TCoord; AInput, AOutput: THandle; AFlags: DWORD; out AConsole: HPCON): HRESULT; stdcall; external kernel32 delayed;
+function ResizePseudoConsole(AConsole: HPCON; ASize: TCoord): HRESULT; stdcall; external kernel32 delayed;
+procedure ClosePseudoConsole(AConsole: HPCON); stdcall; external kernel32 delayed;
 
 function RdcConPtyAvailable: Boolean;
 begin
   Result := GetProcAddress(GetModuleHandle(kernel32), 'CreatePseudoConsole') <> nil;
 end;
 
-function CellSize(aCols, aRows: Integer): TCoord;
+function CellSize(ACols, ARows: Integer): TCoord;
 begin
-  if aCols < 2 then
-    aCols := 80;
-  if aRows < 2 then
-    aRows := 25;
-  if aCols > 1000 then
-    aCols := 1000;
-  if aRows > 1000 then
-    aRows := 1000;
-  Result.X := SmallInt(aCols);
-  Result.Y := SmallInt(aRows);
+  if ACols < 2 then
+    ACols := 80;
+  if ARows < 2 then
+    ARows := 25;
+  if ACols > 1000 then
+    ACols := 1000;
+  if ARows > 1000 then
+    ARows := 1000;
+  Result.X := SmallInt(ACols);
+  Result.Y := SmallInt(ARows);
 end;
 
 type
@@ -117,7 +117,7 @@ type
   protected
     procedure Execute; override;
   public
-    constructor Create(aOwner: TRdcPseudoConsole; aPipe: THandle);
+    constructor Create(AOwner: TRdcPseudoConsole; APipe: THandle);
   end;
 
   TPtyWaiter = class(TThread)
@@ -127,13 +127,13 @@ type
   protected
     procedure Execute; override;
   public
-    constructor Create(aOwner: TRdcPseudoConsole; aProcess: THandle);
+    constructor Create(AOwner: TRdcPseudoConsole; AProcess: THandle);
   end;
 
-constructor TPtyReader.Create(aOwner: TRdcPseudoConsole; aPipe: THandle);
+constructor TPtyReader.Create(AOwner: TRdcPseudoConsole; APipe: THandle);
 begin
-  FOwner := aOwner;
-  FPipe := aPipe;
+  FOwner := AOwner;
+  FPipe := APipe;
   inherited Create(False);
 end;
 
@@ -155,10 +155,10 @@ begin
   end;
 end;
 
-constructor TPtyWaiter.Create(aOwner: TRdcPseudoConsole; aProcess: THandle);
+constructor TPtyWaiter.Create(AOwner: TRdcPseudoConsole; AProcess: THandle);
 begin
-  FOwner := aOwner;
-  FProcess := aProcess;
+  FOwner := AOwner;
+  FProcess := AProcess;
   inherited Create(False);
 end;
 
@@ -202,7 +202,7 @@ begin
   inherited Destroy;
 end;
 
-function TRdcPseudoConsole.Start(const aApplication, aCommandLine, aDirectory: string; aCols, aRows: Integer; out aError: string): Boolean;
+function TRdcPseudoConsole.Start(const AApplication, ACommandLine, ADirectory: string; ACols, ARows: Integer; out AError: string): Boolean;
 var
   lAttrSize: NativeUInt;
   lCommandLine: string;
@@ -214,26 +214,26 @@ var
   lStartup: TStartupInfoExW;
 begin
   Result := False;
-  aError := '';
+  AError := '';
   if not RdcConPtyAvailable then
   begin
-    aError := 'ConPTY (Windows 10 1809+) is not available';
+    AError := 'ConPTY (Windows 10 1809+) is not available';
     Exit;
   end;
   lInputRead := 0;
   lOutputWrite := 0;
   if not CreatePipe(lInputRead, FInputWrite, nil, 0) or not CreatePipe(FOutputRead, lOutputWrite, nil, 0) then
   begin
-    aError := SysErrorMessage(GetLastError);
+    AError := SysErrorMessage(GetLastError);
     Close;
     Exit;
   end;
   try
-    lResult := CreatePseudoConsole(CellSize(aCols, aRows), lInputRead, lOutputWrite, 0, FConsole);
+    lResult := CreatePseudoConsole(CellSize(ACols, ARows), lInputRead, lOutputWrite, 0, FConsole);
     if Failed(lResult) then
     begin
       FConsole := 0;
-      aError := SysErrorMessage(DWORD(lResult));
+      AError := SysErrorMessage(DWORD(lResult));
       Close;
       Exit;
     end;
@@ -254,26 +254,26 @@ begin
   try
     if not InitializeProcThreadAttributeList(lStartup.lpAttributeList, 1, 0, lAttrSize) then
     begin
-      aError := SysErrorMessage(GetLastError);
+      AError := SysErrorMessage(GetLastError);
       Close;
       Exit;
     end;
     try
       if not UpdateProcThreadAttribute(lStartup.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE, Pointer(FConsole), SizeOf(HPCON), nil, PNativeUInt(nil)^) then
       begin
-        aError := SysErrorMessage(GetLastError);
+        AError := SysErrorMessage(GetLastError);
         Close;
         Exit;
       end;
-      lCommandLine := aCommandLine;
+      lCommandLine := ACommandLine;
       UniqueString(lCommandLine); // CreateProcessW may write into it
       FillChar(lProcessInfo, SizeOf(lProcessInfo), 0);
       lFlags := EXTENDED_STARTUPINFO_PRESENT or CREATE_UNICODE_ENVIRONMENT;
       if Assigned(FOnProcessCreated) then
         lFlags := lFlags or CREATE_SUSPENDED;
-      if not CreateProcess(PChar(aApplication), PChar(lCommandLine), nil, nil, False, lFlags, nil, PChar(aDirectory), lStartup.StartupInfo, lProcessInfo) then
+      if not CreateProcess(PChar(AApplication), PChar(lCommandLine), nil, nil, False, lFlags, nil, PChar(ADirectory), lStartup.StartupInfo, lProcessInfo) then
       begin
-        aError := SysErrorMessage(GetLastError);
+        AError := SysErrorMessage(GetLastError);
         Close;
         Exit;
       end;
@@ -285,7 +285,7 @@ begin
   end;
   if Assigned(FOnProcessCreated) then
   begin
-    if not FOnProcessCreated(lProcessInfo.dwProcessId, aError) then
+    if not FOnProcessCreated(lProcessInfo.dwProcessId, AError) then
     begin
       TerminateProcess(lProcessInfo.hProcess, 1);
       CloseHandle(lProcessInfo.hThread);
@@ -302,16 +302,16 @@ begin
   Result := True;
 end;
 
-procedure TRdcPseudoConsole.AddOutput(const aData: TBytes; aCount: Integer; out aWasEmpty: Boolean);
+procedure TRdcPseudoConsole.AddOutput(const AData: TBytes; ACount: Integer; out AWasEmpty: Boolean);
 var
   lOld: Integer;
 begin
   TMonitor.Enter(FLock);
   try
     lOld := Length(FPending);
-    aWasEmpty := lOld = 0;
-    SetLength(FPending, lOld + aCount);
-    Move(aData[0], FPending[lOld], aCount);
+    AWasEmpty := lOld = 0;
+    SetLength(FPending, lOld + ACount);
+    Move(AData[0], FPending[lOld], ACount);
     FLastOutputTick := GetTickCount64;
   finally
     TMonitor.Exit(FLock);
@@ -333,7 +333,7 @@ begin
     FOnOutput(Self, lData);
 end;
 
-procedure TRdcPseudoConsole.DeliverExit(aExitCode: Cardinal);
+procedure TRdcPseudoConsole.DeliverExit(AExitCode: Cardinal);
 begin
   // Close waits for the threads while it processes queued calls (TThread.WaitFor on the main thread); the program
   // ending because Close closed the console lands here then. Close is already freeing the threads: a nested Close
@@ -343,24 +343,24 @@ begin
   // The program ended: close the console (delivers the rest of the output), then report.
   Close;
   if Assigned(FOnExit) then
-    FOnExit(Self, aExitCode);
+    FOnExit(Self, AExitCode);
 end;
 
-procedure TRdcPseudoConsole.Write(const aText: string);
+procedure TRdcPseudoConsole.Write(const AText: string);
 var
   lBytes: TBytes;
   lWritten: DWORD;
 begin
-  if (FInputWrite = 0) or (aText = '') then
+  if (FInputWrite = 0) or (AText = '') then
     Exit;
-  lBytes := TEncoding.UTF8.GetBytes(aText);
+  lBytes := TEncoding.UTF8.GetBytes(AText);
   WriteFile(FInputWrite, lBytes[0], Length(lBytes), lWritten, nil);
 end;
 
-procedure TRdcPseudoConsole.Resize(aCols, aRows: Integer);
+procedure TRdcPseudoConsole.Resize(ACols, ARows: Integer);
 begin
   if FConsole <> 0 then
-    ResizePseudoConsole(FConsole, CellSize(aCols, aRows));
+    ResizePseudoConsole(FConsole, CellSize(ACols, ARows));
 end;
 
 function TRdcPseudoConsole.LastOutputTick: UInt64;

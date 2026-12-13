@@ -28,11 +28,11 @@ type
     constructor Create;
     destructor Destroy; override;
     function CanStoreSecrets: Boolean;
-    function HasSecret(const aTarget: string): Boolean;
-    function LoadSecret(const aTarget, aReason: string; out aSecret: string): Boolean;
-    function SaveSecret(const aTarget, aAccount, aSecret, aReason: string): Boolean;
-    procedure DeleteSecret(const aTarget: string);
-    procedure DeleteSecretsWithPrefix(const aPrefix: string);
+    function HasSecret(const ATarget: string): Boolean;
+    function LoadSecret(const ATarget, AReason: string; out ASecret: string): Boolean;
+    function SaveSecret(const ATarget, AAccount, ASecret, AReason: string): Boolean;
+    procedure DeleteSecret(const ATarget: string);
+    procedure DeleteSecretsWithPrefix(const APrefix: string);
   end;
 
   [TestFixture]
@@ -107,34 +107,34 @@ begin
   Result := CanStore;
 end;
 
-function TFakeSecrets.HasSecret(const aTarget: string): Boolean;
+function TFakeSecrets.HasSecret(const ATarget: string): Boolean;
 begin
-  Result := Items.ContainsKey(aTarget);
+  Result := Items.ContainsKey(ATarget);
 end;
 
-function TFakeSecrets.LoadSecret(const aTarget, aReason: string; out aSecret: string): Boolean;
+function TFakeSecrets.LoadSecret(const ATarget, AReason: string; out ASecret: string): Boolean;
 begin
-  Result := Unlocked and Items.TryGetValue(aTarget, aSecret);
+  Result := Unlocked and Items.TryGetValue(ATarget, ASecret);
 end;
 
-function TFakeSecrets.SaveSecret(const aTarget, aAccount, aSecret, aReason: string): Boolean;
+function TFakeSecrets.SaveSecret(const ATarget, AAccount, ASecret, AReason: string): Boolean;
 begin
   Result := CanStore and Unlocked;
   if Result then
-    Items.AddOrSetValue(aTarget, aSecret);
+    Items.AddOrSetValue(ATarget, ASecret);
 end;
 
-procedure TFakeSecrets.DeleteSecret(const aTarget: string);
+procedure TFakeSecrets.DeleteSecret(const ATarget: string);
 begin
-  Items.Remove(aTarget);
+  Items.Remove(ATarget);
 end;
 
-procedure TFakeSecrets.DeleteSecretsWithPrefix(const aPrefix: string);
+procedure TFakeSecrets.DeleteSecretsWithPrefix(const APrefix: string);
 var
   lKey: string;
 begin
   for lKey in Items.Keys.ToArray do
-    if lKey.StartsWith(aPrefix) then
+    if lKey.StartsWith(APrefix) then
       Items.Remove(lKey);
 end;
 
@@ -307,12 +307,12 @@ begin
   end;
 end;
 
-function NewDef(aEphemeral: Boolean): TRdcTailnetDef;
+function NewDef(AEphemeral: Boolean): TRdcTailnetDef;
 begin
   Result := TRdcTailnetDef.Create;
   Result.Id := '{11111111-2222-3333-4444-555555555555}';
   Result.Name := 'Thuis';
-  Result.Ephemeral := aEphemeral;
+  Result.Ephemeral := AEphemeral;
 end;
 
 procedure TTailscaleTests.ConfigEphemeralNeedsNoVault;
