@@ -603,7 +603,6 @@ implementation
 {$R *.dfm}
 
 uses
-  Winapi.ShellAPI,
   System.Generics.Defaults, System.IOUtils,
   mvr.Core.Version, mvr.Win.Shell, mvr.Win.UpdateCheck,
   RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
@@ -1521,9 +1520,9 @@ const
 begin
   // The manual site in the UI language (fixed https URL, opened in the default browser).
   if UiLanguageCode = 'en' then
-    ShellExecute(Handle, 'open', PChar(cOnlineManual + 'en/'), nil, nil, SW_SHOWNORMAL)
+    TShellHelper.OpenHttpsUrl(cOnlineManual + 'en/')
   else
-    ShellExecute(Handle, 'open', PChar(cOnlineManual + 'nl/'), nil, nil, SW_SHOWNORMAL);
+    TShellHelper.OpenHttpsUrl(cOnlineManual + 'nl/');
 end;
 
 procedure TfrmMain.ToggleDebugLog;
@@ -1536,8 +1535,7 @@ end;
 
 procedure TfrmMain.OpenDebugLog;
 begin
-  if TRdcLog.FileExists then
-    ShellExecute(Handle, 'open', PChar(TRdcLog.FileName), nil, nil, SW_SHOWNORMAL);
+  TShellHelper.OpenFile(TRdcLog.FileName);
 end;
 
 procedure TfrmMain.ClearDebugLog;
