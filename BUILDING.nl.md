@@ -209,3 +209,24 @@ ondertekend zijn.
 - `signtool.exe` komt uit de Windows SDK (nieuwste `Windows Kitsin\<versie>d`).
 - `tsbridge.dll` blijft bewust ongetekend: de exe controleert hem op SHA-256 en de tsbridge-workflow controleert een
   reproduceerbare build, wat een handtekening zou breken. `WebView2Loader.dll` is al door Microsoft ondertekend.
+
+### Pakketbeheerders (winget, Chocolatey, Scoop)
+
+Maak na het publiceren van een release op GitHub de pakketmanifesten daaruit:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools\make-packages.ps1 -Validate
+```
+
+Het script haalt de download-URL's en SHA-256-digests van de laatste release (of `-Tag v<versie>`) van GitHub, nooit
+van de lokale bestanden, downloadt de MSI eenmalig voor zijn ProductCode, en schrijft:
+
+- `Packaging\winget\`: de winget-manifesten (setup.exe voor alle gebruikers of alleen mij, de MSI, de portable zip;
+  talen en-US en nl-NL). Dien ze in als pull request op `microsoft/winget-pkgs` onder
+  `manifests\m\mvanrijnen\RDCManagerX\<versie>\` (of met `wingetcreate submit`).
+- `Packaging\chocolatey\`: een pakket dat de MSI van GitHub installeert (`choco pack`, daarna
+  `choco push --source https://push.chocolatey.org/` met de API-sleutel van het account).
+- `bucket\rdcmanagerx.json`: de Scoop-bucket in deze repository (portable zip, met `checkver`/`autoupdate`).
+  Gebruikers voegen hem toe met `scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX`.
+
+`-Validate` voert `winget validate` en `choco pack` uit (de `.nupkg` komt in `Win64\Release`). Commit de gemaakte bestanden.

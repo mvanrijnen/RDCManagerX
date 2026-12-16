@@ -433,6 +433,13 @@ Install either the setup.exe or the MSI, not both: they use the same Program Fil
 
 For the portable version: unzip the release into a folder of its own, for example `%LOCALAPPDATA%\Programs\RDCManagerX` or `C:\Program Files\RDCManagerX`, and start it from there, not from the Downloads folder: Windows looks for some DLLs next to the exe first, and Downloads may contain files you did not mean to run. The app warns when it is started from Downloads.
 
+With [Scoop](https://scoop.sh) (portable version, updates with `scoop update`):
+
+```
+scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX
+scoop install rdcmanagerx
+```
+
 ## Building
 
 With Delphi 12 (Win64):

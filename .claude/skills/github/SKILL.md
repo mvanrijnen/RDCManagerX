@@ -87,5 +87,9 @@ gh release create v<version> "Win64\Release\RDCManagerX-<version>-win64.zip" "Wi
   user asks for it.
 - `gh` may not be on the PATH of this session: use `C:\Program Files\GitHub CLI\gh.exe`.
 - Afterwards `gh release view v<version>` and report the URL. `git fetch --tags` so the local tag exists.
+- Then refresh the package manifests from the published release:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File Tools\make-packages.ps1 -Validate`, and commit
+  `Packaging\` and `bucket\` (with an issue, `Fixes #n`). The Scoop bucket is live once pushed. Submitting to
+  winget-pkgs (pull request) or Chocolatey (`choco push`) is outward-facing: only when the user asks.
 
 Versioning stays date based (`yyyy.mm.dd.xxx`, user decision: it is an app, not an API or library).

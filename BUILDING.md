@@ -206,3 +206,24 @@ timestamp and is verified afterwards; both scripts print whether the files are s
 - `signtool.exe` comes from the Windows SDK (newest `Windows Kitsin\<version>d`).
 - `tsbridge.dll` stays unsigned on purpose: the exe pins it by SHA-256 and the tsbridge workflow checks a reproducible
   build, which a signature would break. `WebView2Loader.dll` is already signed by Microsoft.
+
+### Package managers (winget, Chocolatey, Scoop)
+
+After a release is published on GitHub, generate the package manifests from it:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File Tools\make-packages.ps1 -Validate
+```
+
+The script reads the asset URLs and SHA-256 digests of the latest release (or `-Tag v<version>`) from GitHub, never
+from the local files, downloads the MSI once for its ProductCode, and writes:
+
+- `Packaging\winget\`: the winget manifests (setup.exe for all users or only me, the MSI, the portable zip; locales
+  en-US and nl-NL). Submit them as a pull request to `microsoft/winget-pkgs` under
+  `manifests\m\mvanrijnen\RDCManagerX\<version>\` (or with `wingetcreate submit`).
+- `Packaging\chocolatey\`: a package that installs the MSI from GitHub (`choco pack`, then
+  `choco push --source https://push.chocolatey.org/` with the API key of the account).
+- `bucket\rdcmanagerx.json`: the Scoop bucket in this repository (portable zip, with `checkver`/`autoupdate`).
+  Users add it with `scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX`.
+
+`-Validate` runs `winget validate` and `choco pack` (the `.nupkg` goes to `Win64\Release`). Commit the generated files.

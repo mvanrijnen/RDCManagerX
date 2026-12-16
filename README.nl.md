@@ -441,6 +441,13 @@ Installeer óf de setup.exe óf de MSI, niet allebei: ze gebruiken dezelfde map 
 
 Voor de portable versie: pak de release uit in een eigen map, bijvoorbeeld `%LOCALAPPDATA%\Programs\RDCManagerX` of `C:\Program Files\RDCManagerX`, en start hem daar, niet vanuit de map Downloads: Windows zoekt sommige DLL's eerst naast de exe, en in Downloads kunnen bestanden staan die je niet bedoelde te starten. De app waarschuwt als hij vanuit Downloads gestart wordt.
 
+Met [Scoop](https://scoop.sh) (portable versie, bijwerken met `scoop update`):
+
+```
+scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX
+scoop install rdcmanagerx
+```
+
 ## Bouwen
 
 Met Delphi 12 (Win64):
