@@ -10,6 +10,8 @@
   <a href="https://alternativeto.net/software/rdcmanagerx/about/?utm_source=badge&utm_medium=referral"><img alt="RDCManagerX | AlternativeTo" src="https://alternativeto.net/static/badges/badge-compact-color.svg" height="28"></a>
 </p>
 
+✨ **Alle functies in één overzicht: [FEATURES.nl.md](FEATURES.nl.md)**
+
 📖 **Handleiding (Nederlands / Engels, HTML en PDF): [mvanrijnen.github.io/RDCManagerX](https://mvanrijnen.github.io/RDCManagerX/nl/)**
 
 ![RDCManagerX in de praktijk: twee vakken met live sessies naast een Active Directory-groep (namen geanonimiseerd)](Docs/images/work-splitview.jpg)
