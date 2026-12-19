@@ -22,6 +22,10 @@ RDCManagerX also has a **multi-view** (split screen with several sessions side b
 Wake-on-LAN, an optional **reachability check** in the tree, routes via **Tailscale**, a **WireGuard** tunnel or an **RD Gateway**, and
 **terminal tabs** for SSH, PowerShell remoting and local shells next to the RDP sessions.
 
+![Illustration: the window is made smaller and larger, and the remote desktop follows the new size without reconnecting (demo names)](Docs/images/dynamic-resolution.gif)
+
+*Dynamic resolution: the remote desktop follows the window, without reconnecting and without smart sizing (illustration).*
+
 Windows, 64-bit. Built with Delphi 12.
 
 ## An alternative to RDCMan, Remote Desktop Connection and Royal TS

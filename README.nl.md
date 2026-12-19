@@ -22,6 +22,10 @@ Daarnaast heeft RDCManagerX een **multi-view** (gesplitst scherm met meerdere se
 wachtwoordkluis, Wake-on-LAN, een optionele **bereikbaarheidscontrole** in de boom, routes via **Tailscale**, een **WireGuard**-tunnel of een
 **RD Gateway**, en **terminaltabbladen** voor SSH, PowerShell remoting en lokale shells naast de RDP-sessies.
 
+![Illustratie: het venster wordt kleiner en groter gemaakt en de remote desktop volgt de nieuwe grootte zonder opnieuw te verbinden (demonamen)](Docs/images/dynamic-resolution.gif)
+
+*Dynamische resolutie: de remote desktop volgt het venster, zonder opnieuw te verbinden en zonder smart sizing (illustratie).*
+
 Windows, 64-bit. Gebouwd met Delphi 12.
 
 ## Een alternatief voor RDCMan, Extern bureaublad en Royal TS
