@@ -29,6 +29,8 @@ type
     CheckForUpdates: Boolean;
     /// <summary>While searching, show Connected, Recent and Favorites in full.</summary>
     SearchShowsShortcuts: Boolean;
+    /// <summary>Terminal tabs copy a mouse selection at once (like PuTTY).</summary>
+    TerminalCopyOnSelect: Boolean;
   end;
 
   TfrmOptions = class(TForm)
@@ -51,6 +53,7 @@ type
     sePingInterval: TSpinEdit;
     chkCheckForUpdates: TCheckBox;
     chkSearchShowsShortcuts: TCheckBox;
+    chkTerminalCopyOnSelect: TCheckBox;
     pnlButtons: TPanel;
     btnOk: TButton;
     btnCancel: TButton;
@@ -156,6 +159,7 @@ begin
   sePingInterval.Value := AOptions.PingIntervalSec;
   chkCheckForUpdates.Checked := AOptions.CheckForUpdates;
   chkSearchShowsShortcuts.Checked := AOptions.SearchShowsShortcuts;
+  chkTerminalCopyOnSelect.Checked := AOptions.TerminalCopyOnSelect;
 end;
 
 procedure TfrmOptions.SaveOptions(var AOptions: TRdcOptions);
@@ -171,6 +175,7 @@ begin
   AOptions.PingIntervalSec := sePingInterval.Value;
   AOptions.CheckForUpdates := chkCheckForUpdates.Checked;
   AOptions.SearchShowsShortcuts := chkSearchShowsShortcuts.Checked;
+  AOptions.TerminalCopyOnSelect := chkTerminalCopyOnSelect.Checked;
 end;
 
 end.

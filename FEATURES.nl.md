@@ -50,6 +50,7 @@ Per server of groep ([details](README.nl.md#verbindingsroutes)):
 
 - **[SSH](README.nl.md#terminaltabbladen)** met de OpenSSH-client van Windows, ook via Tailscale of WireGuard;
   de controle via known_hosts blijft aan.
+- **Kopiëren en plakken** zoals in Windows Terminal, optioneel **kopiëren bij selecteren** zoals in PuTTY.
 - **PowerShell remoting** (Enter-PSSession via HTTPS of HTTP, Kerberos/Negotiate).
 - **Lokale shells** (cmd, Windows PowerShell, PowerShell 7) met een startmap en startcommando, optioneel als
   administrator in een apart venster met verhoogde rechten.

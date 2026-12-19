@@ -605,7 +605,7 @@ implementation
 uses
   System.Generics.Defaults, System.IOUtils,
   mvr.Core.Version, mvr.Win.Shell, mvr.Win.UpdateCheck,
-  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
+  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.Terminal.Session, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
@@ -1026,6 +1026,7 @@ begin
   FCollapsedFiles := TList<TRdcFile>.Create;
   FShortcuts := TRdcClientShortcuts.Create;
   FShortcuts.MaxRecent := FAppSettings.RecentServerCount;
+  TRdcTerminalSession.SetCopyOnSelect(FAppSettings.TerminalCopyOnSelect);
   FShortcuts.LoadFrom(FAppSettings.Favorites, FAppSettings.RecentServers);
 
   tvServers.OnNodesRecreating := TreeNodesRecreating;
@@ -2248,6 +2249,7 @@ begin
   lOptions.PingIntervalSec := FAppSettings.PingIntervalSec;
   lOptions.CheckForUpdates := FAppSettings.CheckForUpdates;
   lOptions.SearchShowsShortcuts := FAppSettings.SearchShowsShortcuts;
+  lOptions.TerminalCopyOnSelect := FAppSettings.TerminalCopyOnSelect;
   lOldTheme := lOptions.Theme;
   lOldLanguage := lOptions.Language;
   if not TfrmOptions.Execute(lOptions, FAppSettings.RememberPasswords and FVault.IsInitialized,
@@ -2263,6 +2265,8 @@ begin
   FAppSettings.PingIntervalSec := lOptions.PingIntervalSec;
   FAppSettings.CheckForUpdates := lOptions.CheckForUpdates;
   FAppSettings.SearchShowsShortcuts := lOptions.SearchShowsShortcuts;
+  FAppSettings.TerminalCopyOnSelect := lOptions.TerminalCopyOnSelect;
+  TRdcTerminalSession.SetCopyOnSelect(lOptions.TerminalCopyOnSelect);
   FPinger.SetInterval(lOptions.PingIntervalSec * 1000);
   lOptions.RememberPasswords := ApplyRememberPasswordsOption(lOptions.RememberPasswords);
   FAppSettings.RememberPasswords := lOptions.RememberPasswords;

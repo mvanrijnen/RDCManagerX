@@ -53,6 +53,7 @@ type
     FPingIntervalSec: Integer;
     FCheckForUpdates: Boolean;
     FSearchShowsShortcuts: Boolean;
+    FTerminalCopyOnSelect: Boolean;
     FLastUpdateCheck: string;
     FAnnouncedVersion: string;
     FDebugLog: Boolean;
@@ -122,6 +123,8 @@ type
     /// <summary>While searching, show the Connected, Recent and Favorites sections in full, not filtered by the
     /// search text (Options; on by default). Off: the sections are hidden while searching.</summary>
     property SearchShowsShortcuts: Boolean read FSearchShowsShortcuts write FSearchShowsShortcuts;
+    /// <summary>Terminal tabs copy a mouse selection at once, like PuTTY (Options; off by default).</summary>
+    property TerminalCopyOnSelect: Boolean read FTerminalCopyOnSelect write FTerminalCopyOnSelect;
     /// <summary>Date (yyyy-mm-dd) of the last successful update check.</summary>
     property LastUpdateCheck: string read FLastUpdateCheck write FLastUpdateCheck;
     /// <summary>Newer version the user was already told about at startup (asked once per version).</summary>
@@ -342,6 +345,7 @@ begin
         FPingIntervalSec := EnsureRange(TJSONObject(lRoot).GetValue<Integer>('pingIntervalSec', FPingIntervalSec), 5, 3600);
         FCheckForUpdates := TJSONObject(lRoot).GetValue<Boolean>('checkForUpdates', FCheckForUpdates);
         FSearchShowsShortcuts := TJSONObject(lRoot).GetValue<Boolean>('searchShowsShortcuts', FSearchShowsShortcuts);
+        FTerminalCopyOnSelect := TJSONObject(lRoot).GetValue<Boolean>('terminalCopyOnSelect', FTerminalCopyOnSelect);
         FLastUpdateCheck := TJSONObject(lRoot).GetValue<string>('lastUpdateCheck', FLastUpdateCheck);
         FAnnouncedVersion := TJSONObject(lRoot).GetValue<string>('announcedVersion', FAnnouncedVersion);
         FDebugLog := TJSONObject(lRoot).GetValue<Boolean>('debugLog', FDebugLog);
@@ -513,6 +517,7 @@ begin
     lRoot.AddPair('pingIntervalSec', TJSONNumber.Create(FPingIntervalSec));
     lRoot.AddPair('checkForUpdates', TJSONBool.Create(FCheckForUpdates));
     lRoot.AddPair('searchShowsShortcuts', TJSONBool.Create(FSearchShowsShortcuts));
+    lRoot.AddPair('terminalCopyOnSelect', TJSONBool.Create(FTerminalCopyOnSelect));
     lRoot.AddPair('lastUpdateCheck', FLastUpdateCheck);
     lRoot.AddPair('announcedVersion', FAnnouncedVersion);
     lRoot.AddPair('debugLog', TJSONBool.Create(FDebugLog));

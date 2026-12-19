@@ -4,7 +4,7 @@ object frmOptions: TfrmOptions
   Top = 0
   BorderStyle = bsDialog
   Caption = 'Opties'
-  ClientHeight = 664
+  ClientHeight = 692
   ClientWidth = 460
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -264,9 +264,21 @@ object frmOptions: TfrmOptions
     Caption = 'Bij zoeken Verbonden, Recent en Favorieten volledig tonen'
     TabOrder = 10
   end
+  object chkTerminalCopyOnSelect: TCheckBox
+    Hint =
+      'Terminaltabbladen (SSH, PowerShell, shells): een selectie met de' +
+      ' muis staat meteen op het klembord, zoals in PuTTY. Rechtsklik pl' +
+      'akt dan altijd. Uit: kopi'#235'ren met Ctrl+C of rechtsklik.'
+    Left = 16
+    Top = 600
+    Width = 428
+    Height = 19
+    Caption = 'Terminal: kopi'#235'ren bij selecteren (zoals PuTTY)'
+    TabOrder = 11
+  end
   object pnlButtons: TPanel
     Left = 0
-    Top = 610
+    Top = 638
     Width = 460
     Height = 54
     Align = alBottom

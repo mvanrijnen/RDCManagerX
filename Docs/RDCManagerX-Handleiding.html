@@ -314,7 +314,7 @@ soort verbinding; alleen de tabs die daarbij horen blijven zichtbaar.</p>
 <p>Terminaltabbladen staan naast de RDP-sessies, in dezelfde vakken. Kopi&euml;ren en plakken gaat zoals in Windows Terminal:
 selecteer tekst met de muis en druk <kbd>Ctrl</kbd>+<kbd>C</kbd> (zonder selectie blijft dat de onderbreking voor de shell);
 plakken met <kbd>Ctrl</kbd>+<kbd>V</kbd>. Rechtsklikken kopieert een selectie en plakt anders. Ook
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Insert</kbd> en <kbd>Shift</kbd>+<kbd>Insert</kbd> werken. Stop je de shell gewoon
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Insert</kbd> en <kbd>Shift</kbd>+<kbd>Insert</kbd> werken. Met <em>Terminal: kopi&euml;ren bij selecteren</em> in Opties staat een selectie met de muis meteen op het klembord zodra je de knop loslaat, en plakt rechtsklikken altijd, zoals in PuTTY. Gebruikt een programma zelf de muis (nano met muisondersteuning, htop, mc), houd dan <kbd>Shift</kbd> ingedrukt tijdens het selecteren. Het knipbord van nano of vim op de server staat los van het klembord van Windows. Stop je de shell gewoon
 (<code>exit</code>), dan sluit het tabblad; na een fout blijft het open met de melding. SSH werkt met route <em>Direct</em> en met
 de tunnelroutes (zie <a href="#route">Route</a>); PowerShell remoting alleen met route <em>Direct</em>. Nodig: de WebView2 Runtime (standaard aanwezig in Windows 11).</p>
 <p>Een <strong>opdracht bij starten</strong> uit een bestand van iemand anders voert RDCManagerX pas uit nadat jij hem op deze pc
@@ -404,6 +404,7 @@ de computer met <em>Server &gt; Wake-on-LAN-signaal versturen</em>.</p>
   <li>Interval voor de bereikbaarheidscontrole</li>
   <li>Dagelijks controleren op een nieuwe versie (standaard aan)</li>
   <li>Bij zoeken Verbonden, Recent en Favorieten volledig tonen (standaard aan)</li>
+  <li>Terminal: kopi&euml;ren bij selecteren, zoals PuTTY (standaard uit)</li>
 </ul>
 <p><strong>Nieuwe versie:</strong> met die optie aan vraagt de app eens per dag bij het starten aan GitHub wat de nieuwste
 release is. Is er een nieuwere, dan meldt hij dat één keer per versie, met de vraag of de downloadpagina open moet. Er wordt

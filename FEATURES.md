@@ -44,6 +44,7 @@ Per server or group ([details](README.md#connection-routes)):
 
 - **[SSH](README.md#terminal-tabs)** with the Windows OpenSSH client, also through Tailscale or WireGuard;
   known_hosts checking stays on.
+- **Copy and paste** like Windows Terminal, optionally **copy on select** like PuTTY.
 - **PowerShell remoting** (Enter-PSSession over HTTPS or HTTP, Kerberos/Negotiate).
 - **Local shells** (cmd, Windows PowerShell, PowerShell 7) with a start folder and start command, optionally as
   administrator in a separate elevated window.

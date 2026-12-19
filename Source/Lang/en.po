@@ -3240,6 +3240,14 @@ msgstr "TCP port of the SSH server (default 22)."
 msgid "TCP-poort van Extern bureaublad op de server (standaard 3389)."
 msgstr "TCP port of Remote Desktop on the server (default 3389)."
 
+#: RdcmX.UI.Options.dfm
+msgid "Terminal: kopiëren bij selecteren (zoals PuTTY)"
+msgstr "Terminal: copy on select (like PuTTY)"
+
+#: RdcmX.UI.Options.dfm
+msgid "Terminaltabbladen (SSH, PowerShell, shells): een selectie met de muis staat meteen op het klembord, zoals in PuTTY. Rechtsklik plakt dan altijd. Uit: kopiëren met Ctrl+C of rechtsklik."
+msgstr "Terminal tabs (SSH, PowerShell, shells): a mouse selection goes to the clipboard at once, like in PuTTY. Right-click then always pastes. Off: copy with Ctrl+C or right-click."
+
 #: RdcmX.Terminal.Session
 msgid "Terminaltabbladen vragen Windows 10 versie 1809 of nieuwer."
 msgstr "Terminal tabs require Windows 10 version 1809 or later."

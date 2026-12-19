@@ -22,7 +22,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 (function () {
   'use strict';
   // Messages to RDCManagerX: ready/resize (size in cells), in (typed text), copy (selection), paste (request).
-  // Messages from RDCManagerX: out (base64 UTF-8 output), paste (text), reset, focus.
+  // Messages from RDCManagerX: out (base64 UTF-8 output), paste (text), reset, focus, config (copyOnSelect).
   var host = window.chrome.webview;
   var term = new Terminal({
     fontFamily: '"Cascadia Mono", Consolas, "Courier New", monospace',
@@ -45,6 +45,8 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
   // Clipboard like Windows Terminal, always through RDCManagerX (the page has no clipboard access):
   // Ctrl+C copies when there is a selection (otherwise it is ^C for the shell), Ctrl+V pastes,
   // Ctrl+Shift+C/V and Ctrl+Insert/Shift+Insert too; right-click copies a selection, otherwise pastes.
+  // With copyOnSelect (option, like PuTTY) a mouse selection is copied on release and right-click always pastes.
+  var copyOnSelect = false;
   function copySelection() {
     if (!term.hasSelection()) { return false; }
     send({ t: 'copy', d: term.getSelection() });
@@ -67,8 +69,16 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     return swallow(ev);
   });
   document.getElementById('terminal').addEventListener('contextmenu', function (ev) {
-    if (!copySelection()) { requestPaste(); }
+    if (copyOnSelect) { term.clearSelection(); requestPaste(); }
+    else if (!copySelection()) { requestPaste(); }
     swallow(ev);
+  });
+  // On the document: a drag may end outside the terminal. After xterm.js has finished its own mouseup.
+  document.addEventListener('mouseup', function (ev) {
+    if (!copyOnSelect || ev.button !== 0) { return; }
+    setTimeout(function () {
+      if (term.hasSelection()) { send({ t: 'copy', d: term.getSelection() }); }
+    }, 0);
   });
   // A native paste (if the browser still delivers one) would come on top of ours.
   document.addEventListener('paste', function (ev) { swallow(ev); }, true);
@@ -95,6 +105,8 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       term.reset();
     } else if (m.t === 'focus') {
       term.focus();
+    } else if (m.t === 'config') {
+      copyOnSelect = m.copyOnSelect === true;
     }
   });
 

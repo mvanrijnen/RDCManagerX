@@ -311,7 +311,7 @@ of connection; only the tabs that belong to it stay visible.</p>
 <p>Terminal tabs sit next to the RDP sessions, in the same panes. Copy and paste work as in Windows Terminal:
 select text with the mouse and press <kbd>Ctrl</kbd>+<kbd>C</kbd> (without a selection it stays the interrupt for the shell);
 paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>. Right-click copies a selection and otherwise pastes.
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Insert</kbd> and <kbd>Shift</kbd>+<kbd>Insert</kbd> work too. When you simply end the shell
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>/<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>Insert</kbd> and <kbd>Shift</kbd>+<kbd>Insert</kbd> work too. With <em>Terminal: copy on select</em> in Options, a mouse selection is copied as soon as you release the button and right-click always pastes, like in PuTTY. If a program uses the mouse itself (nano with mouse support, htop, mc), hold <kbd>Shift</kbd> while selecting. The clipboard of nano or vim on the server is separate from the Windows clipboard. When you simply end the shell
 (<code>exit</code>) the tab closes; after an error it stays open with the message. SSH works with the route <em>Direct</em> and with
 the tunnel routes (see <a href="#route">Route</a>); PowerShell remoting only with the route <em>Direct</em>. Requires the WebView2 Runtime (included in Windows 11).</p>
 <p>A <strong>start command</strong> from someone else's file only runs after you have seen and approved it on this PC; the answer is
@@ -399,6 +399,7 @@ the computer with <em>Server &gt; Send Wake-on-LAN packet</em>.</p>
   <li>Interval of the reachability check</li>
   <li>Check daily for a new version (on by default)</li>
   <li>Show Connected, Recent and Favorites in full while searching (on by default)</li>
+  <li>Terminal: copy on select, like PuTTY (off by default)</li>
 </ul>
 <p><strong>New version:</strong> with that option on, the app asks GitHub once a day at startup which release is the
 latest. If there is a newer one, it says so once per version and asks whether to open the download page. Nothing is ever

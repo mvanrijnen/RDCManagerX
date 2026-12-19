@@ -11,6 +11,9 @@
   - Clipboard (like Windows Terminal): Ctrl+C with a selection, Ctrl+Shift+C or Ctrl+Insert copies; Ctrl+V,
     Ctrl+Shift+V or Shift+Insert pastes; right-click copies a selection, otherwise pastes. The page asks
     RDCManagerX for both (it has no clipboard access); a clipboard held open by another program is retried briefly.
+    Option "copy on select" (SetCopyOnSelect, settings.json terminalCopyOnSelect, off by default): a mouse selection is
+    copied when the button is released and right-click always pastes, like PuTTY. Sent to the page as a "config"
+    message on "ready" and to every open tab when the option changes.
   - A normal end (code 0; for SSH every code except 255, see TRdcTerminalExitRule) closes the tab. Another code:
     the terminal stays visible with a closing line, and the tab stays open. A failed ssh run also gets a hint for
     known causes (no key accepted, key file readable by others, unreadable key such as .ppk), found in the last
@@ -22,7 +25,7 @@ interface
 
 uses
   Winapi.Windows,
-  System.Classes, System.SysUtils,
+  System.Classes, System.Generics.Collections, System.SysUtils,
   Vcl.Controls, Vcl.Edge,
   RdcmX.ConPty, RdcmX.SessionBase, RdcmX.Terminal.Commands;
 
@@ -54,7 +57,13 @@ type
     procedure SetState(AState: TRdcSessionState);
     procedure StartShell;
     procedure WriteLine(const AText: string);
+    procedure SendConfig;
+    class var FCopyOnSelect: Boolean;
+    class var FInstances: TList<TRdcTerminalSession>;
+    class destructor Destroy;
   public
+    /// <summary>Copy on select for every terminal tab, open ones included (Options).</summary>
+    class procedure SetCopyOnSelect(AValue: Boolean); static;
     constructor Create(AParent: TWinControl; const ALaunch: TRdcTerminalLaunch);
     destructor Destroy; override;
     procedure Connect; override;
@@ -126,10 +135,40 @@ begin
   inherited Create;
   FLaunch := ALaunch;
   CreateHost(AParent);
+  if FInstances = nil then
+    FInstances := TList<TRdcTerminalSession>.Create;
+  FInstances.Add(Self);
+end;
+
+class destructor TRdcTerminalSession.Destroy;
+begin
+  FreeAndNil(FInstances);
+end;
+
+class procedure TRdcTerminalSession.SetCopyOnSelect(AValue: Boolean);
+var
+  lSession: TRdcTerminalSession;
+begin
+  if FCopyOnSelect = AValue then
+    Exit;
+  FCopyOnSelect := AValue;
+  if FInstances <> nil then
+    for lSession in FInstances do
+      lSession.SendConfig;
+end;
+
+procedure TRdcTerminalSession.SendConfig;
+const
+  cJsonBool: array[Boolean] of string = ('false', 'true');
+begin
+  if FPageReady then
+    PostJson('{"t":"config","copyOnSelect":' + cJsonBool[FCopyOnSelect] + '}');
 end;
 
 destructor TRdcTerminalSession.Destroy;
 begin
+  if FInstances <> nil then
+    FInstances.Remove(Self);
   FreeAndNil(FPty);
   // The browser lives in the host, which the base class frees.
   inherited Destroy;
@@ -299,6 +338,7 @@ begin
       if lKind = 'ready' then
       begin
         FPageReady := True;
+        SendConfig;
         if FState = rssConnecting then
           StartShell;
       end
