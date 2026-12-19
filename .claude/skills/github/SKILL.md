@@ -16,6 +16,9 @@ fails; never publish a release from a broken or dirty state.
   If not: say what is pending and ask whether to commit/push first.
 - The GitHub CLI is available and logged in: `gh auth status`. If `gh` is missing, ask the user to run
   `winget install GitHub.cli` and then `! gh auth login`; do not work around it.
+- The latest run of every workflow on `main` succeeded, above all `tsbridge.yml` (reproducible tsbridge build:
+  a failure means the embedded DLL is not what the source builds, #42):
+  `gh run list --branch main --workflow tsbridge.yml --limit 1`. If one failed: report it and stop.
 - Find the previous release tag: `git describe --tags --abbrev=0 --match "v*"` (none = first release).
 
 ## 2. Build and test (no warnings, no hints)
