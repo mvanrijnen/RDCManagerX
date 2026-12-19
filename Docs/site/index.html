@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RDCManagerX - Manual / Handleiding</title>
-<meta name="description" content="RDCManagerX: RDP connection manager for Windows (Delphi), RDCMan-compatible, with dynamic resolution, multi-view, password vault, Active Directory groups, RD Gateway and Tailscale routes.">
+<meta name="description" content="RDCManagerX: RDP connection manager for Windows (Delphi), RDCMan-compatible, with dynamic resolution, multi-view, password vault, Active Directory groups, RD Gateway, Tailscale and WireGuard routes.">
 <style>
   :root { --text: #1f2328; --muted: #57606a; --line: #d0d7de; --bg: #ffffff; --panel: #f6f8fa; --accent: #2f7fd8; }
   @media (prefers-color-scheme: dark) { :root { --text: #e6edf3; --muted: #9da7b3; --line: #30363d; --bg: #0d1117; --panel: #161b22; } }
@@ -64,12 +64,12 @@
         <li>Keep session active: no lock or screen saver on the server, dropped connections detected (keep-alive)</li>
         <li>Groups linked to an Active Directory OU</li>
         <li>Password vault (optional), bound to approved hosts</li>
-        <li>Routes via Tailscale or an RD Gateway</li>
+        <li>Routes via Tailscale, a WireGuard tunnel (no driver or admin rights) or an RD Gateway</li>
         <li>Reachability check (ping, or the RDP port when ping is blocked): green, red, or orange for a stale DNS record</li>
         <li>Wake-on-LAN per server</li>
         <li>Connected, Favorites and Recent at the top of the tree; search</li>
         <li>Sessions in their own window or fullscreen</li>
-        <li>Terminal tabs: SSH, PowerShell remoting and local shells (also as administrator, in a separate elevated window); import PuTTY sessions</li>
+        <li>Terminal tabs: SSH (also through Tailscale or WireGuard), PowerShell remoting and local shells (also as administrator, in a separate elevated window); copy and paste like Windows Terminal or PuTTY; open in Windows Terminal; import PuTTY sessions</li>
         <li>A shortcut per environment: open a file from the command line, with its own window title</li>
         <li>Setup.exe, MSI (Intune/GPO) or portable zip; also with Scoop: <code>scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX</code>, then <code>scoop install rdcmanagerx</code></li>
         <li>Light/dark theme, English and Dutch</li>
@@ -84,12 +84,12 @@
         <li>Sessie actief houden: geen vergrendeling of schermbeveiliging op de server, weggevallen verbindingen worden opgemerkt (keep-alive)</li>
         <li>Groepen gekoppeld aan een Active Directory-OU</li>
         <li>Wachtwoordkluis (optioneel), gebonden aan goedgekeurde hosts</li>
-        <li>Routes via Tailscale of een RD Gateway</li>
+        <li>Routes via Tailscale, een WireGuard-tunnel (zonder driver of beheerdersrechten) of een RD Gateway</li>
         <li>Bereikbaarheid (ping, of de RDP-poort als ping geblokkeerd is): groen, rood, of oranje bij een verouderd DNS-record</li>
         <li>Wake-on-LAN per server</li>
         <li>Verbonden, Favorieten en Recent bovenaan de boom; zoeken</li>
         <li>Sessies in een eigen venster of schermvullend</li>
-        <li>Terminaltabbladen: SSH, PowerShell remoting en lokale shells (ook als administrator, in een apart verhoogd venster); PuTTY-sessies importeren</li>
+        <li>Terminaltabbladen: SSH (ook via Tailscale of WireGuard), PowerShell remoting en lokale shells (ook als administrator, in een apart verhoogd venster); kopi&euml;ren en plakken zoals in Windows Terminal of PuTTY; openen in Windows Terminal; PuTTY-sessies importeren</li>
         <li>Snelkoppeling per omgeving: een bestand openen vanaf de opdrachtregel, met een eigen venstertitel</li>
         <li>Setup.exe, MSI (Intune/GPO) of portable zip; ook met Scoop: <code>scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX</code>, dan <code>scoop install rdcmanagerx</code></li>
         <li>Licht/donker thema, Nederlands en Engels</li>
