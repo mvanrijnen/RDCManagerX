@@ -129,6 +129,29 @@ the *Logon* tab, never the password.
 
 <img src="Docs/images/logon-en.png" width="400" alt="Logon prompt">
 
+### How passwords are stored
+
+Nothing is stored unless you turn on *Remember passwords* (**File > Options**) and tick *Remember password* in the
+prompt. Then:
+
+- **Master password:** turning the option on asks for a master password (at least 16 characters, no obvious
+  patterns). It is **never stored**: PBKDF2-HMAC-SHA256 with 600,000 iterations and a random salt turns it into an
+  AES-256 key. The vault only keeps the salt, the iteration count and an encrypted check value.
+- **Each password** is encrypted with **AES-256-GCM** (Windows CNG) and bound to its account name, so an entry cannot
+  be moved to another account.
+- **Storage:** the encrypted entries go into **Windows Credential Manager**, which encrypts them once more with
+  **DPAPI** under your Windows account. Nothing goes into the `.rdg`/`.rdcx` file, `settings.json` or the log.
+  Passwords in an RDCMan file are removed when it is opened.
+- **Bound to hosts:** a remembered password is only sent to the hosts you approved for it. A file that points a
+  server at another host gets a question first (default *No*), never the password.
+- **While running:** the key is kept in memory protected by `CryptProtectMemory` and the vault **locks itself** after
+  15 minutes (configurable, 0 = never), or at once with **File > Lock password vault**. **File > Change master
+  password...** re-encrypts everything. A password the server rejects is forgotten automatically.
+- **Turning the option off** deletes all remembered passwords (after confirmation). A forgotten master password
+  cannot be recovered: you can only empty the vault.
+
+What it does not protect against: malware that runs as your Windows user while the vault is unlocked.
+
 ## Connection routes
 
 For each server or group you choose how RDCManagerX reaches the server: **Properties > Route**

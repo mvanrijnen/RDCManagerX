@@ -127,6 +127,32 @@ zoals op het tabblad *Aanmelden*, nooit het wachtwoord.
 
 <img src="Docs/images/logon-nl.png" width="400" alt="Aanmeldvraag">
 
+### Hoe wachtwoorden worden opgeslagen
+
+Er wordt niets opgeslagen tenzij je *Wachtwoorden onthouden* aanzet (**Bestand > Opties**) en in de aanmeldvraag
+*Wachtwoord onthouden* aanvinkt. Dan geldt:
+
+- **Hoofdwachtwoord:** bij het aanzetten van de optie kies je een hoofdwachtwoord (minstens 16 tekens, geen voor de
+  hand liggende patronen). Dat wordt **nooit opgeslagen**: PBKDF2-HMAC-SHA256 met 600.000 iteraties en een
+  willekeurige salt maakt er een AES-256-sleutel van. De kluis bewaart alleen de salt, het aantal iteraties en een
+  versleutelde controlewaarde.
+- **Elk wachtwoord** wordt versleuteld met **AES-256-GCM** (Windows CNG) en gebonden aan de accountnaam, zodat een item
+  niet naar een ander account kan worden verplaatst.
+- **Opslag:** de versleutelde items gaan naar **Windows Referentiebeheer** (Credential Manager), dat ze nog een keer
+  versleutelt met **DPAPI** onder je Windows-account. Er gaat niets in het `.rdg`/`.rdcx`-bestand, `settings.json` of
+  het logboek. Wachtwoorden in een RDCMan-bestand worden bij het openen verwijderd.
+- **Gebonden aan hosts:** een onthouden wachtwoord gaat alleen naar de hosts die je ervoor hebt goedgekeurd. Een
+  bestand dat een server naar een andere host laat wijzen, krijgt eerst een vraag (standaard *Nee*), nooit het
+  wachtwoord.
+- **Tijdens gebruik:** de sleutel staat in het geheugen, beschermd met `CryptProtectMemory`, en de kluis **vergrendelt
+  zichzelf** na 15 minuten (instelbaar, 0 = nooit), of meteen met **Bestand > Wachtwoordkluis vergrendelen**.
+  **Bestand > Hoofdwachtwoord wijzigen...** versleutelt alles opnieuw. Een wachtwoord dat de server weigert, wordt
+  automatisch vergeten.
+- **De optie uitzetten** verwijdert alle onthouden wachtwoorden (na bevestiging). Een vergeten hoofdwachtwoord is niet
+  te herstellen: je kunt de kluis alleen leegmaken.
+
+Waar het niet tegen beschermt: malware die als jouw Windows-gebruiker draait terwijl de kluis open is.
+
 ## Verbindingsroutes
 
 Per server of groep stel je in hoe RDCManagerX de server bereikt: **Eigenschappen > Route**. Net als de andere
