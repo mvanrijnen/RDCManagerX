@@ -14,7 +14,7 @@ Status:
   - credential-profile management;
   - Wake-on-LAN.
 
-Phase 4: undock and fullscreen are built (see "Detach / fullscreen"). Thumbnails are **not planned** (user decision 2026-12-19: privacy, live miniatures of every session show up in screen sharing and to onlookers, and the user has no use for them); do not propose them again. RDCMan thumbnail settings in `.rdg` files are still preserved.
+Phase 4: undock and fullscreen are built (see "Detach / fullscreen"). Thumbnails are **not planned** (user decision 2026-12-19: privacy, live miniatures of every session show up in screen sharing and to onlookers, and the user has no use for them); do not propose them on your own, but revisit the decision when users ask for them (issue #37). RDCMan thumbnail settings in `.rdg` files are still preserved.
 
 Where data is stored:
 - Connection data goes in the `.rdg` (RDCMan-compatible).
