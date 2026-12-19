@@ -24,19 +24,19 @@ bouwt met alleen Delphi**; de andere tools heb je pas nodig als je het onderdeel
 
 | Onderdeel | Tool | Nodig |
 |---|---|---|
-| App en tests | Delphi 12 Athens (RAD Studio 23.0), platform Win64; DUnitX zit erbij | altijd |
+| App en tests | Delphi 13 Florence (RAD Studio 37.0), platform Win64; DUnitX zit erbij | altijd |
 | Teksten in de UI | Python 3 | als je zichtbare teksten wijzigt |
 | `tsbridge.dll` | Go `go1.27.4` en WinLibs GCC 16.2.0 (MinGW-w64 14.0.0 UCRT, POSIX threads, r3) | alleen als je `Bridge\tsbridge` wijzigt |
 | PDF's van de handleiding | Microsoft Edge | alleen als je de handleiding wijzigt |
 
-Getest met Delphi 12 Athens. Andere Delphi-versies en -edities zijn niet geprobeerd.
+Getest met Delphi 13 Florence. Andere Delphi-versies en -edities zijn niet geprobeerd.
 
 ## App en tests
 
 Vanaf een opdrachtprompt in de projectmap:
 
 ```
-call "C:\Program Files (x86)\Embarcadero\Studio\23.0\bin\rsvars.bat"
+call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 msbuild RDCManagerX.dproj /t:Build /p:Config=Release /p:Platform=Win64 /nologo /v:minimal
 msbuild Tests\RDCManagerXTests.dproj /t:Build /p:Config=Debug /p:Platform=Win64 /nologo /v:minimal
 Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue

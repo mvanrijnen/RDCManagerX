@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-RDCManagerX: a Delphi 12 (VCL, Win64) RDP connection manager modelled on Microsoft's Remote Desktop Connection Manager (working title in the assignment: RDCManX, hence the `RdcmX.*` unit prefix). Its key feature is **dynamic resolution**: the remote desktop follows the panel size via `IMsRdpClient9.UpdateSessionDisplaySettings`, without reconnecting and without smart sizing. Source control is git, published on GitHub (`https://github.com/mvanrijnen/RDCManagerX`, public; the local folder name still says SVN). The UI is bilingual (English/Dutch, see "Language, GitHub and documentation"); the Dutch texts are the source.
+RDCManagerX: a Delphi 13 Florence (VCL, Win64) RDP connection manager modelled on Microsoft's Remote Desktop Connection Manager (working title in the assignment: RDCManX, hence the `RdcmX.*` unit prefix). Its key feature is **dynamic resolution**: the remote desktop follows the panel size via `IMsRdpClient9.UpdateSessionDisplaySettings`, without reconnecting and without smart sizing. Source control is git, published on GitHub (`https://github.com/mvanrijnen/RDCManagerX`, public; the local folder name still says SVN). The UI is bilingual (English/Dutch, see "Language, GitHub and documentation"); the Dutch texts are the source.
 
 Status:
 - Phase 1 is built: tree, session tabs and dynamic resolution.
@@ -54,10 +54,10 @@ Where data is stored:
 
 ## Build and test
 
-Delphi 12 is at `C:\Program Files (x86)\Embarcadero\Studio\23.0`. From cmd:
+Delphi 13 Florence (RAD Studio 37.0) is at `C:\Program Files (x86)\Embarcadero\Studio\37.0` (on some PCs on D:). From cmd:
 
 ```
-call "C:\Program Files (x86)\Embarcadero\Studio\23.0\bin\rsvars.bat"
+call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 msbuild RDCManagerX.dproj /t:Build /p:Config=Debug /p:Platform=Win64 /nologo /v:minimal
 msbuild Tests\RDCManagerXTests.dproj /t:Build /p:Config=Debug /p:Platform=Win64 /nologo /v:minimal
 Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue

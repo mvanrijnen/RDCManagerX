@@ -26,7 +26,7 @@ Wake-on-LAN, an optional **reachability check** in the tree, routes via **Tailsc
 
 *Dynamic resolution: the remote desktop follows the window, without reconnecting and without smart sizing (illustration).*
 
-Windows, 64-bit. Built with Delphi 12.
+Windows, 64-bit. Built with Delphi 13.
 
 ## An alternative to RDCMan, Remote Desktop Connection and Royal TS
 
@@ -48,7 +48,7 @@ RDCManagerX is free and open source (MIT): no licence, no account, no cloud. One
 > Windows display language). Menu paths below are given in English, with the Dutch label in parentheses, e.g.
 > **Properties > Route** (*Eigenschappen > Route*).
 
-**Keywords:** Delphi, Delphi 12, VCL, Object Pascal, RDP, Remote Desktop, Remote Desktop Protocol, RDP client,
+**Keywords:** Delphi, Delphi 13, VCL, Object Pascal, RDP, Remote Desktop, Remote Desktop Protocol, RDP client,
 RDP manager, RDCMan, Remote Desktop Connection Manager, RDCMan alternative, mstsc alternative, Royal TS alternative,
 Remote Desktop Manager alternative, mRemoteNG alternative, mstsc, mstscax, RD Gateway,
 RDP Gateway, Remote Desktop Gateway, Tailscale, tsnet, WireGuard, dynamic resolution, multi-view, split screen,
@@ -462,10 +462,10 @@ scoop install rdcmanagerx
 
 ## Building
 
-With Delphi 12 (Win64):
+With Delphi 13 (Win64):
 
 ```
-call "C:\Program Files (x86)\Embarcadero\Studio\23.0\bin\rsvars.bat"
+call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 msbuild RDCManagerX.dproj /t:Build /p:Config=Release /p:Platform=Win64
 ```
 
@@ -477,7 +477,7 @@ reproducible build and hash check), the translation, the manual and the release 
 
 ## Built with Delphi
 
-RDCManagerX is written in [Delphi](https://www.embarcadero.com/products/delphi) 12 Athens by Embarcadero (Object
+RDCManagerX is written in [Delphi](https://www.embarcadero.com/products/delphi) 13 Florence by Embarcadero (Object
 Pascal, VCL): one native Win64 exe, no runtime and no installer. Only the optional Tailscale bridge is a small Go
 library, embedded in the exe. See [BUILDING.md](BUILDING.md) to build it yourself.
 

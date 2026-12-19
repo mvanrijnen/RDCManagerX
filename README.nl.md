@@ -26,7 +26,7 @@ wachtwoordkluis, Wake-on-LAN, een optionele **bereikbaarheidscontrole** in de bo
 
 *Dynamische resolutie: de remote desktop volgt het venster, zonder opnieuw te verbinden en zonder smart sizing (illustratie).*
 
-Windows, 64-bit. Gebouwd met Delphi 12.
+Windows, 64-bit. Gebouwd met Delphi 13.
 
 ## Een alternatief voor RDCMan, Extern bureaublad en Royal TS
 
@@ -45,7 +45,7 @@ setup.exe of MSI.
   richt op RDP goed doen: sessies die meeschalen zonder opnieuw te verbinden, compatibiliteit met `.rdg`, en
   Tailscale en WireGuard ingebouwd zonder een VPN-client te installeren.
 
-**Trefwoorden:** Delphi, Delphi 12, VCL, Object Pascal, RDP, Remote Desktop, Remote Desktop Protocol, RDP client,
+**Trefwoorden:** Delphi, Delphi 13, VCL, Object Pascal, RDP, Remote Desktop, Remote Desktop Protocol, RDP client,
 RDP manager, RDCMan, Remote Desktop Connection Manager, RDCMan alternative, mstsc alternative, Royal TS alternative,
 Remote Desktop Manager alternative, mRemoteNG alternative, mstsc, mstscax, RD Gateway,
 RDP Gateway, Remote Desktop Gateway, Tailscale, tsnet, WireGuard, dynamic resolution, multi-view, split screen,
@@ -472,10 +472,10 @@ scoop install rdcmanagerx
 
 ## Bouwen
 
-Met Delphi 12 (Win64):
+Met Delphi 13 (Win64):
 
 ```
-call "C:\Program Files (x86)\Embarcadero\Studio\23.0\bin\rsvars.bat"
+call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 msbuild RDCManagerX.dproj /t:Build /p:Config=Release /p:Platform=Win64
 ```
 
@@ -487,7 +487,7 @@ reproduceerbare build en hashcontrole), de vertaling, de handleiding en het rele
 
 ## Gemaakt met Delphi
 
-RDCManagerX is geschreven in [Delphi](https://www.embarcadero.com/products/delphi) 12 Athens van Embarcadero (Object
+RDCManagerX is geschreven in [Delphi](https://www.embarcadero.com/products/delphi) 13 Florence van Embarcadero (Object
 Pascal, VCL): één native Win64-exe, zonder runtime en zonder installatie. Alleen de optionele Tailscale-bridge is een
 kleine Go-bibliotheek, ingebed in de exe. Zie [BUILDING.nl.md](BUILDING.nl.md) om het zelf te bouwen.
 

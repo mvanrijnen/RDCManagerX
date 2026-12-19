@@ -23,7 +23,7 @@ fails; never publish a release from a broken or dirty state.
 From cmd, as in CLAUDE.md:
 
 ```
-call "C:\Program Files (x86)\Embarcadero\Studio\23.0\bin\rsvars.bat"
+call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 msbuild RDCManagerX.dproj /t:Build /p:Config=Release /p:Platform=Win64 /nologo /v:minimal
 msbuild Tests\RDCManagerXTests.dproj /t:Build /p:Config=Debug /p:Platform=Win64 /nologo /v:minimal
 Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue

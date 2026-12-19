@@ -24,19 +24,19 @@ with Delphi alone**; the other tools are only needed when you change the part th
 
 | Part | Tool | Needed |
 |---|---|---|
-| App and tests | Delphi 12 Athens (RAD Studio 23.0), Win64 platform; DUnitX comes with it | always |
+| App and tests | Delphi 13 Florence (RAD Studio 37.0), Win64 platform; DUnitX comes with it | always |
 | UI texts | Python 3 | when you change user-visible texts |
 | `tsbridge.dll` | Go `go1.27.4` and WinLibs GCC 16.2.0 (MinGW-w64 14.0.0 UCRT, POSIX threads, r3) | only when you change `Bridge\tsbridge` |
 | Manual PDFs | Microsoft Edge | only when you change the manual |
 
-Tested with Delphi 12 Athens. Other Delphi versions and editions have not been tried.
+Tested with Delphi 13 Florence. Other Delphi versions and editions have not been tried.
 
 ## App and tests
 
 From a command prompt in the project folder:
 
 ```
-call "C:\Program Files (x86)\Embarcadero\Studio\23.0\bin\rsvars.bat"
+call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 msbuild RDCManagerX.dproj /t:Build /p:Config=Release /p:Platform=Win64 /nologo /v:minimal
 msbuild Tests\RDCManagerXTests.dproj /t:Build /p:Config=Debug /p:Platform=Win64 /nologo /v:minimal
 Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
