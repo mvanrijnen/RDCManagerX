@@ -489,12 +489,16 @@ Installeer óf de setup.exe óf de MSI, niet allebei: ze gebruiken dezelfde map 
 
 Voor de portable versie: pak de release uit in een eigen map, bijvoorbeeld `%LOCALAPPDATA%\Programs\RDCManagerX` of `C:\Program Files\RDCManagerX`, en start hem daar, niet vanuit de map Downloads: Windows zoekt sommige DLL's eerst naast de exe, en in Downloads kunnen bestanden staan die je niet bedoelde te starten. De app waarschuwt als hij vanuit Downloads gestart wordt.
 
-Met [Scoop](https://scoop.sh) (portable versie, bijwerken met `scoop update`):
+### Pakketbeheerders
 
-```
-scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX
-scoop install rdcmanagerx
-```
+| Pakketbeheerder | Commando | Installeert |
+|---|---|---|
+| [Scoop](https://scoop.sh) | `scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX`<br>`scoop install rdcmanagerx` | De portable versie; `scoop update` houdt hem bij. |
+| [winget](https://learn.microsoft.com/windows/package-manager/) | `winget install mvanrijnen.RDCManagerX` | De setup.exe (alle gebruikers of `--scope user`), de MSI of de portable zip. *Nog niet in de winget-repository: aanmelding volgt.* |
+| [Chocolatey](https://chocolatey.org) | `choco install rdcmanagerx` | De MSI (per machine). *Nog niet op chocolatey.org: aanmelding volgt.* |
+
+De manifests worden bij elke GitHub-release gemaakt door `Tools\make-packages.ps1` en staan in deze repository
+(`Packaging\winget`, `Packaging\chocolatey`, `bucket`), zodat je kunt nakijken wat ze installeren.
 
 ## Bouwen
 
