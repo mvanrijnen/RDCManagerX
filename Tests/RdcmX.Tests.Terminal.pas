@@ -70,6 +70,8 @@ type
     procedure CloseEndsRunningProgramAtOnce;
     [Test]
     procedure DuplicateServerCopiesSettings;
+    [Test]
+    procedure WindowsTerminalArguments;
   end;
 
 implementation
@@ -786,6 +788,24 @@ begin
   finally
     lServer.Free;
   end;
+end;
+
+procedure TTerminalTests.WindowsTerminalArguments;
+var
+  lLaunch: TRdcTerminalLaunch;
+begin
+  lLaunch := Default(TRdcTerminalLaunch);
+  lLaunch.CommandLine := '"C:\Windows\System32\cmd.exe" /s /k "echo a; echo b"';
+  lLaunch.Directory := 'C:\Projects\';
+  Assert.AreEqual('-w 0 new-tab --title "Build tab" --startingDirectory "C:\Projects" -- "C:\Windows\System32\cmd.exe" /s /k "echo a\; echo b"',
+    RdcWindowsTerminalArguments(lLaunch, 'Build "tab"'));
+  // A root folder must not end with a backslash before the closing quote; semicolons in the title are escaped.
+  lLaunch.Directory := 'D:\';
+  Assert.AreEqual('-w 0 new-tab --title "a\;b" --startingDirectory "D:\." -- "C:\Windows\System32\cmd.exe" /s /k "echo a\; echo b"',
+    RdcWindowsTerminalArguments(lLaunch, 'a;b'#10));
+  // Without a folder: the profile folder, like a terminal tab.
+  lLaunch.Directory := '';
+  Assert.Contains(RdcWindowsTerminalArguments(lLaunch, 'x'), '--startingDirectory "' + ExcludeTrailingPathDelimiter(GetEnvironmentVariable('USERPROFILE')) + '"');
 end;
 
 initialization

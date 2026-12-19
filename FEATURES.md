@@ -48,6 +48,7 @@ Per server or group ([details](README.md#connection-routes)):
 - **PowerShell remoting** (Enter-PSSession over HTTPS or HTTP, Kerberos/Negotiate).
 - **Local shells** (cmd, Windows PowerShell, PowerShell 7) with a start folder and start command, optionally as
   administrator in a separate elevated window.
+- **Open in Windows Terminal** instead of a tab, for shells, SSH (route Direct) and PowerShell remoting.
 - **Import PuTTY sessions.**
 
 ## Active Directory

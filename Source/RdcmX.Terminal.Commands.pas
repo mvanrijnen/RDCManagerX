@@ -112,6 +112,14 @@ function RdcSshHostKeyAlias(const AHost: string; APort: Integer): string;
 /// <summary>~\ expanded to the profile folder.</summary>
 function RdcSshExpandPath(const APath: string): string;
 
+/// <summary>wt.exe (the App Execution Alias of Windows Terminal) by full path; empty when Windows Terminal is not
+/// installed. Never through the search path.</summary>
+function RdcWindowsTerminalPath: string;
+/// <summary>Arguments for wt.exe that open ALaunch in a new tab of the last used Windows Terminal window: title,
+/// start folder (the profile folder when ALaunch has none) and the same command line as a terminal tab. Semicolons
+/// are escaped (wt.exe splits its own commands on them).</summary>
+function RdcWindowsTerminalArguments(const ALaunch: TRdcTerminalLaunch; const ATitle: string): string;
+
 implementation
 
 uses
@@ -119,6 +127,45 @@ uses
   System.Hash, System.IOUtils, System.NetEncoding, System.StrUtils, System.SysUtils,
   mvr.Core.Lang,
   RdcmX.Model;
+
+function RdcWindowsTerminalPath: string;
+var
+  lAttributes: DWORD;
+begin
+  // An App Execution Alias is a reparse point that only CreateProcess/ShellExecute understand, so TFile.Exists
+  // (which follows links) is not used.
+  Result := TPath.Combine(TPath.Combine(TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'Microsoft'), 'WindowsApps'), 'wt.exe');
+  lAttributes := GetFileAttributes(PChar(Result));
+  if (lAttributes = INVALID_FILE_ATTRIBUTES) or (lAttributes and FILE_ATTRIBUTE_DIRECTORY <> 0) then
+    Result := '';
+end;
+
+function RdcWindowsTerminalArguments(const ALaunch: TRdcTerminalLaunch; const ATitle: string): string;
+
+  function Escaped(const AText: string): string;
+  begin
+    Result := StringReplace(AText, ';', '\;', [rfReplaceAll]);
+  end;
+
+var
+  lChar: Char;
+  lDirectory: string;
+  lTitle: string;
+begin
+  lTitle := '';
+  for lChar in ATitle do
+    if (lChar >= ' ') and (lChar <> '"') then
+      lTitle := lTitle + lChar;
+  lDirectory := ALaunch.Directory;
+  if lDirectory = '' then
+    lDirectory := GetEnvironmentVariable('USERPROFILE');
+  // A backslash before the closing quote would escape it: "C:\" becomes "C:\.".
+  lDirectory := ExcludeTrailingPathDelimiter(lDirectory);
+  if (Length(lDirectory) = 2) and (lDirectory[2] = ':') then
+    lDirectory := lDirectory + '\.';
+  Result := '-w 0 new-tab --title "' + Escaped(lTitle) + '" --startingDirectory "' + Escaped(lDirectory) + '" -- '
+    + Escaped(ALaunch.CommandLine);
+end;
 
 function RdcShellCaption(const AShell: string): string;
 begin

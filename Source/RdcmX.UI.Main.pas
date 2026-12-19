@@ -71,6 +71,7 @@ type
     miWakeOnLan: TMenuItem;
     miFavorite: TMenuItem;
     miForgetPassword: TMenuItem;
+    miOpenInWindowsTerminal: TMenuItem;
     miOptions: TMenuItem;
     miSep1: TMenuItem;
     miNewServer: TMenuItem;
@@ -127,6 +128,7 @@ type
     actWakeOnLan: TAction;
     actFavorite: TAction;
     actForgetPassword: TAction;
+    actOpenInWindowsTerminal: TAction;
     actLockVault: TAction;
     actChangeMasterPassword: TAction;
     actConnectGroup: TAction;
@@ -170,6 +172,7 @@ type
     pmTree: TPopupMenu;
     pmiConnect: TMenuItem;
     pmiDisconnect: TMenuItem;
+    pmiOpenInWindowsTerminal: TMenuItem;
     pmiConnectGroup: TMenuItem;
     pmiDisconnectGroup: TMenuItem;
     pmiWakeOnLan: TMenuItem;
@@ -243,6 +246,7 @@ type
     procedure actWakeOnLanExecute(Sender: TObject);
     procedure actFavoriteExecute(Sender: TObject);
     procedure actForgetPasswordExecute(Sender: TObject);
+    procedure actOpenInWindowsTerminalExecute(Sender: TObject);
     procedure actLockVaultExecute(Sender: TObject);
     procedure actChangeMasterPasswordExecute(Sender: TObject);
     procedure actConnectGroupExecute(Sender: TObject);
@@ -456,6 +460,7 @@ type
     procedure LocalProfileStore(const AName, ALogon: string);
     function LocalProfileNames: TArray<string>;
     procedure WakeSelectedServer;
+    procedure OpenSelectedInWindowsTerminal;
     procedure StartRenameSelected;
     // Boom: slepen
     function CanDropAt(ASource: TObject; X, Y: Integer): Boolean;
@@ -799,6 +804,11 @@ end;
 procedure TfrmMain.actForgetPasswordExecute(Sender: TObject);
 begin
   ForgetSelectedPassword;
+end;
+
+procedure TfrmMain.actOpenInWindowsTerminalExecute(Sender: TObject);
+begin
+  OpenSelectedInWindowsTerminal;
 end;
 
 procedure TfrmMain.actConnectGroupExecute(Sender: TObject);
@@ -2855,6 +2865,20 @@ begin
   end;
 end;
 
+procedure TfrmMain.OpenSelectedInWindowsTerminal;
+var
+  lError: string;
+  lServer: TRdcServer;
+begin
+  lServer := SelectedServer;
+  if (lServer = nil) or not lServer.Settings.Protocol.IsTerminal then
+    Exit;
+  if FSessions.OpenInWindowsTerminal(lServer, lError) then
+    sbStatus.Panels[0].Text := Format(_('%s geopend in Windows Terminal'), [lServer.Caption])
+  else if lError <> '' then
+    MessageDlg(Format(_('%s openen in Windows Terminal is mislukt: %s'), [lServer.Caption, lError]), mtError, [mbOK], 0);
+end;
+
 procedure TfrmMain.ApplyScaleToOpenSessions(ANode: TRdcNode);
 var
   lNode: TRdcNode;
@@ -4755,6 +4779,8 @@ begin
   actDuplicateServer.Enabled := (lServer <> nil) and (lServer.Parent <> nil);
   actRename.Enabled := (lNode <> nil) and (SelectedShortcut = nil);
   actFavorite.Enabled := lServer <> nil;
+  actOpenInWindowsTerminal.Visible := (lServer <> nil) and lServer.Settings.Protocol.IsTerminal;
+  actOpenInWindowsTerminal.Enabled := actOpenInWindowsTerminal.Visible;
   actForgetPassword.Visible := FAppSettings.RememberPasswords;
   actForgetPassword.Enabled := FAppSettings.RememberPasswords and (lServer <> nil);
   actLockVault.Visible := FAppSettings.RememberPasswords;

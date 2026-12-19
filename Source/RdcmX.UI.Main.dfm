@@ -228,6 +228,9 @@
       object miDisconnect: TMenuItem
         Action = actDisconnect
       end
+      object miOpenInWindowsTerminal: TMenuItem
+        Action = actOpenInWindowsTerminal
+      end
       object miConnectGroup: TMenuItem
         Action = actConnectGroup
       end
@@ -393,6 +396,13 @@
     object actDisconnect: TAction
       Caption = 'Verbreken'#9'Ctrl+D'
       OnExecute = actDisconnectExecute
+    end
+    object actOpenInWindowsTerminal: TAction
+      Caption = 'Openen in Windows Terminal'
+      Hint =
+        'Deze shell, SSH- of PowerShell-verbinding openen in een tabblad van Windo' +
+        'ws Terminal in plaats van in RDCManagerX (SSH alleen met de route Direct).'
+      OnExecute = actOpenInWindowsTerminalExecute
     end
     object actNewServer: TAction
       Caption = 'Nieuwe server...'#9'Ctrl+N'
@@ -640,6 +650,9 @@
     end
     object pmiDisconnect: TMenuItem
       Action = actDisconnect
+    end
+    object pmiOpenInWindowsTerminal: TMenuItem
+      Action = actOpenInWindowsTerminal
     end
     object pmiConnectGroup: TMenuItem
       Action = actConnectGroup

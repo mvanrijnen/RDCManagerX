@@ -111,6 +111,10 @@ msgstr "%s contains no \"root\"."
 msgid "%s bevat geen <file>-element."
 msgstr "%s contains no <file> element."
 
+#: RdcmX.UI.Main
+msgid "%s geopend in Windows Terminal"
+msgstr "%s opened in Windows Terminal"
+
 #: RdcmX.Storage.Rdg
 msgid "%s heeft schemaVersion %s; alleen schemaVersion 3 (RDCMan 2.7 en nieuwer) wordt ondersteund."
 msgstr "%s has schemaVersion %s; only schemaVersion 3 (RDCMan 2.7 and newer) is supported."
@@ -170,6 +174,10 @@ msgstr "%s failed (status $%.8x)"
 #: RdcmX.Tailscale
 msgid "%s mist de functie %s (verkeerde versie?)."
 msgstr "%s lacks the function %s (wrong version?)."
+
+#: RdcmX.UI.Main
+msgid "%s openen in Windows Terminal is mislukt: %s"
+msgstr "Opening %s in Windows Terminal failed: %s"
 
 #: RdcmX.UI.Main
 msgid ""
@@ -1133,6 +1141,10 @@ msgstr ""
 "\r\n"
 "The setting \"As administrator\" comes from the file. Everything that runs in this shell has administrator rights on this PC. Only choose Yes if you recognise this item; the answer is remembered on this PC. Windows then still asks for permission (UAC) at every start."
 
+#: RdcmX.UI.Main.dfm
+msgid "Deze shell, SSH- of PowerShell-verbinding openen in een tabblad van Windows Terminal in plaats van in RDCManagerX (SSH alleen met de route Direct)."
+msgstr "Open this shell, SSH or PowerShell connection in a Windows Terminal tab instead of in RDCManagerX (SSH only with the route Direct)."
+
 #: RdcmX.UI.WireGuards
 msgid ""
 "Deze tunnel heeft al een sleutel. Een nieuwe sleutel vervangt die; de WireGuard-server moet daarna de nieuwe publieke sleutel krijgen.\r\n"
@@ -1294,6 +1306,10 @@ msgstr "Add a new gateway."
 #: RdcmX.UI.WireGuards.dfm
 msgid "Een nieuwe, lege tunnel toevoegen."
 msgstr "Add a new, empty tunnel."
+
+#: RdcmX.Sessions
+msgid "Een shell als administrator opent in een eigen venster met verhoogde rechten; Openen in Windows Terminal is daarvoor niet beschikbaar."
+msgstr "A shell as administrator opens in its own elevated window; Open in Windows Terminal is not available for it."
 
 #: RdcmX.UI.Properties
 msgid "Een startprogramma werkt alleen als de server dat toestaat (groepsbeleid/RemoteApp)."
@@ -2700,6 +2716,14 @@ msgstr "Command the shell runs right away, e.g. claude to start Claude Code in t
 msgid "Opdrachtprompt (cmd)"
 msgstr "Command Prompt (cmd)"
 
+#: RdcmX.UI.Main.dfm
+msgid "Openen in Windows Terminal"
+msgstr "Open in Windows Terminal"
+
+#: RdcmX.Sessions
+msgid "Openen in Windows Terminal kan alleen met de route Direct: een tunnelroute is alleen voor RDCManagerX zelf."
+msgstr "Open in Windows Terminal only works with the route Direct: a tunnel route is for RDCManagerX itself only."
+
 #: RdcmX.UI.Gateways RdcmX.UI.Tailnets RdcmX.UI.WireGuards
 msgid "opgeslagen in de wachtwoordkluis"
 msgstr "stored in the password vault"
@@ -3851,6 +3875,10 @@ msgstr "Save changes."
 #: RdcmX.Crypto
 msgid "Willekeurige bytes"
 msgstr "Random bytes"
+
+#: RdcmX.Sessions
+msgid "Windows Terminal is niet geïnstalleerd (wt.exe niet gevonden)."
+msgstr "Windows Terminal is not installed (wt.exe not found)."
 
 #: RdcmX.UI.Properties
 msgid "Windows-toetscombinaties"

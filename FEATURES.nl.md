@@ -54,6 +54,7 @@ Per server of groep ([details](README.nl.md#verbindingsroutes)):
 - **PowerShell remoting** (Enter-PSSession via HTTPS of HTTP, Kerberos/Negotiate).
 - **Lokale shells** (cmd, Windows PowerShell, PowerShell 7) met een startmap en startcommando, optioneel als
   administrator in een apart venster met verhoogde rechten.
+- **Openen in Windows Terminal** in plaats van een tabblad, voor shells, SSH (route Direct) en PowerShell remoting.
 - **PuTTY-sessies importeren.**
 
 ## Active Directory

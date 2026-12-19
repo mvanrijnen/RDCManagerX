@@ -79,6 +79,9 @@ type
     function ConnectRdp(AServer: TRdcServer): Boolean;
     function ConnectTerminal(AServer: TRdcServer): Boolean;
     function StartAdminShell(AServer: TRdcServer; out AError: string): Boolean;
+    /// <summary>Asks what a terminal connect asks first: approval of a start command or administrator shell from the
+    /// file, and an SSH user name. False = cancelled.</summary>
+    function ApproveTerminalStart(AServer: TRdcServer): Boolean;
     function TerminalLaunchFor(AServer: TRdcServer; out ALaunch: TRdcTerminalLaunch; out AError: string): Boolean;
     procedure ConnectViaEndpoint(AServer: TRdcServer; ASession: TRdcSession; APort: Integer; AProvider: TRdcRouteProvider; AAskCredentials: Boolean; const ASshOptions: TRdcSshOptions);
     procedure EndpointOpened(ASession: TRdcSession; ASuccess: Boolean; const AError: string);
@@ -104,6 +107,9 @@ type
     destructor Destroy; override;
     /// <summary>Vraagt (via OnCredentialRequest) het wachtwoord en verbindt. False als de gebruiker annuleert.</summary>
     function Connect(AServer: TRdcServer): Boolean;
+    /// <summary>Opens a terminal server (shell, SSH with route Direct, PowerShell remoting) in Windows Terminal
+    /// instead of a tab, after the same approvals. False with an empty AError = cancelled.</summary>
+    function OpenInWindowsTerminal(AServer: TRdcServer; out AError: string): Boolean;
     /// <summary>The hosts the server's password goes to on its effective route (RDP server, plus a gateway in the
     /// path; empty for a route that resolves its target later, such as Tailscale). From the model only: no vault
     /// access, no prompts.</summary>
@@ -162,6 +168,7 @@ type
 implementation
 
 uses
+  Winapi.ShellAPI,
   System.StrUtils,
   mvr.Core.Lang,
   mvr.Core.Url,
@@ -670,14 +677,7 @@ begin
   lExisting := Find(AServer);
   if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
     Exit(True);
-  // A start command or an administrator shell from the file runs on this PC: only after approval (cancelled = not
-  // connected, like a password).
-  if AServer.Settings.Protocol.IsShell and ((AServer.Settings.Protocol.StartCommand <> '') or AServer.Settings.Protocol.RunAsAdmin)
-    and Assigned(FOnApproveStartCommand) and not FOnApproveStartCommand(AServer) then
-    Exit(False);
-  // Without a user name ssh.exe would silently use the Windows user name: ask, like PuTTY.
-  FSshUserName := '';
-  if AServer.Settings.Protocol.IsSsh and (AServer.EffectiveSsh.UserName = '') and Assigned(FOnAskSshUser) and not FOnAskSshUser(AServer, FSshUserName) then
+  if not ApproveTerminalStart(AServer) then
     Exit(False);
   lOk := TerminalLaunchFor(AServer, lLaunch, lError);
   // As administrator: a separate elevated window (UAC), no tab. Already elevated: simply a tab.
@@ -722,6 +722,56 @@ begin
     lSession.PrepareFailed(lError);
   end;
   Result := True;
+end;
+
+function TRdcSessionManager.ApproveTerminalStart(AServer: TRdcServer): Boolean;
+begin
+  // A start command or an administrator shell from the file runs on this PC: only after approval (cancelled = not
+  // connected, like a password).
+  if AServer.Settings.Protocol.IsShell and ((AServer.Settings.Protocol.StartCommand <> '') or AServer.Settings.Protocol.RunAsAdmin)
+    and Assigned(FOnApproveStartCommand) and not FOnApproveStartCommand(AServer) then
+    Exit(False);
+  // Without a user name ssh.exe would silently use the Windows user name: ask, like PuTTY.
+  FSshUserName := '';
+  if AServer.Settings.Protocol.IsSsh and (AServer.EffectiveSsh.UserName = '') and Assigned(FOnAskSshUser) and not FOnAskSshUser(AServer, FSshUserName) then
+    Exit(False);
+  Result := True;
+end;
+
+function TRdcSessionManager.OpenInWindowsTerminal(AServer: TRdcServer; out AError: string): Boolean;
+var
+  lLaunch: TRdcTerminalLaunch;
+  lWt: string;
+begin
+  AError := '';
+  if not AServer.Settings.Protocol.IsTerminal then
+    Exit(False);
+  if AServer.Settings.Protocol.RunAsAdmin and not RdcIsProcessElevated then
+  begin
+    AError := _('Een shell als administrator opent in een eigen venster met verhoogde rechten; Openen in Windows Terminal is daarvoor niet beschikbaar.');
+    Exit(False);
+  end;
+  // The tunnel routes only accept connections from RDCManagerX itself.
+  if AServer.Settings.Protocol.IsSsh and (TerminalRouteOf(AServer) <> nil) then
+  begin
+    AError := _('Openen in Windows Terminal kan alleen met de route Direct: een tunnelroute is alleen voor RDCManagerX zelf.');
+    Exit(False);
+  end;
+  lWt := RdcWindowsTerminalPath;
+  if lWt = '' then
+  begin
+    AError := _('Windows Terminal is niet geïnstalleerd (wt.exe niet gevonden).');
+    Exit(False);
+  end;
+  if not ApproveTerminalStart(AServer) then
+    Exit(False);
+  if not TerminalLaunchFor(AServer, lLaunch, AError) then
+    Exit(False);
+  // Only the program: the command line may hold a user name.
+  TRdcLog.Write(AServer.Caption + ': openen in Windows Terminal (' + lLaunch.Application + ')');
+  Result := ShellExecute(GetAncestor(FContainer.Handle, GA_ROOT), 'open', PChar(lWt), PChar(RdcWindowsTerminalArguments(lLaunch, AServer.Caption)), nil, SW_SHOWNORMAL) > 32;
+  if not Result then
+    AError := SysErrorMessage(GetLastError);
 end;
 
 function TRdcSessionManager.StartAdminShell(AServer: TRdcServer; out AError: string): Boolean;
