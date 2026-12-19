@@ -24,13 +24,29 @@ Wake-on-LAN, an optional **reachability check** in the tree, routes via **Tailsc
 
 Windows, 64-bit. Built with Delphi 12.
 
+## An alternative to RDCMan, Remote Desktop Connection and Royal TS
+
+RDCManagerX is free and open source (MIT): no licence, no account, no cloud. One portable exe, or a setup.exe or MSI.
+
+- **Coming from RDCMan:** open your existing `.rdg` files as they are. Groups, servers, credential profiles and
+  gateway settings are kept, settings RDCManagerX does not know are preserved, and its own extras go into a separate
+  file, so RDCMan can keep opening the same file. On top of that you get dynamic resolution, split view, a password
+  vault, Tailscale and WireGuard routes, and SSH and PowerShell tabs.
+- **Coming from Remote Desktop Connection (mstsc):** the same RDP engine (the ActiveX control of mstsc), and the
+  session follows the window size just like in mstsc. But all servers are in one tree, open in tabs and split
+  view instead of one window per connection, and settings are inherited per group.
+- **Coming from Royal TS, Remote Desktop Manager or mRemoteNG:** a small native Windows program that focuses on
+  doing RDP well: sessions that resize without reconnecting, `.rdg` compatibility, and Tailscale and WireGuard
+  built in without installing a VPN client.
+
 > [!NOTE]
 > The user interface is available in English and Dutch (**File > Options > Language**; by default it follows the
 > Windows display language). Menu paths below are given in English, with the Dutch label in parentheses, e.g.
 > **Properties > Route** (*Eigenschappen > Route*).
 
 **Keywords:** Delphi, Delphi 12, VCL, Object Pascal, RDP, Remote Desktop, Remote Desktop Protocol, RDP client,
-RDP manager, RDCMan, Remote Desktop Connection Manager, RDCMan alternative, mstsc, mstscax, RD Gateway,
+RDP manager, RDCMan, Remote Desktop Connection Manager, RDCMan alternative, mstsc alternative, Royal TS alternative,
+Remote Desktop Manager alternative, mRemoteNG alternative, mstsc, mstscax, RD Gateway,
 RDP Gateway, Remote Desktop Gateway, Tailscale, tsnet, WireGuard, dynamic resolution, multi-view, split screen,
 Wake-on-LAN, SSH, OpenSSH, PowerShell remoting, WinRM, PuTTY import, terminal, Windows.
 

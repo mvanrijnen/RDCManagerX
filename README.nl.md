@@ -24,8 +24,26 @@ wachtwoordkluis, Wake-on-LAN, een optionele **bereikbaarheidscontrole** in de bo
 
 Windows, 64-bit. Gebouwd met Delphi 12.
 
+## Een alternatief voor RDCMan, Extern bureaublad en Royal TS
+
+RDCManagerX is gratis en open source (MIT): geen licentie, geen account, geen cloud. Eén portable exe, of een
+setup.exe of MSI.
+
+- **Overstappen van RDCMan:** open je bestaande `.rdg`-bestanden zoals ze zijn. Groepen, servers,
+  credential-profielen en gateway-instellingen blijven behouden, instellingen die RDCManagerX niet kent blijven
+  staan, en de eigen extra's gaan in een apart bestand, zodat RDCMan hetzelfde bestand kan blijven openen. Daarbij
+  krijg je dynamische resolutie, een gesplitst scherm, een wachtwoordkluis, routes via Tailscale en WireGuard, en
+  SSH- en PowerShell-tabbladen.
+- **Overstappen van Extern bureaublad (mstsc):** dezelfde RDP-engine (het ActiveX-control van mstsc), en de sessie
+  volgt de venstergrootte net als in mstsc. Maar alle servers staan in één boom, openen in tabbladen en een gesplitst
+  scherm in plaats van één venster per verbinding, en instellingen erven per groep.
+- **Overstappen van Royal TS, Remote Desktop Manager of mRemoteNG:** een klein, native Windows-programma dat zich
+  richt op RDP goed doen: sessies die meeschalen zonder opnieuw te verbinden, compatibiliteit met `.rdg`, en
+  Tailscale en WireGuard ingebouwd zonder een VPN-client te installeren.
+
 **Trefwoorden:** Delphi, Delphi 12, VCL, Object Pascal, RDP, Remote Desktop, Remote Desktop Protocol, RDP client,
-RDP manager, RDCMan, Remote Desktop Connection Manager, RDCMan alternative, mstsc, mstscax, RD Gateway,
+RDP manager, RDCMan, Remote Desktop Connection Manager, RDCMan alternative, mstsc alternative, Royal TS alternative,
+Remote Desktop Manager alternative, mRemoteNG alternative, mstsc, mstscax, RD Gateway,
 RDP Gateway, Remote Desktop Gateway, Tailscale, tsnet, WireGuard, dynamic resolution, multi-view, split screen,
 Wake-on-LAN, SSH, OpenSSH, PowerShell remoting, WinRM, PuTTY import, terminal, Windows.
 
