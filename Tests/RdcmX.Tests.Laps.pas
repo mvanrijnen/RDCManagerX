@@ -30,6 +30,8 @@ type
     [Test]
     procedure SearchRefusesForeignDomainsAndBadNames;
     [Test]
+    procedure EncryptedWithoutAccountFails;
+    [Test]
     procedure SettingsInheritAndStayOutOfRdg;
   end;
 
@@ -157,16 +159,22 @@ var
   lFilter: string;
   lTarget: string;
 begin
-  Assert.IsTrue(RdcLapsSearch('srv01.corp.example.com', '', 'corp.example.com', False, lBase, lFilter, lTarget, lError), lError);
+  Assert.IsTrue(RdcLapsSearch('srv01.corp.example.com', '', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), lError);
   Assert.AreEqual('LDAP://corp.example.com/DC=corp,DC=example,DC=com', lBase);
   Assert.AreEqual('(&(objectCategory=computer)(|(sAMAccountName=srv01$)(dNSHostName=srv01.corp.example.com)))', lFilter);
   Assert.AreEqual('corp.example.com', lTarget);
   // Short name: this PC's domain; a DC of that domain as target.
-  Assert.IsTrue(RdcLapsSearch('SRV02', 'dc01.corp.example.com', 'corp.example.com', False, lBase, lFilter, lTarget, lError), lError);
-  Assert.AreEqual('LDAP://dc01.corp.example.com/DC=corp,DC=example,DC=com', lBase);
+  Assert.IsTrue(RdcLapsSearch('SRV02', 'dc01.corp.example.com', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), lError);
+  // Short name with a server: the base DN comes from that server's RootDSE (it may be a DC of a child domain).
+  Assert.AreEqual('LDAP://dc01.corp.example.com/', lBase);
   Assert.AreEqual('(&(objectCategory=computer)(|(sAMAccountName=srv02$)))', lFilter);
   // A child domain of this PC's domain tree is fine.
-  Assert.IsTrue(RdcLapsSearch('srv03.eu.corp.example.com', '', 'corp.example.com', False, lBase, lFilter, lTarget, lError), lError);
+  Assert.IsTrue(RdcLapsSearch('srv03.eu.corp.example.com', '', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), lError);
+  // A sibling domain under the forest root too.
+  Assert.IsTrue(RdcLapsSearch('srv04.us.example.com', '', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), lError);
+  // A workgroup PC with an account: a short name is searched in the domain from the settings.
+  Assert.IsTrue(RdcLapsSearch('srv05', 'example.com', '', '', True, lBase, lFilter, lTarget, lError), lError);
+  Assert.AreEqual('example.com', lTarget);
 end;
 
 procedure TLapsTests.SearchRefusesForeignDomainsAndBadNames;
@@ -177,19 +185,45 @@ var
   lTarget: string;
 begin
   // A file must not make RDCManagerX authenticate to another domain's LDAP server...
-  Assert.IsFalse(RdcLapsSearch('srv01.attacker.example', '', 'corp.example.com', False, lBase, lFilter, lTarget, lError));
+  Assert.IsFalse(RdcLapsSearch('srv01.attacker.example', '', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError));
   Assert.Contains(lError, 'attacker.example');
   // ...unless an account is set (its password prompt shows the target).
-  Assert.IsTrue(RdcLapsSearch('srv01.other.example', '', 'corp.example.com', True, lBase, lFilter, lTarget, lError), lError);
+  Assert.IsTrue(RdcLapsSearch('srv01.other.example', '', 'corp.example.com', 'example.com', True, lBase, lFilter, lTarget, lError), lError);
   Assert.AreEqual('other.example', lTarget);
   // A DC outside the server's domain.
-  Assert.IsFalse(RdcLapsSearch('srv01.corp.example.com', 'ldap.attacker.example', 'corp.example.com', True, lBase, lFilter, lTarget, lError));
-  Assert.IsFalse(RdcLapsSearch('10.0.0.5', '', 'corp.example.com', False, lBase, lFilter, lTarget, lError), 'IP address');
-  Assert.IsFalse(RdcLapsSearch('[fd00::1]', '', 'corp.example.com', False, lBase, lFilter, lTarget, lError), 'IPv6');
-  Assert.IsFalse(RdcLapsSearch('srv*)(cn=*', '', 'corp.example.com', False, lBase, lFilter, lTarget, lError), 'filter injection');
-  Assert.IsFalse(RdcLapsSearch('averyveryverylongname', '', 'corp.example.com', False, lBase, lFilter, lTarget, lError), 'NetBIOS name too long');
-  Assert.IsFalse(RdcLapsSearch('srv01', '', '', False, lBase, lFilter, lTarget, lError), 'no domain known');
-  Assert.IsFalse(RdcLapsSearch('srv01.corp.example.com', 'dc01/evil', 'corp.example.com', False, lBase, lFilter, lTarget, lError), 'bad DC');
+  Assert.IsFalse(RdcLapsSearch('srv01.corp.example.com', 'ldap.attacker.example', 'corp.example.com', 'example.com', True, lBase, lFilter, lTarget, lError));
+  Assert.IsFalse(RdcLapsSearch('10.0.0.5', '', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), 'IP address');
+  Assert.IsFalse(RdcLapsSearch('[fd00::1]', '', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), 'IPv6');
+  Assert.IsFalse(RdcLapsSearch('srv*)(cn=*', '', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), 'filter injection');
+  Assert.IsFalse(RdcLapsSearch('averyveryverylongname', '', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), 'NetBIOS name too long');
+  // A top-level domain is never part of this PC's domain tree (a parent of corp.example.com, but above the forest root).
+  Assert.IsFalse(RdcLapsSearch('pc.com', 'attacker.com', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), 'TLD');
+  Assert.IsFalse(RdcLapsSearch('pc', 'attacker.com', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), 'foreign server for a short name');
+  Assert.IsFalse(RdcLapsSearch('pc.com', '', 'corp.example.com', '', False, lBase, lFilter, lTarget, lError), 'TLD without forest');
+  Assert.IsFalse(RdcLapsSearch('srv01', '', '', '', False, lBase, lFilter, lTarget, lError), 'no domain known');
+  Assert.IsFalse(RdcLapsSearch('srv01.corp.example.com', 'dc01/evil', 'corp.example.com', 'example.com', False, lBase, lFilter, lTarget, lError), 'bad DC');
+end;
+
+procedure TLapsTests.EncryptedWithoutAccountFails;
+var
+  lAttributes: TRdcLapsAttributes;
+  lError: string;
+  lResult: TRdcLapsResult;
+begin
+  lAttributes := Default(TRdcLapsAttributes);
+  lAttributes.Found := True;
+  lAttributes.SamAccountName := 'SRV01$';
+  SetLength(lAttributes.Encrypted, 20);
+  PCardinal(@lAttributes.Encrypted[8])^ := 4;
+  Assert.IsFalse(RdcLapsChoose(lAttributes, '',
+    function(const AProtected: TBytes; out AJson, AError: string): Boolean
+    begin
+      AJson := '{"p":"x' + 'y"}';
+      AError := '';
+      Result := True;
+    end, lResult, lError));
+  Assert.AreNotEqual('', lError);
+  Assert.AreEqual('', lResult.Password);
 end;
 
 procedure TLapsTests.SettingsInheritAndStayOutOfRdg;

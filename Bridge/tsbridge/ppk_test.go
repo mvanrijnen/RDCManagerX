@@ -55,7 +55,8 @@ func ppkBlobs(t *testing.T, key any) (algo string, public, private []byte) {
 	case ed25519.PrivateKey:
 		algo = "ssh-ed25519"
 		public = append(sshString([]byte(algo)), sshString(k.Public().(ed25519.PublicKey))...)
-		private = sshString(k.Seed())
+		// Like PuTTY: the seed as a minimal little-endian unsigned integer (trailing zero bytes dropped).
+		private = sshString(bytes.TrimRight(k.Seed(), "\x00"))
 	case *rsa.PrivateKey:
 		algo = "ssh-rsa"
 		public = append(append(sshString([]byte(algo)), sshMpint(big.NewInt(int64(k.E)))...), sshMpint(k.N)...)
@@ -156,7 +157,10 @@ func testKeys(t *testing.T) map[string]any {
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys := map[string]any{"ed25519": ed, "rsa": rk}
+	// A seed ending in zero bytes: PuTTY stores it shorter than 32 bytes.
+	seed := make([]byte, ed25519.SeedSize)
+	rand.Read(seed[:ed25519.SeedSize-2])
+	keys := map[string]any{"ed25519": ed, "ed25519-short": ed25519.NewKeyFromSeed(seed), "rsa": rk}
 	for name, c := range map[string]elliptic.Curve{"p256": elliptic.P256(), "p384": elliptic.P384(), "p521": elliptic.P521()} {
 		k, err := ecdsa.GenerateKey(c, rand.Reader)
 		if err != nil {

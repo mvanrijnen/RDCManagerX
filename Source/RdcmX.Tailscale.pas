@@ -181,6 +181,8 @@ type
   TRdcTailnetReadyProc = reference to procedure(ASuccess: Boolean; const AError: string);
   /// <summary>Result of SecurityCheck, on the main thread: the facts as JSON (see RdcmX.TailnetAudit).</summary>
   TRdcTailnetSecurityProc = reference to procedure(ASuccess: Boolean; const AFactsJson, AError: string);
+  /// <summary>Result of CheckTargetAsync, on the main thread.</summary>
+  TRdcTailnetCheckProc = reference to procedure(ASuccess: Boolean; const AError: string; const AResolved: TRdcResolvedTarget);
 
   TRdcTailnetManager = class
   private type
@@ -212,6 +214,7 @@ type
     FAlive: IAlive;
     FUpTimeoutMs: Integer;
     procedure StartFinished(AEntry: TEntry; ACode: Integer; const AError: string);
+    procedure StartEntry(AEntry: TEntry; const AConfig: TRdcTailnetConfig; const AOnReady: TRdcTailnetReadyProc);
     procedure CloseInBackground(ANet: TRdcTailnet);
   public
     constructor Create;
@@ -223,6 +226,11 @@ type
     /// <summary>Gebruik beëindigen; de laatste sluit het netwerk (ook als het nog aan het starten was).</summary>
     procedure Release(const AId: string);
     function IsRunning(const AId: string): Boolean;
+    /// <summary>Running, or starting (a new Acquire then joins the start and needs no secret).</summary>
+    function IsStartingOrRunning(const AId: string): Boolean;
+    /// <summary>CheckTarget in a background thread, for networks where the check is a round trip (SSH: a channel
+    /// through the jump host). The network stays in use until AOnDone has run.</summary>
+    procedure CheckTargetAsync(const AId, ATarget: string; const AOnDone: TRdcTailnetCheckProc);
     function RefCount(const AId: string): Integer;
     /// <summary>Status voor de voortgang (login-URL). False als het netwerk niet in gebruik is.</summary>
     function TryStatus(const AId: string; out AStatus: TRdcTailnetStatus): Boolean;
@@ -1105,10 +1113,6 @@ end;
 procedure TRdcTailnetManager.Acquire(var AConfig: TRdcTailnetConfig; const AOnReady: TRdcTailnetReadyProc);
 var
   lEntry: TEntry;
-  lAlive: IAlive;
-  lError: string;
-  lNet: TRdcTailnet;
-  lTimeout: Integer;
 begin
   try
     if FEntries.TryGetValue(AConfig.Id, lEntry) then
@@ -1125,12 +1129,13 @@ begin
             end);
         esFailed:
           begin
-            lError := lEntry.Error;
-            TThread.ForceQueue(nil,
-              procedure
-              begin
-                AOnReady(False, lError);
-              end);
+            // A new attempt (for example with a newly typed password): start again instead of replaying the old
+            // error. Other holders keep their reference to this entry.
+            if lEntry.Net <> nil then
+              CloseInBackground(lEntry.Net);
+            lEntry.Net := nil;
+            lEntry.Error := '';
+            StartEntry(lEntry, AConfig, AOnReady);
           end;
       end;
       Exit;
@@ -1139,51 +1144,63 @@ begin
     lEntry := TEntry.Create;
     lEntry.RefCount := 1;
     FEntries.Add(AConfig.Id, lEntry);
-    lAlive := FAlive;
-    try
-      lNet := TRdcTailnet.Create(AConfig);
-    except
-      on E: Exception do
-      begin
-        lEntry.State := esFailed;
-        lEntry.Error := E.Message;
-        lError := E.Message;
-        TThread.ForceQueue(nil,
-          procedure
-          begin
-            AOnReady(False, lError);
-          end);
-        Exit;
-      end;
-    end;
-    lEntry.Net := lNet;
-    lEntry.State := esStarting;
-    lEntry.Waiters.Add(AOnReady);
-    TRdcLog.Write(Format('%s-netwerk %s starten', [AConfig.KindCaption, AConfig.Id]));
-    lTimeout := FUpTimeoutMs;
-    // WireGuard has no browser login: a handshake comes within seconds or not at all.
-    if SameText(AConfig.Kind, cRdcTunnelWireGuard) then
-      lTimeout := cWgUpTimeoutMs
-    else if SameText(AConfig.Kind, cRdcTunnelSsh) then
-      lTimeout := cSshUpTimeoutMs;
-    // Up blokkeert (tot de time-out, of tot Close bij annuleren): op de achtergrond.
-    TThread.CreateAnonymousThread(
-      procedure
-      var
-        lCode: Integer;
-        lUpError: string;
-      begin
-        lCode := lNet.Up(lTimeout, lUpError);
-        TThread.Queue(nil,
-          procedure
-          begin
-            if lAlive.Alive then
-              StartFinished(lEntry, lCode, lUpError);
-          end);
-      end).Start;
+    StartEntry(lEntry, AConfig, AOnReady);
   finally
     AConfig.Wipe;
   end;
+end;
+
+procedure TRdcTailnetManager.StartEntry(AEntry: TEntry; const AConfig: TRdcTailnetConfig; const AOnReady: TRdcTailnetReadyProc);
+var
+  lAlive: IAlive;
+  lEntry: TEntry;
+  lError: string;
+  lNet: TRdcTailnet;
+  lTimeout: Integer;
+begin
+  lEntry := AEntry;
+  lAlive := FAlive;
+  try
+    lNet := TRdcTailnet.Create(AConfig);
+  except
+    on E: Exception do
+    begin
+      lEntry.State := esFailed;
+      lEntry.Error := E.Message;
+      lError := E.Message;
+      TThread.ForceQueue(nil,
+        procedure
+        begin
+          AOnReady(False, lError);
+        end);
+      Exit;
+    end;
+  end;
+  lEntry.Net := lNet;
+  lEntry.State := esStarting;
+  lEntry.Waiters.Add(AOnReady);
+  TRdcLog.Write(Format('%s-netwerk %s starten', [AConfig.KindCaption, AConfig.Id]));
+  lTimeout := FUpTimeoutMs;
+  // WireGuard has no browser login: a handshake comes within seconds or not at all.
+  if SameText(AConfig.Kind, cRdcTunnelWireGuard) then
+    lTimeout := cWgUpTimeoutMs
+  else if SameText(AConfig.Kind, cRdcTunnelSsh) then
+    lTimeout := cSshUpTimeoutMs;
+  // Up blokkeert (tot de time-out, of tot Close bij annuleren): op de achtergrond.
+  TThread.CreateAnonymousThread(
+    procedure
+    var
+      lCode: Integer;
+      lUpError: string;
+    begin
+      lCode := lNet.Up(lTimeout, lUpError);
+      TThread.Queue(nil,
+        procedure
+        begin
+          if lAlive.Alive then
+            StartFinished(lEntry, lCode, lUpError);
+        end);
+    end).Start;
 end;
 
 procedure TRdcTailnetManager.StartFinished(AEntry: TEntry; ACode: Integer; const AError: string);
@@ -1322,6 +1339,13 @@ begin
   Result := FEntries.TryGetValue(AId, lEntry) and (lEntry.State = esRunning);
 end;
 
+function TRdcTailnetManager.IsStartingOrRunning(const AId: string): Boolean;
+var
+  lEntry: TEntry;
+begin
+  Result := FEntries.TryGetValue(AId, lEntry) and (lEntry.State in [esStarting, esRunning]);
+end;
+
 function TRdcTailnetManager.RefCount(const AId: string): Integer;
 var
   lEntry: TEntry;
@@ -1372,13 +1396,23 @@ begin
     lEntry.Net.RemoveForward(ALocalPort);
 end;
 
+function NotConnectedText(const AId: string): string;
+begin
+  if AId.StartsWith('ssh:') then
+    Result := _('De SSH-jumphost is niet verbonden.')
+  else if AId.StartsWith('wg:') then
+    Result := _('De WireGuard-tunnel is niet verbonden.')
+  else
+    Result := _('Tailscale-netwerk is niet verbonden.');
+end;
+
 function TRdcTailnetManager.CheckTarget(const AId, ATarget: string; out AError: string): Boolean;
 var
   lEntry: TEntry;
 begin
   if not FEntries.TryGetValue(AId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
   begin
-    AError := _('Tailscale-netwerk is niet verbonden.');
+    AError := NotConnectedText(AId);
     Exit(False);
   end;
   Result := lEntry.Net.CheckTarget(ATarget, AError);
@@ -1401,6 +1435,62 @@ begin
     if Pos('.', lSelf) > 0 then
       AResolved.TailnetSuffix := Copy(lSelf, Pos('.', lSelf) + 1, MaxInt);
   end;
+end;
+
+procedure TRdcTailnetManager.CheckTargetAsync(const AId, ATarget: string; const AOnDone: TRdcTailnetCheckProc);
+var
+  lAlive: IAlive;
+  lEntry: TEntry;
+  lHandle: Integer;
+  lTarget: UTF8String;
+begin
+  if not FEntries.TryGetValue(AId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
+  begin
+    AOnDone(False, NotConnectedText(AId), Default(TRdcResolvedTarget));
+    Exit;
+  end;
+  // Like SecurityCheck: an extra reference until the result is delivered; the thread only uses the handle (the DLL
+  // refuses a closed one).
+  Inc(lEntry.RefCount);
+  lHandle := lEntry.Net.Handle;
+  lTarget := UTF8String(ATarget);
+  lAlive := FAlive;
+  TThread.CreateAnonymousThread(
+    procedure
+    var
+      lCode: Integer;
+      lError: string;
+    begin
+      lError := '';
+      lCode := GTsNetCheckTarget(lHandle, PAnsiChar(lTarget));
+      if lCode <> cTsOk then
+      begin
+        lError := ReadText(
+          function(ABuf: PAnsiChar; ABufLen: Integer): Integer
+          begin
+            Result := GTsLastError(lHandle, ABuf, ABufLen);
+          end);
+        if lError = '' then
+          lError := TRdcTsBridge.CodeText(lCode);
+      end;
+      TThread.Queue(nil,
+        procedure
+        var
+          lCurrent: TEntry;
+          lResolved: TRdcResolvedTarget;
+        begin
+          if not lAlive.Alive then
+            Exit;
+          lResolved := Default(TRdcResolvedTarget);
+          if (lCode = cTsOk) and FEntries.TryGetValue(AId, lCurrent) and (lCurrent.Net <> nil) then
+            lResolved := lCurrent.Net.ResolvedTarget(ATarget);
+          try
+            AOnDone(lCode = cTsOk, lError, lResolved);
+          finally
+            Release(AId);
+          end;
+        end);
+    end).Start;
 end;
 
 procedure TRdcTailnetManager.CloseAll;

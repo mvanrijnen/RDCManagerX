@@ -19,7 +19,7 @@
 interface
 
 uses
-  System.SysUtils,
+  System.Classes, System.Generics.Collections, System.SysUtils,
   RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.Tailscale;
 
 type
@@ -32,11 +32,18 @@ type
   TRdcSshJumpRouteProvider = class(TRdcRouteProvider)
   private
     FManager: TRdcTailnetManager;
+    // Per jump host connection (manager id): one endpoint at a time asks the host key question and the secret; the
+    // others wait and then follow its outcome (a group connect asks once, not once per server).
+    FGates: TObjectDictionary<string, TList<TThreadProcedure>>;
+    FGateOutcome: TDictionary<string, string>;
     FOnApproveHostKey: TRdcSshApproveHostKey;
     FOnAskSecret: TRdcSshAskSecret;
     function FindDef(AServer: TRdcServer): TRdcSshJumpDef;
     function TargetHost(AServer: TRdcServer): string;
+    function GateEnter(const ANetId: string; const AWait: TThreadProcedure): Boolean;
+    procedure GateLeave(const ANetId: string);
   public
+    destructor Destroy; override;
     function Id: string; override;
     function Caption: string; override;
     function SortOrder: Integer; override;
@@ -59,7 +66,6 @@ function RdcSshJumpRoute: TRdcSshJumpRouteProvider;
 implementation
 
 uses
-  System.Classes,
   mvr.Core.CallbackGuard,
   mvr.Core.Lang,
   RdcmX.Log, RdcmX.SshJump;
@@ -78,7 +84,10 @@ type
     FResolved: TRdcResolvedTarget;
     FGuard: ICallbackGuard;
     FAcquired: Boolean;
-    procedure HostKeyProbed(const AJson, AProbeError: string; const ADone: TRdcEndpointDone);
+    FSecretFromVault: Boolean;
+    procedure HostKeyProbed(const AJson, AProbeError: string; AFollower: Boolean; const ADone: TRdcEndpointDone);
+    procedure ContinueAfterKey(const AFingerprint: string; const ADone: TRdcEndpointDone);
+    procedure TargetChecked(ASuccess: Boolean; const AError: string; const AResolved: TRdcResolvedTarget; const ADone: TRdcEndpointDone);
     function ObtainSecret(out AError: string): Boolean;
     procedure ConnectionReady(ASuccess: Boolean; const AStartError: string; const ADone: TRdcEndpointDone);
   public
@@ -147,16 +156,18 @@ begin
         procedure
         begin
           if lGuard.IsValid then
-            lSelf.HostKeyProbed(lJson, lProbeError, ADone);
+            lSelf.HostKeyProbed(lJson, lProbeError, False, ADone);
         end);
     end).Start;
 end;
 
-procedure TRdcSshJumpEndpoint.HostKeyProbed(const AJson, AProbeError: string; const ADone: TRdcEndpointDone);
+procedure TRdcSshJumpEndpoint.HostKeyProbed(const AJson, AProbeError: string; AFollower: Boolean; const ADone: TRdcEndpointDone);
+const
+  cCancelled = '*';
 var
-  lError: string;
   lGuard: ICallbackGuard;
   lInfo: TRdcSshHostKeyInfo;
+  lOutcome: string;
   lSelf: TRdcSshJumpEndpoint;
 begin
   if AProbeError <> '' then
@@ -176,20 +187,66 @@ begin
         ADone(False, Format(_('De hostsleutel van SSH-jumphost "%s" (%s) is GEWIJZIGD en past niet bij known_hosts (%s). Dat kan een aanval zijn: er is niets verstuurd. Klopt de wijziging (nieuwe server), verwijder dan de oude regel uit %%USERPROFILE%%\.ssh\known_hosts.'), [FDef.Name, FDef.Address, lInfo.Fingerprint]));
         Exit;
       end;
-    shkUnknown:
+  end;
+  // Another endpoint of this connection is asking: wait for it, then follow its answer.
+  lGuard := FGuard;
+  lSelf := Self;
+  if not FProvider.GateEnter(FNetId,
+    procedure
+    begin
+      if lGuard.IsValid then
+        lSelf.HostKeyProbed(AJson, AProbeError, True, ADone);
+    end) then
+    Exit;
+  try
+    if not AFollower then
+      FProvider.FGateOutcome.Remove(FNetId);
+    if not FProvider.FGateOutcome.TryGetValue(FNetId, lOutcome) then
+      lOutcome := '';
+    if lOutcome = cCancelled then
+    begin
+      ADone(False, Format(_('SSH-jumphost "%s": geannuleerd.'), [FDef.Name]));
+      Exit;
+    end;
+    if lInfo.Status = shkUnknown then
+    begin
+      // A follower takes the leader's decision on this exact key; another key is asked again.
+      if lOutcome = '-' + lInfo.Fingerprint then
+      begin
+        ADone(False, Format(_('De hostsleutel van SSH-jumphost "%s" is niet goedgekeurd; er is niet verbonden.'), [FDef.Name]));
+        Exit;
+      end;
+      if lOutcome <> '+' + lInfo.Fingerprint then
       begin
         if not Assigned(FProvider.OnApproveHostKey) or not FProvider.OnApproveHostKey(FDef.Name, FDef.Address, lInfo.KeyType, lInfo.Fingerprint) then
         begin
+          FProvider.FGateOutcome.AddOrSetValue(FNetId, '-' + lInfo.Fingerprint);
           ADone(False, Format(_('De hostsleutel van SSH-jumphost "%s" is niet goedgekeurd; er is niet verbonden.'), [FDef.Name]));
           Exit;
         end;
-        FConfig.SshApprovedHostKey := lInfo.Fingerprint;
         TRdcLog.Write(Format('SSH-jumphost "%s": hostsleutel %s goedgekeurd door de gebruiker', [FDef.Name, lInfo.Fingerprint]));
+        FProvider.FGateOutcome.AddOrSetValue(FNetId, '+' + lInfo.Fingerprint);
       end;
+      FConfig.SshApprovedHostKey := lInfo.Fingerprint;
+    end;
+    ContinueAfterKey(lInfo.Fingerprint, ADone);
+    // No connection started: the secret was cancelled (or not available). The waiting endpoints do not ask again.
+    if not FAcquired then
+      FProvider.FGateOutcome.AddOrSetValue(FNetId, cCancelled);
+  finally
+    FProvider.GateLeave(FNetId);
   end;
-  FHostKey := lInfo.Fingerprint;
-  // Already connected for another session: the running connection is used, no secret needed.
-  if not FManager.IsRunning(FNetId) and not ObtainSecret(lError) then
+end;
+
+procedure TRdcSshJumpEndpoint.ContinueAfterKey(const AFingerprint: string; const ADone: TRdcEndpointDone);
+var
+  lError: string;
+  lGuard: ICallbackGuard;
+  lSelf: TRdcSshJumpEndpoint;
+begin
+  FHostKey := AFingerprint;
+  // Already connected or connecting for another session: that connection is used, no secret needed.
+  if not FManager.IsStartingOrRunning(FNetId) and not ObtainSecret(lError) then
   begin
     ADone(False, lError);
     Exit;
@@ -222,6 +279,7 @@ begin
     if (FSecrets <> nil) and FSecrets.HasSecret(lTarget) and FSecrets.LoadSecret(lTarget, Format(_('SSH-jumphost "%s" gebruikt een wachtwoord uit de wachtwoordkluis.'), [FDef.Name]), lSecret) then
     begin
       RdcSshJumpSetSecret(FDef, FConfig, lSecret);
+      FSecretFromVault := True;
       Exit(True);
     end;
     if FDef.AuthMethod = sjaKey then
@@ -250,18 +308,40 @@ end;
 
 procedure TRdcSshJumpEndpoint.ConnectionReady(ASuccess: Boolean; const AStartError: string; const ADone: TRdcEndpointDone);
 var
-  lError: string;
+  lGuard: ICallbackGuard;
+  lSelf: TRdcSshJumpEndpoint;
 begin
   if not ASuccess then
   begin
+    // A remembered password or passphrase the jump host (or the key file) refused: forget it, so the next connect
+    // asks (like a rejected RDP password). The texts come from ssh.go/ppk.go.
+    if FSecretFromVault and (FSecrets <> nil) and (AStartError.Contains('geweigerd') or AStartError.Contains('wrong passphrase')) then
+    begin
+      FSecrets.DeleteSecret(RdcSshJumpSecretTarget(FDef));
+      TRdcLog.Write(Format('SSH-jumphost "%s": onthouden wachtwoord geweigerd, vergeten', [FDef.Name]));
+    end;
     ADone(False, Format(_('SSH-jumphost "%s": %s'), [FDef.Name, AStartError]));
     Exit;
   end;
-  if not FManager.CheckTarget(FNetId, FTarget, lError, FResolved) then
+  // The check opens a channel through the jump host (up to seconds): not on the main thread.
+  lGuard := FGuard;
+  lSelf := Self;
+  FManager.CheckTargetAsync(FNetId, FTarget,
+    procedure(AOk: Boolean; const AError: string; const AResolved: TRdcResolvedTarget)
+    begin
+      if lGuard.IsValid then
+        lSelf.TargetChecked(AOk, AError, AResolved, ADone);
+    end);
+end;
+
+procedure TRdcSshJumpEndpoint.TargetChecked(ASuccess: Boolean; const AError: string; const AResolved: TRdcResolvedTarget; const ADone: TRdcEndpointDone);
+begin
+  if not ASuccess then
   begin
-    ADone(False, lError);
+    ADone(False, AError);
     Exit;
   end;
+  FResolved := AResolved;
   try
     FPort := FManager.AddForward(FNetId, FLocalAddress + ':0', FTarget);
   except
@@ -282,7 +362,12 @@ end;
 
 function TRdcSshJumpEndpoint.Revalidate(out AError: string): Boolean;
 begin
-  Result := FManager.CheckTarget(FNetId, FTarget, AError, FResolved);
+  // No new check of the target: that is a round trip through the jump host and this runs on the main thread. The
+  // forward itself reports an unreachable target when the session connects.
+  AError := '';
+  Result := FManager.IsRunning(FNetId);
+  if not Result then
+    AError := Format(_('SSH-jumphost "%s" is niet verbonden.'), [FDef.Name]);
   if Result then
     TRdcLog.Write(Format('Via SSH-jumphost "%s", bestaande forward %s:%d -> %s', [FDef.Name, FLocalAddress, FPort, FTarget]));
 end;
@@ -326,6 +411,46 @@ end;
 function TRdcSshJumpRouteProvider.SortOrder: Integer;
 begin
   Result := 17;
+end;
+
+destructor TRdcSshJumpRouteProvider.Destroy;
+begin
+  FGates.Free;
+  FGateOutcome.Free;
+  inherited Destroy;
+end;
+
+function TRdcSshJumpRouteProvider.GateEnter(const ANetId: string; const AWait: TThreadProcedure): Boolean;
+var
+  lWaiters: TList<TThreadProcedure>;
+begin
+  if FGates = nil then
+  begin
+    FGates := TObjectDictionary<string, TList<TThreadProcedure>>.Create([doOwnsValues]);
+    FGateOutcome := TDictionary<string, string>.Create;
+  end;
+  if FGates.TryGetValue(ANetId, lWaiters) then
+  begin
+    lWaiters.Add(AWait);
+    Exit(False);
+  end;
+  FGates.Add(ANetId, TList<TThreadProcedure>.Create);
+  Result := True;
+end;
+
+procedure TRdcSshJumpRouteProvider.GateLeave(const ANetId: string);
+var
+  lWaiter: TThreadProcedure;
+  lWaiters: TArray<TThreadProcedure>;
+  lList: TList<TThreadProcedure>;
+begin
+  if not FGates.TryGetValue(ANetId, lList) then
+    Exit;
+  lWaiters := lList.ToArray;
+  FGates.Remove(ANetId);
+  // Through the queue, not nested: the next one may show a dialog of its own.
+  for lWaiter in lWaiters do
+    TThread.ForceQueue(nil, lWaiter);
 end;
 
 function TRdcSshJumpRouteProvider.UsesLocalEndpoint: Boolean;
@@ -428,7 +553,8 @@ begin
     AError := Format(_('"%s" is geen geldig adres voor de server achter de jumphost.'), [lHost]);
     Exit(False);
   end;
-  AKey := Id + '|' + LowerCase(lDef.Id) + '|' + LowerCase(RdcTailnetTarget(lHost, APort));
+  // With the connection id: a changed jump host definition gets a new endpoint, not the old forward.
+  AKey := Id + '|' + RdcSshJumpManagerId(lDef) + '|' + LowerCase(RdcTailnetTarget(lHost, APort));
   Result := True;
 end;
 
@@ -455,7 +581,7 @@ begin
     lEndpoint.FSecrets := ASecrets;
     lEndpoint.FDef := TRdcSshJumpDef.Create;
     lEndpoint.FDef.Assign(lDef);
-    lEndpoint.FNetId := RdcSshJumpManagerId(lDef.Id);
+    lEndpoint.FNetId := RdcSshJumpManagerId(lDef);
     lEndpoint.FLocalAddress := RdcSshJumpLocalAddress(lDef);
     lEndpoint.FTarget := RdcTailnetTarget(TargetHost(AServer), APort);
   except

@@ -72,10 +72,15 @@ function RdcLapsUnwrapEncrypted(const ABlob: TBytes; out AProtected: TBytes; out
 function RdcLapsChoose(const AAttributes: TRdcLapsAttributes; const ALegacyAccount: string; const ADecrypt: TRdcLapsDecrypt; out AResult: TRdcLapsResult; out AError: string): Boolean;
 /// <summary>The LDAP search: ADsPath of the domain, the filter for the computer object of AHost and the target
 /// (domain or DC) that RDCManagerX authenticates to. Without AAllowForeign the target must be in this PC's domain tree:
-/// a file must not make RDCManagerX authenticate to a foreign LDAP server, where Negotiate could fall back to NTLM.</summary>
-function RdcLapsSearch(const AHost, AServer, APcDomain: string; AAllowForeign: Boolean; out ABase, AFilter, ATarget, AError: string): Boolean;
+/// a file must not make RDCManagerX authenticate to a foreign LDAP server, where Negotiate could fall back to NTLM.
+/// The domain tree is this PC's domain with its child domains, plus the domains under this PC's forest root (never a
+/// bare top-level domain). A short host name with a server set: the base DN comes from that server's RootDSE (ABase
+/// then ends with '/').</summary>
+function RdcLapsSearch(const AHost, AServer, APcDomain, APcForest: string; AAllowForeign: Boolean; out ABase, AFilter, ATarget, AError: string): Boolean;
 /// <summary>NCryptUnprotectSecret on the blob; the result is the JSON text.</summary>
 function RdcLapsDecryptBlob(const AProtected: TBytes; out AJson, AError: string): Boolean;
+/// <summary>The DNS name of this PC's forest root (empty when not domain joined); local, no network.</summary>
+function RdcThisPcForest: string;
 /// <summary>Reads AD and returns the password. Background thread only.</summary>
 function RdcLapsFetch(const AOptions: TRdcLapsOptions; out AResult: TRdcLapsResult; out AError: string): Boolean;
 
@@ -193,8 +198,12 @@ begin
       if RdcLapsParseJson(lJson, lAccount, AResult.Password) then
       begin
         AResult.UserName := LocalAccountName(lAccount);
-        AResult.Source := cAttrEncrypted;
-        Exit(AResult.UserName <> '');
+        if AResult.UserName <> '' then
+        begin
+          AResult.Source := cAttrEncrypted;
+          Exit(True);
+        end;
+        AResult.Wipe;
       end;
       lDecryptError := _('het ontsleutelde LAPS-wachtwoord heeft een onbekend formaat');
     finally
@@ -252,12 +261,16 @@ begin
   end;
 end;
 
-function InDomainTree(const ADomain, APcDomain: string): Boolean;
+function InDomainTree(const AName, APcDomain, APcForest: string): Boolean;
 begin
-  Result := (APcDomain <> '') and (SameText(ADomain, APcDomain) or EndsText('.' + APcDomain, ADomain) or EndsText('.' + ADomain, APcDomain));
+  // This PC's domain and its children, and everything under the forest root. A parent of this PC's domain only counts
+  // when it is the forest root or below it, so "com" (or another public suffix) never does.
+  Result := (AName <> '') and (
+    ((APcDomain <> '') and (SameText(AName, APcDomain) or EndsText('.' + APcDomain, AName))) or
+    ((APcForest <> '') and APcForest.Contains('.') and (SameText(AName, APcForest) or EndsText('.' + APcForest, AName))));
 end;
 
-function RdcLapsSearch(const AHost, AServer, APcDomain: string; AAllowForeign: Boolean; out ABase, AFilter, ATarget, AError: string): Boolean;
+function RdcLapsSearch(const AHost, AServer, APcDomain, APcForest: string; AAllowForeign: Boolean; out ABase, AFilter, ATarget, AError: string): Boolean;
 var
   lDomain: string;
   lDot: Integer;
@@ -298,14 +311,27 @@ begin
     AError := Format(_('"%s" is geen geldige computernaam voor LAPS (de NetBIOS-naam is hoogstens 15 tekens)'), [AHost]);
     Exit;
   end;
+  if (lServer <> '') and (not IsHostChars(lServer) or lServer.StartsWith('-') or lServer.StartsWith('.') or lServer.EndsWith('.')) then
+  begin
+    AError := Format(_('"%s" is geen geldig domein of geldige domeincontroller'), [AServer]);
+    Exit;
+  end;
+  if (lDot = 0) and (lServer <> '') then
+  begin
+    // Short name with a domain or DC in the settings: search that server's own domain (RootDSE at fetch time).
+    if not AAllowForeign and not InDomainTree(lServer, APcDomain, APcForest) then
+    begin
+      AError := Format(_('LAPS werkt alleen voor computers in het domein van deze pc (%s), niet voor %s. Vul bij de LAPS-instellingen een account in om een ander domein te lezen.'), [APcDomain, lServer]);
+      Exit;
+    end;
+    ATarget := lServer;
+    ABase := 'LDAP://' + ATarget + '/';
+    AFilter := '(&(objectCategory=computer)(|(sAMAccountName=' + lShort + '$)))';
+    Exit(True);
+  end;
   if (lDomain = '') or not IsHostChars(lDomain) then
   begin
     AError := _('het domein van de computer is onbekend: vul in de LAPS-instellingen het domein in, of gebruik de volledige naam (FQDN)');
-    Exit;
-  end;
-  if (lServer <> '') and (not IsHostChars(lServer) or lServer.StartsWith('-') or lServer.StartsWith('.')) then
-  begin
-    AError := Format(_('"%s" is geen geldig domein of geldige domeincontroller'), [AServer]);
     Exit;
   end;
   // The domain to search is the server's DNS domain; a DC in the settings must belong to it.
@@ -314,7 +340,7 @@ begin
     AError := Format(_('domeincontroller "%s" hoort niet bij het domein %s van de computer'), [AServer, lDomain]);
     Exit;
   end;
-  if not AAllowForeign and not InDomainTree(lDomain, APcDomain) then
+  if not AAllowForeign and not InDomainTree(lDomain, APcDomain, APcForest) then
   begin
     AError := Format(_('LAPS werkt alleen voor computers in het domein van deze pc (%s), niet voor %s. Vul bij de LAPS-instellingen een account in om een ander domein te lezen.'), [APcDomain, lDomain]);
     Exit;
@@ -420,8 +446,82 @@ begin
   AAttributes := Default(TRdcLapsAttributes);
 end;
 
+type
+  DSROLE_PRIMARY_DOMAIN_INFO_BASIC = record
+    MachineRole: DWORD;
+    Flags: ULONG;
+    DomainNameFlat: PWideChar;
+    DomainNameDns: PWideChar;
+    DomainForestName: PWideChar;
+    DomainGuid: TGUID;
+  end;
+  PDSROLE_PRIMARY_DOMAIN_INFO_BASIC = ^DSROLE_PRIMARY_DOMAIN_INFO_BASIC;
+
+const
+  DsRolePrimaryDomainInfoBasic = 1;
+
+function DsRoleGetPrimaryDomainInformation(lpServer: PWideChar; InfoLevel: DWORD; out Buffer: Pointer): DWORD; stdcall; external 'netapi32.dll' delayed;
+procedure DsRoleFreeMemory(Buffer: Pointer); stdcall; external 'netapi32.dll' delayed;
+
+function RdcThisPcForest: string;
+var
+  lBuffer: Pointer;
+  lInfo: PDSROLE_PRIMARY_DOMAIN_INFO_BASIC;
+begin
+  Result := '';
+  lBuffer := nil;
+  try
+    if DsRoleGetPrimaryDomainInformation(nil, DsRolePrimaryDomainInfoBasic, lBuffer) <> ERROR_SUCCESS then
+      Exit;
+    try
+      lInfo := lBuffer;
+      // Only domain joined machines have a DNS domain; a workgroup reports its workgroup name as the flat name.
+      if (lInfo.DomainNameDns <> nil) and (lInfo.DomainForestName <> nil) then
+        Result := LowerCase(string(lInfo.DomainForestName)).TrimRight(['.']);
+    finally
+      DsRoleFreeMemory(lBuffer);
+    end;
+  except
+    Result := '';
+  end;
+end;
+
+function IsDomainDn(const ADn: string): Boolean;
+var
+  lPart: string;
+begin
+  // Only DC=label,DC=label: the value goes into an ADsPath.
+  Result := ADn <> '';
+  for lPart in ADn.Split([',']) do
+    if not StartsText('DC=', lPart) or not IsHostChars(Copy(lPart, 4, MaxInt)) or (Copy(lPart, 4, MaxInt).Contains('.')) then
+      Exit(False);
+end;
+
+function DefaultNamingContext(const AConnection: OleVariant; const AServerPath: string; out ADn, AError: string): Boolean;
+var
+  lCommand: OleVariant;
+  lRecords: OleVariant;
+begin
+  ADn := '';
+  AError := '';
+  lCommand := CreateOleObject('ADODB.Command');
+  lCommand.ActiveConnection := AConnection;
+  lCommand.Properties.Item['Timeout'].Value := cTimeoutSeconds;
+  lCommand.CommandTimeout := cTimeoutSeconds;
+  lCommand.CommandText := Format('<%sRootDSE>;(objectClass=*);defaultNamingContext;base', [AServerPath]);
+  lRecords := lCommand.Execute;
+  if not lRecords.EOF then
+    ADn := VarText(FieldValue(lRecords, 'defaultNamingContext'));
+  lRecords.Close;
+  Result := IsDomainDn(ADn);
+  if not Result then
+    AError := Format(_('Active Directory kon niet worden gelezen: %s'), [_('de domeincontroller gaf geen geldig domein terug')]);
+end;
+
 function QueryAttributes(const ABase, AFilter, AHost: string; out AAttributes: TRdcLapsAttributes; out AError: string): Boolean;
 var
+  lBase: string;
+  lDn: string;
   lCandidate: TRdcLapsAttributes;
   lCommand: OleVariant;
   lConnection: OleVariant;
@@ -442,13 +542,20 @@ begin
     lConnection.Properties.Item['ADSI Flag'].Value := VarAsType(lFlags, varInteger);
     lConnection.Open('Active Directory Provider');
     try
+      lBase := ABase;
+      if lBase.EndsWith('/') then
+      begin
+        if not DefaultNamingContext(lConnection, lBase, lDn, AError) then
+          Exit(False);
+        lBase := lBase + lDn;
+      end;
       lCommand := CreateOleObject('ADODB.Command');
       lCommand.ActiveConnection := lConnection;
       lCommand.Properties.Item['Time Limit'].Value := cTimeoutSeconds;
       lCommand.Properties.Item['Timeout'].Value := cTimeoutSeconds;
       lCommand.CommandTimeout := cTimeoutSeconds;
       lCommand.CommandText := Format('<%s>;%s;sAMAccountName,dNSHostName,%s,%s,%s,%s,%s;subtree',
-        [ABase, AFilter, cAttrEncrypted, cAttrPlain, cAttrLegacy, cAttrExpiry, cAttrLegacyExpiry]);
+        [lBase, AFilter, cAttrEncrypted, cAttrPlain, cAttrLegacy, cAttrExpiry, cAttrLegacyExpiry]);
       lRecords := lCommand.Execute;
       while not lRecords.EOF do
       begin
@@ -528,7 +635,7 @@ var
 begin
   AResult := Default(TRdcLapsResult);
   Result := False;
-  if not RdcLapsSearch(AOptions.Host, AOptions.Server, RdcThisPcDomain, AOptions.AllowForeign, lBase, lFilter, lTarget, AError) then
+  if not RdcLapsSearch(AOptions.Host, AOptions.Server, RdcThisPcDomain, RdcThisPcForest, AOptions.AllowForeign, lBase, lFilter, lTarget, AError) then
     Exit;
   lToken := 0;
   lImpersonating := False;

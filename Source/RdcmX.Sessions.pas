@@ -885,6 +885,8 @@ begin
   lExisting := Find(AServer);
   if (lExisting <> nil) and (lExisting.State <> rssDisconnected) then
     Exit(True);
+  // A LAPS fetch of an earlier connect may still be running: its result must not reach this connect.
+  FLapsPending.Remove(AServer);
   // A disconnected session of another type (the protocol changed): release it, a new one follows.
   if (lExisting <> nil) and not (lExisting is TRdpSession) then
   begin
@@ -918,7 +920,7 @@ begin
       lLapsOptions.LegacyAccount := AServer.EffectiveLaps.LegacyAccount;
       lLapsOptions.UserName := RdcExpandUserVariables(AServer.EffectiveLaps.UserName);
       lLapsOptions.AllowForeign := lLapsOptions.UserName <> '';
-      if not RdcLapsSearch(lLapsOptions.Host, lLapsOptions.Server, RdcThisPcDomain, lLapsOptions.AllowForeign, lLapsBase, lLapsFilter, lLapsTarget, lError) then
+      if not RdcLapsSearch(lLapsOptions.Host, lLapsOptions.Server, RdcThisPcDomain, RdcThisPcForest, lLapsOptions.AllowForeign, lLapsBase, lLapsFilter, lLapsTarget, lError) then
         lRouteError := Format(_('LAPS: %s'), [lError])
       else if (lLapsOptions.UserName <> '') and (not Assigned(FOnAskLapsPassword) or not FOnAskLapsPassword(AServer, lLapsOptions.UserName, lLapsTarget, lLapsOptions.Password)) then
       begin
@@ -1061,6 +1063,7 @@ procedure TRdcSessionManager.Disconnect(AServer: TRdcServer);
 var
   lSession: TRdcSession;
 begin
+  FLapsPending.Remove(AServer);
   lSession := Find(AServer);
   if lSession <> nil then
     lSession.Disconnect;
@@ -1070,6 +1073,7 @@ procedure TRdcSessionManager.DisconnectAll;
 var
   lSession: TRdcSession;
 begin
+  FLapsPending.Clear;
   for lSession in FSessions.Values do
     lSession.Disconnect;
 end;
@@ -1134,6 +1138,7 @@ procedure TRdcSessionManager.Release(AServer: TRdcServer);
 var
   lSession: TRdcSession;
 begin
+  FLapsPending.Remove(AServer);
   if IsDetached(AServer) then
     Reattach(AServer);
   lSession := Find(AServer);

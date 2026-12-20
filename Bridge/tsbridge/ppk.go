@@ -305,10 +305,15 @@ func ppkKey(algo string, public, private []byte) (any, error) {
 		if pub.err != nil || priv.err != nil {
 			return nil, errors.Join(pub.err, priv.err)
 		}
-		if len(pk) != ed25519.PublicKeySize || len(seed) != ed25519.SeedSize {
+		// PuTTY writes the seed as a little-endian unsigned integer of minimal length (put_mp_le_unsigned), so a
+		// seed ending in zero bytes is shorter: pad it on the right.
+		if len(pk) != ed25519.PublicKeySize || len(seed) == 0 || len(seed) > ed25519.SeedSize {
 			return nil, errors.New("ppk: bad ed25519 key")
 		}
-		key := ed25519.NewKeyFromSeed(seed)
+		full := make([]byte, ed25519.SeedSize)
+		copy(full, seed)
+		key := ed25519.NewKeyFromSeed(full)
+		clear(full)
 		if !bytes.Equal(key.Public().(ed25519.PublicKey), pk) {
 			return nil, errors.New("ppk: private key does not match the public key")
 		}

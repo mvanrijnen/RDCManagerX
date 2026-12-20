@@ -959,6 +959,10 @@ msgstr "the DNS server"
 msgid "De domeincontroller \"%s\" bevat een ongeldig teken."
 msgstr "The domain controller \"%s\" contains an invalid character."
 
+#: RdcmX.Laps
+msgid "de domeincontroller gaf geen geldig domein terug"
+msgstr "the domain controller did not return a valid domain"
+
 #: RdcmX.UI.Gateways.dfm
 msgid "De gateway-instellingen horen bij dit bestand; het wachtwoord staat alleen in de wachtwoordkluis van deze pc. Kies per server of groep de route \"Via RDP-gateway\" in Eigenschappen > Route."
 msgstr "The gateway settings belong to this file; the password is stored only in the password vault on this PC. Choose the route \"Via RDP gateway\" per server or group in Properties > Route."
@@ -1205,6 +1209,10 @@ msgstr "The keys of tunnel \"%s\" move to the changed server."
 msgid "De SSH-jumphost (bastion) waarlangs verbonden wordt (beheer via Bestand > SSH-jumphosts)."
 msgstr "The SSH jump host (bastion) to connect through (managed in File > SSH jump hosts)."
 
+#: RdcmX.Tailscale
+msgid "De SSH-jumphost is niet verbonden."
+msgstr "The SSH jump host is not connected."
+
 #: RdcmX.UI.Main.dfm
 msgid "De SSH-jumphosts (bastions) van het geselecteerde bestand beheren."
 msgstr "Manage the SSH jump hosts (bastions) of the selected file."
@@ -1240,6 +1248,10 @@ msgstr "The fingerprint of the host key (SHA256). Compare it with what the jump 
 #: RdcmX.Route.WireGuard
 msgid "De WireGuard-tunnel \"%s\" kon niet worden gestart: %s"
 msgstr "The WireGuard tunnel \"%s\" could not be started: %s"
+
+#: RdcmX.Tailscale
+msgid "De WireGuard-tunnel is niet verbonden."
+msgstr "The WireGuard tunnel is not connected."
 
 #: RdcmX.Route.WireGuard
 msgid "De WireGuard-tunnel waarlangs verbonden wordt (beheer via Bestand > WireGuard-tunnels)."
@@ -3683,6 +3695,10 @@ msgstr "SSH jump host"
 #: RdcmX.Route.SshJump
 msgid "SSH-jumphost \"%s\" gebruikt een wachtwoord uit de wachtwoordkluis."
 msgstr "SSH jump host \"%s\" uses a password from the password vault."
+
+#: RdcmX.Route.SshJump
+msgid "SSH-jumphost \"%s\" is niet verbonden."
+msgstr "SSH jump host \"%s\" is not connected."
 
 #: RdcmX.Route.SshJump
 msgid "SSH-jumphost \"%s\": %s"

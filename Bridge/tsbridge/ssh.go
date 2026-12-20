@@ -325,7 +325,11 @@ func probeHostKey(ctx context.Context, cfg sshConfig) sshHostKeyInfo {
 		if err != nil {
 			return sshHostKeyInfo{Status: "error", Error: fmt.Sprintf("de jumphost %s is niet bereikbaar: %v", addr, err)}
 		}
+		// ClientConfig.Timeout only applies to ssh.Dial: bound the handshake here, and honour cancellation.
+		conn.SetDeadline(time.Now().Add(sshDialTimeout))
+		stop := context.AfterFunc(ctx, func() { conn.Close() })
 		c, chans, reqs, hsErr := ssh.NewClientConn(conn, addr, conf)
+		stop()
 		if hsErr == nil {
 			// Known key and the server let us in without authentication: close at once.
 			go ssh.DiscardRequests(reqs)
@@ -468,11 +472,13 @@ func (n *sshNode) connect(ctx context.Context) (*ssh.Client, error) {
 		if err != nil {
 			return nil, fmt.Errorf("de jumphost %s is niet bereikbaar: %v", n.addr, err)
 		}
-		// Honour cancellation (Close) during the handshake.
+		// Honour cancellation (Close) during the handshake, and bound it (ClientConfig.Timeout only covers ssh.Dial).
+		conn.SetDeadline(time.Now().Add(sshDialTimeout))
 		stop := context.AfterFunc(ctx, func() { conn.Close() })
 		c, chans, reqs, err := ssh.NewClientConn(conn, n.addr, conf)
 		stop()
 		if err == nil {
+			conn.SetDeadline(time.Time{})
 			if check.verdict == "unknown" {
 				// The user approved this key: remember it like ssh does.
 				if werr := appendKnownHost(khPath, n.addr, check.seen); werr != nil {

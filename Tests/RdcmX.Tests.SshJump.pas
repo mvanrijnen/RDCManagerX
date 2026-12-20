@@ -126,7 +126,14 @@ begin
     lDef.AuthMethod := sjaKey;
     lDef.KeyFile := '~\.ssh\id_ed25519';
     Assert.IsTrue(RdcBuildSshJumpConfig(lDef, lConfig, lError), lError);
-    Assert.AreEqual('ssh:' + LowerCase(lDef.Id), lConfig.Id);
+    // The id carries a hash of the logon details: a changed definition gets a connection of its own.
+    Assert.IsTrue(lConfig.Id.StartsWith('ssh:' + LowerCase(lDef.Id) + ':'), lConfig.Id);
+    Assert.AreEqual(lConfig.Id, RdcSshJumpManagerId(lDef));
+    lDef.HostName := 'bastion2.example.com';
+    Assert.AreNotEqual(lConfig.Id, RdcSshJumpManagerId(lDef), 'host changed');
+    lDef.HostName := '[fd00::1]';
+    lDef.UserName := lDef.UserName + 'x';
+    Assert.AreNotEqual(lConfig.Id, RdcSshJumpManagerId(lDef), 'user changed');
     Assert.AreEqual(cRdcTunnelSsh, lConfig.Kind);
     Assert.AreEqual('fd00::1', lConfig.SshHost);
     Assert.AreEqual(22, lConfig.SshPort);

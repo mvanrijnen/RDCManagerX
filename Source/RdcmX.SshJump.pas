@@ -30,7 +30,9 @@ type
   end;
 
 /// <summary>Id of the connection in TRdcTailnetManager (shared with the tunnels, so prefixed).</summary>
-function RdcSshJumpManagerId(const ADefId: string): string;
+/// <summary>The manager id of a jump host connection: the definition id plus a hash of where and how it logs on, so a
+/// changed definition gets a connection of its own while sessions on the old one keep it.</summary>
+function RdcSshJumpManagerId(ADef: TRdcSshJumpDef): string;
 /// <summary>The loopback address of the forwards (a non-loopback value from the file is ignored).</summary>
 function RdcSshJumpLocalAddress(ADef: TRdcSshJumpDef): string;
 /// <summary>Checks a definition (not the secret); False with a reason.</summary>
@@ -51,7 +53,7 @@ function RdcSshJumpAuthCaption(AAuth: TRdcSshJumpAuth): string;
 implementation
 
 uses
-  System.IOUtils, System.JSON, System.SysUtils,
+  System.Hash, System.IOUtils, System.JSON, System.SysUtils,
   mvr.Core.Lang,
   mvr.Core.Url,
   RdcmX.Credentials, RdcmX.Log, RdcmX.Terminal.Commands;
@@ -92,9 +94,13 @@ begin
   end;
 end;
 
-function RdcSshJumpManagerId(const ADefId: string): string;
+function RdcSshJumpManagerId(ADef: TRdcSshJumpDef): string;
+var
+  lConfig: string;
 begin
-  Result := 'ssh:' + LowerCase(Trim(ADefId));
+  lConfig := LowerCase(Trim(ADef.HostName)) + '|' + IntToStr(ADef.Port) + '|' + Trim(ADef.UserName) + '|' +
+    cRdcSshJumpAuthNames[ADef.AuthMethod] + '|' + LowerCase(Trim(ADef.KeyFile));
+  Result := 'ssh:' + LowerCase(Trim(ADef.Id)) + ':' + Copy(THashSHA2.GetHashString(lConfig), 1, 16);
 end;
 
 function RdcSshJumpLocalAddress(ADef: TRdcSshJumpDef): string;
@@ -163,7 +169,7 @@ begin
   AConfig := Default(TRdcTailnetConfig);
   if not RdcSshJumpCheckDef(ADef, AError) then
     Exit(False);
-  AConfig.Id := RdcSshJumpManagerId(ADef.Id);
+  AConfig.Id := RdcSshJumpManagerId(ADef);
   AConfig.Kind := cRdcTunnelSsh;
   AConfig.SshHost := BareHost(ADef.HostName);
   AConfig.SshPort := ADef.Port;

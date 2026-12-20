@@ -313,6 +313,9 @@ type
     FBatchDomain: string;
     FBatchPassword: string;
     FBatchRemember: Boolean;
+    /// <summary>Group connect: the LAPS reader account's password typed once, for this account + target only.</summary>
+    FBatchLapsKey: string;
+    FBatchLapsPassword: string;
     // Onthouden wachtwoorden (Windows Referentiebeheer): welk opgeslagen wachtwoord een verbinding gebruikte, zodat
     // een door de server geweigerd wachtwoord automatisch vergeten wordt.
     FStoredPasswordUsed: TDictionary<TRdcServer, string>;
@@ -3305,9 +3308,21 @@ function TfrmMain.AskLapsPassword(AServer: TRdcServer; const AUserName, ATarget:
 var
   lRemember: Boolean;
 begin
+  // Group connect: once per account + target (the prompt showed that target).
+  if FBatchActive and (FBatchLapsKey <> '') and SameText(FBatchLapsKey, AUserName + '|' + ATarget) then
+  begin
+    APassword := FBatchLapsPassword;
+    Exit(True);
+  end;
   // Shows where the password goes (the domain or DC), so a foreign file cannot send it somewhere unseen.
   Result := RdcAskSshJumpSecret(Format(_('LAPS voor %s'), [AServer.Caption]),
     Format(_('Wachtwoord van %s om het LAPS-wachtwoord te lezen bij %s:'), [AUserName, ATarget]), False, APassword, lRemember);
+  if Result and FBatchActive then
+  begin
+    WipeString(FBatchLapsPassword);
+    FBatchLapsKey := AUserName + '|' + ATarget;
+    FBatchLapsPassword := APassword;
+  end;
 end;
 
 function TfrmMain.AskSshUser(AServer: TRdcServer; out AUserName: string): Boolean;
@@ -4600,6 +4615,9 @@ begin
     FSessions.DeferRouteCredentials := True;
     FBatchRemember := False;
     WipeString(FBatchPassword);
+    WipeString(FBatchLapsPassword);
+    FBatchLapsPassword := '';
+    FBatchLapsKey := '';
   end;
   ShowActiveSession;
 end;

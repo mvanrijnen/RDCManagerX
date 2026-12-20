@@ -88,7 +88,7 @@ begin
       if lNodesObject.GetValue(lOrphan.Key) = nil then
         lNodesObject.AddPair(lOrphan.Key, TJSONObject.ParseJSONValue(lOrphan.Value));
     TRdcJsonFormat.DefinitionsToJson(AFile, lRoot);
-    if (lNodesObject.Count = 0) and (AFile.Tailnets.Count = 0) and (AFile.Gateways.Count = 0) and (AFile.WireGuards.Count = 0) then
+    if (lNodesObject.Count = 0) and (AFile.Tailnets.Count = 0) and (AFile.Gateways.Count = 0) and (AFile.WireGuards.Count = 0) and (AFile.SshJumps.Count = 0) then
       Result := ''
     else
       Result := TRdcJsonFormat.FormatJson(lRoot);
