@@ -115,6 +115,8 @@ type
     class function CodeText(ACode: Integer): string; static;
     /// <summary>The bridge supports WireGuard tunnels (version 2 or newer).</summary>
     class function HasWireGuard: Boolean; static;
+    /// <summary>The bridge can check a tailnet's security (version 3 or newer, issue #47).</summary>
+    class function HasSecurityCheck: Boolean; static;
     /// <summary>A new WireGuard private key (base64); raises ETsBridge when the bridge is not available.</summary>
     class function WgGenerateKey: string; static;
     /// <summary>The public key (base64) of a private key; '' for an invalid key.</summary>
@@ -155,6 +157,8 @@ type
 
   /// <summary>Resultaat van Acquire, op de hoofdthread.</summary>
   TRdcTailnetReadyProc = reference to procedure(ASuccess: Boolean; const AError: string);
+  /// <summary>Result of SecurityCheck, on the main thread: the facts as JSON (see RdcmX.TailnetAudit).</summary>
+  TRdcTailnetSecurityProc = reference to procedure(ASuccess: Boolean; const AFactsJson, AError: string);
 
   TRdcTailnetManager = class
   private type
@@ -208,6 +212,10 @@ type
     function CheckTarget(const AId, ATarget: string; out AError: string): Boolean; overload;
     /// <summary>Also returns what the target resolved to (device, address, tailnet suffix).</summary>
     function CheckTarget(const AId, ATarget: string; out AError: string; out AResolved: TRdcResolvedTarget): Boolean; overload;
+    /// <summary>Security check of running Tailscale network AId (issue #47) in a background thread: what the node
+    /// sees of the tailnet, plus port probes to the targets in ARequestJson. The network stays in use until the
+    /// result is delivered; AOnDone follows through the message queue (not after the manager is destroyed).</summary>
+    procedure SecurityCheck(const AId, ARequestJson: string; const AOnDone: TRdcTailnetSecurityProc);
     /// <summary>Alles sluiten (afsluiten van de app); blokkeert kort.</summary>
     procedure CloseAll;
     property UpTimeoutMs: Integer read FUpTimeoutMs write FUpTimeoutMs;
@@ -412,6 +420,8 @@ type
   TTsNetAllowPid = function(AHandle, ALocalPort: Integer; APid: Cardinal): Integer; cdecl;
   TTsWgGenerateKey = function(ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
   TTsWgPublicKey = function(APrivate: PAnsiChar; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
+  TTsNetSecurityCheck = function(AHandle: Integer; ARequest: PAnsiChar): Integer; cdecl;
+  TTsNetSecurityResult = function(AHandle: Integer; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
 
 var
   GTsBridgeVersion: TTsBridgeVersion;
@@ -427,6 +437,8 @@ var
   GTsNetAllowPid: TTsNetAllowPid;
   GTsWgGenerateKey: TTsWgGenerateKey;
   GTsWgPublicKey: TTsWgPublicKey;
+  GTsNetSecurityCheck: TTsNetSecurityCheck;
+  GTsNetSecurityResult: TTsNetSecurityResult;
 
 type
   TTsTextFunc = reference to function(ABuf: PAnsiChar; ABufLen: Integer): Integer;
@@ -635,6 +647,9 @@ begin
       @GTsNetAllowPid := GetProcAddress(lModule, 'TsNetAllowPid');
       @GTsWgGenerateKey := GetProcAddress(lModule, 'TsWgGenerateKey');
       @GTsWgPublicKey := GetProcAddress(lModule, 'TsWgPublicKey');
+      // Bridge version 3 (security check): optional as well.
+      @GTsNetSecurityCheck := GetProcAddress(lModule, 'TsNetSecurityCheck');
+      @GTsNetSecurityResult := GetProcAddress(lModule, 'TsNetSecurityResult');
       FAvailable := True;
       TRdcLog.Write('tsbridge.dll geladen: ' + lPath + ', versie ' + Version);
     except
@@ -668,6 +683,11 @@ begin
     begin
       Result := GTsBridgeVersion(ABuf, ABufLen);
     end);
+end;
+
+class function TRdcTsBridge.HasSecurityCheck: Boolean;
+begin
+  Result := Available and Assigned(GTsNetSecurityCheck) and Assigned(GTsNetSecurityResult);
 end;
 
 class function TRdcTsBridge.HasWireGuard: Boolean;
@@ -1087,6 +1107,66 @@ begin
     procedure
     begin
       ANet.Free;
+    end).Start;
+end;
+
+procedure TRdcTailnetManager.SecurityCheck(const AId, ARequestJson: string; const AOnDone: TRdcTailnetSecurityProc);
+var
+  lAlive: IAlive;
+  lEntry: TEntry;
+  lHandle: Integer;
+  lRequest: UTF8String;
+begin
+  if not TRdcTsBridge.HasSecurityCheck then
+  begin
+    AOnDone(False, '', _('Deze versie van tsbridge.dll kan de beveiliging niet controleren.'));
+    Exit;
+  end;
+  if not FEntries.TryGetValue(AId, lEntry) or (lEntry.State <> esRunning) or (lEntry.Net = nil) then
+  begin
+    AOnDone(False, '', _('Het netwerk draait niet.'));
+    Exit;
+  end;
+  // Keep the network in use until the result is delivered. The thread only uses the handle: the DLL refuses a closed
+  // handle, so a node closed at app exit cannot be touched after it is freed.
+  Inc(lEntry.RefCount);
+  lHandle := lEntry.Net.Handle;
+  lRequest := UTF8String(ARequestJson);
+  lAlive := FAlive;
+  TThread.CreateAnonymousThread(
+    procedure
+    var
+      lCode: Integer;
+      lError: string;
+      lFacts: string;
+    begin
+      lFacts := '';
+      lError := '';
+      lCode := GTsNetSecurityCheck(lHandle, PAnsiChar(lRequest));
+      if lCode = cTsOk then
+        lFacts := ReadText(
+          function(ABuf: PAnsiChar; ABufLen: Integer): Integer
+          begin
+            Result := GTsNetSecurityResult(lHandle, ABuf, ABufLen);
+          end)
+      else
+      begin
+        lError := ReadText(
+          function(ABuf: PAnsiChar; ABufLen: Integer): Integer
+          begin
+            Result := GTsLastError(lHandle, ABuf, ABufLen);
+          end);
+        if lError = '' then
+          lError := TRdcTsBridge.CodeText(lCode);
+      end;
+      TThread.Queue(nil,
+        procedure
+        begin
+          if not lAlive.Alive then
+            Exit;
+          Release(AId);
+          AOnDone((lCode = cTsOk) and (lFacts <> ''), lFacts, lError);
+        end);
     end).Start;
 end;
 

@@ -37,7 +37,8 @@ Per server or group ([details](README.md#connection-routes)):
 - **Direct**, with the RDCMan gateway settings.
 - **[RD Gateway](README.md#rd-gateway)** definitions per file, password in the vault.
 - **[Tailscale](README.md#tailscale)** built in: no Tailscale client needed, only RDCManagerX's own traffic goes
-  through the tailnet.
+  through the tailnet. **Check security** reports an allow-all policy, a missing tag, Tailnet Lock, shared devices,
+  routes and (optionally) open ports on your targets.
 - **WireGuard** tunnel in user space: no driver, no admin rights, no WireGuard app; import a `.conf` file.
 
 ## Terminal tabs

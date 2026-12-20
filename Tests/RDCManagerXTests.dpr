@@ -24,6 +24,7 @@ uses
   RdcmX.Storage.Rdg in '..\Source\RdcmX.Storage.Rdg.pas',
   RdcmX.Storage.Sidecar in '..\Source\RdcmX.Storage.Sidecar.pas',
   RdcmX.Tailscale in '..\Source\RdcmX.Tailscale.pas',
+  RdcmX.TailnetAudit in '..\Source\RdcmX.TailnetAudit.pas',
   RdcmX.WireGuard in '..\Source\RdcmX.WireGuard.pas',
   RdcmX.WakeOnLan in '..\Source\RdcmX.WakeOnLan.pas',
   RdcmX.XmlTree in '..\Source\RdcmX.XmlTree.pas',
@@ -44,6 +45,7 @@ uses
   RdcmX.Tests.AdSync in 'RdcmX.Tests.AdSync.pas',
   RdcmX.Tests.Storage in 'RdcmX.Tests.Storage.pas',
   RdcmX.Tests.Tailscale in 'RdcmX.Tests.Tailscale.pas',
+  RdcmX.Tests.TailnetAudit in 'RdcmX.Tests.TailnetAudit.pas',
   RdcmX.Tests.Vault in 'RdcmX.Tests.Vault.pas';
 
 var

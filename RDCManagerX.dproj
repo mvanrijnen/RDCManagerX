@@ -100,6 +100,8 @@
         <DCCReference Include="Source\RdcmX.Ping.pas"/>
         <DCCReference Include="Source\RdcmX.PuttyImport.pas"/>
         <DCCReference Include="Source\RdcmX.Tailscale.pas"/>
+        <DCCReference Include="Source\RdcmX.TailnetAudit.pas"/>
+        <DCCReference Include="Source\RdcmX.UI.TailnetAudit.pas"/>
         <DCCReference Include="Source\RdcmX.UI.Tailnets.pas">
             <Form>frmTailnets</Form>
         </DCCReference>

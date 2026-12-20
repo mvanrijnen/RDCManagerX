@@ -24,6 +24,8 @@ uses
   RdcmX.Ping in 'Source\RdcmX.Ping.pas',
   RdcmX.PuttyImport in 'Source\RdcmX.PuttyImport.pas',
   RdcmX.Tailscale in 'Source\RdcmX.Tailscale.pas',
+  RdcmX.TailnetAudit in 'Source\RdcmX.TailnetAudit.pas',
+  RdcmX.UI.TailnetAudit in 'Source\RdcmX.UI.TailnetAudit.pas',
   RdcmX.UI.Tailnets in 'Source\RdcmX.UI.Tailnets.pas' {frmTailnets},
   RdcmX.UI.Gateways in 'Source\RdcmX.UI.Gateways.pas' {frmGateways},
   RdcmX.UI.WireGuards in 'Source\RdcmX.UI.WireGuards.pas' {frmWireGuards},

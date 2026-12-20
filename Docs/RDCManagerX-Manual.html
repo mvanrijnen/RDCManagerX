@@ -293,6 +293,7 @@ its certificate check do not work through a local forward.</p>
 Tailscale and WireGuard a certificate warning appears (name <code>127.0.0.2</code>); the connection itself is encrypted by the tunnel.</p>
 <div class="note warn"><strong>Tailscale only with an ACL.</strong> Tailscale's default policy allows everything: every device in the tailnet may reach every other device. So set up an ACL in the Tailscale admin console (Access controls) that allows RDP (TCP 3389) only from the RDCManagerX node (<code>tag:rdpclient</code>) to the target PCs (<code>tag:rdpserver</code>), and remove the allow-all rule. Also turn on MFA and device approval. The example is in <code>README.md</code>.</div>
 <div class="note warn"><strong>Your tailnet and WireGuard server are your responsibility.</strong> RDCManagerX only secures its own side. What you set up in the Tailscale admin console or on the WireGuard server decides who can reach your PCs, so know what you configure and <strong>review it regularly</strong>: access rules (no allow-all rule), devices and peers you no longer use or recognise, auth keys and their expiry, MFA and device approval, subnet routers, exit nodes and shared devices, AllowedIPs, and the logs. The checklist is in <code>README.md</code>.</div>
+<div class="note"><strong>Check security</strong> in File &gt; Tailscale networks starts the network and reports what this node can see: whether every device may reach it on every port (the allow-all policy is then very likely still on), its tag, Tailnet Lock, shared devices, exit nodes and subnet routers, and, if you answer Yes to the question, which of SSH, RPC, SMB and WinRM it can reach on the target PCs of this file. It finds known mistakes only and is no guarantee.</div>
 
 <h2 id="terminal">11. Terminal tabs: shell, SSH and PowerShell remoting</h2>
 <p>A server does not have to be an RDP server. On the <strong>Type</strong> tab (the first tab of Properties) you choose the kind
@@ -478,7 +479,7 @@ password, the vault can only be emptied.</p>
     takes the PC off the tailnet until <em>Connect</em>; <em>Exit</em> only closes the tray icon; stopping the <em>Tailscale</em> service stops it completely.</li>
   <li>Connecting fails since you set up the ACL? Check that the target PC has the tag <code>tag:rdpserver</code> and the auth key the tag <code>tag:rdpclient</code>.</li>
   <li>In <em>Address in the tailnet</em> enter the MagicDNS name or the 100.x address, not the account's e-mail address.</li>
-  <li><em>Test connection</em> in File &gt; Tailscale networks shows whether the network starts.</li>
+  <li><em>Test connection</em> in File &gt; Tailscale networks shows whether the network starts; <em>Check security</em> reports known mistakes in the tailnet's access rules.</li>
 </ul>
 <h3>WireGuard</h3>
 <ul>

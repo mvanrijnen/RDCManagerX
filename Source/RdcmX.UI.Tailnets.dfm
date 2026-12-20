@@ -266,11 +266,25 @@ object frmTailnets: TfrmTailnets
       '. Zonder auth key opent de login-pagina in de browser.'
     Left = 12
     Top = 420
-    Width = 125
+    Width = 132
     Height = 26
     Caption = 'Test verbinding'
     TabOrder = 12
     OnClick = btnTestClick
+  end
+  object btnSecurity: TButton
+    Hint =
+      'Het netwerk opstarten en controleren wat deze node van de beveiligi' +
+      'ng van je tailnet kan zien: een regel die alles toestaat, tags, Tai' +
+      'lnet Lock, gedeelde apparaten en routes; desgewenst ook poorten op d' +
+      'e doel-pc'#39's. Vindt alleen bekende fouten, geen garantie.'
+    Left = 12
+    Top = 452
+    Width = 132
+    Height = 26
+    Caption = 'Beveiliging controleren'
+    TabOrder = 13
+    OnClick = btnSecurityClick
   end
   object pnlButtons: TPanel
     Left = 0
@@ -279,7 +293,7 @@ object frmTailnets: TfrmTailnets
     Height = 54
     Align = alBottom
     BevelOuter = bvNone
-    TabOrder = 13
+    TabOrder = 14
     object btnOk: TButton
       Hint = 'Wijzigingen opslaan.'
       Left = 440

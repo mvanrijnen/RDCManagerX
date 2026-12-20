@@ -307,6 +307,20 @@ oude record staat nog in de DNS. Verwijder het oude record en zet DNS-scavenging
 
 **Test verbinding** start het netwerk, toont het tailnet-adres en sluit het daarna weer.
 
+**Beveiliging controleren** start het netwerk op dezelfde manier en meldt wat deze node van de beveiliging van je
+tailnet kan zien:
+
+- **Wie de RDCManagerX-node mag bereiken.** Die heeft helemaal geen inkomende verbindingen nodig. Mag elk apparaat
+  hem op elke poort bereiken, dan staat het standaardbeleid "alles toestaan" vrijwel zeker nog aan: een waarschuwing.
+- De **tag** van de node (zonder tag heeft hij de rechten van de gebruiker die hem aanmeldde), **Tailnet Lock**,
+  apparaten die vanuit andere tailnets **gedeeld** zijn, **exit nodes** en **subnet routers**.
+- Desgewenst, na een vraag (standaard Nee), **poorten op je doel-pc's**: korte TCP-verbindingen vanaf deze node naar
+  SSH, RPC, SMB en WinRM op de servers in dit bestand die het netwerk gebruiken. Open poorten betekenen dat de ACL
+  meer toestaat dan RDP. Er wordt niets verstuurd.
+
+Het vindt alleen bekende fouten en is **geen garantie**: de ACL voor andere apparaten, MFA, auth keys en
+apparaatgoedkeuring zie je alleen in de adminconsole. Blijf die zelf controleren (zie de controlelijst hierboven).
+
 ### Auth key maken
 
 Ga in de Tailscale-adminconsole naar **Settings > Keys > Generate auth key**:

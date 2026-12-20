@@ -35,7 +35,7 @@ const (
 	codeOffline       = -7
 )
 
-const bridgeVersion = "2"
+const bridgeVersion = "3" // 2: WireGuard, AllowPid; 3: security check (#47)
 
 // bridgeNode: a Tailscale node (node.go) or a plain WireGuard tunnel (wg.go) behind the same handles.
 type bridgeNode interface {
@@ -197,6 +197,54 @@ func TsNetResolvedTarget(h C.int, target *C.char, buf *C.char, buflen C.int) C.i
 	}
 	data, _ := json.Marshal(n.lastResolved(C.GoString(target)))
 	return writeBuf(buf, buflen, string(data))
+}
+
+// TsNetSecurityCheck collects what this Tailscale node can see of the tailnet's security (secaudit.go), with
+// optional port probes to the targets in request (JSON, see securityRequest). It can take seconds (probes): call it
+// from a background thread. The result is kept for TsNetSecurityResult.
+//
+//export TsNetSecurityCheck
+func TsNetSecurityCheck(h C.int, request *C.char) C.int {
+	bn := lookup(h)
+	if bn == nil {
+		return codeInvalidHandle
+	}
+	n, ok := bn.(*node)
+	if !ok {
+		bn.setErr(errors.New("the security check is only available for a Tailscale network"))
+		return codeInvalidArgs
+	}
+	req := ""
+	if request != nil {
+		req = C.GoString(request)
+	}
+	res, err := n.securityCheck(req)
+	n.setErr(err)
+	if err != nil {
+		return codeFor(err)
+	}
+	n.mu.Lock()
+	n.secResult = res
+	n.mu.Unlock()
+	return codeOK
+}
+
+// TsNetSecurityResult writes the JSON of the last TsNetSecurityCheck (securityFacts); empty before the first one.
+//
+//export TsNetSecurityResult
+func TsNetSecurityResult(h C.int, buf *C.char, buflen C.int) C.int {
+	bn := lookup(h)
+	if bn == nil {
+		return codeInvalidHandle
+	}
+	n, ok := bn.(*node)
+	if !ok {
+		return codeInvalidArgs
+	}
+	n.mu.Lock()
+	res := n.secResult
+	n.mu.Unlock()
+	return writeBuf(buf, buflen, res)
 }
 
 //export TsNetRemoveForward

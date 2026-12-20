@@ -71,6 +71,10 @@ msgstr "Connect %d servers in \"%s\"?"
 msgid "%d sessie(s) toegevoegd aan de groep %s, %d stond(en) er al."
 msgstr "%d session(s) added to the group %s, %d were already there."
 
+#: RdcmX.UI.TailnetAudit
+msgid "%d waarschuwing(en) gevonden. Los die op in de adminconsole van Tailscale en controleer daarna opnieuw."
+msgstr "%d warning(s) found. Fix them in the Tailscale admin console and check again."
+
 #: RdcmX.UI.Main
 msgid ""
 "%s\r\n"
@@ -110,6 +114,10 @@ msgstr "%s contains no \"root\"."
 #: RdcmX.Storage.Rdg
 msgid "%s bevat geen <file>-element."
 msgstr "%s contains no <file> element."
+
+#: RdcmX.TailnetAudit
+msgid "%s en nog %d"
+msgstr "%s and %d more"
 
 #: RdcmX.UI.Main
 msgid "%s geopend in Windows Terminal"
@@ -158,6 +166,10 @@ msgstr "%s was not found (%s)."
 #: RdcmX.UI.Main
 msgid "%s is online (%d ms)"
 msgstr "%s is online (%d ms)"
+
+#: RdcmX.TailnetAudit
+msgid "%s is vanaf deze node bereikbaar op poort %s. De ACL staat meer toe dan RDP; beperk hem tot de poorten die nodig zijn (of zet de dienst uit als niemand hem gebruikt)."
+msgstr "%s can be reached from this node on port %s. The ACL allows more than RDP; restrict it to the ports that are needed (or turn the service off if nobody uses it)."
 
 #: RdcmX.Tailscale
 msgid "%s kon niet worden geladen; verbinden via Tailscale en WireGuard is niet beschikbaar: %s"
@@ -228,6 +240,10 @@ msgstr "%s: refreshed from Active Directory (%d new, %d updated, %d removed, %d 
 #: RdcmX.UI.Main
 msgid "%s: het naamfilter \"%s\" is ongeldig; er is niets gewijzigd."
 msgstr "%s: the name filter \"%s\" is not valid; nothing was changed."
+
+#: RdcmX.TailnetAudit
+msgid "%s: niet getest (%s)."
+msgstr "%s: not tested (%s)."
 
 #: RdcmX.UI.Main
 msgid "%s: ophalen uit Active Directory mislukt."
@@ -533,6 +549,10 @@ msgstr "Cancel."
 msgid "apparaat is offline"
 msgstr "device is offline"
 
+#: RdcmX.TailnetAudit
+msgid "Apparaten die vanuit een ander tailnet met je gedeeld zijn: %s. Controleer of dat nog nodig is."
+msgstr "Devices shared with you from another tailnet: %s. Check whether that is still needed."
+
 #: RdcmX.UI.Tailnets.dfm
 msgid "Auth key"
 msgstr "Auth key"
@@ -624,6 +644,22 @@ msgstr "&Close file"
 #: RdcmX.UI.Properties
 msgid "Beveiliging"
 msgstr "Security"
+
+#: RdcmX.UI.Tailnets.dfm
+msgid "Beveiliging controleren"
+msgstr "Check security"
+
+#: RdcmX.UI.Tailnets
+msgid "Beveiliging controleren niet gelukt: %s"
+msgstr "Security check failed: %s"
+
+#: RdcmX.UI.Tailnets
+msgid "Beveiliging gecontroleerd."
+msgstr "Security checked."
+
+#: RdcmX.UI.TailnetAudit
+msgid "Beveiliging van tailnet %s"
+msgstr "Security of tailnet %s"
 
 #: RdcmX.UI.MasterPassword.dfm
 msgid "Bevestigen."
@@ -1049,6 +1085,10 @@ msgstr "The keys of tunnel \"%s\" move to the changed server."
 msgid "De startmap bestaat niet: %s"
 msgstr "The start folder does not exist: %s"
 
+#: RdcmX.TailnetAudit
+msgid "De toegangsregels voor deze node konden niet worden gelezen."
+msgstr "The access rules for this node could not be read."
+
 #: RdcmX.UI.WireGuards.dfm
 msgid "De tunnelinstellingen horen bij dit bestand; de sleutels staan alleen in de wachtwoordkluis van deze pc. Kies per server of groep de route \"Via WireGuard-tunnel\" in Eigenschappen > Route. Er is geen stuurprogramma of beheerdersrecht nodig."
 msgstr "The tunnel settings belong to this file; the keys are only in the password vault of this PC. Choose the route \"Via WireGuard tunnel\" per server or group in Properties > Route. No driver or administrator rights are needed."
@@ -1097,9 +1137,21 @@ msgstr "This %s is too old for SSH through a route; rebuild it (Tools\\build-tsb
 msgid "Deze %s is te oud voor WireGuard; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
 msgstr "This %s is too old for WireGuard; rebuild it (Tools\\build-tsbridge.cmd)."
 
+#: RdcmX.TailnetAudit
+msgid "Deze controle vindt alleen bekende fouten die deze node kan zien; ze is geen garantie dat je tailnet veilig is. De ACL voor andere apparaten, MFA, auth keys en apparaatgoedkeuring staan in de adminconsole van Tailscale: controleer die zelf regelmatig (zie de controlelijst in de README)."
+msgstr "This check only finds known mistakes that this node can see; it is no guarantee that your tailnet is safe. The ACL for other devices, MFA, auth keys and device approval are in the Tailscale admin console: review them yourself regularly (see the checklist in the README)."
+
 #: RdcmX.Route.Direct
 msgid "Deze gateway staat in de .rdg (RDCMan kan hem ook gebruiken); het wachtwoord wordt niet opgeslagen. Een gateway uit de lijst (route \"Via RDP-gateway\") kan dat wel, in de wachtwoordkluis."
 msgstr "This gateway is stored in the .rdg (RDCMan can use it too); the password is not stored. A gateway from the list (route \"Via RDP gateway\") can store it, in the password vault."
+
+#: RdcmX.TailnetAudit
+msgid "Deze node heeft een tag (%s), dus de ACL kan hem apart beperken."
+msgstr "This node has a tag (%s), so the ACL can restrict it separately."
+
+#: RdcmX.TailnetAudit
+msgid "Deze node heeft geen tag: hij krijgt de rechten van de gebruiker die hem aanmeldde. Gebruik een auth key met een tag (bijv. tag:rdpclient), zodat de ACL hem apart kan beperken."
+msgstr "This node has no tag: it gets the rights of the user who logged it in. Use an auth key with a tag (e.g. tag:rdpclient), so the ACL can restrict it separately."
 
 #: RdcmX.UI.Main
 msgid ""
@@ -1162,6 +1214,10 @@ msgstr "this version of the Remote Desktop client (mstscax.dll) does not support
 #: RdcmX.Rdp.Session
 msgid "deze versie van de Remote Desktop-client kan geen gateway instellen (IMsRdpClient5 ontbreekt)."
 msgstr "this version of the Remote Desktop client cannot set a gateway (IMsRdpClient5 is missing)."
+
+#: RdcmX.Tailscale
+msgid "Deze versie van tsbridge.dll kan de beveiliging niet controleren."
+msgstr "This version of tsbridge.dll cannot check the security."
 
 #: RdcmX.UI.Gateways.dfm
 msgid "Dezelfde als voor de sessie"
@@ -1367,6 +1423,14 @@ msgstr "Server properties"
 msgid "Eigenschappen...\tAlt+Enter"
 msgstr "Properties...\tAlt+Enter"
 
+#: RdcmX.TailnetAudit
+msgid "Elk apparaat in je tailnet mag deze node bereiken op poort %s. RDCManagerX heeft geen inkomende verbindingen nodig; beperk dit in de ACL."
+msgstr "Every device in your tailnet may reach this node on port %s. RDCManagerX needs no incoming connections; restrict this in the ACL."
+
+#: RdcmX.TailnetAudit
+msgid "Elk apparaat in je tailnet mag deze node op elke poort bereiken. Waarschijnlijk staat het standaardbeleid \"alles toestaan\" nog aan: dan kan elk apparaat ook je doel-pc's bereiken, op elke poort. Beperk de toegang met een ACL (zie de README)."
+msgstr "Every device in your tailnet may reach this node on every port. The default \"allow all\" policy is very likely still on: then every device can also reach your target PCs, on every port. Restrict access with an ACL (see the README)."
+
 #: RdcmX.UI.Tailnets
 msgid "Elk netwerk moet een naam hebben."
 msgstr "Every network must have a name."
@@ -1419,6 +1483,10 @@ msgstr "No WireGuard key could be created."
 msgid "Er zijn geen opgeslagen PuTTY-sessies gevonden (voor deze Windows-gebruiker)."
 msgstr "No saved PuTTY sessions were found (for this Windows user)."
 
+#: RdcmX.TailnetAudit
+msgid "Er zijn geen servers in dit bestand die dit netwerk gebruiken; er zijn geen poorten getest."
+msgstr "No servers in this file use this network; no ports were tested."
+
 #: RdcmX.UI.Main
 msgid ""
 "Er zijn nog %d open sessie(s):%s\r\n"
@@ -1444,6 +1512,10 @@ msgstr "There are two profiles named \"%s\"."
 #: RdcmX.UI.WireGuards
 msgid "Er zijn twee tunnels met de naam \"%s\"."
 msgstr "There are two tunnels named \"%s\"."
+
+#: RdcmX.TailnetAudit
+msgid "Exit nodes: %s. RDCManagerX gebruikt ze nooit, maar ze vergroten wat apparaten in je tailnet kunnen bereiken."
+msgstr "Exit nodes: %s. RDCManagerX never uses them, but they widen what devices in your tailnet can reach."
 
 #: RdcmX.UI.Properties
 msgid "Extern bureaublad (RDP)"
@@ -1585,6 +1657,10 @@ msgstr "No file name to save to."
 msgid "Geen bruikbare Remote Desktop ActiveX-control (mstscax.dll) gevonden."
 msgstr "No usable Remote Desktop ActiveX control (mstscax.dll) found."
 
+#: RdcmX.TailnetAudit
+msgid "Geen enkel apparaat mag deze node bereiken: de ACL laat geen inkomend verkeer naar RDCManagerX toe. Er staat dus ook geen regel \"alles toestaan\" die deze node raakt."
+msgstr "No device may reach this node: the ACL allows no incoming traffic to RDCManagerX. So there is also no \"allow all\" rule that applies to this node."
+
 #: RdcmX.PuttyImport
 msgid "geen hostnaam"
 msgstr "no host name"
@@ -1606,6 +1682,14 @@ msgstr "No OU specified."
 #: RdcmX.Rdp.Session
 msgid "Geen server opgegeven."
 msgstr "No server specified."
+
+#: RdcmX.UI.TailnetAudit
+msgid "Geen waarschuwingen gevonden voor wat deze node kan zien."
+msgstr "No warnings found for what this node can see."
+
+#: RdcmX.UI.TailnetAudit
+msgid "Geen waarschuwingen, maar niet alles kon worden gecontroleerd."
+msgstr "No warnings, but not everything could be checked."
 
 #: RdcmX.UI.Main.dfm
 msgid "Gelijk verdelen"
@@ -1760,8 +1844,16 @@ msgid "Het naamfilter \"%s\" is ongeldig (gebruik * en ?; [ ] alleen als paar). 
 msgstr "The name filter \"%s\" is not valid (use * and ?; [ ] only as a pair). Nothing was changed; correct the filter in Properties > Active Directory."
 
 #: RdcmX.Tailscale
+msgid "Het netwerk draait niet."
+msgstr "The network is not running."
+
+#: RdcmX.Tailscale
 msgid "Het netwerk is niet verbonden."
 msgstr "The network is not connected."
+
+#: RdcmX.UI.Tailnets.dfm
+msgid "Het netwerk opstarten en controleren wat deze node van de beveiliging van je tailnet kan zien: een regel die alles toestaat, tags, Tailnet Lock, gedeelde apparaten en routes; desgewenst ook poorten op de doel-pc's. Vindt alleen bekende fouten, geen garantie."
+msgstr "Start the network and check what this node can see of your tailnet's security: an allow-all rule, tags, Tailnet Lock, shared devices and routes; optionally also ports on the target PCs. Finds known mistakes only, no guarantee."
 
 #: RdcmX.UI.Tailnets.dfm
 msgid "Het netwerk opstarten, het adres in het tailnet tonen en weer sluiten. Zonder auth key opent de login-pagina in de browser."
@@ -1770,6 +1862,14 @@ msgstr "Start the network, show the address in the tailnet and shut it down agai
 #: RdcmX.UI.Gateways.dfm
 msgid "Het opgeslagen gateway-wachtwoord verwijderen."
 msgstr "Delete the stored gateway password."
+
+#: RdcmX.UI.TailnetAudit
+msgid "Het rapport naar het klembord kopiëren."
+msgstr "Copy the report to the clipboard."
+
+#: RdcmX.TailnetAudit
+msgid "Het resultaat van de controle kon niet worden gelezen."
+msgstr "The result of the check could not be read."
 
 #: RdcmX.Route.Tailscale
 msgid "Het Tailscale-netwerk \"%s\" kon niet worden gestart: %s"
@@ -1911,9 +2011,17 @@ msgstr "in the vault"
 msgid "In een eigen venster"
 msgstr "In a separate window"
 
+#: RdcmX.TailnetAudit
+msgid "In orde"
+msgstr "OK"
+
 #: RdcmX.UI.Main
 msgid "Indeling sessievakken"
 msgstr "Session pane layout"
+
+#: RdcmX.TailnetAudit
+msgid "Info"
+msgstr "Info"
 
 #: RdcmX.SessionBase
 msgid "Ingelogd"
@@ -2017,7 +2125,7 @@ msgstr "Lock vault after (minutes, 0 = never)"
 msgid "Kolommen (1-%d)"
 msgstr "Columns (1-%d)"
 
-#: RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.TailnetAudit RdcmX.UI.WireGuards.dfm
 msgid "Kopiëren"
 msgstr "Copy"
 
@@ -2443,6 +2551,10 @@ msgstr "Not saved yet"
 msgid "Nogmaals invoeren"
 msgstr "Enter again"
 
+#: RdcmX.TailnetAudit
+msgid "Of Tailnet Lock aanstaat kon niet worden vastgesteld."
+msgstr "Whether Tailnet Lock is on could not be determined."
+
 #: RdcmX.UI.Gateways.dfm RdcmX.UI.HostApproval RdcmX.UI.MasterPassword.dfm RdcmX.UI.Options.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "OK"
 msgstr "OK"
@@ -2454,6 +2566,10 @@ msgstr "How often (in seconds) a keepalive packet is sent, so NAT and firewalls 
 #: RdcmX.UI.WireGuards.dfm
 msgid "Om de hoeveel seconden een keepalive-pakket gaat. Leeg = 25."
 msgstr "How often (in seconds) a keepalive packet is sent. Empty = 25."
+
+#: RdcmX.TailnetAudit
+msgid "Onbekend"
+msgstr "Unknown"
 
 #: RdcmX.Storage
 msgid "Onbekend bestandstype \"%s\" (verwacht .rdg of .rdcx)."
@@ -2672,9 +2788,20 @@ msgstr "Decrypting"
 msgid "Ook op apparaatnaam zoeken (niet alleen op MagicDNS-naam)"
 msgstr "Also match device names (not only MagicDNS names)"
 
+#: RdcmX.UI.Tailnets
+msgid ""
+"Ook poorten testen op de %d doel-pc('s) in dit bestand die dit netwerk gebruiken?\r\n"
+"\r\n"
+"RDCManagerX maakt dan vanaf deze node korte TCP-verbindingen naar SSH (22), RPC (135), SMB (445) en WinRM (5985, 5986), om te zien of de ACL meer toestaat dan nodig. Er wordt niets verstuurd. Doe dit alleen met je eigen servers."
+msgstr "Also test ports on the %d target PC(s) in this file that use this network?\r\n\r\nRDCManagerX then makes short TCP connections from this node to SSH (22), RPC (135), SMB (445) and WinRM (5985, 5986), to see whether the ACL allows more than needed. Nothing is sent. Only do this with your own servers."
+
 #: RdcmX.UI.Main
 msgid "Op %s antwoordt %s, niet %s (DNS-record verouderd?)"
 msgstr "%s is answered by %s, not %s (stale DNS record?)"
+
+#: RdcmX.TailnetAudit
+msgid "Op %s is vanaf deze node geen van de geteste poorten bereikbaar (SSH, RPC, SMB, WinRM), behalve wat de server zelf gebruikt."
+msgstr "None of the tested ports (SSH, RPC, SMB, WinRM) can be reached on %s from this node, apart from what the server itself uses."
 
 #: RdcmX.UI.Properties
 msgid "Op de achtergrond controleren of de server bereikbaar is (ping, anders de RDP-poort). In de boom: groen = bereikbaar, rood = niet bereikbaar, oranje = andere computer op dat adres. Interval: Bestand > Opties."
@@ -2855,6 +2982,10 @@ msgstr "Port of the gateway. Empty = 443."
 #: RdcmX.UI.Properties
 msgid "Poorten (COM/LPT)"
 msgstr "Ports (COM/LPT)"
+
+#: RdcmX.TailnetAudit
+msgid "Poorten op de doel-pc's zijn niet getest."
+msgstr "Ports on the target PCs were not tested."
 
 #: RdcmX.UI.Properties
 msgid "PowerShell remoting (WinRM)"
@@ -3132,6 +3263,10 @@ msgstr "Key path %s was not taken over (local paths only)."
 msgid "Sleutels uit ssh-agent en ~\\.ssh werken vanzelf. Een wachtwoord typ je in het tabblad; het wordt nergens bewaard. Een onbekende hostsleutel vraagt ssh in het tabblad te bevestigen; een gewijzigde sleutel weigert ssh."
 msgstr "Keys from ssh-agent and ~\\.ssh work automatically. You type a password in the tab; it is not stored anywhere. ssh asks you to confirm an unknown host key in the tab and refuses a changed one."
 
+#: RdcmX.UI.TailnetAudit
+msgid "Sluiten"
+msgstr "Close"
+
 #: RdcmX.UI.Gateways.dfm RdcmX.UI.Options.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "Sluiten zonder op te slaan."
 msgstr "Close without saving."
@@ -3151,6 +3286,10 @@ msgstr "Use the smart cards of this PC in the session (also to log on)."
 #: RdcmX.UI.Properties
 msgid "Snelheid van de verbinding met deze server. Bij een keuze worden de vinkjes hieronder gezet zoals in Verbinding met extern bureaublad (mstsc); u kunt ze daarna aanpassen."
 msgstr "Speed of the connection to this server. Choosing one sets the check boxes below as in Remote Desktop Connection (mstsc); you can change them afterwards."
+
+#: RdcmX.TailnetAudit
+msgid "Sommige apparaten mogen deze node bereiken (poort %s). RDCManagerX heeft geen inkomende verbindingen nodig; haal dit weg als het niet bewust zo is."
+msgstr "Some devices may reach this node (port %s). RDCManagerX needs no incoming connections; remove this unless it is deliberate."
 
 #: RdcmX.UI.Properties
 msgid "Soort verbinding"
@@ -3208,6 +3347,10 @@ msgstr "Now and then sends a tiny mouse movement to the session while you are no
 msgid "Sub-OU's als subgroepen tonen"
 msgstr "Show sub-OUs as subgroups"
 
+#: RdcmX.TailnetAudit
+msgid "Subnet routers: %s. Een apparaat met toegang tot zo'n router bereikt ook die netwerken; controleer of de ACL dat beperkt."
+msgstr "Subnet routers: %s. A device with access to such a router also reaches those networks; check that the ACL restricts this."
+
 #: RdcmX.UI.Main.dfm RdcmX.UI.Options.dfm
 msgid "Systeem (volgt Windows)"
 msgstr "System (follows Windows)"
@@ -3223,6 +3366,14 @@ msgstr "Language of the screens and messages: follows Windows, English or Nederl
 #: RdcmX.UI.Main.dfm
 msgid "Tab sluiten\tMiddelklik"
 msgstr "Close tab\tMiddle-click"
+
+#: RdcmX.TailnetAudit
+msgid "Tailnet Lock staat aan: nieuwe apparaten moeten door een vertrouwd apparaat worden ondertekend."
+msgstr "Tailnet Lock is on: new devices must be signed by a trusted device."
+
+#: RdcmX.TailnetAudit
+msgid "Tailnet Lock staat uit: de control server kan zelf apparaten aan je tailnet toevoegen. Overweeg Tailnet Lock aan te zetten."
+msgstr "Tailnet Lock is off: the control server can add devices to your tailnet by itself. Consider turning Tailnet Lock on."
 
 #: RdcmX.Route.Tailscale
 msgid "Tailscale-netwerk"
@@ -3562,6 +3713,10 @@ msgstr "Connected."
 msgid "Verbonden. Adres in het tailnet: %s"
 msgstr "Connected. Address in the tailnet: %s"
 
+#: RdcmX.UI.Tailnets
+msgid "Verbonden; beveiliging controleren..."
+msgstr "Connected; checking security..."
+
 #: RdcmX.UI.Main.dfm
 msgid "Verbreken"
 msgstr "Disconnect"
@@ -3707,6 +3862,10 @@ msgstr "Where Windows key combinations (such as Alt+Tab and the Windows key) go.
 #: RdcmX.UI.Properties
 msgid "Waarschuwen als verificatie mislukt"
 msgstr "Warn if authentication fails"
+
+#: RdcmX.TailnetAudit
+msgid "Waarschuwing"
+msgstr "Warning"
 
 #: RdcmX.UI.Properties
 msgid "Wachttijd na formaatwijziging (ms)"

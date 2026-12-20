@@ -298,6 +298,20 @@ record is still in DNS. Delete the old record and enable DNS scavenging.
 
 **Test connection** (*Test verbinding*) starts the network, shows the tailnet address and shuts it down again.
 
+**Check security** (*Beveiliging controleren*) starts the network the same way and reports what this node can see of
+your tailnet's security:
+
+- **Who may reach the RDCManagerX node.** It needs no incoming connections at all. If every device may reach it on
+  every port, the tailnet very likely still has the default allow-all policy: a warning.
+- **Tag** of the node (without one it has the rights of the user who logged it in), **Tailnet Lock**, devices
+  **shared** in from other tailnets, **exit nodes** and **subnet routers**.
+- Optionally, after a question (default No), **ports on your target PCs**: short TCP connections from this node to
+  SSH, RPC, SMB and WinRM on the servers of this file that use the network. Open ports mean the ACL allows more than
+  RDP. Nothing is sent.
+
+It finds known mistakes only and is **no guarantee**: the ACL for other devices, MFA, auth keys and device approval
+are only visible in the admin console. Keep reviewing them yourself (see the checklist above).
+
 ### Creating an auth key
 
 In the Tailscale admin console go to **Settings > Keys > Generate auth key**:

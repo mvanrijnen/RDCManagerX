@@ -42,7 +42,8 @@ Per server of groep ([details](README.nl.md#verbindingsroutes)):
 - **Direct**, met de gateway-instellingen van RDCMan.
 - **[RD Gateway](README.nl.md#rd-gateway)**-definities per bestand, wachtwoord in de kluis.
 - **[Tailscale](README.nl.md#tailscale)** ingebouwd: geen Tailscale-client nodig, alleen het eigen verkeer van
-  RDCManagerX gaat door het tailnet.
+  RDCManagerX gaat door het tailnet. **Beveiliging controleren** meldt een beleid dat alles toestaat, een ontbrekende
+  tag, Tailnet Lock, gedeelde apparaten, routes en (desgewenst) open poorten op je doel-pc's.
 - **WireGuard**-tunnel in user space: geen driver, geen beheerdersrechten, geen WireGuard-app; importeer een
   `.conf`-bestand.
 

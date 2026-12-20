@@ -11,6 +11,9 @@
   - "Test verbinding" start het netwerk via de TRdcTailnetManager van het hoofdvenster (zelfde werkmap en sleutels
     als bij echt verbinden), toont de status en sluit het weer. Een login-URL (interactief inloggen) wordt in de
     browser geopend. Draait het netwerk al voor een sessie, dan wordt alleen de status getoond.
+  - "Beveiliging controleren" (issue #47) starts the network the same way, then runs the bridge's security check
+    (TRdcTailnetManager.SecurityCheck; optionally port probes to this file's targets on the network, after a question,
+    default No) and shows the findings (RdcmX.TailnetAudit, RdcmX.UI.TailnetAudit).
 }
 
 interface
@@ -59,6 +62,7 @@ type
     lblLocalAddress: TLabel;
     edtLocalAddress: TEdit;
     btnTest: TButton;
+    btnSecurity: TButton;
     lblTestStatus: TLabel;
     lblHint: TLabel;
     pnlButtons: TPanel;
@@ -74,6 +78,7 @@ type
     procedure btnDeleteClick(Sender: TObject);
     procedure btnClearAuthKeyClick(Sender: TObject);
     procedure btnTestClick(Sender: TObject);
+    procedure btnSecurityClick(Sender: TObject);
     procedure FieldChange(Sender: TObject);
     procedure tmrTestTimer(Sender: TObject);
   private
@@ -89,6 +94,11 @@ type
     // Test
     FTestId: string;
     FTestGuard: ICallbackGuard;
+    // Security check (#47): runs after the network is up when set.
+    FSecurityRun: Boolean;
+    FSecurityName: string;
+    FSecurityTargets: TArray<string>;
+    FSecurityExpected: TArray<string>;
     FAuthUrlOpened: string;
     procedure LoadTailnets;
     procedure FillList(ASelect: TRdcTailnetEdit);
@@ -113,6 +123,9 @@ type
     procedure StopTest(const AText: string);
     procedure ShowTestProgress;
     procedure TestFinished(ASuccess: Boolean; const AError: string);
+    procedure StartSecurityCheck;
+    procedure RunSecurityCheck;
+    procedure SecurityFinished(ASuccess: Boolean; const AFactsJson, AError: string);
     procedure UpdateButtons;
   protected
     /// <summary>Translates the DFM texts after loading, before OnCreate.</summary>
@@ -129,7 +142,7 @@ uses
   mvr.Core.Lang,
   mvr.Core.Url,
   mvr.Win.Shell,
-  RdcmX.Log;
+  RdcmX.Log, RdcmX.TailnetAudit, RdcmX.UI.TailnetAudit;
 
 {$R *.dfm}
 
@@ -229,6 +242,11 @@ end;
 procedure TfrmTailnets.btnTestClick(Sender: TObject);
 begin
   ToggleTest;
+end;
+
+procedure TfrmTailnets.btnSecurityClick(Sender: TObject);
+begin
+  StartSecurityCheck;
 end;
 
 procedure TfrmTailnets.FieldChange(Sender: TObject);
@@ -388,6 +406,7 @@ begin
   btnAdd.Enabled := not IsTesting;
   lvTailnets.Enabled := not IsTesting;
   btnTest.Enabled := (lEdit <> nil) and TRdcTsBridge.Available;
+  btnSecurity.Enabled := (lEdit <> nil) and TRdcTsBridge.HasSecurityCheck and not IsTesting;
   if IsTesting then
     btnTest.Caption := _('Test stoppen')
   else
@@ -709,7 +728,77 @@ begin
   if IsTesting then
     StopTest(_('Test gestopt.'))
   else
+  begin
+    FSecurityRun := False;
     StartTest;
+  end;
+end;
+
+procedure TfrmTailnets.StartSecurityCheck;
+var
+  lAnswer: Integer;
+  lEdit: TRdcTailnetEdit;
+begin
+  if IsTesting then
+    Exit;
+  StoreFields;
+  lEdit := SelectedEdit;
+  if lEdit = nil then
+    Exit;
+  RdcTailnetAuditTargets(FFile, lEdit.Def.Id, FSecurityTargets, FSecurityExpected);
+  if Length(FSecurityTargets) > 0 then
+  begin
+    // Probing makes connections to the user's servers: only when asked, default No.
+    lAnswer := MessageDlg(Format(_('Ook poorten testen op de %d doel-pc(''s) in dit bestand die dit netwerk gebruiken?'#13#10#13#10 +
+      'RDCManagerX maakt dan vanaf deze node korte TCP-verbindingen naar SSH (22), RPC (135), SMB (445) en WinRM (5985, 5986), ' +
+      'om te zien of de ACL meer toestaat dan nodig. Er wordt niets verstuurd. Doe dit alleen met je eigen servers.'), [Length(FSecurityTargets)]),
+      mtConfirmation, [mbYes, mbNo, mbCancel], 0, mbNo);
+    if lAnswer = mrCancel then
+      Exit;
+    if lAnswer <> mrYes then
+    begin
+      FSecurityTargets := nil;
+      FSecurityExpected := nil;
+    end;
+  end;
+  FSecurityName := lEdit.Def.Name;
+  FSecurityRun := True;
+  StartTest;
+  if not IsTesting then
+    FSecurityRun := False;
+end;
+
+procedure TfrmTailnets.RunSecurityCheck;
+var
+  lGuard: ICallbackGuard;
+begin
+  lGuard := FTestGuard;
+  tmrTest.Enabled := False; // no connect progress over the check's status
+  lblTestStatus.Caption := _('Verbonden; beveiliging controleren...');
+  FManager.SecurityCheck(FTestId, RdcTailnetAuditRequest(FSecurityTargets),
+    procedure(ASuccess: Boolean; const AFactsJson, AError: string)
+    begin
+      if lGuard.IsValid then
+        SecurityFinished(ASuccess, AFactsJson, AError);
+    end);
+end;
+
+procedure TfrmTailnets.SecurityFinished(ASuccess: Boolean; const AFactsJson, AError: string);
+var
+  lFindings: TArray<TRdcAuditFinding>;
+  lProbed: Boolean;
+begin
+  lProbed := Length(FSecurityTargets) > 0;
+  FSecurityRun := False;
+  if not ASuccess then
+  begin
+    StopTest(Format(_('Beveiliging controleren niet gelukt: %s'), [AError]));
+    Exit;
+  end;
+  lFindings := RdcEvaluateTailnetFacts(AFactsJson, FSecurityExpected, lProbed);
+  StopTest(_('Beveiliging gecontroleerd.'));
+  TRdcLog.Write(Format('Tailscale-beveiligingscontrole %s: %d bevindingen', [FSecurityName, Length(lFindings)]));
+  RdcShowTailnetAudit(FSecurityName, lFindings);
 end;
 
 procedure TfrmTailnets.StartTest;
@@ -796,6 +885,12 @@ var
 begin
   if not IsTesting then
     Exit;
+  if ASuccess and FSecurityRun then
+  begin
+    RunSecurityCheck;
+    Exit;
+  end;
+  FSecurityRun := False;
   if ASuccess and FManager.TryStatus(FTestId, lStatus) then
   begin
     lText := Format(_('Verbonden. Adres in het tailnet: %s'), [string.Join(', ', lStatus.IPs)]);
@@ -814,6 +909,7 @@ var
   lId: string;
 begin
   tmrTest.Enabled := False;
+  FSecurityRun := False;
   if FTestGuard <> nil then
     FTestGuard.Invalidate;
   FTestGuard := nil;

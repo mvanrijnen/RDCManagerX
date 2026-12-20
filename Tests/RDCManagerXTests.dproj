@@ -78,6 +78,7 @@
         <DCCReference Include="..\Source\RdcmX.PuttyImport.pas"/>
         <DCCReference Include="..\Source\RdcmX.Redirections.pas"/>
         <DCCReference Include="..\Source\RdcmX.Tailscale.pas"/>
+        <DCCReference Include="..\Source\RdcmX.TailnetAudit.pas"/>
         <DCCReference Include="..\Source\RdcmX.Crypto.pas"/>
         <DCCReference Include="..\Source\RdcmX.Shortcuts.pas"/>
         <DCCReference Include="..\Source\RdcmX.Storage.pas"/>
@@ -88,6 +89,7 @@
         <DCCReference Include="..\Source\RdcmX.XmlTree.pas"/>
         <DCCReference Include="RdcmX.Tests.Storage.pas"/>
         <DCCReference Include="RdcmX.Tests.Vault.pas"/>
+        <DCCReference Include="RdcmX.Tests.TailnetAudit.pas"/>
         <DCCReference Include="RdcmX.Tests.Tailscale.pas"/>
         <DCCReference Include="RdcmX.Tests.AppSettings.pas"/>
         <DCCReference Include="RdcmX.Tests.Ping.pas"/>

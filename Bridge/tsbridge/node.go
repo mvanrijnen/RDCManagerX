@@ -55,13 +55,14 @@ type node struct {
 	logf   func(string, ...any)
 	closer func()
 
-	opts     resolveOptions
-	mu       sync.Mutex
-	lastErr  string
-	resolved map[string]resolvedTarget // per target (host:port): several sessions can share one node
-	started  bool
-	closed   bool
-	forwards map[int]*Forwarder
+	opts      resolveOptions
+	mu        sync.Mutex
+	lastErr   string
+	resolved  map[string]resolvedTarget // per target (host:port): several sessions can share one node
+	started   bool
+	closed    bool
+	forwards  map[int]*Forwarder
+	secResult string // JSON of the last security check (secaudit.go)
 }
 
 func newNode(configJSON string) (*node, error) {

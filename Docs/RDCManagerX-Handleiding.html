@@ -294,6 +294,7 @@ certificaatcontrole van WinRM werken niet via een lokale doorverbinding.</p>
 Tailscale en WireGuard verschijnt een certificaatwaarschuwing (naam <code>127.0.0.2</code>); de verbinding zelf is door de tunnel versleuteld.</p>
 <div class="note warn"><strong>Tailscale alleen met een ACL.</strong> Het standaardbeleid van Tailscale staat &aacute;lles toe: elk apparaat in het tailnet mag elk ander apparaat bereiken. Stel daarom in de Tailscale-adminconsole (Access controls) een ACL in die RDP (TCP 3389) alleen toestaat van de RDCManagerX-node (<code>tag:rdpclient</code>) naar de doel-pc's (<code>tag:rdpserver</code>), en haal de regel weg die alles toestaat. Zet ook MFA en device approval aan. Het voorbeeld staat in <code>README.md</code>.</div>
 <div class="note warn"><strong>Je tailnet en WireGuard-server zijn je eigen verantwoordelijkheid.</strong> RDCManagerX beveiligt alleen zijn eigen kant. Wat je instelt in de adminconsole van Tailscale of op de WireGuard-server bepaalt wie je pc&rsquo;s kan bereiken, dus weet wat je instelt en <strong>controleer het regelmatig</strong>: toegangsregels (geen regel die alles toestaat), apparaten en peers die je niet meer gebruikt of niet herkent, auth keys en hun geldigheid, MFA en apparaatgoedkeuring, subnet routers, exit nodes en gedeelde apparaten, AllowedIPs, en de logs. De controlelijst staat in <code>README.nl.md</code>.</div>
+<div class="note"><strong>Beveiliging controleren</strong> in Bestand &gt; Tailscale-netwerken start het netwerk en meldt wat deze node kan zien: of elk apparaat hem op elke poort mag bereiken (dan staat het beleid &quot;alles toestaan&quot; vrijwel zeker nog aan), zijn tag, Tailnet Lock, gedeelde apparaten, exit nodes en subnet routers, en als je Ja zegt op de vraag, welke van SSH, RPC, SMB en WinRM hij op de doel-pc&rsquo;s in dit bestand kan bereiken. Het vindt alleen bekende fouten en is geen garantie.</div>
 
 <h2 id="terminal">11. Terminaltabbladen: shell, SSH en PowerShell remoting</h2>
 <p>Een server hoeft geen RDP-server te zijn. Op de tab <strong>Type</strong> (de eerste tab van Eigenschappen) kies je de
@@ -484,7 +485,7 @@ geheugen, dan kan alleen de kluis worden geleegd.</p>
     de pc uit het tailnet tot <em>Connect</em>; <em>Exit</em> sluit alleen het pictogram; de service <em>Tailscale</em> stoppen zet hem helemaal uit.</li>
   <li>Lukt verbinden niet sinds de ACL? Controleer of de doel-pc de tag <code>tag:rdpserver</code> heeft en de auth key de tag <code>tag:rdpclient</code>.</li>
   <li>Vul bij <em>Adres in het tailnet</em> de MagicDNS-naam of het 100.x-adres in, niet het e-mailadres van het account.</li>
-  <li><em>Test verbinding</em> in Bestand &gt; Tailscale-netwerken laat zien of het netwerk opstart.</li>
+  <li><em>Test verbinding</em> in Bestand &gt; Tailscale-netwerken laat zien of het netwerk opstart; <em>Beveiliging controleren</em> meldt bekende fouten in de toegangsregels van het tailnet.</li>
 </ul>
 <h3>WireGuard</h3>
 <ul>
