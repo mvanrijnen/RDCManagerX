@@ -94,11 +94,12 @@ jobs:
       - name: Submit to winget (pull request to microsoft/winget-pkgs)
         shell: pwsh
         env:
-          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          # wingetcreate reads the token from this variable; --token could end up in the log.
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
           if ($env:PUBLISH -ne 'true') { Write-Host 'Not publishing (publish = false).'; exit 0 }
-          if (-not $env:WINGET_TOKEN) { Write-Host '::notice::WINGET_TOKEN is not set: winget submission skipped.'; exit 0 }
-          & $env:WINGETCREATE submit --prtitle "New version: mvanrijnen.RDCManagerX version $env:VERSION" --token $env:WINGET_TOKEN Packaging\winget
+          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) { Write-Host '::notice::WINGET_TOKEN is not set: winget submission skipped.'; exit 0 }
+          & $env:WINGETCREATE submit --prtitle "New version: mvanrijnen.RDCManagerX version $env:VERSION" Packaging\winget
           if ($LASTEXITCODE -ne 0) { throw 'wingetcreate submit failed' }
 
       - name: Push to Chocolatey
