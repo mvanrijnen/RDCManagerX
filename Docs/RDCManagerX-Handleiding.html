@@ -98,6 +98,7 @@ Manager (RDCMan). Je beheert servers in groepen, verbindt met een dubbelklik en 
   <li><strong>Active Directory:</strong> een groep vullen met de computers van een OU.</li>
   <li><strong>Installatie, MSI of portable:</strong> setup.exe (alle gebruikers of alleen jij), een MSI voor uitrol, of &eacute;&eacute;n exe zonder installatie.</li>
 </ul>
+<div class="note warn"><strong>Geen garantie:</strong> RDCManagerX wordt geleverd &quot;as is&quot; (zoals het is), zonder enige garantie (MIT-licentie). Je gebruikt het, ook de tunnelroutes, op eigen risico; de auteur aanvaardt geen aansprakelijkheid voor de gevolgen van het gebruik. Je bent zelf verantwoordelijk voor toestemming om verbinding te maken met de servers en netwerken waarmee je het gebruikt, en voor het naleven van hun beveiligingsbeleid.</div>
 
 <h2 id="start">2. Starten</h2>
 <p>Elke release heeft drie downloads: <code>RDCManagerX-&lt;versie&gt;-setup.exe</code> installeert hem voor alle gebruikers (beheerdersrechten) of alleen voor jou, met een item in het Startmenu en de bestandstypen <code>.rdcx</code> en optioneel <code>.rdg</code>; <code>RDCManagerX-&lt;versie&gt;-win64.msi</code> is hetzelfde voor uitrol door je beheerder (Intune, GPO); de zip is de portable versie: &eacute;&eacute;n exe zonder installatie, die je beheerder ook op een netwerkshare kan zetten. Zet de portable exe in een eigen map, niet in Downloads.</p>
@@ -260,6 +261,7 @@ twee hulpmiddelen:</p>
 </ul>
 
 <h2 id="route">10. Route: direct, gateway, Tailscale, WireGuard</h2>
+<div class="note warn">Een tunnelroute verbindt deze pc met een ander netwerk: gebruik hem alleen met toestemming van de eigenaar van dat netwerk en binnen diens beveiligingsbeleid (zie de garantie-opmerking in hoofdstuk 1).</div>
 <p>Op de tab <strong>Route</strong> kies je hoe een server bereikt wordt:</p>
 <table>
   <tr><th>Route</th><th>Toelichting</th></tr>

@@ -160,6 +160,10 @@ Waar het niet tegen beschermt: malware die als jouw Windows-gebruiker draait ter
 Per server of groep stel je in hoe RDCManagerX de server bereikt: **Eigenschappen > Route**. Net als de andere
 instellingen erft de route van de bovenliggende groep.
 
+> **Let op:** een tunnelroute verbindt deze pc met een ander netwerk. Gebruik hem alleen met toestemming van de
+> eigenaar van dat netwerk en binnen diens beveiligingsbeleid; RDCManagerX komt zonder enige garantie (zie
+> [Disclaimer](#disclaimer)).
+
 | Route | Wat er gebeurt |
 |---|---|
 | **Direct** (standaard) | Hetzelfde gedrag als vroeger. Ook de instellingen op de tab *Gateway* (RDCMan-compatibel) blijven gelden. |
@@ -534,3 +538,11 @@ verbonden aan Microsoft of Sysinternals.
 
 Ontwikkeld door Maurits van Rijnen met hulp van [Claude](https://www.anthropic.com/claude) (Anthropic) via
 [Claude Code](https://claude.com/claude-code). Claude staat als co-auteur in de commits.
+
+## Disclaimer
+
+RDCManagerX wordt geleverd **"as is"** (zoals het is), zonder enige garantie, onder de [MIT-licentie](LICENSE). Je
+gebruikt het, ook de tunnelroutes (Tailscale, WireGuard, RD Gateway), op eigen risico: de auteur aanvaardt geen
+aansprakelijkheid voor schade, gegevensverlies, beveiligingsincidenten of andere gevolgen van het gebruik. Je bent
+zelf verantwoordelijk voor toestemming om verbinding te maken met de servers en netwerken waarmee je het gebruikt, en
+voor het naleven van hun beveiligingsbeleid.

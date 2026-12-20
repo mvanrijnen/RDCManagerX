@@ -159,6 +159,9 @@ What it does not protect against: malware that runs as your Windows user while t
 For each server or group you choose how RDCManagerX reaches the server: **Properties > Route**
 (*Eigenschappen > Route*). Like the other settings, the route is inherited from the parent group.
 
+> **Note:** a tunnel route connects this PC to another network. Use it only with the permission of that network's
+> owner and within its security policy; RDCManagerX comes without any warranty (see [Disclaimer](#disclaimer)).
+
 | Route | What happens |
 |---|---|
 | **Direct** (default) | The usual behaviour. The settings on the *Gateway* tab (RDCMan-compatible) still apply. |
@@ -521,3 +524,10 @@ or Sysinternals.
 
 Developed by Maurits van Rijnen with help from [Claude](https://www.anthropic.com/claude) (Anthropic) via
 [Claude Code](https://claude.com/claude-code). Claude is credited as co-author in the commits.
+
+## Disclaimer
+
+RDCManagerX is provided **"as is"**, without warranty of any kind, under the [MIT licence](LICENSE). You use it,
+including the tunnel routes (Tailscale, WireGuard, RD Gateway), at your own risk: the author accepts no liability for
+damage, data loss, security incidents or any other consequence of its use. You are responsible for having permission
+to connect to the servers and networks you use it with, and for following their security policies.
