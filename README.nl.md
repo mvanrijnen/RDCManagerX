@@ -533,11 +533,14 @@ Voor de portable versie: pak de release uit in een eigen map, bijvoorbeeld `%LOC
 | Pakketbeheerder | Commando | Installeert |
 |---|---|---|
 | [Scoop](https://scoop.sh) | `scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX`<br>`scoop install rdcmanagerx` | De portable versie; `scoop update` houdt hem bij. |
-| [winget](https://learn.microsoft.com/windows/package-manager/) | `winget install mvanrijnen.RDCManagerX` | De setup.exe (alle gebruikers of `--scope user`), de MSI of de portable zip. *Nog niet in de winget-repository: aanmelding volgt.* |
-| [Chocolatey](https://chocolatey.org) | `choco install rdcmanagerx` | De MSI (per machine). *Nog niet op chocolatey.org: aanmelding volgt.* |
+| [winget](https://learn.microsoft.com/windows/package-manager/) | `winget install mvanrijnen.RDCManagerX` | De setup.exe (alle gebruikers of `--scope user`), de MSI of de portable zip. *Wordt bij elke release automatisch aangemeld; tot de eerste aanmelding in de winget-repository is opgenomen: gebruik de download of Scoop.* |
+| [Chocolatey](https://chocolatey.org) | `choco install rdcmanagerx` | De MSI (per machine). *Wordt bij elke release automatisch gepusht; nieuwe versies verschijnen na de moderatie van Chocolatey.* |
 
 De manifests worden bij elke GitHub-release gemaakt door `Tools\make-packages.ps1` en staan in deze repository
-(`Packaging\winget`, `Packaging\chocolatey`, `bucket`), zodat je kunt nakijken wat ze installeren.
+(`Packaging\winget`, `Packaging\chocolatey`, `bucket`), zodat je kunt nakijken wat ze installeren. Ze verwijzen alleen
+naar de release-bestanden (URL en SHA-256); de installers zelf bevatten ze niet. Bij het publiceren van een release maakt
+de workflow `.github/workflows/packages.yml` ze opnieuw, opent de pull request bij `microsoft/winget-pkgs` en pusht het
+Chocolatey-pakket (instellen voor de beheerder: [BUILDING.nl.md](BUILDING.nl.md)).
 
 ## Bouwen
 

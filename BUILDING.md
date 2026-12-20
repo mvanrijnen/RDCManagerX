@@ -227,3 +227,26 @@ from the local files, downloads the MSI once for its ProductCode, and writes:
   Users add it with `scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX`.
 
 `-Validate` runs `winget validate` and `choco pack` (the `.nupkg` goes to `Win64\Release`). Commit the generated files.
+
+The installers (setup.exe, MSI) and the zip never contain these files: the manifests only point to the release assets.
+
+#### Automatic publishing (maintainer)
+
+`.github/workflows/packages.yml` runs when a release is published (pre-releases are skipped). On a Windows runner it
+runs `make-packages.ps1` for that tag, packs the `.nupkg`, keeps everything as a workflow artifact, and then:
+
+- **winget**: `wingetcreate submit` (pinned version, SHA-256 checked) opens the pull request at `microsoft/winget-pkgs`
+  from a fork in the maintainer's account. The winget team reviews it; the first version takes longest.
+- **Chocolatey**: `choco push` to community.chocolatey.org, where every version goes through moderation.
+
+One-time setup under *Settings > Secrets and variables > Actions > Repository secrets*:
+
+| Secret | What |
+|---|---|
+| `WINGET_TOKEN` | A **classic** personal access token of the maintainer with only the scope `public_repo` (fine-grained tokens cannot open pull requests on another owner's repository). Give it an expiry date and renew it. |
+| `CHOCOLATEY_API_KEY` | The API key from your account on community.chocolatey.org (*Account > API Keys*). |
+
+A step without its secret is skipped with a notice, so nothing is published until the secrets exist. To retry or test
+a release by hand: *Actions > Publish to package managers > Run workflow* with the tag; leave *publish* off to only
+generate and pack. Commit `Packaging\` and `bucket\` locally after the release as before (Scoop reads the bucket from
+this repository).

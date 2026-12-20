@@ -517,11 +517,14 @@ For the portable version: unzip the release into a folder of its own, for exampl
 | Package manager | Command | Installs |
 |---|---|---|
 | [Scoop](https://scoop.sh) | `scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX`<br>`scoop install rdcmanagerx` | The portable version; `scoop update` keeps it current. |
-| [winget](https://learn.microsoft.com/windows/package-manager/) | `winget install mvanrijnen.RDCManagerX` | The setup.exe (all users or `--scope user`), the MSI or the portable zip. *Not in the winget repository yet: submission pending.* |
-| [Chocolatey](https://chocolatey.org) | `choco install rdcmanagerx` | The MSI (per machine). *Not on chocolatey.org yet: submission pending.* |
+| [winget](https://learn.microsoft.com/windows/package-manager/) | `winget install mvanrijnen.RDCManagerX` | The setup.exe (all users or `--scope user`), the MSI or the portable zip. *Submitted automatically with every release; until the first submission is accepted in the winget repository, use the download or Scoop.* |
+| [Chocolatey](https://chocolatey.org) | `choco install rdcmanagerx` | The MSI (per machine). *Pushed automatically with every release; new versions appear after Chocolatey's moderation.* |
 
 The manifests are generated from each GitHub release by `Tools\make-packages.ps1` and live in this repository
-(`Packaging\winget`, `Packaging\chocolatey`, `bucket`), so you can check what they install.
+(`Packaging\winget`, `Packaging\chocolatey`, `bucket`), so you can check what they install. They only point to the
+release assets (URL and SHA-256); the installers themselves contain none of them. When a release is published, the
+workflow `.github/workflows/packages.yml` generates them again, opens the pull request at `microsoft/winget-pkgs` and
+pushes the Chocolatey package (maintainer setup: [BUILDING.md](BUILDING.md#package-managers-winget-chocolatey-scoop)).
 
 ## Building
 

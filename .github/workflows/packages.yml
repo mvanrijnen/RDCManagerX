@@ -1,0 +1,113 @@
+# Publishes a GitHub release to the package managers (#48). Runs when a release is published (not a pre-release),
+# or by hand for an existing tag:
+#   1. Tools\make-packages.ps1 generates the winget manifests and the Chocolatey package from the release assets
+#      (URLs and SHA-256 digests from GitHub, MSI ProductCode from the downloaded MSI). The installers never contain
+#      these files; they only point to the release assets.
+#   2. winget: wingetcreate (pinned, SHA-256 checked) submits the manifests as a pull request to microsoft/winget-pkgs.
+#      Needs the secret WINGET_TOKEN: a classic PAT of the maintainer with scope public_repo (wingetcreate forks
+#      winget-pkgs to that account and opens the pull request from the fork).
+#   3. Chocolatey: choco pack + choco push to community.chocolatey.org. Needs the secret CHOCOLATEY_API_KEY.
+# A step without its secret is skipped with a notice, so nothing is published until the secrets are set.
+# The generated files and the .nupkg are kept as a workflow artifact. Committing Packaging\ and bucket\ (Scoop)
+# stays a local step after the release (github skill).
+name: Publish to package managers
+
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (v<yyyy.mm.dd.xxx>)"
+        required: true
+      publish:
+        description: "Submit to winget and push to Chocolatey (off = only generate and validate)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Generate and publish packages
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      PUBLISH: ${{ github.event_name == 'release' || inputs.publish }}
+      GH_TOKEN: ${{ github.token }}
+      # wingetcreate 1.28.1.0 (SHA-256 = the GitHub asset digest).
+      WINGETCREATE_URL: https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe
+      WINGETCREATE_SHA256: 63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag
+        shell: pwsh
+        run: |
+          if ($env:TAG -notmatch '^v\d{4}\.\d{2}\.\d{2}\.\d{3}$') { throw "Unexpected tag: $env:TAG" }
+          "VERSION=$($env:TAG.Substring(1))" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Generate the manifests from the release
+        shell: powershell
+        run: |
+          # gh uploads the assets before it publishes the release, but give GitHub a moment for the digests.
+          $tries = 0
+          while ($true) {
+            try { & .\Tools\make-packages.ps1 -Tag $env:TAG; break }
+            catch { if (++$tries -ge 5) { throw }; Write-Host "Retrying: $_"; Start-Sleep -Seconds 30 }
+          }
+
+      - name: Pack the Chocolatey package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          choco pack Packaging\chocolatey\rdcmanagerx.nuspec --out out
+          if ($LASTEXITCODE -ne 0) { throw 'choco pack failed' }
+
+      - name: Install wingetcreate
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'wingetcreate.exe'
+          Invoke-WebRequest -UseBasicParsing -Uri $env:WINGETCREATE_URL -OutFile $exe
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLower()
+          if ($hash -ne $env:WINGETCREATE_SHA256) { throw "wingetcreate SHA-256 mismatch: $hash" }
+          "WINGETCREATE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Keep the generated files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ env.VERSION }}
+          path: |
+            Packaging/
+            bucket/
+            out/*.nupkg
+
+      - name: Submit to winget (pull request to microsoft/winget-pkgs)
+        shell: pwsh
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if ($env:PUBLISH -ne 'true') { Write-Host 'Not publishing (publish = false).'; exit 0 }
+          if (-not $env:WINGET_TOKEN) { Write-Host '::notice::WINGET_TOKEN is not set: winget submission skipped.'; exit 0 }
+          & $env:WINGETCREATE submit --prtitle "New version: mvanrijnen.RDCManagerX version $env:VERSION" --token $env:WINGET_TOKEN Packaging\winget
+          if ($LASTEXITCODE -ne 0) { throw 'wingetcreate submit failed' }
+
+      - name: Push to Chocolatey
+        shell: pwsh
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          if ($env:PUBLISH -ne 'true') { Write-Host 'Not publishing (publish = false).'; exit 0 }
+          if (-not $env:CHOCOLATEY_API_KEY) { Write-Host '::notice::CHOCOLATEY_API_KEY is not set: Chocolatey push skipped.'; exit 0 }
+          $nupkg = Get-ChildItem out\*.nupkg | Select-Object -First 1
+          choco push $nupkg.FullName --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
+          if ($LASTEXITCODE -ne 0) { throw 'choco push failed' }

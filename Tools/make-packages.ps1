@@ -6,8 +6,9 @@
 #                                                   scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX
 # The URLs and SHA-256 hashes come from the release on GitHub (asset digests), never from the local Win64\Release
 # files: those may have been rebuilt after the upload. The MSI is downloaded once to read its ProductCode and is
-# checked against its digest. Needs gh (logged in). Run after the release is published (github skill), commit the
-# result, then submit (winget-pkgs pull request, choco push) only when the user asks.
+# checked against its digest. Needs gh (logged in). Run after the release is published (github skill) and commit the
+# result. Submitting (winget-pkgs pull request, choco push) is done by .github/workflows/packages.yml (#48), which
+# runs this script on GitHub when a release is published.
 #   powershell -NoProfile -File Tools\make-packages.ps1                 latest release
 #   powershell -NoProfile -File Tools\make-packages.ps1 -Tag v2026.12.08.018
 #   ... -Validate                                                        also winget validate and choco pack

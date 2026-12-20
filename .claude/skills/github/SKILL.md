@@ -93,6 +93,7 @@ gh release create v<version> "Win64\Release\RDCManagerX-<version>-win64.zip" "Wi
 - Then refresh the package manifests from the published release:
   `powershell -NoProfile -ExecutionPolicy Bypass -File Tools\make-packages.ps1 -Validate`, and commit
   `Packaging\` and `bucket\` (with an issue, `Fixes #n`). The Scoop bucket is live once pushed. Submitting to
-  winget-pkgs (pull request) or Chocolatey (`choco push`) is outward-facing: only when the user asks.
+  winget-pkgs and Chocolatey is done by `.github/workflows/packages.yml`, which starts when the release is published
+  (#48): check that run (`gh run list --workflow packages.yml`) and report its result; never submit by hand as well.
 
 Versioning stays date based (`yyyy.mm.dd.xxx`, user decision: it is an app, not an API or library).

@@ -230,3 +230,27 @@ van de lokale bestanden, downloadt de MSI eenmalig voor zijn ProductCode, en sch
   Gebruikers voegen hem toe met `scoop bucket add rdcmanagerx https://github.com/mvanrijnen/RDCManagerX`.
 
 `-Validate` voert `winget validate` en `choco pack` uit (de `.nupkg` komt in `Win64\Release`). Commit de gemaakte bestanden.
+
+De installers (setup.exe, MSI) en de zip bevatten deze bestanden nooit: de manifesten verwijzen alleen naar de release-bestanden.
+
+#### Automatisch publiceren (beheerder)
+
+`.github/workflows/packages.yml` draait als een release gepubliceerd wordt (pre-releases worden overgeslagen). Op een
+Windows-runner draait hij `make-packages.ps1` voor die tag, pakt de `.nupkg` in, bewaart alles als workflow-artifact, en:
+
+- **winget**: `wingetcreate submit` (vastgepinde versie, SHA-256 gecontroleerd) opent de pull request bij
+  `microsoft/winget-pkgs` vanuit een fork in het account van de beheerder. Het winget-team beoordeelt hem; de eerste
+  versie duurt het langst.
+- **Chocolatey**: `choco push` naar community.chocolatey.org, waar elke versie door moderatie gaat.
+
+Eenmalig instellen onder *Settings > Secrets and variables > Actions > Repository secrets*:
+
+| Secret | Wat |
+|---|---|
+| `WINGET_TOKEN` | Een **classic** personal access token van de beheerder met alleen de scope `public_repo` (fine-grained tokens kunnen geen pull request openen op een repository van een andere eigenaar). Geef hem een vervaldatum en vernieuw hem. |
+| `CHOCOLATEY_API_KEY` | De API-sleutel van je account op community.chocolatey.org (*Account > API Keys*). |
+
+Een stap zonder zijn secret wordt met een melding overgeslagen, dus er wordt niets gepubliceerd zolang de secrets
+ontbreken. Opnieuw proberen of testen: *Actions > Publish to package managers > Run workflow* met de tag; laat
+*publish* uit om alleen te maken en in te pakken. Commit `Packaging\` en `bucket\` zoals voorheen lokaal na de release
+(Scoop leest de bucket uit deze repository).
