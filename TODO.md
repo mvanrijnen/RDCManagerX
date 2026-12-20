@@ -105,3 +105,32 @@ Type tab fields "Starten in map" and "Opdracht bij starten" (e.g. one item per p
 - **WinRM:** HTTPS (5986) by default; HTTP only with Kerberos, warn as for the redirections.
 - **Keys:** the same issue as RDP: VCL shortcuts must not steal keys from the terminal (`CN_KEY*` handling, see `RdcmX.Rdp.Session`).
 - **Logging:** never log terminal input (passwords typed in the shell). `RdcmX.Terminal.Session` logs only state changes and the program path.
+
+## External password vaults (future, issue #53)
+
+Today RDCManagerX has one password store: its own vault (`TRdcPasswordVault`, master password, AES-256-GCM, DPAPI on
+top in Credential Manager). Many admins already keep their credentials elsewhere. Idea: external vaults as an extra,
+**read-only** source next to the built-in vault, never instead of it.
+
+Candidates:
+
+- **KeePass `.kdbx`** (KDBX 4: Argon2 + AES/ChaCha20): open a database with its master password (and optional key
+  file), pick an entry per server/group by UUID (never by title alone, titles are not unique). Parsing in Delphi or in
+  the Go bridge (a maintained KDBX library exists for Go); the database stays read-only.
+- **Bitwarden / Vaultwarden**: through the official `bw` CLI (session key only in memory) or the API with a client
+  id/secret from the vault; self-hosted Vaultwarden needs the server URL (https only, like the control URL check).
+- **Windows Credential Manager** as a source: read existing generic or domain credentials the user already has
+  (e.g. `TERMSRV/<host>` saved by mstsc), after an explicit choice per server; never write there outside the vault.
+
+Rules that must carry over:
+
+- A password from an external vault is bound to the same approved hosts as a vault password
+  (`CredentialContextFor` / `LoadApproved`); a reference in the file must not be able to send a password to another
+  host.
+- Only a reference (vault type + entry id) goes into the `.rdcx`/sidecar, never the password; nothing in the `.rdg`.
+- Fetched passwords are wiped after use (`WipeString`), never cached on disk, never logged.
+- `AuthenticationLevelFor` treats them like vault passwords.
+- Unlocking an external vault happens just in time and respects the auto-lock timeout.
+
+Open points: which one first (KeePass has the widest use among admins), how to choose an entry in the properties
+dialog (a picker per vault type behind an interface like `IRdcBlobStore`), and testing without real vaults (fixtures).
