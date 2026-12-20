@@ -535,6 +535,7 @@ begin
     lPage.SetHint('visualStyles', _('Vensters, knoppen en menu''s in de stijl van Windows tonen.'));
     lPage.SetHint('bitmapCaching', _('Veelgebruikte beelden op deze pc bewaren zodat ze niet opnieuw worden verstuurd (sneller bij een trage verbinding).'));
     lPage.SetHint('autoReconnect', _('Automatisch opnieuw verbinden als de netwerkverbinding kort wegvalt.'));
+    lPage.SetHint('connectTimeout', _('Hoe lang de RDP-client wacht tot de verbinding (ook via een RD Gateway) tot stand komt, in seconden (hoogstens 600). 0 = de standaard van Windows (ongeveer 2 minuten).'));
     lPage.SetHint('keepAlive', _('Stuurt af en toe een kleine muisbeweging naar de sessie zolang u er niet in werkt, zodat de server niet vergrendelt of de schermbeveiliging start. Houdt ook de netwerkverbinding actief.'));
     lPage.SetHint('redirectPnpDevices', _('Plug-and-play-apparaten (bijv. camera of telefoon) doorgeven aan de sessie.'));
     lPage.SetHint('authentication', _('Wat te doen als het certificaat van de server niet geverifieerd kan worden: toch verbinden, niet verbinden, of waarschuwen (aanbevolen).'));
@@ -562,6 +563,7 @@ begin
   FExperiencePage.AddCheck('bitmapCaching', _('Bitmapafbeeldingen in permanente cache plaatsen'));
   FExperiencePage.AddCheck('autoReconnect', _('Opnieuw verbinding maken als de verbinding wordt verbroken'));
   FExperiencePage.AddCheck('keepAlive', _('Sessie actief houden (vergrendelen en schermbeveiliging op de server voorkomen)'));
+  FExperiencePage.AddNumber('connectTimeout', _('Time-out verbinden (seconden, 0 = standaard)'), 0, cRdcMaxConnectTimeout);
   FExperiencePage.AddHint(_('Bij "Automatisch detecteren" past de server de weergave aan de verbinding aan. Wijzigingen gelden bij de volgende verbinding.'));
 end;
 

@@ -34,7 +34,7 @@ interface
 
 uses
   System.Generics.Collections, System.SysUtils,
-  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session;
+  RdcmX.Credentials, RdcmX.GatewayConfig, RdcmX.Model, RdcmX.Rdp.Session;
 
 type
   /// <summary>Where the password of a connection goes: the hosts for the vault's host approval, and the real host
@@ -147,6 +147,8 @@ function RdcDirectCredentialContext(AServer: TRdcServer): TRdcCredentialContext;
 /// <summary>Adds the host "AServer via gateway AGatewayAddress": every gateway in the path counts, also without
 /// credSharing, because the connection to the server runs through it.</summary>
 procedure RdcAddGatewayHost(var AContext: TRdcCredentialContext; AServer: TRdcServer; const AGatewayAddress: string);
+/// <summary>Copies a gateway connect record into the control settings and wipes its password.</summary>
+procedure RdcApplyGatewayConnect(var ASettings: TRdpConnectionSettings; var AConnect: TRdcGatewayConnect);
 
 implementation
 
@@ -315,6 +317,20 @@ function RdcDirectCredentialContext(AServer: TRdcServer): TRdcCredentialContext;
 begin
   Result.HostText := AServer.Name;
   Result.Hosts := [TRdcHostRef.Create(TRdcPasswordVault.DirectHostKey(AServer.Name), AServer.Name)];
+end;
+
+procedure RdcApplyGatewayConnect(var ASettings: TRdpConnectionSettings; var AConnect: TRdcGatewayConnect);
+begin
+  ASettings.GatewayEnabled := AConnect.Enabled;
+  ASettings.GatewayHostName := AConnect.HostName;
+  ASettings.GatewayBypassLocal := AConnect.BypassLocal;
+  ASettings.GatewayCredSharing := AConnect.CredSharing;
+  ASettings.GatewayCredsSource := AConnect.CredsSource;
+  ASettings.GatewayUserName := AConnect.UserName;
+  ASettings.GatewayDomain := AConnect.Domain;
+  WipeString(ASettings.GatewayPassword);
+  ASettings.GatewayPassword := AConnect.Password;
+  AConnect.Wipe;
 end;
 
 procedure RdcAddGatewayHost(var AContext: TRdcCredentialContext; AServer: TRdcServer; const AGatewayAddress: string);

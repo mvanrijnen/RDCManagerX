@@ -90,6 +90,8 @@ type
     NetworkConnectionType: Cardinal;
     BitmapCaching: Boolean;
     AutoReconnect: Boolean;
+    /// <summary>overallConnectionTimeout in seconds; 0 = the control's default.</summary>
+    ConnectTimeout: Integer;
     /// <summary>Keep the remote session from locking: network keep-alive plus KeepAlivePulse from the manager.</summary>
     KeepAlive: Boolean;
     // Verbinding
@@ -102,8 +104,6 @@ type
     GatewayEnabled: Boolean;
     GatewayHostName: string;
     GatewayBypassLocal: Boolean;
-    /// <summary>Gateway-instellingen automatisch detecteren (GatewayProfileUsageMethod 0).</summary>
-    GatewayAutoDetect: Boolean;
     GatewayPassword: string;
     GatewayCredSharing: Boolean;
     /// <summary>GatewayCredsSource: 0 = wachtwoord (NTLM), 1 = smartcard, 4 = later kiezen.</summary>
@@ -247,6 +247,7 @@ implementation
 
 uses
   mvr.Core.Lang,
+  RdcmX.RdpErrors,
   RdcmX.Credentials,
   RdcmX.Log;
 
@@ -660,8 +661,6 @@ const
   cProxyNone = 0;
   cProxyDirect = 1;
   cProxyDetect = 2;
-  cProxyDefault = 3;
-  cProfileUsageDefault = 0;
   cProfileUsageExplicit = 1;
 var
   lClient5: IMsRdpClient5;
@@ -686,20 +685,13 @@ begin
   if lTransport.GatewayIsSupported = 0 then
     raise Exception.Create(_('deze versie van de Remote Desktop-client (mstscax.dll) ondersteunt geen Extern bureaublad-gateway.'));
   lTransport.GatewayHostname := FSettings.GatewayHostName;
-  if FSettings.GatewayAutoDetect then
-  begin
-    // ONZEKER: automatisch detecteren = profielgebruik "standaard" met TSC_PROXY_MODE_DEFAULT.
-    lTransport.GatewayProfileUsageMethod := cProfileUsageDefault;
-    lTransport.GatewayUsageMethod := cProxyDefault;
-  end
+  // Always the explicit settings: "automatically detect" (profile usage default) follows this PC's gateway policy and
+  // could connect directly (see RdcmX.GatewayConfig).
+  lTransport.GatewayProfileUsageMethod := cProfileUsageExplicit;
+  if FSettings.GatewayBypassLocal then
+    lTransport.GatewayUsageMethod := cProxyDetect
   else
-  begin
-    lTransport.GatewayProfileUsageMethod := cProfileUsageExplicit;
-    if FSettings.GatewayBypassLocal then
-      lTransport.GatewayUsageMethod := cProxyDetect
-    else
-      lTransport.GatewayUsageMethod := cProxyDirect;
-  end;
+    lTransport.GatewayUsageMethod := cProxyDirect;
   lTransport.GatewayCredsSource := FSettings.GatewayCredsSource;
   if Supports(FClient, IMsRdpClient6, lClient6) then
   begin
@@ -715,7 +707,7 @@ begin
   end;
   // Het gateway-wachtwoord staat nu in de control: hier niet langer bewaren.
   WipeString(FSettings.GatewayPassword);
-  Log(Format('Gateway: %s (automatisch %s, lokaal overslaan %s, gedeelde aanmeldgegevens %s, bron %d)', [FSettings.GatewayHostName, BoolToStr(FSettings.GatewayAutoDetect, True), BoolToStr(FSettings.GatewayBypassLocal, True), BoolToStr(FSettings.GatewayCredSharing, True), FSettings.GatewayCredsSource]));
+  Log(Format('Gateway: %s (lokaal overslaan %s, gedeelde aanmeldgegevens %s, bron %d)', [FSettings.GatewayHostName, BoolToStr(FSettings.GatewayBypassLocal, True), BoolToStr(FSettings.GatewayCredSharing, True), FSettings.GatewayCredsSource]));
 end;
 
 procedure TRdpSession.ApplyConnectionOptions(AAdvanced: IMsRdpClientAdvancedSettings);
@@ -851,6 +843,8 @@ begin
   // connection that died on the way (a sleeping laptop, a dropped Tailscale path), shows a black screen as
   // "connected" and never starts its automatic reconnect.
   AAdv.keepAliveInterval := cKeepAliveMs;
+  if FSettings.ConnectTimeout > 0 then
+    AAdv.overallConnectionTimeout := Min(FSettings.ConnectTimeout, 600);
   Log(Format('Gebruikerservaring: verbindingstype %d, PerformanceFlags $%x, bitmapcache %s, automatisch opnieuw verbinden %s, actief houden %s', [FSettings.NetworkConnectionType, FSettings.PerformanceFlags, BoolToStr(FSettings.BitmapCaching, True), BoolToStr(FSettings.AutoReconnect, True), BoolToStr(FSettings.KeepAlive, True)]));
 end;
 
@@ -1345,6 +1339,14 @@ begin
       SetError(Format(_('De server ondersteunt geen dynamische resolutie, en opnieuw verbinden met de nieuwe afmeting is mislukt (%s).'#13#10#13#10'Verbind opnieuw: de sessie houdt dan een vaste afmeting.'), [lDescription]))
     else
       SetError(_('De server ondersteunt geen dynamische resolutie, en opnieuw verbinden met de nieuwe afmeting is mislukt.'#13#10#13#10'Verbind opnieuw: de sessie houdt dan een vaste afmeting.'));
+    SetState(rssDisconnected);
+    Exit;
+  end;
+
+  // A gateway reason: say that the gateway is the problem, not the server.
+  if FSettings.GatewayEnabled and (RdcGatewayErrorKind(ADiscReason) <> gekNone) then
+  begin
+    SetError(RdcGatewayErrorText(RdcGatewayErrorKind(ADiscReason), FSettings.GatewayHostName, lDescription, ADiscReason, lExtended));
     SetState(rssDisconnected);
     Exit;
   end;

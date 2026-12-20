@@ -117,6 +117,8 @@
         </DCCReference>
         <DCCReference Include="Source\RdcmX.UI.SshJumpPrompts.pas"/>
         <DCCReference Include="Source\RdcmX.Rdp.Session.pas"/>
+        <DCCReference Include="Source\RdcmX.GatewayConfig.pas"/>
+        <DCCReference Include="Source\RdcmX.RdpErrors.pas"/>
         <DCCReference Include="Source\RdcmX.Routes.pas"/>
         <DCCReference Include="Source\RdcmX.Route.Direct.pas"/>
         <DCCReference Include="Source\RdcmX.Route.Gateway.pas"/>

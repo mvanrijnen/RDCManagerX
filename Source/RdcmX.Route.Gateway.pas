@@ -14,7 +14,7 @@ implementation
 uses
   System.SysUtils,
   mvr.Core.Lang,
-  RdcmX.Credentials, RdcmX.Log, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
+  RdcmX.Credentials, RdcmX.GatewayConfig, RdcmX.Log, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
 
 type
   TRdcGatewayRouteProvider = class(TRdcRouteProvider)
@@ -28,10 +28,6 @@ type
     function CredentialContext(AServer: TRdcServer): TRdcCredentialContext; override;
     function ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean; override;
   end;
-
-const
-  // GatewayCredsSource of the control: 0 = password (NTLM), 1 = smart card, 4 = choose later.
-  cCredsSource: array[TRdcGatewayLogonMethod] of Cardinal = (0, 1, 4);
 
 function TRdcGatewayRouteProvider.Id: string;
 begin
@@ -85,9 +81,8 @@ end;
 
 function TRdcGatewayRouteProvider.ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean;
 var
+  lConnect: TRdcGatewayConnect;
   lGateway: TRdcGatewayDef;
-  lPassword: string;
-  lTarget: string;
 begin
   AError := '';
   lGateway := FindGateway(AServer);
@@ -96,38 +91,9 @@ begin
     AError := _('De route "Via RDP-gateway" verwijst naar een gateway die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een gateway.');
     Exit(False);
   end;
-  ASettings.GatewayEnabled := True;
-  ASettings.GatewayHostName := lGateway.Address;
-  ASettings.GatewayAutoDetect := lGateway.Usage = guAutoDetect;
-  ASettings.GatewayBypassLocal := lGateway.Usage = guBypassLocal;
-  ASettings.GatewayCredsSource := cCredsSource[lGateway.AuthMethod];
-  ASettings.GatewayUserName := '';
-  ASettings.GatewayDomain := '';
-  case lGateway.CredsMode of
-    gcmSession:
-      ASettings.GatewayCredSharing := True;
-    gcmSeparate:
-      begin
-        ASettings.GatewayCredSharing := False;
-        ASettings.GatewayUserName := RdcExpandUserVariables(lGateway.UserName);
-        ASettings.GatewayDomain := RdcExpandUserVariables(lGateway.Domain);
-        // Without a stored password (or when the vault stays locked) Windows asks for it itself. The password is bound
-        // to id and host:port: a file that changed the host does not get it.
-        lTarget := TRdcPasswordVault.GatewayTarget(lGateway.Id, lGateway.Address);
-        if (ASecrets <> nil) and ASecrets.HasSecret(lTarget) and ASecrets.LoadSecret(lTarget, Format(_('Gateway "%s" gebruikt een wachtwoord uit de wachtwoordkluis.'), [lGateway.Name]), lPassword) then
-        begin
-          ASettings.GatewayPassword := lPassword;
-          WipeString(lPassword);
-        end;
-      end;
-    gcmAsk:
-      ASettings.GatewayCredSharing := False;
-    gcmSmartCard:
-      begin
-        ASettings.GatewayCredSharing := False;
-        ASettings.GatewayCredsSource := cCredsSource[glmSmartCard];
-      end;
-  end;
+  // The gatewaySettings of the .rdg do not apply here: only this definition.
+  lConnect := RdcGatewayFromDef(lGateway, ASecrets);
+  RdcApplyGatewayConnect(ASettings, lConnect);
   TRdcLog.Write(Format('%s: route via gateway "%s" (%s)', [AServer.Caption, lGateway.Name, lGateway.Address]));
   Result := True;
 end;

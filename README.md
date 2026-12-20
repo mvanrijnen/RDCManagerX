@@ -502,7 +502,7 @@ saver or display power-off together with the WDDM display driver for RDP. On the
 | Field | Meaning |
 |---|---|
 | Gateway server / Port | E.g. `rdg.example.com`. An empty port means 443. |
-| Usage | *Always*, *Detect automatically*, or *Always except for local addresses*. |
+| Usage | *Always*, or *Always except for local addresses*. (*Detect automatically* is no longer offered: it follows the PC's gateway policy and could connect directly; an old value connects as *Always*.) |
 | Credentials | *Same as for the session*, *Own* (user, domain and password; the password in the vault), *Ask when connecting*, or *Smart card*. |
 | Logon method | *Password (NTLM)*, *Smart card* or *Automatic*. |
 
@@ -512,6 +512,11 @@ Then choose **Properties > Route > Via RDP gateway** for each server or group.
 - **Client without gateway support:** if the Remote Desktop client on the PC does not support a gateway
   (`GatewayIsSupported`), you get an error and it does not silently connect directly.
 - **Route Direct:** the gateway settings in the `.rdg` (*Gateway* tab, RDCMan-compatible) keep working unchanged.
+  Route *Via RDP gateway* ignores them and uses only the chosen gateway.
+- **Smart card gateway:** never gets the server's credentials (no shared credentials, no password).
+- **Gateway errors:** when the gateway is the problem (unreachable, certificate, refused by its CAP/RAP policy, ended
+  by the gateway), the tab says so and what to check, instead of a general disconnect message.
+- **Timeout:** *Properties > Experience > Connection timeout* (seconds, 0 = the Windows default of about 2 minutes).
 
 ---
 

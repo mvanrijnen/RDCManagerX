@@ -289,7 +289,11 @@ begin
         edtPort.Text := IntToStr(lEdit.Def.Port)
       else
         edtPort.Text := '';
-      cbUsage.ItemIndex := Ord(lEdit.Def.Usage);
+      // "Automatically detect" is no longer offered (RdcmX.GatewayConfig): an old value shows (and connects) as Always.
+      if lEdit.Def.Usage = guBypassLocal then
+        cbUsage.ItemIndex := 1
+      else
+        cbUsage.ItemIndex := 0;
       cbCredsMode.ItemIndex := Ord(lEdit.Def.CredsMode);
       cbAuthMethod.ItemIndex := Ord(lEdit.Def.AuthMethod);
       edtUserName.Text := lEdit.Def.UserName;
@@ -351,8 +355,10 @@ begin
   lEdit.Def.Name := Trim(edtName.Text);
   lEdit.Def.HostName := Trim(edtHostName.Text);
   lEdit.Def.Port := StrToIntDef(Trim(edtPort.Text), 0);
-  if cbUsage.ItemIndex >= 0 then
-    lEdit.Def.Usage := TRdcGatewayUsage(cbUsage.ItemIndex);
+  if cbUsage.ItemIndex = 1 then
+    lEdit.Def.Usage := guBypassLocal
+  else if cbUsage.ItemIndex = 0 then
+    lEdit.Def.Usage := guAlways;
   if cbCredsMode.ItemIndex >= 0 then
     lEdit.Def.CredsMode := TRdcGatewayCredsMode(cbCredsMode.ItemIndex);
   if lEdit.Def.CredsMode = gcmSmartCard then

@@ -521,7 +521,7 @@ daarna opnieuw opstarten). Starten met `powershell -NoProfile -ExecutionPolicy B
 | Veld | Betekenis |
 |---|---|
 | Gatewayserver / Poort | Bijv. `rdg.voorbeeld.nl`. Een lege poort betekent 443. |
-| Gebruiken | *Altijd*, *Automatisch detecteren*, of *Altijd behalve voor lokale adressen*. |
+| Gebruiken | *Altijd*, of *Altijd behalve voor lokale adressen*. (*Automatisch detecteren* wordt niet meer aangeboden: dat volgt het gatewaybeleid van de pc en kan direct verbinden; een oude waarde verbindt als *Altijd*.) |
 | Aanmeldgegevens | *Dezelfde als voor de sessie*, *Eigen* (gebruiker, domein en wachtwoord; het wachtwoord in de kluis), *Vragen bij verbinden*, of *Smartcard*. |
 | Aanmeldmethode | *Wachtwoord (NTLM)*, *Smartcard* of *Automatisch*. |
 
@@ -531,6 +531,12 @@ Kies daarna per server of groep **Eigenschappen > Route > Via RDP-gateway**.
 - **Client zonder gateway-ondersteuning:** ondersteunt de Remote Desktop-client op de pc geen gateway
   (`GatewayIsSupported`), dan krijg je een foutmelding en wordt er niet stilletjes direct verbonden.
 - **Route Direct:** de gateway-instellingen in het `.rdg` (tab *Gateway*, RDCMan-compatibel) werken ongewijzigd.
+  Route *Via RDP-gateway* negeert ze en gebruikt alleen de gekozen gateway.
+- **Smartcard-gateway:** krijgt nooit de aanmeldgegevens van de server (niet gedeeld, geen wachtwoord).
+- **Gatewayfouten:** ligt het aan de gateway (niet bereikbaar, certificaat, geweigerd door het CAP/RAP-beleid,
+  verbroken door de gateway), dan zegt het tabblad dat en wat je kunt controleren, in plaats van een algemene melding.
+- **Time-out:** *Eigenschappen > Gebruikerservaring > Time-out verbinden* (seconden, 0 = de standaard van Windows,
+  ongeveer 2 minuten).
 
 ---
 

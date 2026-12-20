@@ -81,6 +81,9 @@
         <DCCReference Include="..\Source\RdcmX.TailnetAudit.pas"/>
         <DCCReference Include="..\Source\RdcmX.SshJump.pas"/>
         <DCCReference Include="..\Source\RdcmX.Laps.pas"/>
+        <DCCReference Include="..\Source\RdcmX.GatewayConfig.pas"/>
+        <DCCReference Include="..\Source\RdcmX.RdpErrors.pas"/>
+        <DCCReference Include="RdcmX.Tests.Gateway.pas"/>
         <DCCReference Include="..\Source\RdcmX.Crypto.pas"/>
         <DCCReference Include="..\Source\RdcmX.Shortcuts.pas"/>
         <DCCReference Include="..\Source\RdcmX.Storage.pas"/>

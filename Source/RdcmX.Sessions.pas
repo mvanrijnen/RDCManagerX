@@ -343,6 +343,7 @@ begin
   ASettings.NetworkConnectionType := lExperience.NetworkConnectionType;
   ASettings.BitmapCaching := lExperience.BitmapCaching;
   ASettings.AutoReconnect := lExperience.AutoReconnect;
+  ASettings.ConnectTimeout := lExperience.ConnectTimeout;
   ASettings.KeepAlive := lExperience.KeepAlive;
 
   lExtras := AServer.EffectiveExtras;

@@ -210,7 +210,8 @@ with the new size.</p>
     servers you added yourself stay. DNS names must match the domain of the OU (or <em>Allowed DNS suffixes</em>); others are skipped. After a refresh the app shows what is new, renamed, removed and skipped. The first time per server + OU the app asks for confirmation, with a warning when the server is outside this PC's domain.</td></tr>
   <tr><td>Experience</td><td>Connection speed and display options as in mstsc (background, font smoothing, animations, visual
     styles), bitmap caching, automatic reconnect, and <em>Keep session active</em>: while you are not working in the session it gets
-    a tiny mouse movement now and then, so the server does not lock or start its screen saver.</td></tr>
+    a tiny mouse movement now and then, so the server does not lock or start its screen saver. <em>Connection timeout</em>: how
+    long the client waits for a connection, also through a gateway (seconds, 0 = the Windows default of about 2 minutes).</td></tr>
   <tr><td>Security</td><td>Server authentication (certificate check)</td></tr>
 </table>
 <p><strong>Inheritance:</strong> each tab has the checkbox <em>Inherit from parent group</em> at the top (for a
@@ -290,7 +291,9 @@ local administrator:</p>
   <tr><th>Route</th><th>Description</th></tr>
   <tr><td>Direct</td><td>Directly, optionally via the RDCMan gateway setting on the same tab (stored in the <code>.rdg</code>).</td></tr>
   <tr><td>Via RDP gateway</td><td>A gateway from <em>File &gt; RDP gateways</em>: server, port, usage method and credentials.
-    The gateway password can be stored in the vault. <strong>Not tested yet</strong> against a real RD Gateway.</td></tr>
+    The gateway password can be stored in the vault. A smart-card gateway never gets the server's credentials. When the
+    gateway is the problem (unreachable, certificate, refused by its CAP/RAP policy), the tab says so and what to check.
+    <em>Detect automatically</em> is not offered: it could connect directly. <strong>Not tested yet</strong> against a real RD Gateway.</td></tr>
   <tr><td>Via Tailscale network</td><td>A network from <em>File &gt; Tailscale networks</em>. RDCManagerX itself temporarily becomes a device
     in the tailnet; Tailscale does not need to be installed on this PC. In <em>Address in the tailnet</em> enter the
     MagicDNS name (e.g. <code>srv01</code>) or the 100.x address. The name a device gives itself and devices shared from another

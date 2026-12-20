@@ -33,6 +33,8 @@ uses
   RdcmX.UI.SshJumpPrompts in 'Source\RdcmX.UI.SshJumpPrompts.pas',
   RdcmX.UI.HostApproval in 'Source\RdcmX.UI.HostApproval.pas',
   RdcmX.Rdp.Session in 'Source\RdcmX.Rdp.Session.pas',
+  RdcmX.GatewayConfig in 'Source\RdcmX.GatewayConfig.pas',
+  RdcmX.RdpErrors in 'Source\RdcmX.RdpErrors.pas',
   RdcmX.Routes in 'Source\RdcmX.Routes.pas',
   RdcmX.Route.Direct in 'Source\RdcmX.Route.Direct.pas',
   RdcmX.Route.Gateway in 'Source\RdcmX.Route.Gateway.pas',

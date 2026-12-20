@@ -44,8 +44,8 @@ object frmGateways: TfrmGateways
   end
   object lblUsage: TLabel
     Hint =
-      'Altijd via de gateway, automatisch detecteren, of altijd behalve voor' +
-      ' adressen in het lokale netwerk.'
+      'Altijd via de gateway, of altijd behalve voor adressen in het lokal' +
+      'e netwerk.'
     Left = 12
     Top = 246
     Width = 54
@@ -198,8 +198,8 @@ object frmGateways: TfrmGateways
   end
   object cbUsage: TComboBox
     Hint =
-      'Altijd via de gateway, automatisch detecteren, of altijd behalve voor' +
-      ' adressen in het lokale netwerk.'
+      'Altijd via de gateway, of altijd behalve voor adressen in het lokal' +
+      'e netwerk.'
     Left = 150
     Top = 242
     Width = 362
@@ -209,7 +209,6 @@ object frmGateways: TfrmGateways
     OnChange = FieldChange
     Items.Strings = (
       'Altijd gebruiken'
-      'Automatisch detecteren'
       'Altijd, behalve voor lokale adressen')
   end
   object cbCredsMode: TComboBox

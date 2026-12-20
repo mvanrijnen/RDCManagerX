@@ -12,7 +12,7 @@ implementation
 uses
   System.SysUtils,
   mvr.Core.Lang,
-  RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
+  RdcmX.Credentials, RdcmX.GatewayConfig, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes;
 
 type
   TRdcDirectRouteProvider = class(TRdcRouteProvider)
@@ -25,10 +25,6 @@ type
     function CredentialContext(AServer: TRdcServer): TRdcCredentialContext; override;
     function ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean; override;
   end;
-
-const
-  // GatewayCredsSource of the control: 0 = password (NTLM), 1 = smart card, 4 = choose later.
-  cGatewayCredsSource: array[TRdcGatewayLogonMethod] of Cardinal = (0, 1, 4);
 
 function TRdcDirectRouteProvider.Id: string;
 begin
@@ -80,18 +76,12 @@ end;
 
 function TRdcDirectRouteProvider.ApplyRdpSettings(AServer: TRdcServer; var ASettings: TRdpConnectionSettings; const ASecrets: IRdcSecretAccess; out AError: string): Boolean;
 var
-  lGateway: TRdcGatewaySettings;
+  lConnect: TRdcGatewayConnect;
 begin
   AError := '';
-  // The gatewaySettings from the .rdg (RDCMan compatible), as always.
-  lGateway := AServer.EffectiveGateway;
-  ASettings.GatewayEnabled := lGateway.Enabled and (Trim(lGateway.HostName) <> '');
-  ASettings.GatewayHostName := Trim(lGateway.HostName);
-  ASettings.GatewayBypassLocal := lGateway.LocalBypass;
-  ASettings.GatewayCredSharing := lGateway.CredSharing;
-  ASettings.GatewayCredsSource := cGatewayCredsSource[lGateway.LogonMethod];
-  ASettings.GatewayUserName := RdcExpandUserVariables(lGateway.UserName);
-  ASettings.GatewayDomain := RdcExpandUserVariables(lGateway.Domain);
+  // The gatewaySettings from the .rdg (RDCMan compatible), as always; never a gateway password (Windows asks).
+  lConnect := RdcGatewayFromRdg(AServer);
+  RdcApplyGatewayConnect(ASettings, lConnect);
   Result := True;
 end;
 

@@ -75,6 +75,15 @@ Noteer bij elke test: **OK / NIET OK**, en bij een fout de melding en het tijdst
 4. Wis het gateway-wachtwoord (knop *Wissen*, OK) en verbind opnieuw. Verwacht: Windows vraagt het
    gateway-wachtwoord.
 5. Herhaal met poort 4443 (als de gateway dat ondersteunt) en met *Altijd behalve voor lokale adressen*.
+6. Foutmeldingen (issue #50): verkeerde gatewaynaam, een gatewaynaam die niet in het certificaat staat, en een
+   account zonder recht in het CAP/RAP-beleid. Verwacht: "Probleem met de RD Gateway ..., niet met de server" met
+   passend advies, de beschrijving van Windows en de code. Noteer de codes in `debug.log` (`OnDisconnected: reden`)
+   als ze niet herkend worden.
+7. *Eigenschappen > Gebruikerservaring > Time-out verbinden* op 15 met een onbereikbare gateway. Verwacht: na ongeveer
+   15 seconden een melding.
+8. Een gateway die vroeger op *Automatisch detecteren* stond: toont *Altijd gebruiken* en verbindt via de gateway.
+9. Groep met route *Via RDP-gateway*, één server met eigen route *Direct*: die server gaat niet via de gateway
+   (behalve als het `.rdg` een gateway voor hem heeft).
 
 ## 6. RD Gateway met aanmeldgegevens gedeeld met de sessie
 

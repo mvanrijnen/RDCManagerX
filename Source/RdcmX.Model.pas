@@ -98,6 +98,8 @@ const
   cRdcConnectionSpeedNames: array[TRdcConnectionSpeed] of string = ('Auto', 'Modem', 'LowBroadband', 'Satellite', 'HighBroadband', 'WAN', 'LAN');
   cRdcExperienceElements: array[TRdcExperienceOption] of string = ('desktopBackground', 'fontSmoothing', 'desktopComposition', 'showWindowContents', 'menuAnimations', 'visualStyles');
   cRdcGatewayUsageNames: array[TRdcGatewayUsage] of string = ('Always', 'AutoDetect', 'BypassLocal');
+  /// <summary>Largest overallConnectionTimeout the RDP control accepts (seconds).</summary>
+  cRdcMaxConnectTimeout = 600;
   cRdcGatewayCredsModeNames: array[TRdcGatewayCredsMode] of string = ('Session', 'Separate', 'Ask', 'SmartCard');
   cRdcDefaultRdpPort = 3389;
 
@@ -389,6 +391,8 @@ type
     function AutoReconnect: Boolean;
     /// <summary>Keep the remote session from locking or starting its screen saver while it is idle.</summary>
     function KeepAlive: Boolean;
+    /// <summary>Seconds the control waits for a connection (also through a gateway); 0 = its default (about 120).</summary>
+    function ConnectTimeout: Integer;
     function Options: TRdcExperienceOptions;
     /// <summary>What mstsc checks for a connection speed (Auto: everything; the server adjusts).</summary>
     class function PresetFor(ASpeed: TRdcConnectionSpeed): TRdcExperienceOptions; static;
@@ -2063,13 +2067,13 @@ end;
 
 class function TRdcxExperienceSettings.ElementOrder: TArray<string>;
 begin
-  Result := ['connectionSpeed', 'desktopBackground', 'fontSmoothing', 'desktopComposition', 'showWindowContents', 'menuAnimations', 'visualStyles', 'bitmapCaching', 'autoReconnect', 'keepAlive'];
+  Result := ['connectionSpeed', 'desktopBackground', 'fontSmoothing', 'desktopComposition', 'showWindowContents', 'menuAnimations', 'visualStyles', 'bitmapCaching', 'autoReconnect', 'keepAlive', 'connectTimeout'];
 end;
 
 class function TRdcxExperienceSettings.ElementDefaults: TArray<string>;
 begin
   // As mstsc with "detect connection quality automatically": everything on, bitmap cache off, reconnect on.
-  Result := ['Auto', cRdcTrue, cRdcTrue, cRdcTrue, cRdcTrue, cRdcTrue, cRdcTrue, cRdcFalse, cRdcTrue, cRdcFalse];
+  Result := ['Auto', cRdcTrue, cRdcTrue, cRdcTrue, cRdcTrue, cRdcTrue, cRdcTrue, cRdcFalse, cRdcTrue, cRdcFalse, '0'];
 end;
 
 class function TRdcxExperienceSettings.InRdg: Boolean;
@@ -2125,6 +2129,15 @@ end;
 function TRdcxExperienceSettings.KeepAlive: Boolean;
 begin
   Result := GetBool('keepAlive');
+end;
+
+function TRdcxExperienceSettings.ConnectTimeout: Integer;
+begin
+  Result := GetInt('connectTimeout');
+  if Result < 0 then
+    Result := 0
+  else if Result > cRdcMaxConnectTimeout then
+    Result := cRdcMaxConnectTimeout;
 end;
 
 function TRdcxExperienceSettings.Options: TRdcExperienceOptions;

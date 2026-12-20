@@ -210,7 +210,9 @@ opnieuw met de nieuwe afmeting.</p>
     toegevoegde servers blijven. DNS-namen moeten bij het domein van de OU passen (of bij <em>Toegestane DNS-suffixen</em>); andere worden overgeslagen. Na het verversen toont de app wat er nieuw, hernoemd, verwijderd en overgeslagen is. De eerste keer per server + OU vraagt de app om bevestiging, met een waarschuwing als de server buiten het domein van deze pc valt.</td></tr>
   <tr><td>Gebruikerservaring</td><td>Verbindingssnelheid en weergave-opties zoals in mstsc (achtergrond, vloeiende lettertypen, animaties,
     visuele stijlen), bitmapcache, automatisch opnieuw verbinden, en <em>Sessie actief houden</em>: zolang je niet in de sessie werkt,
-    krijgt die af en toe een kleine muisbeweging, zodat de server niet vergrendelt of de schermbeveiliging start.</td></tr>
+    krijgt die af en toe een kleine muisbeweging, zodat de server niet vergrendelt of de schermbeveiliging start. <em>Time-out
+    verbinden</em>: hoe lang de client op een verbinding wacht, ook via een gateway (seconden, 0 = de standaard van Windows, ongeveer
+    2 minuten).</td></tr>
   <tr><td>Beveiliging</td><td>Serverauthenticatie (certificaatcontrole)</td></tr>
 </table>
 <p><strong>Overerving:</strong> elk tabblad heeft bovenaan het vinkje <em>Overnemen van bovenliggende groep</em> (bij een
@@ -292,7 +294,9 @@ twee hulpmiddelen:</p>
   <tr><th>Route</th><th>Toelichting</th></tr>
   <tr><td>Direct</td><td>Rechtstreeks, eventueel via de RDCMan-gatewayinstelling op dezelfde tab (die staat in de <code>.rdg</code>).</td></tr>
   <tr><td>Via RDP-gateway</td><td>Een gateway uit <em>Bestand &gt; RDP-gateways</em>: server, poort, gebruiksmethode en aanmeldgegevens.
-    Het gateway-wachtwoord kan in de kluis. <strong>Nog niet getest</strong> met een echte RD Gateway.</td></tr>
+    Het gateway-wachtwoord kan in de kluis. Een smartcard-gateway krijgt nooit de aanmeldgegevens van de server. Ligt het aan de
+    gateway (niet bereikbaar, certificaat, geweigerd door het CAP/RAP-beleid), dan zegt het tabblad dat en wat je kunt controleren.
+    <em>Automatisch detecteren</em> wordt niet aangeboden: dat kan direct verbinden. <strong>Nog niet getest</strong> met een echte RD Gateway.</td></tr>
   <tr><td>Via Tailscale-netwerk</td><td>Een netwerk uit <em>Bestand &gt; Tailscale-netwerken</em>. RDCManagerX wordt zelf tijdelijk een apparaat
     in het tailnet; Tailscale hoeft op deze pc niet ge&iuml;nstalleerd te zijn. Vul bij <em>Adres in het tailnet</em> de
     MagicDNS-naam (bijv. <code>srv01</code>) of het 100.x-adres in. De naam die een apparaat zichzelf geeft en apparaten die vanuit

@@ -317,6 +317,10 @@ msgstr "&Recent files"
 msgid "&Server"
 msgstr "&Server"
 
+#: RdcmX.RdpErrors
+msgid "(code %d, uitgebreid %d)"
+msgstr "(code %d, extended %d)"
+
 #: RdcmX.UI.Properties
 msgid "(eigen gebruikersnaam en domein)"
 msgstr "(own user name and domain)"
@@ -590,8 +594,8 @@ msgid "Altijd gebruiken"
 msgstr "Always use"
 
 #: RdcmX.UI.Gateways.dfm
-msgid "Altijd via de gateway, automatisch detecteren, of altijd behalve voor adressen in het lokale netwerk."
-msgstr "Always via the gateway, detect automatically, or always except for addresses in the local network."
+msgid "Altijd via de gateway, of altijd behalve voor adressen in het lokale netwerk."
+msgstr "Always through the gateway, or always except for addresses in the local network."
 
 #: RdcmX.UI.Gateways.dfm
 msgid "Altijd, behalve voor lokale adressen"
@@ -645,7 +649,7 @@ msgstr "Automatic"
 msgid "Automatisch (volgt de monitor)"
 msgstr "Automatic (follows the monitor)"
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.Properties
+#: RdcmX.UI.Properties
 msgid "Automatisch detecteren"
 msgstr "Detect automatically"
 
@@ -853,6 +857,10 @@ msgstr "Control URL"
 msgid "control URL gewijzigd: opgeslagen key wordt gewist"
 msgstr "control URL changed: stored key will be deleted"
 
+#: RdcmX.RdpErrors
+msgid "Controleer de gateway-instellingen, of vraag de gatewaybeheerder."
+msgstr "Check the gateway settings, or ask the gateway administrator."
+
 #: RdcmX.UI.Main
 msgid "Controleren op een nieuwe versie is mislukt: %s"
 msgstr "Checking for a new version failed: %s"
@@ -962,6 +970,18 @@ msgstr "The domain controller \"%s\" contains an invalid character."
 #: RdcmX.Laps
 msgid "de domeincontroller gaf geen geldig domein terug"
 msgstr "the domain controller did not return a valid domain"
+
+#: RdcmX.RdpErrors
+msgid "De gateway (of de beheerder ervan) heeft de verbinding beëindigd."
+msgstr "The gateway (or its administrator) ended the connection."
+
+#: RdcmX.RdpErrors
+msgid "De gateway is niet bereikbaar of overbelast: controleer de naam en poort (Bestand > RDP-gateways of het tabblad Route) en of je netwerk HTTPS (poort 443) naar de gateway toelaat."
+msgstr "The gateway is unreachable or overloaded: check its name and port (File > RDP gateways or the Route tab) and whether your network allows HTTPS (port 443) to the gateway."
+
+#: RdcmX.RdpErrors
+msgid "De gateway laat je niet door: je account of deze server valt niet onder het beleid van de gateway (CAP/RAP), of de aanmeldmethode klopt niet (wachtwoord of smartcard). Vraag de gatewaybeheerder om toegang; soms helpt de volledige servernaam (FQDN) in plaats van de korte naam."
+msgstr "The gateway does not let you through: your account or this server is not covered by the gateway's policy (CAP/RAP), or the logon method is wrong (password or smart card). Ask the gateway administrator for access; sometimes the full server name (FQDN) instead of the short name helps."
 
 #: RdcmX.UI.Gateways.dfm
 msgid "De gateway-instellingen horen bij dit bestand; het wachtwoord staat alleen in de wachtwoordkluis van deze pc. Kies per server of groep de route \"Via RDP-gateway\" in Eigenschappen > Route."
@@ -1717,7 +1737,7 @@ msgstr "Favorites"
 msgid "fout %d"
 msgstr "error %d"
 
-#: RdcmX.Route.Gateway
+#: RdcmX.GatewayConfig
 msgid "Gateway \"%s\" gebruikt een wachtwoord uit de wachtwoordkluis."
 msgstr "Gateway \"%s\" uses a password from the password vault."
 
@@ -1947,6 +1967,10 @@ msgstr "The file was changed outside RDCManX"
 msgid "Het bestand kon niet worden gelezen: %s"
 msgstr "The file could not be read: %s"
 
+#: RdcmX.RdpErrors
+msgid "Het certificaat van de gateway wordt niet vertrouwd, is verlopen of past niet bij de gatewaynaam. Gebruik de naam die in het certificaat staat, of laat de beheerder het certificaat vervangen."
+msgstr "The gateway's certificate is not trusted, has expired or does not match the gateway name. Use the name in the certificate, or have the administrator replace the certificate."
+
 #: RdcmX.Laps
 msgid "het domein van de computer is onbekend: vul in de LAPS-instellingen het domein in, of gebruik de volledige naam (FQDN)"
 msgstr "the computer's domain is unknown: enter the domain in the LAPS settings, or use the full name (FQDN)"
@@ -2164,6 +2188,10 @@ msgstr "How the server is reached: directly (optionally through the RDCMan gatew
 #: RdcmX.Route.Direct
 msgid "Hoe je je bij de gateway aanmeldt: wachtwoord (NTLM), smartcard, of later kiezen."
 msgstr "How you log on to the gateway: password (NTLM), smart card, or choose later."
+
+#: RdcmX.UI.Properties
+msgid "Hoe lang de RDP-client wacht tot de verbinding (ook via een RD Gateway) tot stand komt, in seconden (hoogstens 600). 0 = de standaard van Windows (ongeveer 2 minuten)."
+msgstr "How long the RDP client waits for the connection (also through an RD Gateway), in seconds (at most 600). 0 = the Windows default (about 2 minutes)."
 
 #: RdcmX.UI.Properties
 msgid "Hoe lang na het wijzigen van de venstergrootte gewacht wordt voordat de resolutie wordt aangepast."
@@ -3384,6 +3412,10 @@ msgstr "Private key (OpenSSH, PEM or PuTTY .ppk format). Only a local path, for 
 msgid "Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\\.ssh\\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\\.ssh. RDCManagerX leest de sleutel zelf nooit."
 msgstr "Private key for this server (ssh -i), as a local path, e.g. ~\\.ssh\\id_ed25519. Empty = ssh-agent and the default keys in ~\\.ssh. RDCManagerX never reads the key itself."
 
+#: RdcmX.RdpErrors
+msgid "Probleem met de RD Gateway %s, niet met de server."
+msgstr "Problem with RD Gateway %s, not with the server."
+
 #: RdcmX.UI.Properties.dfm
 msgid "Profiel"
 msgstr "Profile"
@@ -3879,6 +3911,10 @@ msgstr "Theme"
 #: RdcmX.Tailscale
 msgid "time-out"
 msgstr "timeout"
+
+#: RdcmX.UI.Properties
+msgid "Time-out verbinden (seconden, 0 = standaard)"
+msgstr "Connection timeout (seconds, 0 = default)"
 
 #: RdcmX.Terminal.Commands
 msgid "Tip: de server accepteerde geen sleutel. Kies een sleutelbestand op het tabblad SSH (een certificaat ernaast als <sleutel>-cert.pub) of laad de sleutel in de ssh-agent van Windows (ssh-add). Een PuTTY-sleutel (.ppk) eerst exporteren met PuTTYgen."
