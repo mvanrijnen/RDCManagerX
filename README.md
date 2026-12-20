@@ -242,6 +242,23 @@ record is still in DNS. Delete the old record and enable DNS scavenging.
 > Restrict RDP with an ACL to the RDCManagerX node(s) and the target PCs, remove the allow-all rule, and verify it
 > with a `tests` block. See [Restricting access with an ACL](#restricting-access-with-an-acl).
 
+> [!WARNING]
+> **Your tailnet is your responsibility.** RDCManagerX only secures its own side (loopback forwards for this program
+> only, targets only inside your own tailnet, secrets in the vault). Everything else is configured by you, in the
+> Tailscale admin console, and a mistake there can expose your PCs. Know what you set up, and **review the security
+> of your tailnet regularly**, not only once:
+>
+> - **Access controls:** ACL/grants still minimal, no allow-all rule back, `tests` block still passing.
+> - **Devices:** remove devices you no longer use or recognise; check key expiry and that device approval (and
+>   Tailnet Lock, if you use it) is on.
+> - **Auth keys:** short expiry, tagged, revoke keys you no longer need; prefer ephemeral or single-use keys.
+> - **Accounts:** MFA/SSO for every user, only the users and admins that need access.
+> - **Subnet routers, exit nodes and shared devices:** only the ones you intend; they widen what is reachable.
+> - **Logs:** look at the configuration and network flow logs for changes and connections you did not expect.
+>
+> The same goes for a **WireGuard** server: only the peers you need, AllowedIPs as narrow as possible, rotate keys,
+> and remove peers of people or PCs that no longer need access. See also the [Disclaimer](#disclaimer).
+
 ### How it works
 
 - **`tsbridge.dll`** is embedded in `RDCManagerX.exe` (compressed); only the exe needs to be distributed. On first

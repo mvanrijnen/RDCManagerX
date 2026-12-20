@@ -247,6 +247,25 @@ oude record staat nog in de DNS. Verwijder het oude record en zet DNS-scavenging
 > Beperk RDP met een ACL tot de RDCManagerX-node(s) en de doel-pc's, haal de regel weg die alles toestaat, en
 > controleer het met een `tests`-blok. Zie [Toegang beperken met een ACL](#toegang-beperken-met-een-acl).
 
+> [!WARNING]
+> **Je tailnet is je eigen verantwoordelijkheid.** RDCManagerX beveiligt alleen zijn eigen kant (lokale
+> doorverbindingen alleen voor dit programma, doelen alleen binnen je eigen tailnet, geheimen in de kluis). Al het
+> andere stel je zelf in, in de adminconsole van Tailscale, en een fout daar kan je pc's blootstellen. Weet wat je
+> instelt, en **controleer de beveiliging van je tailnet regelmatig**, niet alleen één keer:
+>
+> - **Toegangsregels:** ACL/grants nog steeds minimaal, geen regel terug die alles toestaat, `tests`-blok slaagt nog.
+> - **Apparaten:** verwijder apparaten die je niet meer gebruikt of niet herkent; controleer het verlopen van sleutels
+>   en dat apparaatgoedkeuring (en Tailnet Lock, als je dat gebruikt) aanstaat.
+> - **Auth keys:** korte geldigheid, met tag, trek sleutels in die je niet meer nodig hebt; liefst ephemeral of
+>   eenmalig te gebruiken.
+> - **Accounts:** MFA/SSO voor elke gebruiker, alleen de gebruikers en beheerders die toegang nodig hebben.
+> - **Subnet routers, exit nodes en gedeelde apparaten:** alleen die je bewust wilt; ze vergroten wat bereikbaar is.
+> - **Logs:** bekijk de configuratie- en netwerklogs op wijzigingen en verbindingen die je niet verwacht.
+>
+> Hetzelfde geldt voor een **WireGuard**-server: alleen de peers die nodig zijn, AllowedIPs zo smal mogelijk,
+> sleutels regelmatig vervangen, en peers verwijderen van mensen of pc's die geen toegang meer nodig hebben. Zie ook
+> de [Disclaimer](#disclaimer).
+
 ### Hoe het werkt
 
 - **`tsbridge.dll`** zit ingebouwd in `RDCManagerX.exe` (gecomprimeerd); alleen de exe hoeft verspreid te worden.
