@@ -284,7 +284,7 @@ optional preshared key are only in the password vault, bound to the endpoint and
 (their own peer on the server).</p>
 <p><strong>SSH through a tunnel.</strong> SSH servers can also use the route <em>Via Tailscale network</em> or <em>Via WireGuard tunnel</em>.
 <code>ssh.exe</code> then connects to the local forward, but still checks the host key as that of the real server
-(<code>HostKeyAlias</code>), so your <code>known_hosts</code> keeps applying. Only that one <code>ssh.exe</code> may use the forward.
+(<code>HostKeyAlias</code>), so your <code>known_hosts</code> keeps applying. Only that one <code>ssh.exe</code> may use the forward, and port forwardings (<code>LocalForward</code>, <code>DynamicForward</code>, <code>RemoteForward</code>, also from your <code>ssh_config</code>) are switched off for it (<code>ClearAllForwardings</code>), so no other program can use the tunnel through ssh.
 A jump host cannot be combined with a tunnel route. PowerShell remoting only works with route <em>Direct</em>: WinRM logon and
 its certificate check do not work through a local forward.</p>
 <p>Networks, gateways and tunnels belong to the file; auth keys, keys and passwords are stored only in the vault on your own PC. Via

@@ -193,6 +193,11 @@ begin
   Assert.Contains(lCommandLine, '-o HostKeyAlias=srv01.example.lan');
   Assert.Contains(lCommandLine, '-o CheckHostIP=no');
   Assert.DoesNotContain(lCommandLine, 'StrictHostKeyChecking', 'never loosened');
+  Assert.DoesNotContain(lCommandLine, 'ClearAllForwardings', 'only when asked');
+  lOptions.NoForwardings := True;
+  Assert.IsTrue(RdcSshCommandLine('C:\Windows\System32\OpenSSH\ssh.exe', lOptions, lCommandLine, lError), lError);
+  Assert.Contains(lCommandLine, '-o ClearAllForwardings=yes');
+  Assert.IsTrue(Pos('ClearAllForwardings', lCommandLine) < Pos(' -- ', lCommandLine), 'an option, before the destination');
   Assert.Contains(lCommandLine, '127.0.0.2');
 
   lOptions.HostKeyAlias := '-oProxyCommand=calc';

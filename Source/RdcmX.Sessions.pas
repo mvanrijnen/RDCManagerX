@@ -465,6 +465,8 @@ begin
   // ssh.exe connects to the forward; known_hosts keeps checking the real server's key (HostKeyAlias).
   lOptions := ARoute.SshOptions;
   lOptions.HostKeyAlias := RdcSshHostKeyAlias(lOptions.Host, lOptions.Port);
+  // No other process may use the tunnel through a port forwarding of ssh.exe (#44).
+  lOptions.NoForwardings := True;
   lOptions.Host := lEndpoint.LocalAddress;
   lOptions.Port := lEndpoint.Port;
   if not RdcSshLaunch(lOptions, lLaunch, lError) then

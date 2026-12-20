@@ -52,6 +52,10 @@ type
     /// <summary>Through a route's local forward (Host = 127.0.0.x): the real host name for known_hosts, so ssh still
     /// checks the real server's key ('[host]:port' for another port than 22, as known_hosts writes it).</summary>
     HostKeyAlias: string;
+    /// <summary>Through a tunnel route: ignore every port forwarding (ClearAllForwardings), also the ones in the
+    /// user's ssh_config. A LocalForward or DynamicForward opens a localhost port any process could use to reach the
+    /// server through our tunnel, around the bridge's owner check on the forward (#44).</summary>
+    NoForwardings: Boolean;
   end;
 
   TRdcPsRemotingOptions = record
@@ -442,6 +446,8 @@ begin
     // CheckHostIP=no: do not record the loopback address of the forward in known_hosts. Key checking itself is
     // unchanged (against the alias).
     ACommandLine := ACommandLine + ' -o HostKeyAlias=' + AOptions.HostKeyAlias + ' -o CheckHostIP=no';
+  if AOptions.NoForwardings then
+    ACommandLine := ACommandLine + ' -o ClearAllForwardings=yes';
   // "--": whatever follows is the destination, never an option.
   ACommandLine := ACommandLine + ' -- ' + lHost;
   AError := '';

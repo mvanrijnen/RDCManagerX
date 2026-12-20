@@ -285,7 +285,7 @@ een ge&iuml;mporteerd <code>.conf</code>-bestand daarna, want daar staat de priv
 gebruiken elk een eigen sleutel (een eigen peer op de server).</p>
 <p><strong>SSH via een tunnel.</strong> SSH-servers kunnen ook de route <em>Via Tailscale-netwerk</em> of <em>Via WireGuard-tunnel</em> gebruiken.
 <code>ssh.exe</code> verbindt dan met de lokale doorverbinding, maar controleert de hostsleutel nog steeds als die van de echte server
-(<code>HostKeyAlias</code>), dus je <code>known_hosts</code> blijft gelden. Alleen die ene <code>ssh.exe</code> mag de doorverbinding gebruiken.
+(<code>HostKeyAlias</code>), dus je <code>known_hosts</code> blijft gelden. Alleen die ene <code>ssh.exe</code> mag de doorverbinding gebruiken, en poortdoorsturingen (<code>LocalForward</code>, <code>DynamicForward</code>, <code>RemoteForward</code>, ook uit je <code>ssh_config</code>) staan daarbij uit (<code>ClearAllForwardings</code>), zodat geen ander programma via ssh de tunnel kan gebruiken.
 Een jump host gaat niet samen met een tunnelroute. PowerShell remoting werkt alleen met route <em>Direct</em>: aanmelden en de
 certificaatcontrole van WinRM werken niet via een lokale doorverbinding.</p>
 <p>Netwerken, gateways en tunnels horen bij het bestand; auth keys, sleutels en wachtwoorden staan alleen in de kluis van je eigen pc. Via
