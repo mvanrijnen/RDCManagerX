@@ -34,6 +34,8 @@ const
   cWgUpTimeoutMs = 20000;
   cTsDefaultLocalAddress = '127.0.0.2';
   cRdcTunnelWireGuard = 'wireguard';
+  cRdcTunnelSsh = 'ssh';
+  cSshUpTimeoutMs = 30000;
 
   // Returncodes van tsbridge.dll
   cTsOk = 0;
@@ -71,6 +73,16 @@ type
     WgDns: TArray<string>;
     WgKeepAlive: Integer;
     WgMtu: Integer;
+    /// <summary>Kind cRdcTunnelSsh: an SSH jump host (issue #49). SshPassword and SshPassphrase are secrets.</summary>
+    SshHost: string;
+    SshPort: Integer;
+    SshUser: string;
+    SshAuth: string; // password, key or agent
+    SshPassword: string;
+    SshKeyFile: string;
+    SshPassphrase: string;
+    /// <summary>SHA256 fingerprint of an unknown host key the user approved for this connection.</summary>
+    SshApprovedHostKey: string;
     function ToJson: string;
     procedure Wipe;
     /// <summary>"Tailscale" or "WireGuard", for messages.</summary>
@@ -117,6 +129,11 @@ type
     class function HasWireGuard: Boolean; static;
     /// <summary>The bridge can check a tailnet's security (version 3 or newer, issue #47).</summary>
     class function HasSecurityCheck: Boolean; static;
+    /// <summary>The bridge supports SSH jump hosts (version 4 or newer, issue #49).</summary>
+    class function HasSshJump: Boolean; static;
+    /// <summary>Connects to the jump host in AConfig (host, port, user) just far enough to see its host key; JSON
+    /// {status known|unknown|changed|error, fingerprint, keyType, error}. Blocks up to 30 s: background thread only.</summary>
+    class function SshProbeHostKey(const AConfig: TRdcTailnetConfig): string; static;
     /// <summary>A new WireGuard private key (base64); raises ETsBridge when the bridge is not available.</summary>
     class function WgGenerateKey: string; static;
     /// <summary>The public key (base64) of a private key; '' for an invalid key.</summary>
@@ -422,6 +439,7 @@ type
   TTsWgPublicKey = function(APrivate: PAnsiChar; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
   TTsNetSecurityCheck = function(AHandle: Integer; ARequest: PAnsiChar): Integer; cdecl;
   TTsNetSecurityResult = function(AHandle: Integer; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
+  TTsSshProbeHostKey = function(AConfig: PAnsiChar; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
 
 var
   GTsBridgeVersion: TTsBridgeVersion;
@@ -439,6 +457,7 @@ var
   GTsWgPublicKey: TTsWgPublicKey;
   GTsNetSecurityCheck: TTsNetSecurityCheck;
   GTsNetSecurityResult: TTsNetSecurityResult;
+  GTsSshProbeHostKey: TTsSshProbeHostKey;
 
 type
   TTsTextFunc = reference to function(ABuf: PAnsiChar; ABufLen: Integer): Integer;
@@ -502,6 +521,21 @@ var
 begin
   lObject := TJSONObject.Create;
   try
+    if Kind = cRdcTunnelSsh then
+    begin
+      lObject.AddPair('kind', Kind);
+      lObject.AddPair('host', SshHost);
+      lObject.AddPair('port', TJSONNumber.Create(SshPort));
+      lObject.AddPair('user', SshUser);
+      lObject.AddPair('auth', SshAuth);
+      lObject.AddPair('password', SshPassword);
+      lObject.AddPair('keyFile', SshKeyFile);
+      lObject.AddPair('passphrase', SshPassphrase);
+      lObject.AddPair('approvedHostKey', SshApprovedHostKey);
+      lObject.AddPair('logFile', LogFile);
+      Result := lObject.ToJSON;
+      Exit;
+    end;
     if Kind = cRdcTunnelWireGuard then
     begin
       lObject.AddPair('kind', Kind);
@@ -539,12 +573,16 @@ begin
   WipeString(StateKey);
   WipeString(WgPrivateKey);
   WipeString(WgPresharedKey);
+  WipeString(SshPassword);
+  WipeString(SshPassphrase);
 end;
 
 function TRdcTailnetConfig.KindCaption: string;
 begin
   if Kind = cRdcTunnelWireGuard then
     Result := 'WireGuard'
+  else if Kind = cRdcTunnelSsh then
+    Result := 'SSH'
   else
     Result := 'Tailscale';
 end;
@@ -650,6 +688,8 @@ begin
       // Bridge version 3 (security check): optional as well.
       @GTsNetSecurityCheck := GetProcAddress(lModule, 'TsNetSecurityCheck');
       @GTsNetSecurityResult := GetProcAddress(lModule, 'TsNetSecurityResult');
+      // Bridge version 4 (SSH jump host): optional as well.
+      @GTsSshProbeHostKey := GetProcAddress(lModule, 'TsSshProbeHostKey');
       FAvailable := True;
       TRdcLog.Write('tsbridge.dll geladen: ' + lPath + ', versie ' + Version);
     except
@@ -688,6 +728,36 @@ end;
 class function TRdcTsBridge.HasSecurityCheck: Boolean;
 begin
   Result := Available and Assigned(GTsNetSecurityCheck) and Assigned(GTsNetSecurityResult);
+end;
+
+class function TRdcTsBridge.HasSshJump: Boolean;
+begin
+  Result := Available and Assigned(GTsSshProbeHostKey) and Assigned(GTsNetAllowPid);
+end;
+
+class function TRdcTsBridge.SshProbeHostKey(const AConfig: TRdcTailnetConfig): string;
+var
+  lObject: TJSONObject;
+  lUtf8: UTF8String;
+begin
+  if not HasSshJump then
+    raise ETsBridge.CreateFmt(_('Deze %s is te oud voor SSH-jumphosts; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
+  // Only host, port and user are used: no secrets in this JSON.
+  lObject := TJSONObject.Create;
+  try
+    lObject.AddPair('kind', cRdcTunnelSsh);
+    lObject.AddPair('host', AConfig.SshHost);
+    lObject.AddPair('port', TJSONNumber.Create(AConfig.SshPort));
+    lObject.AddPair('user', AConfig.SshUser);
+    lUtf8 := UTF8String(lObject.ToJSON);
+  finally
+    lObject.Free;
+  end;
+  Result := ReadText(
+    function(ABuf: PAnsiChar; ABufLen: Integer): Integer
+    begin
+      Result := GTsSshProbeHostKey(PAnsiChar(lUtf8), ABuf, ABufLen);
+    end);
 end;
 
 class function TRdcTsBridge.HasWireGuard: Boolean;
@@ -1046,7 +1116,9 @@ begin
     lTimeout := FUpTimeoutMs;
     // WireGuard has no browser login: a handshake comes within seconds or not at all.
     if SameText(AConfig.Kind, cRdcTunnelWireGuard) then
-      lTimeout := cWgUpTimeoutMs;
+      lTimeout := cWgUpTimeoutMs
+    else if SameText(AConfig.Kind, cRdcTunnelSsh) then
+      lTimeout := cSshUpTimeoutMs;
     // Up blokkeert (tot de time-out, of tot Close bij annuleren): op de achtergrond.
     TThread.CreateAnonymousThread(
       procedure

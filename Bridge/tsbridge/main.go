@@ -35,7 +35,7 @@ const (
 	codeOffline       = -7
 )
 
-const bridgeVersion = "3" // 2: WireGuard, AllowPid; 3: security check (#47)
+const bridgeVersion = "4" // 2: WireGuard, AllowPid; 3: security check (#47); 4: SSH jump host (#49)
 
 // bridgeNode: a Tailscale node (node.go) or a plain WireGuard tunnel (wg.go) behind the same handles.
 type bridgeNode interface {
@@ -118,6 +118,8 @@ func TsNetCreate(configJSON *C.char) C.int {
 		n, err = newNode(cfg)
 	case "wireguard":
 		n, err = newWgNode(cfg)
+	case "ssh":
+		n, err = newSSHNode(cfg)
 	default:
 		err = errors.New("onbekend soort netwerk")
 	}
@@ -306,6 +308,19 @@ func TsWgPublicKey(private *C.char, buf *C.char, buflen C.int) C.int {
 		return codeInvalidArgs
 	}
 	return writeBuf(buf, buflen, pub)
+}
+
+// TsSshProbeHostKey connects to the SSH jump host in configJSON (kind "ssh"; only host, port and user are used) just
+// far enough to see its host key, and writes JSON (sshHostKeyInfo): status known/unknown/changed/error, the SHA256
+// fingerprint and the key type. No authentication. Blocks for up to 30 s: call it from a background thread.
+//
+//export TsSshProbeHostKey
+func TsSshProbeHostKey(configJSON *C.char, buf *C.char, buflen C.int) C.int {
+	if configJSON == nil {
+		return codeInvalidArgs
+	}
+	data, _ := json.Marshal(sshProbe(C.GoString(configJSON)))
+	return writeBuf(buf, buflen, string(data))
 }
 
 //export TsNetClose

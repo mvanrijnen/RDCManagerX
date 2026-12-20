@@ -181,6 +181,30 @@ Nodig: een WireGuard-server (bijv. op een router of een Linux-VM) met een RDP- e
    kolom Sleutel "geen" en verbinden meldt dat er geen sleutel is.
 10. Verkeerde publieke sleutel van de server: verwacht na ~20 s "geen handshake met de WireGuard-server".
 
+## 15. SSH-jumphost (issue #49)
+
+Nodig: een SSH-server als jumphost (bijv. een Linux-VM met `AllowTcpForwarding yes`) met een RDP- en een SSH-server
+erachter. Eerst `Tools\build-tsbridge.cmd` en daarna de exe opnieuw bouwen.
+
+1. Bestand > SSH-jumphosts > **Nieuw**: naam, jumphost, gebruiker, aanmelding *Wachtwoord*. OK. Verwacht: de
+   sidecar/`.rdcx` bevat de jumphost (`sshJumps`), geen wachtwoord.
+2. RDP-server: Route > *Via SSH-jumphost*, adres vanaf de jumphost leeg (servernaam) of een IP-adres. Verbind.
+   Verwacht (jumphost nog niet in `known_hosts`): de vraag met type en SHA256-vingerafdruk, knop *Annuleren* standaard.
+   Vergelijk met `ssh-keygen -lf` op de jumphost. *Vertrouwen*: daarna de wachtwoordvraag, "Onthouden" uit; de sessie
+   werkt (certificaatwaarschuwing 127.0.0.2). In `known_hosts` staat een regel voor de jumphost.
+3. Verbind opnieuw na het sluiten van de tab: geen vraag over de hostsleutel meer.
+4. Annuleren bij de hostsleutel: verwacht "niet goedgekeurd" in het tabblad, niets verstuurd.
+5. Verkeerd wachtwoord: verwacht een duidelijke weigering in het tabblad.
+6. Wijzig de regel in `known_hosts` (andere sleutel van hetzelfde type): verwacht "GEWIJZIGD", geen wachtwoordvraag.
+7. Aanmelding *Sleutelbestand* (OpenSSH-sleutel, met en zonder wachtwoordzin) en *OpenSSH-agent* (`ssh-add`): werkt.
+8. SSH-server achter de jumphost met dezelfde route: verwacht een terminal; de hostsleutel van de doelserver wordt
+   als die van de echte server gecontroleerd (geen `127.0.0.x` in `known_hosts`).
+9. Twee servers via dezelfde jumphost tegelijk: één SSH-verbinding (één hostsleutelvraag), beide sessies werken.
+10. Verbreek het netwerk kort en kies *Opnieuw verbinden*: de tunnel bouwt zich opnieuw op.
+11. `netstat -ano`: de doorverbinding luistert alleen op `127.0.0.x`; een ander programma (bijv. `mstsc` naar die
+    poort) wordt geweigerd.
+12. `debug.log`: geen wachtwoord of wachtwoordzin.
+
 ## Extra controles
 - **Doel offline:** sluit Tailscale op de doel-pc en verbind. Verwacht direct de melding "<naam> is offline in het tailnet (laatst gezien: …)", geen algemene RDP-fout. Start Tailscale daar weer en kies *Opnieuw verbinden*: werkt.
 

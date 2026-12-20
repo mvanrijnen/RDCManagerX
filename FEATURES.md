@@ -40,6 +40,8 @@ Per server or group ([details](README.md#connection-routes)):
   through the tailnet. **Check security** reports an allow-all policy, a missing tag, Tailnet Lock, shared devices,
   routes and (optionally) open ports on your targets.
 - **WireGuard** tunnel in user space: no driver, no admin rights, no WireGuard app; import a `.conf` file.
+- **SSH jump host** (bastion): RDP and SSH through an SSH tunnel to the jump host, with password, key file or the
+  OpenSSH agent; the jump host's key is checked against your known_hosts, and no other program can use the tunnel.
 
 ## Terminal tabs
 

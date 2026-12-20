@@ -167,15 +167,23 @@ For each server or group you choose how RDCManagerX reaches the server: **Proper
 | **Direct** (default) | The usual behaviour. The settings on the *Gateway* tab (RDCMan-compatible) still apply. |
 | **Via Tailscale network** | RDCManagerX itself temporarily becomes a device in your tailnet and sends only its own RDP traffic through it. Tailscale does not need to be installed on this PC. ⚠️ **Only safe with an ACL in your tailnet** (see [Tailscale](#tailscale)). |
 | **Via WireGuard tunnel** | RDCManagerX builds a WireGuard tunnel to an existing WireGuard server itself, in user space: no driver, no administrator rights, no WireGuard app needed, and the rest of this PC does not use the tunnel. Import a `.conf` file or create a key under **File > WireGuard tunnels**. Only targets within the tunnel's AllowedIPs; names only through the tunnel's DNS. |
+| **Via SSH jump host** | Connect through an SSH jump host (bastion) from **File > SSH jump hosts**. RDCManagerX opens the SSH connection itself and tunnels only this session to the server (its own port, 3389 by default), as the jump host reaches it; the tunnel closes with the session. Password, key file or OpenSSH agent; the jump host's key is checked against your `known_hosts`. ⚠️ **Not tested yet** against a real bastion. |
 | **Via RDP gateway** | Connect through a Microsoft RD Gateway from the file's gateway list. ⚠️ **Not tested yet.** |
 
 <img src="Docs/images/settings-route-en.png" width="480" alt="Properties, Route tab with a Tailscale network">
+
+**SSH jump host.** Unlike `ssh -L`, the tunnel does not open a port other programs on this PC can use: the bridge
+accepts only RDCManagerX's own connections, as for Tailscale and WireGuard. The first time, an unknown host key is
+shown with its fingerprint (compare it with the jump host's administrator) and is added to `known_hosts` after you
+trust it; a changed key is always refused. Authentication happens only after the host key check, so a password never
+goes to an unexpected server. *Address from the jump host* is the name or IP address of the server as the jump host
+reaches it (the jump host looks up names). SSH tabs can use the same route.
 
 The **definitions** of networks, tunnels and gateways belong to the file. For an `.rdg` they are stored in the sidecar
 `<file>.rdg.rdcx.json`, for an `.rdcx` in the file itself. The `.rdg` file therefore stays unchanged and RDCMan can
 keep opening it.
 
-**Secrets are never stored in the file.** An auth key, a tailnet node key, a WireGuard private key and a gateway password are stored only in
+**Secrets are never stored in the file.** An auth key, a tailnet node key, a WireGuard private key, a gateway password and a jump host password or key passphrase are stored only in
 the **password vault on this PC**. The vault is encrypted with your master password (AES-256-GCM, PBKDF2 with
 600,000 iterations) and additionally with DPAPI in Windows Credential Manager. This requires *Remember passwords*
 (*Wachtwoorden onthouden*) to be enabled under **File > Options** (*Bestand > Opties*).

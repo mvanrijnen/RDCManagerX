@@ -47,6 +47,8 @@ type
   TRdcEncryptionMethod = (emLogonCredentials, emCertificate);             // ONZEKER
   TRdcProfileScope = (psLocal, psFile);
   TRdcDisplayMode = (dmDynamic, dmClientArea, dmFixed, dmFullScreen);     // RDCManX-extra
+  /// <summary>How RDCManagerX logs on to an SSH jump host (issue #49).</summary>
+  TRdcSshJumpAuth = (sjaPassword, sjaKey, sjaAgent);
   /// <summary>Verbindingsroute (RDCManX-extra). Direct = het bestaande gedrag, inclusief gatewaySettings uit de .rdg.</summary>
   /// <summary>Connection speed as in mstsc (Experience tab); order = NetworkConnectionType 1..6, csAuto = 7.</summary>
   TRdcConnectionSpeed = (csAuto, csModem, csLowBroadband, csSatellite, csHighBroadband, csWan, csLan);
@@ -69,11 +71,13 @@ const
   cRdcEncryptionMethodNames: array[TRdcEncryptionMethod] of string = ('LogonCredentials', 'Certificate');
   cRdcProfileScopeNames: array[TRdcProfileScope] of string = ('Local', 'File');
   cRdcDisplayModeNames: array[TRdcDisplayMode] of string = ('Dynamic', 'ClientArea', 'Fixed', 'FullScreen');
+  cRdcSshJumpAuthNames: array[TRdcSshJumpAuth] of string = ('password', 'key', 'agent');
   // Ids of the built-in routes (rdcmxRoute/route). A route provider (RdcmX.Routes) is registered under its id.
   cRdcRouteDirect = 'Direct';
   cRdcRouteTailscale = 'Tailscale';
   cRdcRouteGateway = 'Gateway';
   cRdcRouteWireGuard = 'WireGuard';
+  cRdcRouteSshJump = 'SshJump';
   // Protocols of a server (rdcmxProtocol/protocol) and the local shells (rdcmxProtocol/shell).
   cRdcProtocolRdp = 'RDP';
   cRdcProtocolShell = 'Shell';
@@ -327,6 +331,8 @@ type
     function GetTailnetId: string;
     function GetWireGuardHost: string;
     function GetWireGuardId: string;
+    function GetSshJumpHost: string;
+    function GetSshJumpId: string;
     function GetPingEnabled: Boolean;
     procedure SetPingEnabled(AValue: Boolean);
     procedure SetGatewayId(const AValue: string);
@@ -335,6 +341,8 @@ type
     procedure SetTailnetId(const AValue: string);
     procedure SetWireGuardHost(const AValue: string);
     procedure SetWireGuardId(const AValue: string);
+    procedure SetSshJumpHost(const AValue: string);
+    procedure SetSshJumpId(const AValue: string);
   public
     class function XmlName: string; override;
     class function ElementOrder: TArray<string>; override;
@@ -351,6 +359,10 @@ type
     /// name).</summary>
     property WireGuardId: string read GetWireGuardId write SetWireGuardId;
     property WireGuardHost: string read GetWireGuardHost write SetWireGuardHost;
+    /// <summary>SSH jump host (TRdcFile.SshJumps, issue #49) and the server's address as the jump host reaches it
+    /// (empty = the server's host name).</summary>
+    property SshJumpId: string read GetSshJumpId write SetSshJumpId;
+    property SshJumpHost: string read GetSshJumpHost write SetSshJumpHost;
     /// <summary>Bereikbaarheid op de achtergrond controleren (ping, anders TCP naar de RDP-poort); alleen bij Direct.</summary>
     property PingEnabled: Boolean read GetPingEnabled write SetPingEnabled;
   end;
@@ -770,6 +782,28 @@ type
     procedure Assign(ASource: TRdcWireGuardDef);
   end;
 
+  /// <summary>SSH jump host / bastion (RDCManX extra, per file; never in the .rdg; issue #49). The password or key
+  /// passphrase is NOT here but in this PC's vault, bound to id + host:port + user.</summary>
+  TRdcSshJumpDef = class
+  public
+    Id: string;
+    Name: string;
+    HostName: string;
+    /// <summary>0 = 22.</summary>
+    Port: Integer;
+    UserName: string;
+    AuthMethod: TRdcSshJumpAuth;
+    /// <summary>Private key file (auth key): a local absolute path.</summary>
+    KeyFile: string;
+    /// <summary>The key file is protected with a passphrase (asked, or from the vault).</summary>
+    KeyPassphrase: Boolean;
+    /// <summary>Local address for the forwards; empty = 127.0.0.2.</summary>
+    LocalAddress: string;
+    procedure Assign(ASource: TRdcSshJumpDef);
+    /// <summary>host:port (port 22 included), for messages and the vault binding.</summary>
+    function Address: string;
+  end;
+
   TRdcFile = class(TRdcGroup)
   private
     FFileName: string;
@@ -787,6 +821,7 @@ type
     FTailnets: TObjectList<TRdcTailnetDef>;
     FGateways: TObjectList<TRdcGatewayDef>;
     FWireGuards: TObjectList<TRdcWireGuardDef>;
+    FSshJumps: TObjectList<TRdcSshJumpDef>;
     FWarnings: TStringList;
     FLoadedHash: string;
     FLoadedTimestamp: TDateTime;
@@ -810,6 +845,9 @@ type
     function FindWireGuard(const AId: string): TRdcWireGuardDef;
     /// <summary>Nodes with an own route section that uses WireGuard tunnel AId.</summary>
     function WireGuardUsageCount(const AId: string): Integer;
+    function FindSshJump(const AId: string): TRdcSshJumpDef;
+    /// <summary>Nodes with an own route section that uses SSH jump host AId.</summary>
+    function SshJumpUsageCount(const AId: string): Integer;
     /// <summary>Aantal eigen route-secties die naar dit netwerk / deze gateway verwijzen.</summary>
     function TailnetUsageCount(const AId: string): Integer;
     function GatewayUsageCount(const AId: string): Integer;
@@ -833,6 +871,7 @@ type
     property Tailnets: TObjectList<TRdcTailnetDef> read FTailnets;
     property Gateways: TObjectList<TRdcGatewayDef> read FGateways;
     property WireGuards: TObjectList<TRdcWireGuardDef> read FWireGuards;
+    property SshJumps: TObjectList<TRdcSshJumpDef> read FSshJumps;
     /// <summary>Meldingen bij laden (bijv. verwijderde wachtwoorden, onherleidbare paden).</summary>
     property Warnings: TStringList read FWarnings;
     property LoadedHash: string read FLoadedHash write FLoadedHash;
@@ -2079,12 +2118,12 @@ end;
 
 class function TRdcxRouteSettings.ElementOrder: TArray<string>;
 begin
-  Result := ['route', 'tailnetId', 'tailnetHost', 'gatewayId', 'wireguardId', 'wireguardHost', 'ping'];
+  Result := ['route', 'tailnetId', 'tailnetHost', 'gatewayId', 'wireguardId', 'wireguardHost', 'sshJumpId', 'sshJumpHost', 'ping'];
 end;
 
 class function TRdcxRouteSettings.ElementDefaults: TArray<string>;
 begin
-  Result := ['Direct', '', '', '', '', '', cRdcFalse];
+  Result := ['Direct', '', '', '', '', '', '', '', cRdcFalse];
 end;
 
 function TRdcxRouteSettings.GetPingEnabled: Boolean;
@@ -2163,6 +2202,26 @@ end;
 procedure TRdcxRouteSettings.SetWireGuardHost(const AValue: string);
 begin
   SetValue('wireguardHost', AValue);
+end;
+
+function TRdcxRouteSettings.GetSshJumpId: string;
+begin
+  Result := GetValue('sshJumpId');
+end;
+
+procedure TRdcxRouteSettings.SetSshJumpId(const AValue: string);
+begin
+  SetValue('sshJumpId', AValue);
+end;
+
+function TRdcxRouteSettings.GetSshJumpHost: string;
+begin
+  Result := GetValue('sshJumpHost');
+end;
+
+procedure TRdcxRouteSettings.SetSshJumpHost(const AValue: string);
+begin
+  SetValue('sshJumpHost', AValue);
 end;
 
 { TRdcNodeSettings }
@@ -2904,6 +2963,35 @@ begin
   LocalAddress := ASource.LocalAddress;
 end;
 
+{ TRdcSshJumpDef }
+
+procedure TRdcSshJumpDef.Assign(ASource: TRdcSshJumpDef);
+begin
+  Id := ASource.Id;
+  Name := ASource.Name;
+  HostName := ASource.HostName;
+  Port := ASource.Port;
+  UserName := ASource.UserName;
+  AuthMethod := ASource.AuthMethod;
+  KeyFile := ASource.KeyFile;
+  KeyPassphrase := ASource.KeyPassphrase;
+  LocalAddress := ASource.LocalAddress;
+end;
+
+function TRdcSshJumpDef.Address: string;
+var
+  lHost: string;
+  lPort: Integer;
+begin
+  lHost := Trim(HostName);
+  if Pos(':', lHost) > 0 then
+    lHost := '[' + lHost + ']';
+  lPort := Port;
+  if lPort <= 0 then
+    lPort := 22;
+  Result := System.SysUtils.Format('%s:%d', [lHost, lPort]);
+end;
+
 { TRdcFile }
 
 constructor TRdcFile.Create(const AName: string);
@@ -2923,12 +3011,14 @@ begin
   FTailnets := TObjectList<TRdcTailnetDef>.Create(True);
   FGateways := TObjectList<TRdcGatewayDef>.Create(True);
   FWireGuards := TObjectList<TRdcWireGuardDef>.Create(True);
+  FSshJumps := TObjectList<TRdcSshJumpDef>.Create(True);
   FWarnings := TStringList.Create;
 end;
 
 destructor TRdcFile.Destroy;
 begin
   FWarnings.Free;
+  FSshJumps.Free;
   FWireGuards.Free;
   FGateways.Free;
   FTailnets.Free;
@@ -2985,6 +3075,34 @@ begin
     CollectNodes(lNodes);
     for lNode in lNodes do
       if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteWireGuard) and SameText(lNode.Settings.Route.WireGuardId, AId) then
+        Inc(Result);
+  finally
+    lNodes.Free;
+  end;
+end;
+
+function TRdcFile.FindSshJump(const AId: string): TRdcSshJumpDef;
+var
+  lDef: TRdcSshJumpDef;
+begin
+  for lDef in FSshJumps do
+    if SameText(lDef.Id, AId) then
+      Exit(lDef);
+  Result := nil;
+end;
+
+function TRdcFile.SshJumpUsageCount(const AId: string): Integer;
+var
+  lNode: TRdcNode;
+  lNodes: TList<TRdcNode>;
+begin
+  Result := 0;
+  lNodes := TList<TRdcNode>.Create;
+  try
+    lNodes.Add(Self);
+    CollectNodes(lNodes);
+    for lNode in lNodes do
+      if not lNode.Settings.Route.Inherit and SameText(lNode.Settings.Route.RouteId, cRdcRouteSshJump) and SameText(lNode.Settings.Route.SshJumpId, AId) then
         Inc(Result);
   finally
     lNodes.Free;

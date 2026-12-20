@@ -46,6 +46,9 @@ Per server of groep ([details](README.nl.md#verbindingsroutes)):
   tag, Tailnet Lock, gedeelde apparaten, routes en (desgewenst) open poorten op je doel-pc's.
 - **WireGuard**-tunnel in user space: geen driver, geen beheerdersrechten, geen WireGuard-app; importeer een
   `.conf`-bestand.
+- **SSH-jumphost** (bastion): RDP en SSH via een SSH-tunnel naar de jumphost, met wachtwoord, sleutelbestand of de
+  OpenSSH-agent; de sleutel van de jumphost wordt gecontroleerd tegen je known_hosts, en geen ander programma kan de
+  tunnel gebruiken.
 
 ## Terminaltabbladen
 

@@ -25,6 +25,18 @@ msgstr "\"%s\" is not a distinguished name (e.g. OU=Computers,DC=contoso,DC=com)
 msgid "\"%s\" is geen geldig adres of bereik (%s)."
 msgstr "\"%s\" is not a valid address or range (%s)."
 
+#: RdcmX.Route.SshJump
+msgid "\"%s\" is geen geldig adres voor de server achter de jumphost."
+msgstr "\"%s\" is not a valid address for the server behind the jump host."
+
+#: RdcmX.SshJump
+msgid "\"%s\" is geen geldige gebruikersnaam."
+msgstr "\"%s\" is not a valid user name."
+
+#: RdcmX.SshJump
+msgid "\"%s\" is geen geldige hostnaam of IP-adres (de poort heeft een eigen veld)."
+msgstr "\"%s\" is not a valid host name or IP address (the port has its own field)."
+
 #: RdcmX.UI.Properties
 msgid "\"%s\" is geen map, maar \"%s\" wel. Zijn de velden omgewisseld? De opdracht (bijv. claude) hoort bij \"Opdracht bij starten\", de map bij \"Starten in map\"."
 msgstr "\"%s\" is not a folder, but \"%s\" is. Are the fields swapped? The command (e.g. claude) belongs in \"Start command\", the folder in \"Start in folder\"."
@@ -94,6 +106,10 @@ msgstr "%s (a domain controller of this domain, found through DNS)"
 #: RdcmX.UI.Properties
 msgid "%s (niet beschikbaar in RDCManX)"
 msgstr "%s (not available in RDCManX)"
+
+#: RdcmX.Route.SshJump
+msgid "%s (via SSH-jumphost \"%s\")"
+msgstr "%s (via SSH jump host \"%s\")"
 
 #: RdcmX.Route.Tailscale
 msgid "%s (via Tailscale-netwerk \"%s\")"
@@ -205,6 +221,10 @@ msgstr ""
 msgid "%s via gateway %s"
 msgstr "%s via gateway %s"
 
+#: RdcmX.Route.SshJump
+msgid "%s via SSH-jumphost \"%s\""
+msgstr "%s via SSH jump host \"%s\""
+
 #: RdcmX.Route.Tailscale
 msgid "%s via Tailscale: %s"
 msgstr "%s via Tailscale: %s"
@@ -285,7 +305,7 @@ msgstr "&Server"
 msgid "(eigen gebruikersnaam en domein)"
 msgstr "(own user name and domain)"
 
-#: RdcmX.Route.Gateway RdcmX.Route.Tailscale RdcmX.Route.WireGuard
+#: RdcmX.Route.Gateway RdcmX.Route.SshJump RdcmX.Route.Tailscale RdcmX.Route.WireGuard
 msgid "(geen)"
 msgstr "(none)"
 
@@ -385,7 +405,7 @@ msgstr "Logged on"
 msgid "Aangepast..."
 msgstr "Custom..."
 
-#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.Properties.dfm
+#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.Properties.dfm RdcmX.UI.SshJumps.dfm
 msgid "Aanmelden"
 msgstr "Logon"
 
@@ -397,7 +417,7 @@ msgstr "Login as (user name on %s):"
 msgid "Aanmeldgegevens"
 msgstr "Credentials"
 
-#: RdcmX.Route.Direct RdcmX.UI.Gateways.dfm
+#: RdcmX.Route.Direct RdcmX.UI.Gateways.dfm RdcmX.UI.SshJumps.dfm
 msgid "Aanmeldmethode"
 msgstr "Logon method"
 
@@ -453,6 +473,10 @@ msgstr "Address in the tailnet: the machine name (MagicDNS) or the 100.x address
 msgid "Adres van de WireGuard-server: host:poort (bijv. vpn.voorbeeld.nl:51820), uit [Peer] Endpoint."
 msgstr "Address of the WireGuard server: host:port (e.g. vpn.example.com:51820), from [Peer] Endpoint."
 
+#: RdcmX.Route.SshJump
+msgid "Adres vanaf de jumphost"
+msgstr "Address from the jump host"
+
 #: RdcmX.Crypto
 msgid "AES openen"
 msgstr "Opening AES"
@@ -468,6 +492,10 @@ msgstr "Exit"
 #: RdcmX.UI.Properties.dfm
 msgid "Algemeen"
 msgstr "General"
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Alle bestanden (*.*)|*.*"
+msgstr "All files (*.*)|*.*"
 
 #: RdcmX.UI.Main.dfm
 msgid "Alle servers verbinden"
@@ -537,7 +565,7 @@ msgstr "Other port (0 = default)"
 msgid "Animatie van menu's en vensters"
 msgstr "Menu and window animation"
 
-#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.Gateways.dfm RdcmX.UI.HostApproval RdcmX.UI.Main RdcmX.UI.MasterPassword.dfm RdcmX.UI.Options.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.PuttyImport RdcmX.UI.SshUserPrompt RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.Gateways.dfm RdcmX.UI.HostApproval RdcmX.UI.Main RdcmX.UI.MasterPassword.dfm RdcmX.UI.Options.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.PuttyImport RdcmX.UI.SshJumpPrompts RdcmX.UI.SshJumps.dfm RdcmX.UI.SshUserPrompt RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "Annuleren"
 msgstr "Cancel"
 
@@ -584,6 +612,10 @@ msgstr "Reconnecting automatically (attempt %d of %d)..."
 #: RdcmX.UI.Properties
 msgid "Automatisch opnieuw verbinden als de netwerkverbinding kort wegvalt."
 msgstr "Reconnect automatically when the network connection drops briefly."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "bastion.voorbeeld.nl"
+msgstr "bastion.example.org"
 
 #: RdcmX.UI.Options.dfm
 msgid "Bereikbaarheid controleren elke (seconden)"
@@ -665,6 +697,10 @@ msgstr "Security of tailnet %s"
 msgid "Bevestigen."
 msgstr "Confirm."
 
+#: RdcmX.UI.SshJumpPrompts
+msgid "Bewaart het wachtwoord in de wachtwoordkluis van deze pc, gebonden aan deze jumphost en gebruiker."
+msgstr "Stores the password in the password vault of this PC, bound to this jump host and user."
+
 #: RdcmX.SessionBase
 msgid "Bezig met verbinden"
 msgstr "Connecting"
@@ -700,6 +736,10 @@ msgstr "Show Connected, Recent and Favorites in full while searching"
 #: RdcmX.UI.Properties
 msgid "Bitmapafbeeldingen in permanente cache plaatsen"
 msgstr "Persistent bitmap caching"
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Bladeren..."
+msgstr "Browse..."
 
 #: RdcmX.UI.Properties
 msgid "Breedband met hoge snelheid (2 - 10 Mbps)"
@@ -879,6 +919,10 @@ msgstr "The user name on the SSH server. ssh then asks for the password (or your
 msgid "De geselecteerde gateway verwijderen (alleen als geen route er nog naar verwijst)."
 msgstr "Delete the selected gateway (only if no route refers to it any more)."
 
+#: RdcmX.UI.SshJumps.dfm
+msgid "De geselecteerde jumphost verwijderen (alleen als geen route er nog naar verwijst)."
+msgstr "Delete the selected jump host (only when no route refers to it any more)."
+
 #: RdcmX.UI.WireGuards.dfm
 msgid "De geselecteerde tunnel verwijderen (alleen als geen route er nog naar verwijst). De sleutels worden ook uit de kluis gewist."
 msgstr "Delete the selected tunnel (only when no route refers to it any more). The keys are removed from the vault too."
@@ -887,9 +931,21 @@ msgstr "Delete the selected tunnel (only when no route refers to it any more). T
 msgid "De handleiding op de website openen (altijd de nieuwste versie)"
 msgstr "Open the manual on the website (always the latest version)"
 
+#: RdcmX.Route.SshJump
+msgid "De hostsleutel van SSH-jumphost \"%s\" (%s) is GEWIJZIGD en past niet bij known_hosts (%s). Dat kan een aanval zijn: er is niets verstuurd. Klopt de wijziging (nieuwe server), verwijder dan de oude regel uit %%USERPROFILE%%\\.ssh\\known_hosts."
+msgstr "The host key of SSH jump host \"%s\" (%s) has CHANGED and does not match known_hosts (%s). This may be an attack: nothing was sent. If the change is expected (a new server), remove the old line from %%USERPROFILE%%\\.ssh\\known_hosts."
+
+#: RdcmX.Route.SshJump
+msgid "De hostsleutel van SSH-jumphost \"%s\" is niet goedgekeurd; er is niet verbonden."
+msgstr "The host key of SSH jump host \"%s\" was not approved; not connected."
+
 #: RdcmX.UI.Properties
 msgid "De inhoud van een venster tonen terwijl u het versleept, in plaats van alleen de rand."
 msgstr "Show the contents of a window while you drag it, instead of only its outline."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "De jumphost-instellingen horen bij dit bestand; het wachtwoord staat alleen in de wachtwoordkluis van deze pc. De hostsleutel van de jumphost wordt gecontroleerd tegen je known_hosts (%USERPROFILE%\\.ssh\\known_hosts); een onbekende sleutel moet je eerst goedkeuren. Kies per server of groep de route \"Via SSH-jumphost\" in Eigenschappen > Route."
+msgstr "The jump host settings belong to this file; the password is only in the password vault of this PC. The jump host's key is checked against your known_hosts (%USERPROFILE%\\.ssh\\known_hosts); you approve an unknown key first. Choose the route \"Via SSH jump host\" per server or group in Properties > Route."
 
 #: RdcmX.UI.Options.dfm
 msgid "De laatst verbonden servers staan bovenaan de boom onder Recent. 0 = geen lijst Recent."
@@ -934,6 +990,10 @@ msgstr "The OU \"%s\" contains an invalid character."
 #: RdcmX.Tailscale
 msgid "De oude (onleesbare) state van dit netwerk kon niet worden verwijderd: %s"
 msgstr "The old (unreadable) state of this network could not be deleted: %s"
+
+#: RdcmX.SshJump
+msgid "De poort moet tussen 1 en 65535 liggen (leeg = 22)."
+msgstr "The port must be between 1 and 65535 (empty = 22)."
 
 #: RdcmX.UI.Gateways
 msgid "De poort moet tussen 1 en 65535 liggen (leeg = 443)."
@@ -1023,6 +1083,10 @@ msgstr "The route \"%s\" is unknown in this version of RDCManagerX. Choose anoth
 msgid "De route \"Via RDP-gateway\" verwijst naar een gateway die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een gateway."
 msgstr "The route \"Via RDP gateway\" refers to a gateway that is not (or no longer) in this file. Choose a gateway in Properties > Route."
 
+#: RdcmX.Route.SshJump
+msgid "De route \"Via SSH-jumphost\" verwijst naar een jumphost die niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een jumphost."
+msgstr "The route \"Via SSH jump host\" refers to a jump host that is not (or no longer) in this file. Choose a jump host in Properties > Route."
+
 #: RdcmX.Route.Tailscale
 msgid "De route \"Via Tailscale-netwerk\" verwijst naar een netwerk dat niet (meer) in dit bestand staat. Kies in Eigenschappen > Route een netwerk."
 msgstr "The route \"Via Tailscale network\" refers to a network that is not (or no longer) in this file. Choose a network in Properties > Route."
@@ -1077,9 +1141,21 @@ msgstr "The key of this network could not be stored in the password vault."
 msgid "De sleutel van dit netwerk staat in de wachtwoordkluis, maar kon niet worden gelezen: het hoofdwachtwoord is niet ingevoerd, of \"Wachtwoorden onthouden\" staat uit (Bestand > Opties)."
 msgstr "The key of this network is in the password vault, but could not be read: the master password was not entered, or \"Remember passwords\" is off (File > Options)."
 
+#: RdcmX.UI.SshJumpPrompts
+msgid "De sleutel vertrouwen, aan known_hosts toevoegen en verbinden."
+msgstr "Trust the key, add it to known_hosts and connect."
+
 #: RdcmX.UI.WireGuards
 msgid "De sleutels van tunnel \"%s\" gaan mee naar de gewijzigde server."
 msgstr "The keys of tunnel \"%s\" move to the changed server."
+
+#: RdcmX.Route.SshJump
+msgid "De SSH-jumphost (bastion) waarlangs verbonden wordt (beheer via Bestand > SSH-jumphosts)."
+msgstr "The SSH jump host (bastion) to connect through (managed in File > SSH jump hosts)."
+
+#: RdcmX.UI.Main.dfm
+msgid "De SSH-jumphosts (bastions) van het geselecteerde bestand beheren."
+msgstr "Manage the SSH jump hosts (bastions) of the selected file."
 
 #: RdcmX.Terminal.Commands RdcmX.UI.Properties
 msgid "De startmap bestaat niet: %s"
@@ -1100,6 +1176,14 @@ msgstr "The two new master passwords do not match."
 #: RdcmX.UI.Properties
 msgid "De UDP-poort moet een getal tussen 1 en 65535 zijn (meestal 9 of 7)."
 msgstr "The UDP port must be a number between 1 and 65535 (usually 9 or 7)."
+
+#: RdcmX.Route.SshJump
+msgid "De verbinding loopt via een SSH-tunnel naar de jumphost, die doorverbindt naar de server (poort van de server, standaard 3389). Jumphosts beheer je via Bestand > SSH-jumphosts."
+msgstr "The connection goes through an SSH tunnel to the jump host, which connects on to the server (the server's port, 3389 by default). Manage jump hosts in File > SSH jump hosts."
+
+#: RdcmX.UI.SshJumpPrompts
+msgid "De vingerafdruk van de hostsleutel (SHA256). Vergelijk hem met wat de beheerder van de jumphost opgeeft (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
+msgstr "The fingerprint of the host key (SHA256). Compare it with what the jump host's administrator gives you (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)."
 
 #: RdcmX.Route.WireGuard
 msgid "De WireGuard-tunnel \"%s\" kon niet worden gestart: %s"
@@ -1132,6 +1216,10 @@ msgstr "Open debug log"
 #: RdcmX.Tailscale
 msgid "Deze %s is te oud voor SSH via een route; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
 msgstr "This %s is too old for SSH through a route; rebuild it (Tools\\build-tsbridge.cmd)."
+
+#: RdcmX.Tailscale
+msgid "Deze %s is te oud voor SSH-jumphosts; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
+msgstr "This %s is too old for SSH jump hosts; rebuild it (Tools\\build-tsbridge.cmd)."
 
 #: RdcmX.Tailscale
 msgid "Deze %s is te oud voor WireGuard; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
@@ -1359,6 +1447,10 @@ msgstr "Add a new Tailscale network."
 msgid "Een nieuwe gateway toevoegen."
 msgstr "Add a new gateway."
 
+#: RdcmX.UI.SshJumps.dfm
+msgid "Een nieuwe jumphost toevoegen."
+msgstr "Add a new jump host."
+
 #: RdcmX.UI.WireGuards.dfm
 msgid "Een nieuwe, lege tunnel toevoegen."
 msgstr "Add a new, empty tunnel."
@@ -1443,6 +1535,10 @@ msgstr "Every profile must have a name."
 msgid "Elke gateway moet een naam hebben."
 msgstr "Every gateway must have a name."
 
+#: RdcmX.UI.SshJumps
+msgid "Elke jumphost moet een naam hebben."
+msgstr "Every jump host needs a name."
+
 #: RdcmX.UI.WireGuards
 msgid "Elke tunnel moet een naam hebben."
 msgstr "Every tunnel needs a name."
@@ -1500,6 +1596,10 @@ msgstr ""
 #: RdcmX.UI.Gateways
 msgid "Er zijn twee gateways met de naam \"%s\"."
 msgstr "There are two gateways named \"%s\"."
+
+#: RdcmX.UI.SshJumps
+msgid "Er zijn twee jumphosts met de naam \"%s\"."
+msgstr "There are two jump hosts named \"%s\"."
 
 #: RdcmX.UI.Tailnets
 msgid "Er zijn twee netwerken met de naam \"%s\"."
@@ -1581,6 +1681,10 @@ msgstr "Record events and errors in %LOCALAPPDATA%\\RDCManagerX\\debug.log, also
 msgid "Gebruiken"
 msgstr "Usage"
 
+#: RdcmX.UI.SshJumps.dfm
+msgid "Gebruiker en jumphost"
+msgstr "User and jump host"
+
 #: RdcmX.UI.Properties
 msgid "Gebruiker op de SSH-server (ssh -l). Leeg = de gebruiker uit je ssh-config of je Windows-gebruikersnaam."
 msgstr "User on the SSH server (ssh -l). Empty = the user from your ssh config or your Windows user name."
@@ -1589,7 +1693,7 @@ msgstr "User on the SSH server (ssh -l). Empty = the user from your ssh config o
 msgid "Gebruikerservaring"
 msgstr "Experience"
 
-#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.Gateways.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties RdcmX.UI.Properties.dfm
+#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.Gateways.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties RdcmX.UI.Properties.dfm RdcmX.UI.SshJumps.dfm
 msgid "Gebruikersnaam"
 msgstr "User name"
 
@@ -1616,6 +1720,10 @@ msgstr "Gateway user name"
 #: RdcmX.UI.SshUserPrompt
 msgid "Gebruikersnaam onthouden"
 msgstr "Remember user name"
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Gebruikersnaam op de jumphost."
+msgstr "User name on the jump host."
 
 #: RdcmX.Route.Direct
 msgid "Gebruikersnaam voor de gateway (als de aanmeldgegevens niet gedeeld worden)."
@@ -1863,6 +1971,10 @@ msgstr "Start the network, show the address in the tailnet and shut it down agai
 msgid "Het opgeslagen gateway-wachtwoord verwijderen."
 msgstr "Delete the stored gateway password."
 
+#: RdcmX.UI.SshJumps.dfm
+msgid "Het opgeslagen wachtwoord van deze jumphost verwijderen."
+msgstr "Delete the stored password of this jump host."
+
 #: RdcmX.UI.TailnetAudit
 msgid "Het rapport naar het klembord kopiëren."
 msgstr "Copy the report to the clipboard."
@@ -1870,6 +1982,18 @@ msgstr "Copy the report to the clipboard."
 #: RdcmX.TailnetAudit
 msgid "Het resultaat van de controle kon niet worden gelezen."
 msgstr "The result of the check could not be read."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Het sleutelbestand is beveiligd met een wachtwoordzin; die wordt gevraagd bij verbinden of komt uit de wachtwoordkluis."
+msgstr "The key file is protected with a passphrase; it is asked when connecting or comes from the password vault."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Het sleutelbestand kiezen."
+msgstr "Choose the key file."
+
+#: RdcmX.SshJump
+msgid "Het sleutelbestand moet een lokaal, volledig pad zijn (bijv. ~\\.ssh\\id_ed25519); geen netwerkpad."
+msgstr "The key file must be a full local path (for example ~\\.ssh\\id_ed25519); not a network path."
 
 #: RdcmX.Route.Tailscale
 msgid "Het Tailscale-netwerk \"%s\" kon niet worden gestart: %s"
@@ -1889,6 +2013,10 @@ msgstr ""
 "\r\n"
 "Switching now would disconnect the open sessions."
 
+#: RdcmX.UI.SshJumps
+msgid "Het wachtwoord kan alleen in de wachtwoordkluis worden bewaard. Zet \"Wachtwoorden onthouden\" aan in Opties, of laat het veld leeg (dan wordt erom gevraagd bij verbinden)."
+msgstr "The password can only be kept in the password vault. Turn on \"Remember passwords\" in Options, or leave the field empty (it is then asked when connecting)."
+
 #: RdcmX.UI.CredentialPrompt.dfm
 msgid "Het wachtwoord versleuteld in de wachtwoordkluis bewaren, zodat het de volgende keer niet gevraagd wordt."
 msgstr "Keep the password encrypted in the password vault, so it is not asked next time."
@@ -1900,6 +2028,14 @@ msgstr "The password for gateway \"%s\" could not be stored in the password vaul
 #: RdcmX.UI.Gateways
 msgid "Het wachtwoord voor gateway \"%s\" wordt in de wachtwoordkluis opgeslagen."
 msgstr "The password for gateway \"%s\" will be stored in the password vault."
+
+#: RdcmX.UI.SshJumps
+msgid "Het wachtwoord voor SSH-jumphost \"%s\" kon niet in de wachtwoordkluis worden opgeslagen."
+msgstr "The password for SSH jump host \"%s\" could not be stored in the password vault."
+
+#: RdcmX.Route.SshJump RdcmX.UI.SshJumps
+msgid "Het wachtwoord voor SSH-jumphost \"%s\" wordt in de wachtwoordkluis opgeslagen."
+msgstr "The password for SSH jump host \"%s\" is being stored in the password vault."
 
 #: RdcmX.UI.CredentialPrompt RdcmX.UI.CredentialPrompt.dfm
 msgid "Het wachtwoord wordt niet opgeslagen."
@@ -1924,6 +2060,10 @@ msgstr "How you log on to the gateway: password (NTLM), smart card, or choose la
 #: RdcmX.UI.Properties
 msgid "Hoe lang na het wijzigen van de venstergrootte gewacht wordt voordat de resolutie wordt aangepast."
 msgstr "How long to wait after the window size changes before the resolution is adjusted."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Hoe RDCManagerX zich aanmeldt bij de jumphost: met een wachtwoord, een sleutelbestand of een sleutel in de OpenSSH-agent."
+msgstr "How RDCManagerX logs on to the jump host: with a password, a key file or a key in the OpenSSH agent."
 
 #: RdcmX.UI.Options.dfm
 msgid "Hoe vaak servers met \"Bereikbaarheid tonen\" (Eigenschappen > Route) gecontroleerd worden: 5 tot 3600 seconden."
@@ -2083,6 +2223,29 @@ msgstr "Yes, with window size or fixed size"
 msgid "Jump host (optioneel)"
 msgstr "Jump host (optional)"
 
+#: RdcmX.UI.SshJumps.dfm
+msgid "Jumphost"
+msgstr "Jump host"
+
+#: RdcmX.UI.SshJumps
+msgid ""
+"Jumphost \"%s\" is gewijzigd (server, poort, gebruiker of aanmeldmethode).\r\n"
+"\r\n"
+"Het opgeslagen wachtwoord hoort bij de oude instellingen en wordt gewist. Doorgaan?"
+msgstr "Jump host \"%s\" has changed (server, port, user or logon method).\r\n\r\nThe stored password belongs to the old settings and will be deleted. Continue?"
+
+#: RdcmX.UI.SshJumps
+msgid "Jumphost \"%s\" wordt nog gebruikt door %d route(s) in dit bestand. Kies daar eerst een andere route."
+msgstr "Jump host \"%s\" is still used by %d route(s) in this file. Choose another route there first."
+
+#: RdcmX.UI.SshJumps
+msgid "Jumphost \"%s\": %s"
+msgstr "Jump host \"%s\": %s"
+
+#: RdcmX.UI.SshJumps
+msgid "jumphost of gebruiker gewijzigd: opgeslagen wachtwoord wordt gewist"
+msgstr "jump host or user changed: the stored password will be deleted"
+
 #: RdcmX.UI.Main
 msgid ""
 "Kan \"%s\" niet openen:\r\n"
@@ -2104,6 +2267,10 @@ msgstr "Keepalive must be between 0 and 3600 seconds."
 #: RdcmX.UI.Main
 msgid "Kies 1 tot %d kolommen en 1 tot %d rijen."
 msgstr "Choose 1 to %d columns and 1 to %d rows."
+
+#: RdcmX.SshJump
+msgid "Kies het sleutelbestand (private key) voor de jumphost."
+msgstr "Choose the key file (private key) for the jump host."
 
 #: RdcmX.UI.Properties
 msgid "Klembord (tekst en bestanden kopiëren/plakken)"
@@ -2165,7 +2332,7 @@ msgstr "empty = no preshared key"
 msgid "Leeg = geen Wake-on-LAN. Voor een ander subnet het broadcastadres van dat subnet invullen (bijv. 192.168.10.255)."
 msgstr "Empty = no Wake-on-LAN. For another subnet, enter the broadcast address of that subnet (e.g. 192.168.10.255)."
 
-#: RdcmX.UI.Gateways
+#: RdcmX.UI.Gateways RdcmX.UI.SshJumps
 msgid "leeg = vragen bij verbinden"
 msgstr "empty = ask when connecting"
 
@@ -2345,7 +2512,7 @@ msgstr "MTU of the tunnel. Empty = 1420."
 msgid "Na zoveel minuten zonder gebruik vergrendelt de kluis; daarna wordt het hoofdwachtwoord opnieuw gevraagd (0 = nooit)."
 msgstr "After this many minutes without use the vault locks; the master password is then asked again (0 = never)."
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.Gateways.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.SshJumps.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "Naam"
 msgstr "Name"
 
@@ -2356,6 +2523,14 @@ msgstr "Name in the tailnet"
 #: RdcmX.Route.Tailscale
 msgid "Naam of adres van de server in het tailnet: de machinenaam uit de Tailscale-console of het 100.x-adres. Leeg = de servernaam."
 msgstr "Name or address of the server in the tailnet: the machine name from the Tailscale console or the 100.x address. Empty = the server name."
+
+#: RdcmX.Route.SshJump
+msgid "Naam of IP-adres van de server zoals de jumphost hem bereikt (de jumphost zoekt de naam op). Leeg = de servernaam."
+msgstr "Name or IP address of the server as the jump host reaches it (the jump host looks up the name). Empty = the server name."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Naam of IP-adres van de SSH-jumphost (bastion), zonder poort."
+msgstr "Name or IP address of the SSH jump host (bastion), without port."
 
 #: RdcmX.Route.Direct
 msgid "Naam van de RD Gateway-server, bijv. rdg.voorbeeld.nl."
@@ -2380,6 +2555,10 @@ msgstr "A name for yourself, e.g. Home or Customer X. You pick the network by th
 #: RdcmX.UI.Gateways.dfm
 msgid "Naam voor jezelf. Je kiest de gateway op deze naam bij de route."
 msgstr "A name for yourself. You pick the gateway by this name in the route."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Naam voor jezelf. Je kiest de jumphost op deze naam bij de route."
+msgstr "A name for yourself. You pick the jump host by this name on the route tab."
 
 #: RdcmX.UI.WireGuards.dfm
 msgid "Naam voor jezelf. Je kiest de tunnel op deze naam bij de route."
@@ -2467,7 +2646,7 @@ msgstr "Do not connect."
 msgid "Niet verbonden"
 msgstr "Not connected"
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.Main RdcmX.UI.Profiles.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.Gateways.dfm RdcmX.UI.Main RdcmX.UI.Profiles.dfm RdcmX.UI.SshJumps.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "Nieuw"
 msgstr "New"
 
@@ -2510,6 +2689,10 @@ msgstr "New group"
 #: RdcmX.UI.Main.dfm
 msgid "Nieuwe groep...\tCtrl+G"
 msgstr "New group...\tCtrl+G"
+
+#: RdcmX.UI.SshJumps
+msgid "Nieuwe jumphost"
+msgstr "New jump host"
 
 #: RdcmX.UI.Main.dfm
 msgid "Nieuwe server...\tCtrl+N"
@@ -2555,7 +2738,7 @@ msgstr "Enter again"
 msgid "Of Tailnet Lock aanstaat kon niet worden vastgesteld."
 msgstr "Whether Tailnet Lock is on could not be determined."
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.HostApproval RdcmX.UI.MasterPassword.dfm RdcmX.UI.Options.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.Gateways.dfm RdcmX.UI.HostApproval RdcmX.UI.MasterPassword.dfm RdcmX.UI.Options.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.SshJumps.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "OK"
 msgstr "OK"
 
@@ -2582,6 +2765,10 @@ msgstr "Unknown element <%s> in credentialsProfiles ignored."
 #: RdcmX.Tailscale
 msgid "onbekend netwerk"
 msgstr "unknown network"
+
+#: RdcmX.UI.SshJumpPrompts
+msgid "Onbekende hostsleutel: %s"
+msgstr "Unknown host key: %s"
 
 #: RdcmX.Storage.Json
 msgid "Onbekende instellingsgroep \"%s\" bij \"%s\" genegeerd."
@@ -2743,6 +2930,10 @@ msgstr "Unlock the password vault to connect to %s (%s)."
 msgid "Ontgrendelen"
 msgstr "Unlock"
 
+#: RdcmX.UI.SshJumpPrompts
+msgid "Onthouden in de wachtwoordkluis"
+msgstr "Remember in the password vault"
+
 #: RdcmX.UI.Options.dfm
 msgid "Onthouden van wachtwoorden toestaan"
 msgstr "Allow remembering passwords"
@@ -2784,6 +2975,10 @@ msgstr "Remembered: encrypted in Windows Credential Manager, never in the file."
 msgid "Ontsleutelen"
 msgstr "Decrypting"
 
+#: RdcmX.SshJump
+msgid "onverwacht antwoord van de bridge"
+msgstr "unexpected answer from the bridge"
+
 #: RdcmX.UI.Tailnets.dfm
 msgid "Ook op apparaatnaam zoeken (niet alleen op MagicDNS-naam)"
 msgstr "Also match device names (not only MagicDNS names)"
@@ -2793,7 +2988,10 @@ msgid ""
 "Ook poorten testen op de %d doel-pc('s) in dit bestand die dit netwerk gebruiken?\r\n"
 "\r\n"
 "RDCManagerX maakt dan vanaf deze node korte TCP-verbindingen naar SSH (22), RPC (135), SMB (445) en WinRM (5985, 5986), om te zien of de ACL meer toestaat dan nodig. Er wordt niets verstuurd. Doe dit alleen met je eigen servers."
-msgstr "Also test ports on the %d target PC(s) in this file that use this network?\r\n\r\nRDCManagerX then makes short TCP connections from this node to SSH (22), RPC (135), SMB (445) and WinRM (5985, 5986), to see whether the ACL allows more than needed. Nothing is sent. Only do this with your own servers."
+msgstr ""
+"Also test ports on the %d target PC(s) in this file that use this network?\r\n"
+"\r\n"
+"RDCManagerX then makes short TCP connections from this node to SSH (22), RPC (135), SMB (445) and WinRM (5985, 5986), to see whether the ACL allows more than needed. Nothing is sent. Only do this with your own servers."
 
 #: RdcmX.UI.Main
 msgid "Op %s antwoordt %s, niet %s (DNS-record verouderd?)"
@@ -2851,7 +3049,15 @@ msgstr "Open in Windows Terminal"
 msgid "Openen in Windows Terminal kan alleen met de route Direct: een tunnelroute is alleen voor RDCManagerX zelf."
 msgstr "Open in Windows Terminal only works with the route Direct: a tunnel route is for RDCManagerX itself only."
 
-#: RdcmX.UI.Gateways RdcmX.UI.Tailnets RdcmX.UI.WireGuards
+#: RdcmX.SshJump
+msgid "OpenSSH-agent"
+msgstr "OpenSSH agent"
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "OpenSSH-agent (ssh-add)"
+msgstr "OpenSSH agent (ssh-add)"
+
+#: RdcmX.UI.Gateways RdcmX.UI.SshJumps RdcmX.UI.Tailnets RdcmX.UI.WireGuards
 msgid "opgeslagen in de wachtwoordkluis"
 msgstr "stored in the password vault"
 
@@ -2971,7 +3177,7 @@ msgstr "Pass plug and play devices (e.g. a camera or phone) to the session."
 msgid "Plug-and-play-apparaten delen met de server"
 msgstr "Share plug-and-play devices with the server"
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.Properties
+#: RdcmX.UI.Gateways.dfm RdcmX.UI.Properties RdcmX.UI.SshJumps.dfm
 msgid "Poort"
 msgstr "Port"
 
@@ -3010,6 +3216,10 @@ msgstr "Share this computer's printers with the server"
 #: RdcmX.UI.Properties
 msgid "Printers van deze pc gebruiken in de sessie."
 msgstr "Use the printers of this PC in the session."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Private sleutel (OpenSSH- of PEM-formaat; geen .ppk). Alleen een lokaal pad, bijv. ~\\.ssh\\id_ed25519."
+msgstr "Private key (OpenSSH or PEM format; not .ppk). Only a local path, for example ~\\.ssh\\id_ed25519."
 
 #: RdcmX.UI.Properties
 msgid "Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\\.ssh\\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\\.ssh. RDCManagerX leest de sleutel zelf nooit."
@@ -3074,6 +3284,10 @@ msgstr "RDCManagerX"
 #: RdcmX.UI.Main
 msgid "RDCManagerX draait vanuit de map Downloads. Zet de exe liever in een eigen map (bijv. %LOCALAPPDATA%\\Programs\\RDCManagerX): in Downloads kunnen andere gedownloade bestanden, zoals een kwaadaardige DLL, worden meegeladen."
 msgstr "RDCManagerX is running from the Downloads folder. Better put the exe in a folder of its own (e.g. %LOCALAPPDATA%\\Programs\\RDCManagerX): in Downloads, other downloaded files such as a malicious DLL can be loaded along with it."
+
+#: RdcmX.UI.SshJumpPrompts
+msgid "RDCManagerX kent de hostsleutel van SSH-jumphost \"%s\" (%s) nog niet: hij staat niet in je known_hosts."
+msgstr "RDCManagerX does not know the host key of SSH jump host \"%s\" (%s) yet: it is not in your known_hosts."
 
 #: RdcmX.UI.Gateways.dfm
 msgid "rdg.voorbeeld.nl"
@@ -3239,9 +3453,17 @@ msgstr "Key %s is a PuTTY key (.ppk) and was not imported: export it with PuTTYg
 msgid "Sleutel aanmaken"
 msgstr "Creating key"
 
+#: RdcmX.UI.SshJumps.dfm
+msgid "Sleutel heeft een wachtwoordzin"
+msgstr "Key has a passphrase"
+
 #: RdcmX.UI.WireGuards
 msgid "sleutel staat in de wachtwoordkluis (Tonen)"
 msgstr "key is in the password vault (Show)"
+
+#: RdcmX.SshJump RdcmX.UI.SshJumps.dfm
+msgid "Sleutelbestand"
+msgstr "Key file"
 
 #: RdcmX.Terminal.Commands
 msgid "Sleutelbestand %s is een PuTTY-sleutel (.ppk); de OpenSSH-client kan die niet lezen. Exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\\.ssh\\<naam> en kies dat bestand op het tabblad SSH."
@@ -3251,7 +3473,11 @@ msgstr "Key file %s is a PuTTY key (.ppk); the OpenSSH client cannot read it. Ex
 msgid "Sleutelbestand (optioneel)"
 msgstr "Key file (optional)"
 
-#: RdcmX.Terminal.Commands
+#: RdcmX.UI.SshJumps.dfm
+msgid "Sleutelbestand kiezen"
+msgstr "Choose key file"
+
+#: RdcmX.Terminal.Commands RdcmX.UI.SshJumps
 msgid "Sleutelbestand niet gevonden: %s"
 msgstr "Key file not found: %s"
 
@@ -3263,11 +3489,15 @@ msgstr "Key path %s was not taken over (local paths only)."
 msgid "Sleutels uit ssh-agent en ~\\.ssh werken vanzelf. Een wachtwoord typ je in het tabblad; het wordt nergens bewaard. Een onbekende hostsleutel vraagt ssh in het tabblad te bevestigen; een gewijzigde sleutel weigert ssh."
 msgstr "Keys from ssh-agent and ~\\.ssh work automatically. You type a password in the tab; it is not stored anywhere. ssh asks you to confirm an unknown host key in the tab and refuses a changed one."
 
+#: RdcmX.UI.SshJumpPrompts
+msgid "Sleuteltype: %s"
+msgstr "Key type: %s"
+
 #: RdcmX.UI.TailnetAudit
 msgid "Sluiten"
 msgstr "Close"
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.Options.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.Gateways.dfm RdcmX.UI.Options.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.SshJumps.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "Sluiten zonder op te slaan."
 msgstr "Close without saving."
 
@@ -3298,6 +3528,42 @@ msgstr "Connection type"
 #: RdcmX.Sessions
 msgid "SSH via de route \"%s\" wordt niet ondersteund; kies Direct of een tunnelroute."
 msgstr "SSH via the route \"%s\" is not supported; choose Direct or a tunnel route."
+
+#: RdcmX.Route.SshJump
+msgid "SSH-jumphost"
+msgstr "SSH jump host"
+
+#: RdcmX.Route.SshJump
+msgid "SSH-jumphost \"%s\" gebruikt een wachtwoord uit de wachtwoordkluis."
+msgstr "SSH jump host \"%s\" uses a password from the password vault."
+
+#: RdcmX.Route.SshJump
+msgid "SSH-jumphost \"%s\": %s"
+msgstr "SSH jump host \"%s\": %s"
+
+#: RdcmX.Route.SshJump
+msgid "SSH-jumphost \"%s\": geannuleerd."
+msgstr "SSH jump host \"%s\": cancelled."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "SSH-jumphosts"
+msgstr "SSH jump hosts"
+
+#: RdcmX.UI.SshJumps
+msgid "SSH-jumphosts - %s"
+msgstr "SSH jump hosts - %s"
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "SSH-jumphosts van dit bestand. Kies er een per server of groep via Eigenschappen > Route."
+msgstr "SSH jump hosts of this file. Choose one per server or group in Properties > Route."
+
+#: RdcmX.UI.Main.dfm
+msgid "SSH-jumphosts..."
+msgstr "SSH jump hosts..."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "SSH-poort van de jumphost. Leeg = 22."
+msgstr "SSH port of the jump host. Empty = 22."
 
 #: RdcmX.UI.SshUserPrompt
 msgid "SSH: %s"
@@ -3579,7 +3845,7 @@ msgstr "Show window contents while dragging"
 msgid "Vensters, knoppen en menu's in de stijl van Windows tonen."
 msgstr "Show windows, buttons and menus in the Windows style."
 
-#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.SshUserPrompt
+#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.SshJumpPrompts RdcmX.UI.SshUserPrompt
 msgid "Verbinden"
 msgstr "Connect"
 
@@ -3627,6 +3893,10 @@ msgstr "Connecting to the tailnet..."
 msgid "Verbinden met het tailnet... (%s)"
 msgstr "Connecting to the tailnet... (%s)"
 
+#: RdcmX.Route.SshJump
+msgid "Verbinden met SSH-jumphost \"%s\"..."
+msgstr "Connecting to SSH jump host \"%s\"..."
+
 #: RdcmX.Route.Tailscale
 msgid "Verbinden met Tailscale-netwerk \"%s\"..."
 msgstr "Connecting to Tailscale network \"%s\"..."
@@ -3638,6 +3908,14 @@ msgstr "Connecting to WireGuard tunnel \"%s\"..."
 #: RdcmX.Rdp.Session
 msgid "Verbinden mislukt: %s"
 msgstr "Connecting failed: %s"
+
+#: RdcmX.Route.SshJump
+msgid "Verbinden via een SSH-jumphost is niet beschikbaar: %s"
+msgstr "Connecting through an SSH jump host is not available: %s"
+
+#: RdcmX.Route.SshJump
+msgid "Verbinden via een SSH-jumphost is niet beschikbaar: deze %s is te oud; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
+msgstr "Connecting through an SSH jump host is not available: this %s is too old; rebuild it (Tools\\build-tsbridge.cmd)."
 
 #: RdcmX.Route.Tailscale
 msgid "Verbinden via Tailscale is niet beschikbaar: %s"
@@ -3751,6 +4029,16 @@ msgstr ""
 msgid "Versleutelen"
 msgstr "Encrypting"
 
+#: RdcmX.UI.SshJumpPrompts
+msgid ""
+"Vertrouw hem alleen als deze vingerafdruk klopt met die van de jumphost (vraag het de beheerder, of kijk op de server zelf). Een onbekende sleutel kan betekenen dat iemand zich als de jumphost voordoet.\r\n"
+"Na \"Vertrouwen\" wordt de sleutel aan known_hosts toegevoegd en volgt deze vraag niet meer; een latere wijziging van de sleutel wordt dan geweigerd."
+msgstr "Only trust it if this fingerprint matches the jump host's (ask the administrator, or look on the server itself). An unknown key can mean that someone is pretending to be the jump host.\r\nAfter \"Trust\" the key is added to known_hosts and this question does not come again; a later change of the key is then refused."
+
+#: RdcmX.UI.SshJumpPrompts
+msgid "Vertrouwen"
+msgstr "Trust"
+
 #: RdcmX.UI.Properties
 msgid "Verversen bij het openen van het bestand"
 msgstr "Refresh when the file is opened"
@@ -3763,7 +4051,7 @@ msgstr "Refresh from Active Directory"
 msgid "Verwijderd"
 msgstr "Removed"
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.Gateways.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.SshJumps.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "Verwijderen"
 msgstr "Delete"
 
@@ -3778,6 +4066,10 @@ msgstr "Connect through an intermediate server (ssh -J), as [user@]host[:port]. 
 #: RdcmX.Route.Gateway
 msgid "Via RDP-gateway uit de lijst"
 msgstr "Via RDP gateway from the list"
+
+#: RdcmX.Route.SshJump
+msgid "Via SSH-jumphost"
+msgstr "Via SSH jump host"
 
 #: RdcmX.Route.Tailscale
 msgid "Via Tailscale-netwerk"
@@ -3835,6 +4127,14 @@ msgstr "Enter the gateway server."
 msgid "Vul de gebruikersnaam voor de gateway in."
 msgstr "Enter the user name for the gateway."
 
+#: RdcmX.SshJump
+msgid "Vul de gebruikersnaam voor de jumphost in."
+msgstr "Enter the user name for the jump host."
+
+#: RdcmX.SshJump
+msgid "Vul de jumphost in."
+msgstr "Enter the jump host."
+
 #: RdcmX.UI.Properties
 msgid "Vul de servernaam of het IP-adres in."
 msgstr "Enter the server name or IP address."
@@ -3871,13 +4171,17 @@ msgstr "Warning"
 msgid "Wachttijd na formaatwijziging (ms)"
 msgstr "Delay after resize (ms)"
 
-#: RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.Gateways.dfm
+#: RdcmX.SshJump RdcmX.UI.CredentialPrompt.dfm RdcmX.UI.Gateways.dfm RdcmX.UI.SshJumps RdcmX.UI.SshJumps.dfm
 msgid "Wachtwoord"
 msgstr "Password"
 
 #: RdcmX.UI.Gateways.dfm
 msgid "Wachtwoord (NTLM)"
 msgstr "Password (NTLM)"
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "Wachtwoord (of wachtwoordzin van de sleutel); wordt alleen in de wachtwoordkluis bewaard. Leeg = vragen bij verbinden."
+msgstr "Password (or passphrase of the key); only kept in the password vault. Empty = ask when connecting."
 
 #: RdcmX.UI.Main
 msgid "Wachtwoord niet onthouden (kluis niet ontgrendeld)."
@@ -3886,6 +4190,10 @@ msgstr "Password not remembered (vault not unlocked)."
 #: RdcmX.UI.CredentialPrompt.dfm
 msgid "Wachtwoord onthouden"
 msgstr "Remember password"
+
+#: RdcmX.Route.SshJump
+msgid "Wachtwoord van %s@%s:"
+msgstr "Password of %s@%s:"
 
 #: RdcmX.Terminal.Commands
 msgid "Wachtwoord voor %s op %s"
@@ -3898,6 +4206,10 @@ msgstr "Password for the gateway; stored only in the password vault. Empty = ask
 #: RdcmX.UI.CredentialPrompt.dfm
 msgid "Wachtwoord voor deze verbinding. Het wordt na gebruik uit het geheugen gewist."
 msgstr "Password for this connection. It is wiped from memory after use."
+
+#: RdcmX.Route.SshJump
+msgid "Wachtwoord voor SSH-jumphost \"%s\""
+msgstr "Password for SSH jump host \"%s\""
 
 #: RdcmX.Route.Direct
 msgid "Wachtwoord vragen (NTLM)"
@@ -3930,6 +4242,18 @@ msgstr "Password vault locked."
 #: RdcmX.UI.Main.dfm
 msgid "Wachtwoordkluis vergrendelen"
 msgstr "Lock password vault"
+
+#: RdcmX.UI.SshJumps
+msgid "Wachtwoordzin"
+msgstr "Passphrase"
+
+#: RdcmX.Route.SshJump
+msgid "Wachtwoordzin van sleutelbestand %s (voor %s@%s):"
+msgstr "Passphrase of key file %s (for %s@%s):"
+
+#: RdcmX.Route.SshJump
+msgid "Wachtwoordzin voor SSH-jumphost \"%s\""
+msgstr "Passphrase for SSH jump host \"%s\""
 
 #: RdcmX.UI.Properties.dfm
 msgid "Wake-on-LAN"
@@ -4027,7 +4351,7 @@ msgstr "Save changes to files automatically"
 msgid "Wijzigingen in bestanden na 2 seconden automatisch opslaan. Uit: bij het sluiten wordt gevraagd of je wilt opslaan."
 msgstr "Save changes to files automatically after 2 seconds. Off: you are asked whether to save when closing."
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.Gateways.dfm RdcmX.UI.Profiles.dfm RdcmX.UI.Properties.dfm RdcmX.UI.SshJumps.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "Wijzigingen opslaan."
 msgstr "Save changes."
 
@@ -4091,9 +4415,13 @@ msgstr "WireGuard tunnels of this file. Choose one per server or group in Proper
 msgid "WireGuard-tunnels..."
 msgstr "WireGuard tunnels..."
 
-#: RdcmX.UI.Gateways.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
+#: RdcmX.UI.Gateways.dfm RdcmX.UI.SshJumps.dfm RdcmX.UI.Tailnets.dfm RdcmX.UI.WireGuards.dfm
 msgid "Wissen"
 msgstr "Clear"
+
+#: RdcmX.UI.SshJumpPrompts
+msgid "Wordt alleen naar de jumphost gestuurd, nadat de hostsleutel is gecontroleerd. Nooit in het bestand of de log."
+msgstr "Only sent to the jump host, after its host key was checked. Never in the file or the log."
 
 #: RdcmX.UI.WireGuards
 msgid "wordt meegenomen"
@@ -4102,6 +4430,10 @@ msgstr "will be carried over"
 #: RdcmX.Route.Direct
 msgid "Zelfde aanmeldgegevens gebruiken als voor de server"
 msgstr "Use the same credentials as for the server"
+
+#: RdcmX.UI.SshJumpPrompts
+msgid "Zet \"Wachtwoorden onthouden\" aan in Bestand > Opties om wachtwoorden te kunnen bewaren."
+msgstr "Turn on \"Remember passwords\" in File > Options to keep passwords."
 
 #: RdcmX.UI.Options.dfm
 msgid "Zijn er sessies open, dan wordt een ander thema pas bij de volgende start toegepast (omschakelen zou de sessies verbreken)."
@@ -4118,3 +4450,7 @@ msgstr "Search by display name or host name: the tree shows only what matches (C
 #: RdcmX.UI.Properties
 msgid "Zonder gebruikersnaam meld je aan met je eigen Windows-account. Met een gebruikersnaam typ je het wachtwoord in het tabblad; het wordt nergens bewaard. Basic en CredSSP worden niet aangeboden. Een server buiten je domein (of op IP-adres) moet in de TrustedHosts van deze pc staan of HTTPS gebruiken."
 msgstr "Without a user name you sign in with your own Windows account. With a user name you type the password in the tab; it is not stored anywhere. Basic and CredSSP are not offered. A server outside your domain (or by IP address) must be in the TrustedHosts of this PC or use HTTPS."
+
+#: RdcmX.UI.SshJumps.dfm
+msgid "~\\.ssh\\id_ed25519"
+msgstr "~\\.ssh\\id_ed25519"

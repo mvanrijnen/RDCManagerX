@@ -204,6 +204,9 @@
       object miWireGuards: TMenuItem
         Action = actWireGuards
       end
+      object miSshJumps: TMenuItem
+        Action = actSshJumps
+      end
       object miLockVault: TMenuItem
         Action = actLockVault
       end
@@ -478,6 +481,11 @@
       Caption = 'WireGuard-tunnels...'
       Hint = 'De WireGuard-tunnels van het geselecteerde bestand beheren.'
       OnExecute = actWireGuardsExecute
+    end
+    object actSshJumps: TAction
+      Caption = 'SSH-jumphosts...'
+      Hint = 'De SSH-jumphosts (bastions) van het geselecteerde bestand beheren.'
+      OnExecute = actSshJumpsExecute
     end
     object actWakeOnLan: TAction
       Caption = 'Wake-on-LAN-signaal versturen'

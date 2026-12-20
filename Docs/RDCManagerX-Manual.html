@@ -71,7 +71,7 @@
     <li><a href="#display">Display and scale</a></li>
     <li><a href="#properties">Properties and inheritance</a></li>
     <li><a href="#logon">Logon and password vault</a></li>
-    <li><a href="#route">Route: direct, gateway, Tailscale, WireGuard</a></li>
+    <li><a href="#route">Route: direct, gateway, Tailscale, WireGuard, SSH jump host</a></li>
     <li><a href="#terminal">Terminal tabs: shell, SSH and PowerShell remoting</a></li>
     <li><a href="#ping">Reachability (ping)</a></li>
     <li><a href="#wol">Wake-on-LAN</a></li>
@@ -259,7 +259,7 @@ message only comes back when those settings change; files you save yourself coun
     already stands for your profile folder.</li>
 </ul>
 
-<h2 id="route">10. Route: direct, gateway, Tailscale, WireGuard</h2>
+<h2 id="route">10. Route: direct, gateway, Tailscale, WireGuard, SSH jump host</h2>
 <div class="note warn">A tunnel route connects this PC to another network: use it only with the permission of that network&rsquo;s owner and within its security policy (see the warranty note in chapter 1).</div>
 <p>On the <strong>Route</strong> tab you choose how a server is reached:</p>
 <table>
@@ -277,6 +277,10 @@ message only comes back when those settings change; files you save yourself coun
     to be installed and the rest of this PC does not use the tunnel. In <em>Address in the tunnel</em> enter the IP address of
     the server behind the WireGuard server (it must be within <em>Reachable networks</em>), or a name when the tunnel has a
     DNS server; names are only looked up through that DNS server.</td></tr>
+  <tr><td>Via SSH jump host</td><td>A jump host (bastion) from <em>File &gt; SSH jump hosts</em>. RDCManagerX opens the SSH connection
+    itself and tunnels only this session to the server (its own port, 3389 by default); the tunnel closes with the session.
+    In <em>Address from the jump host</em> enter the name or IP address of the server as the jump host reaches it (the jump host
+    looks up names); empty = the server name. <strong>Not tested yet</strong> against a real bastion.</td></tr>
 </table>
 <p>Create a WireGuard tunnel with <em>Import...</em> from a <code>.conf</code> file (as the server or the WireGuard app makes it;
 only the first <code>[Peer]</code> counts), or with <em>New</em>: fill in the endpoint, the server public key, the tunnel address and the
@@ -284,12 +288,19 @@ reachable networks, click <em>New key</em> and add the public key shown to this 
 optional preshared key are only in the password vault, bound to the endpoint and the server key; delete an imported
 <code>.conf</code> file afterwards, because it holds the private key unencrypted. Several colleagues each use their own key
 (their own peer on the server).</p>
+<p><strong>SSH jump hosts.</strong> In <em>File &gt; SSH jump hosts</em> enter the jump host, its port (empty = 22), the user and how
+RDCManagerX logs on: a password, a key file (OpenSSH or PEM format, not <code>.ppk</code>; optionally with a passphrase) or a key in
+the OpenSSH agent (<code>ssh-add</code>). A password or passphrase is only in the password vault, bound to the jump host, port and
+user; left empty, it is asked when connecting. The first time, the jump host's key is shown with its SHA256 fingerprint: trust
+it only when it matches what the administrator gives you; it is then added to your <code>known_hosts</code>. A changed key is always
+refused, and the password is only sent after that check. Unlike <code>ssh -L</code>, no other program on this PC can use the tunnel.
+SSH tabs can use the same route.</p>
 <p><strong>SSH through a tunnel.</strong> SSH servers can also use the route <em>Via Tailscale network</em> or <em>Via WireGuard tunnel</em>.
 <code>ssh.exe</code> then connects to the local forward, but still checks the host key as that of the real server
 (<code>HostKeyAlias</code>), so your <code>known_hosts</code> keeps applying. Only that one <code>ssh.exe</code> may use the forward, and port forwardings (<code>LocalForward</code>, <code>DynamicForward</code>, <code>RemoteForward</code>, also from your <code>ssh_config</code>) are switched off for it (<code>ClearAllForwardings</code>), so no other program can use the tunnel through ssh.
 A jump host cannot be combined with a tunnel route. PowerShell remoting only works with route <em>Direct</em>: WinRM logon and
 its certificate check do not work through a local forward.</p>
-<p>Networks, gateways and tunnels belong to the file; auth keys, keys and passwords are stored only in the vault on your own PC. Via
+<p>Networks, gateways, tunnels and jump hosts belong to the file; auth keys, keys and passwords are stored only in the vault on your own PC. Via
 Tailscale and WireGuard a certificate warning appears (name <code>127.0.0.2</code>); the connection itself is encrypted by the tunnel.</p>
 <div class="note warn"><strong>Tailscale only with an ACL.</strong> Tailscale's default policy allows everything: every device in the tailnet may reach every other device. So set up an ACL in the Tailscale admin console (Access controls) that allows RDP (TCP 3389) only from the RDCManagerX node (<code>tag:rdpclient</code>) to the target PCs (<code>tag:rdpserver</code>), and remove the allow-all rule. Also turn on MFA and device approval. The example is in <code>README.md</code>.</div>
 <div class="note warn"><strong>Your tailnet and WireGuard server are your responsibility.</strong> RDCManagerX only secures its own side. What you set up in the Tailscale admin console or on the WireGuard server decides who can reach your PCs, so know what you configure and <strong>review it regularly</strong>: access rules (no allow-all rule), devices and peers you no longer use or recognise, auth keys and their expiry, MFA and device approval, subnet routers, exit nodes and shared devices, AllowedIPs, and the logs. The checklist is in <code>README.md</code>.</div>
@@ -480,6 +491,15 @@ password, the vault can only be emptied.</p>
   <li>Connecting fails since you set up the ACL? Check that the target PC has the tag <code>tag:rdpserver</code> and the auth key the tag <code>tag:rdpclient</code>.</li>
   <li>In <em>Address in the tailnet</em> enter the MagicDNS name or the 100.x address, not the account's e-mail address.</li>
   <li><em>Test connection</em> in File &gt; Tailscale networks shows whether the network starts; <em>Check security</em> reports known mistakes in the tailnet's access rules.</li>
+</ul>
+<h3>SSH jump host</h3>
+<ul>
+  <li><em>Host key CHANGED</em>: the jump host's key differs from the line in <code>known_hosts</code>. Nothing was sent. Check with the
+    administrator; if the change is expected, remove the old line from <code>%USERPROFILE%\.ssh\known_hosts</code>.</li>
+  <li><em>Refused</em> at logon: check the user, the password or passphrase, or that the key is loaded in the agent (<code>ssh-add -l</code>).
+    A <code>.ppk</code> key from PuTTY must first be converted to OpenSSH format (PuTTYgen, <em>Conversions</em>).</li>
+  <li>The jump host is reached but the server is not: the jump host must allow TCP forwarding (<code>AllowTcpForwarding</code>) to the
+    server's port, and resolve the name in <em>Address from the jump host</em> itself.</li>
 </ul>
 <h3>WireGuard</h3>
 <ul>

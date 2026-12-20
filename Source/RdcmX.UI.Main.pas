@@ -125,6 +125,8 @@ type
     actTailnets: TAction;
     actGateways: TAction;
     actWireGuards: TAction;
+    actSshJumps: TAction;
+    miSshJumps: TMenuItem;
     actWakeOnLan: TAction;
     actFavorite: TAction;
     actForgetPassword: TAction;
@@ -243,6 +245,7 @@ type
     procedure actTailnetsExecute(Sender: TObject);
     procedure actGatewaysExecute(Sender: TObject);
     procedure actWireGuardsExecute(Sender: TObject);
+    procedure actSshJumpsExecute(Sender: TObject);
     procedure actWakeOnLanExecute(Sender: TObject);
     procedure actFavoriteExecute(Sender: TObject);
     procedure actForgetPasswordExecute(Sender: TObject);
@@ -444,6 +447,7 @@ type
     procedure EditTailnetsOfSelectedFile;
     procedure EditGatewaysOfSelectedFile;
     procedure EditWireGuardsOfSelectedFile;
+    procedure EditSshJumpsOfSelectedFile;
     function IdInOtherFile(AFile: TRdcFile; const AId: string): Boolean;
     // IRdcSecretAccess (kluis voor de beheerschermen van Tailscale-netwerken en gateways)
     function CanStoreSecrets: Boolean;
@@ -610,7 +614,7 @@ implementation
 uses
   System.Generics.Defaults, System.IOUtils,
   mvr.Core.Version, mvr.Win.Shell, mvr.Win.UpdateCheck,
-  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.Terminal.Session, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
+  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.SshJump, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.Terminal.Session, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshJumpPrompts, RdcmX.UI.SshJumps, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
@@ -779,6 +783,11 @@ end;
 procedure TfrmMain.actWireGuardsExecute(Sender: TObject);
 begin
   EditWireGuardsOfSelectedFile;
+end;
+
+procedure TfrmMain.actSshJumpsExecute(Sender: TObject);
+begin
+  EditSshJumpsOfSelectedFile;
 end;
 
 procedure TfrmMain.actWakeOnLanExecute(Sender: TObject);
@@ -1066,6 +1075,9 @@ begin
   FPinger.SetInterval(FAppSettings.PingIntervalSec * 1000);
   RdcTailscaleRoute.Manager := FTailnetManager;
   RdcWireGuardRoute.Manager := FTailnetManager;
+  RdcSshJumpRoute.Manager := FTailnetManager;
+  RdcSshJumpRoute.OnApproveHostKey := RdcApproveSshHostKey;
+  RdcSshJumpRoute.OnAskSecret := RdcAskSshJumpSecret;
   RdcTailscaleRoute.OnOptions := TailnetOptions;
   RdcLocalProfiles := Self;
   FSessions.Secrets := Self;
@@ -1143,6 +1155,9 @@ begin
   FreeAndNil(FSessions);
   RdcTailscaleRoute.Manager := nil;
   RdcWireGuardRoute.Manager := nil;
+  RdcSshJumpRoute.Manager := nil;
+  RdcSshJumpRoute.OnApproveHostKey := nil;
+  RdcSshJumpRoute.OnAskSecret := nil;
   RdcTailscaleRoute.OnOptions := nil;
   RdcLocalProfiles := nil;
   FreeAndNil(FTailnetManager); // na de sessies: sluit alle Tailscale-netwerken (ephemeral nodes melden zich af)
@@ -2717,7 +2732,7 @@ var
 begin
   // Zelfde netwerk/gateway (id) in een ander open bestand (bijv. een kopie): dan de geheimen laten staan.
   for lFile in FFiles do
-    if (lFile <> AFile) and ((lFile.FindTailnet(AId) <> nil) or (lFile.FindGateway(AId) <> nil) or (lFile.FindWireGuard(AId) <> nil)) then
+    if (lFile <> AFile) and ((lFile.FindTailnet(AId) <> nil) or (lFile.FindGateway(AId) <> nil) or (lFile.FindWireGuard(AId) <> nil) or (lFile.FindSshJump(AId) <> nil)) then
       Exit(True);
   Result := False;
 end;
@@ -2762,6 +2777,22 @@ begin
   if lFile = nil then
     Exit;
   if TfrmWireGuards.Execute(lFile, Self,
+    function(AId: string): Boolean
+    begin
+      Result := IdInOtherFile(lFile, AId);
+    end) then
+    MarkModified(lFile);
+  UpdateVaultStatus;
+end;
+
+procedure TfrmMain.EditSshJumpsOfSelectedFile;
+var
+  lFile: TRdcFile;
+begin
+  lFile := SelectedFile;
+  if lFile = nil then
+    Exit;
+  if TfrmSshJumps.Execute(lFile, Self,
     function(AId: string): Boolean
     begin
       Result := IdInOtherFile(lFile, AId);
@@ -4810,6 +4841,7 @@ begin
   actTailnets.Enabled := SelectedFile <> nil;
   actGateways.Enabled := SelectedFile <> nil;
   actWireGuards.Enabled := SelectedFile <> nil;
+  actSshJumps.Enabled := SelectedFile <> nil;
   actWakeOnLan.Enabled := (lServer <> nil) and not lServer.Settings.Host.Inherit;
   actSaveAll.Enabled := FFiles.Count > 0;
 

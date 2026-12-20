@@ -168,16 +168,25 @@ instellingen erft de route van de bovenliggende groep.
 |---|---|
 | **Direct** (standaard) | Hetzelfde gedrag als vroeger. Ook de instellingen op de tab *Gateway* (RDCMan-compatibel) blijven gelden. |
 | **Via Tailscale-netwerk** | RDCManagerX wordt zelf, tijdelijk, een apparaat in je tailnet en stuurt alleen zijn eigen RDP-verkeer daarover. Tailscale hoeft op deze pc niet geïnstalleerd te zijn. ⚠️ **Alleen veilig met een ACL in je tailnet** (zie [Tailscale](#tailscale)). |
+| **Via SSH-jumphost** | Verbinden via een SSH-jumphost (bastion) uit **Bestand > SSH-jumphosts**. RDCManagerX zet de SSH-verbinding zelf op en tunnelt alleen deze sessie naar de server (zijn eigen poort, standaard 3389), zoals de jumphost hem bereikt; de tunnel sluit met de sessie. Wachtwoord, sleutelbestand of OpenSSH-agent; de hostsleutel van de jumphost wordt gecontroleerd tegen je `known_hosts`. ⚠️ **Nog niet getest** met een echte bastion. |
 | **Via WireGuard-tunnel** | RDCManagerX bouwt zelf een WireGuard-tunnel naar een bestaande WireGuard-server, in user space: geen stuurprogramma, geen beheerdersrechten, geen WireGuard-app nodig, en de rest van deze pc gebruikt de tunnel niet. Importeer een `.conf`-bestand of maak een sleutel via **Bestand > WireGuard-tunnels**. Alleen doelen binnen de AllowedIPs van de tunnel; namen alleen via de DNS in de tunnel. |
 | **Via RDP-gateway** | Verbinden via een Microsoft RD Gateway uit de lijst van het bestand. ⚠️ **Nog niet getest.** |
 
 <img src="Docs/images/settings-route-nl.png" width="480" alt="Eigenschappen, tabblad Route met een Tailscale-netwerk">
 
+**SSH-jumphost.** Anders dan `ssh -L` opent de tunnel geen poort die andere programma's op deze pc kunnen gebruiken:
+de bridge neemt alleen verbindingen van RDCManagerX zelf aan, net als bij Tailscale en WireGuard. De eerste keer
+wordt een onbekende hostsleutel getoond met zijn vingerafdruk (vergelijk die met de beheerder van de jumphost) en na
+"Vertrouwen" aan `known_hosts` toegevoegd; een gewijzigde sleutel wordt altijd geweigerd. Aanmelden gebeurt pas na de
+controle van de hostsleutel, dus een wachtwoord gaat nooit naar een onverwachte server. *Adres vanaf de jumphost* is
+de naam of het IP-adres van de server zoals de jumphost hem bereikt (de jumphost zoekt namen op). SSH-tabbladen
+kunnen dezelfde route gebruiken.
+
 De **definities** van netwerken, tunnels en gateways horen bij het bestand. Bij een `.rdg` staan ze in de sidecar
 `<bestand>.rdg.rdcx.json`, bij een `.rdcx` in het bestand zelf. Het `.rdg`-bestand blijft daardoor ongewijzigd en
 RDCMan kan het gewoon blijven openen.
 
-**Geheimen staan nooit in het bestand.** Een auth key, de sleutel van een tailnet-node, een WireGuard-privésleutel en een gateway-wachtwoord
+**Geheimen staan nooit in het bestand.** Een auth key, de sleutel van een tailnet-node, een WireGuard-privésleutel, een gateway-wachtwoord en een wachtwoord of wachtwoordzin van een jumphost
 staan alleen in de **wachtwoordkluis van deze pc**. Die is versleuteld met je hoofdwachtwoord (AES-256-GCM,
 PBKDF2 met 600.000 rondes) en daarbovenop met DPAPI in Windows Referentiebeheer. Daarvoor moet *Wachtwoorden
 onthouden* aan staan (Bestand > Opties).

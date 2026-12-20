@@ -150,6 +150,10 @@ type
     class function WireGuardKeyTarget(const AId, AEndpoint, AServerPublicKey: string): string; static;
     class function WireGuardPskTarget(const AId, AEndpoint, AServerPublicKey: string): string; static;
     class function WireGuardTargetPrefix(const AId: string): string; static;
+    /// <summary>The password (or key passphrase, APassphrase) of an SSH jump host (issue #49): bound to id, host:port
+    /// and user, so a file that keeps the id but points to another host or account does not get it.</summary>
+    class function SshJumpSecretTarget(const AId, AAddress, AUser: string; APassphrase: Boolean): string; static;
+    class function SshJumpTargetPrefix(const AId: string): string; static;
     /// <summary>Approval keys for the hosts an account password goes to: the RDP server on route Direct or Gateway,
     /// the device in a tailnet (its MagicDNS FQDN as resolved by the bridge, bound to the control server (hash of the
     /// normalized control URL) and the tailnet's MagicDNS suffix: another tailnet with the same names is another key,
@@ -162,6 +166,9 @@ type
     /// <summary>A server reached through a WireGuard tunnel: bound to the tunnel server's public key (only the holder
     /// of its private key completes the handshake) and the target address inside the tunnel.</summary>
     class function WireGuardHostKey(const AServerPublicKey, ATargetIp: string): string; static;
+    /// <summary>A server reached through an SSH jump host: bound to the jump host's key (SHA256 fingerprint, checked
+    /// against known_hosts before anything is sent) and the target as the jump host reaches it.</summary>
+    class function SshJumpHostKey(const AJumpHostKey, ATarget: string): string; static;
     /// <summary>AuthenticationLevel to use (0 = connect without warning, 1 = do not connect when server
     /// authentication fails, 2 = warn). With a password from the vault: a route that connects to the server itself
     /// (Direct, Gateway) always 1, whatever the file says; a route that connects to a local forward (ALocalEndpoint:
@@ -616,6 +623,25 @@ end;
 class function TRdcPasswordVault.WireGuardPskTarget(const AId, AEndpoint, AServerPublicKey: string): string;
 begin
   Result := WireGuardTargetPrefix(AId) + BindingHash(LowerCase(Trim(AEndpoint)) + '|' + Trim(AServerPublicKey)) + ':psk';
+end;
+
+class function TRdcPasswordVault.SshJumpTargetPrefix(const AId: string): string;
+begin
+  Result := cTargetPrefix + 'sshjump:' + LowerCase(Trim(AId)) + ':';
+end;
+
+class function TRdcPasswordVault.SshJumpSecretTarget(const AId, AAddress, AUser: string; APassphrase: Boolean): string;
+const
+  cKinds: array[Boolean] of string = (':password', ':passphrase');
+begin
+  // The user name is case-sensitive on most SSH servers: not lowercased.
+  Result := SshJumpTargetPrefix(AId) + BindingHash(LowerCase(Trim(AAddress)) + '|' + Trim(AUser)) + cKinds[APassphrase];
+end;
+
+class function TRdcPasswordVault.SshJumpHostKey(const AJumpHostKey, ATarget: string): string;
+begin
+  // The fingerprint is case-sensitive base64: not lowercased.
+  Result := 'ssh:' + BindingHash(Trim(AJumpHostKey)) + ':' + LowerCase(Trim(ATarget));
 end;
 
 class function TRdcPasswordVault.WireGuardHostKey(const AServerPublicKey, ATargetIp: string): string;

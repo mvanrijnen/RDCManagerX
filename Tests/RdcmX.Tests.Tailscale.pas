@@ -224,11 +224,13 @@ end;
 procedure TTailscaleTests.EmbeddedBridgeIsCurrent;
 begin
   // Guards against committing Go changes without the rebuilt tsbridge.dll.gz (#42): the embedded DLL must
-  // export every function this exe binds, including the version 2 (WireGuard, AllowPid) and 3 (security check) ones.
+  // export every function this exe binds, including the version 2 (WireGuard, AllowPid), 3 (security check) and 4
+  // (SSH jump host) ones.
   Assert.IsTrue(TRdcTsBridge.Available, TRdcTsBridge.LoadError);
-  Assert.AreEqual('3', TRdcTsBridge.Version, 'Embedded tsbridge.dll is not the current bridge version: run Tools\build-tsbridge.cmd and commit tsbridge.dll.gz');
+  Assert.AreEqual('4', TRdcTsBridge.Version, 'Embedded tsbridge.dll is not the current bridge version: run Tools\build-tsbridge.cmd and commit tsbridge.dll.gz');
   Assert.IsTrue(TRdcTsBridge.HasWireGuard, 'Embedded tsbridge.dll lacks the WireGuard exports: run Tools\build-tsbridge.cmd and commit tsbridge.dll.gz');
   Assert.IsTrue(TRdcTsBridge.HasSecurityCheck, 'Embedded tsbridge.dll lacks the security check exports: run Tools\build-tsbridge.cmd and commit tsbridge.dll.gz');
+  Assert.IsTrue(TRdcTsBridge.HasSshJump, 'Embedded tsbridge.dll lacks the SSH jump host exports: run Tools\build-tsbridge.cmd and commit tsbridge.dll.gz');
 end;
 
 procedure TTailscaleTests.BridgeCreateStatusClose;

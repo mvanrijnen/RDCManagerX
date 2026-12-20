@@ -230,6 +230,7 @@ var
   lArray: TJSONArray;
   lGateway: TRdcGatewayDef;
   lObject: TJSONObject;
+  lSshJump: TRdcSshJumpDef;
   lTailnet: TRdcTailnetDef;
   lWireGuard: TRdcWireGuardDef;
 begin
@@ -289,12 +290,32 @@ begin
     end;
     ARoot.AddPair('wireguards', lArray);
   end;
+  if AFile.SshJumps.Count > 0 then
+  begin
+    lArray := TJSONArray.Create;
+    for lSshJump in AFile.SshJumps do
+    begin
+      lObject := TJSONObject.Create;
+      lObject.AddPair('id', lSshJump.Id);
+      lObject.AddPair('name', lSshJump.Name);
+      lObject.AddPair('hostName', lSshJump.HostName);
+      lObject.AddPair('port', TJSONNumber.Create(lSshJump.Port));
+      lObject.AddPair('userName', lSshJump.UserName);
+      lObject.AddPair('authMethod', cRdcSshJumpAuthNames[lSshJump.AuthMethod]);
+      lObject.AddPair('keyFile', lSshJump.KeyFile);
+      lObject.AddPair('keyPassphrase', TJSONBool.Create(lSshJump.KeyPassphrase));
+      lObject.AddPair('localAddress', lSshJump.LocalAddress);
+      lArray.AddElement(lObject);
+    end;
+    ARoot.AddPair('sshJumps', lArray);
+  end;
 end;
 
 class procedure TRdcJsonFormat.JsonToDefinitions(ARoot: TJSONObject; AFile: TRdcFile);
 var
   lGateway: TRdcGatewayDef;
   lItem: TJSONValue;
+  lSshJump: TRdcSshJumpDef;
   lTailnet: TRdcTailnetDef;
   lValue: TJSONValue;
   lWireGuard: TRdcWireGuardDef;
@@ -302,6 +323,7 @@ begin
   AFile.Tailnets.Clear;
   AFile.Gateways.Clear;
   AFile.WireGuards.Clear;
+  AFile.SshJumps.Clear;
   lValue := ARoot.GetValue('tailnets');
   if lValue is TJSONArray then
     for lItem in TJSONArray(lValue) do
@@ -351,6 +373,23 @@ begin
         lWireGuard.Mtu := lItem.GetValue<Integer>('mtu', 0);
         lWireGuard.LocalAddress := lItem.GetValue<string>('localAddress', '');
         AFile.WireGuards.Add(lWireGuard);
+      end;
+  lValue := ARoot.GetValue('sshJumps');
+  if lValue is TJSONArray then
+    for lItem in TJSONArray(lValue) do
+      if (lItem is TJSONObject) and (lItem.GetValue<string>('id', '') <> '') then
+      begin
+        lSshJump := TRdcSshJumpDef.Create;
+        lSshJump.Id := lItem.GetValue<string>('id', '');
+        lSshJump.Name := lItem.GetValue<string>('name', '');
+        lSshJump.HostName := lItem.GetValue<string>('hostName', '');
+        lSshJump.Port := lItem.GetValue<Integer>('port', 0);
+        lSshJump.UserName := lItem.GetValue<string>('userName', '');
+        lSshJump.AuthMethod := TRdcSshJumpAuth(RdcTextToEnum(lItem.GetValue<string>('authMethod', ''), cRdcSshJumpAuthNames, Ord(sjaAgent)));
+        lSshJump.KeyFile := lItem.GetValue<string>('keyFile', '');
+        lSshJump.KeyPassphrase := lItem.GetValue<Boolean>('keyPassphrase', False);
+        lSshJump.LocalAddress := lItem.GetValue<string>('localAddress', '');
+        AFile.SshJumps.Add(lSshJump);
       end;
 end;
 
