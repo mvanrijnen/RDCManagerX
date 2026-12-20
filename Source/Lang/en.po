@@ -29,6 +29,22 @@ msgstr "\"%s\" is not a valid address or range (%s)."
 msgid "\"%s\" is geen geldig adres voor de server achter de jumphost."
 msgstr "\"%s\" is not a valid address for the server behind the jump host."
 
+#: RdcmX.Laps
+msgid "\"%s\" is geen geldig domein of geldige domeincontroller"
+msgstr "\"%s\" is not a valid domain or domain controller"
+
+#: RdcmX.Laps
+msgid "\"%s\" is geen geldige computernaam voor LAPS"
+msgstr "\"%s\" is not a valid computer name for LAPS"
+
+#: RdcmX.Laps
+msgid "\"%s\" is geen geldige computernaam voor LAPS (de NetBIOS-naam is hoogstens 15 tekens)"
+msgstr "\"%s\" is not a valid computer name for LAPS (the NetBIOS name is at most 15 characters)"
+
+#: RdcmX.Laps
+msgid "\"%s\" is geen geldige gebruikersnaam voor Active Directory"
+msgstr "\"%s\" is not a valid user name for Active Directory"
+
 #: RdcmX.SshJump
 msgid "\"%s\" is geen geldige gebruikersnaam."
 msgstr "\"%s\" is not a valid user name."
@@ -413,6 +429,10 @@ msgstr "Logon"
 msgid "Aanmelden als (gebruikersnaam op %s):"
 msgstr "Login as (user name on %s):"
 
+#: RdcmX.Laps
+msgid "aanmelden met %s lukte niet: %s"
+msgstr "logging on as %s failed: %s"
+
 #: RdcmX.UI.Gateways.dfm
 msgid "Aanmeldgegevens"
 msgstr "Credentials"
@@ -438,6 +458,10 @@ msgid "Account op de server, bijv. CONTOSO\\beheerder. Leeg = je eigen Windows-a
 msgstr "Account on the server, e.g. CONTOSO\\admin. Empty = your own Windows account. The tab asks for the password when connecting."
 
 #: RdcmX.UI.Properties
+msgid "Accountnaam bij Legacy LAPS"
+msgstr "Account name for legacy LAPS"
+
+#: RdcmX.UI.Properties
 msgid "Achtergrondafbeelding van het externe bureaublad tonen (kost bandbreedte)."
 msgstr "Show the background image of the remote desktop (costs bandwidth)."
 
@@ -445,9 +469,21 @@ msgstr "Show the background image of the remote desktop (costs bandwidth)."
 msgid "Active Directory"
 msgstr "Active Directory"
 
+#: RdcmX.Laps
+msgid "Active Directory heeft geen LAPS-wachtwoord voor deze computer (niet door LAPS beheerd, of geen leesrecht)."
+msgstr "Active Directory has no LAPS password for this computer (not managed by LAPS, or no read rights)."
+
+#: RdcmX.Laps
+msgid "Active Directory kon niet worden gelezen: %s"
+msgstr "Active Directory could not be read: %s"
+
 #: RdcmX.UI.Main
 msgid "Active Directory ververst voor \"%s\"."
 msgstr "Refreshed from Active Directory for \"%s\"."
+
+#: RdcmX.UI.Properties
+msgid "AD-account om mee te lezen (optioneel)"
+msgstr "AD account to read with (optional)"
 
 #: RdcmX.UI.AdminShell
 msgid "Administrator: %s - RDCManagerX"
@@ -560,6 +596,10 @@ msgstr "Always via the gateway, detect automatically, or always except for addre
 #: RdcmX.UI.Gateways.dfm
 msgid "Altijd, behalve voor lokale adressen"
 msgstr "Always, except for local addresses"
+
+#: RdcmX.UI.Properties
+msgid "Ander account om AD mee te lezen, bijv. CONTOSO\\laps-lezer of laps-lezer@contoso.com. Het wachtwoord wordt bij elke verbinding gevraagd en niet bewaard. Leeg = je eigen Windows-account."
+msgstr "Another account to read AD with, for example CONTOSO\\laps-reader or laps-reader@contoso.com. Its password is asked at every connection and never stored. Empty = your own Windows account."
 
 #: RdcmX.UI.Properties
 msgid "Andere poort (0 = standaard)"
@@ -729,6 +769,10 @@ msgstr "Refresh automatically when the file is opened (only if this OU was appro
 msgid "Bij venstergrootte of vaste grootte de inhoud schalen zodat hij in het vak past (niet nodig bij dynamisch)."
 msgstr "With window size or fixed size, scale the contents so they fit the pane (not needed with dynamic)."
 
+#: RdcmX.UI.Properties
+msgid "Bij verbinden haalt RDCManagerX het actuele wachtwoord op (Windows LAPS of Legacy LAPS) en meldt aan als die lokale beheerder. Het wachtwoord wordt nergens opgeslagen. Alleen voor route Direct of RDP-gateway, en de server moet zich dan met een geldig certificaat bekendmaken."
+msgstr "When connecting, RDCManagerX fetches the current password (Windows LAPS or legacy LAPS) and logs on as that local administrator. The password is never stored. Only for route Direct or RDP gateway, and the server must then prove its identity with a valid certificate."
+
 #: RdcmX.UI.Options.dfm
 msgid "Bij zoeken de lijsten Verbonden, Recent en Favorieten altijd helemaal tonen, zonder filter op de zoektekst. Uit: die lijsten zijn verborgen zolang je zoekt."
 msgstr "While searching, always show the Connected, Recent and Favorites lists in full, not filtered by the search text. Off: these lists are hidden while you search."
@@ -860,6 +904,10 @@ msgstr "The auth key of \"%s\" could not be stored in the password vault."
 #: RdcmX.UI.Tailnets
 msgid "De auth key van \"%s\" wordt in de wachtwoordkluis opgeslagen."
 msgstr "The auth key of \"%s\" will be stored in the password vault."
+
+#: RdcmX.Laps
+msgid "de computer is niet gevonden in Active Directory (klopt de naam, en het domein in de LAPS-instellingen?)"
+msgstr "the computer was not found in Active Directory (is the name right, and the domain in the LAPS settings?)"
 
 #: RdcmX.UI.WireGuards
 msgid ""
@@ -1359,6 +1407,10 @@ msgstr "Domain"
 msgid "Domein gateway"
 msgstr "Gateway domain"
 
+#: RdcmX.UI.Properties
+msgid "Domein of domeincontroller (optioneel)"
+msgstr "Domain or domain controller (optional)"
+
 #: RdcmX.Route.Direct RdcmX.UI.Gateways.dfm
 msgid "Domein van de gateway-gebruiker."
 msgstr "Domain of the gateway user."
@@ -1374,6 +1426,10 @@ msgstr "Domain of the user; empty for a local account on the server."
 #: RdcmX.UI.Profiles.dfm
 msgid "Domein voor dit profiel."
 msgstr "Domain for this profile."
+
+#: RdcmX.Laps
+msgid "domeincontroller \"%s\" hoort niet bij het domein %s van de computer"
+msgstr "domain controller \"%s\" does not belong to the computer's domain %s"
 
 #: RdcmX.UI.Properties
 msgid "Domeincontroller (optioneel)"
@@ -1839,6 +1895,10 @@ msgstr "Medium"
 msgid "Groep \"%s\" met %d server(s) verwijderen?"
 msgstr "Delete group \"%s\" with %d server(s)?"
 
+#: RdcmX.UI.Properties
+msgid "Haalt bij elke verbinding het wachtwoord van de lokale beheerder uit AD: eerst msLAPS-EncryptedPassword (ontsleuteld als je dat mag), dan msLAPS-Password, dan ms-Mcs-AdmPwd (Legacy LAPS). Je account heeft leesrecht op die attributen nodig."
+msgstr "Fetches the local administrator password from AD at every connection: first msLAPS-EncryptedPassword (decrypted if you are allowed to), then msLAPS-Password, then ms-Mcs-AdmPwd (legacy LAPS). Your account needs read rights on those attributes."
+
 #: RdcmX.UI.Main
 msgid "Herladen (mijn wijzigingen vervallen)"
 msgstr "Reload (my changes are lost)"
@@ -1874,6 +1934,10 @@ msgstr "The file was changed outside RDCManX"
 #: RdcmX.UI.WireGuards
 msgid "Het bestand kon niet worden gelezen: %s"
 msgstr "The file could not be read: %s"
+
+#: RdcmX.Laps
+msgid "het domein van de computer is onbekend: vul in de LAPS-instellingen het domein in, of gebruik de volledige naam (FQDN)"
+msgstr "the computer's domain is unknown: enter the domain in the LAPS settings, or use the full name (FQDN)"
 
 #: RdcmX.WireGuard
 msgid "het eigen tunneladres"
@@ -1947,6 +2011,14 @@ msgstr "The current master password is incorrect; nothing has been changed."
 msgid "Het huidige hoofdwachtwoord van de wachtwoordkluis."
 msgstr "The current master password of the password vault."
 
+#: RdcmX.Sessions
+msgid "Het LAPS-wachtwoord gaat alleen via route Direct of RDP-gateway naar de computer zelf; kies een van die routes of zet LAPS uit."
+msgstr "The LAPS password only goes to the computer itself through route Direct or RDP gateway; choose one of those routes or turn LAPS off."
+
+#: RdcmX.Laps
+msgid "het LAPS-wachtwoord is versleuteld en kon niet worden ontsleuteld: %s. Alleen accounts die het mogen ontsleutelen (instelling \"ADPasswordEncryptionPrincipal\", standaard Domain Admins) kunnen het lezen."
+msgstr "the LAPS password is encrypted and could not be decrypted: %s. Only accounts allowed to decrypt it (setting \"ADPasswordEncryptionPrincipal\", Domain Admins by default) can read it."
+
 #: RdcmX.UI.Main.dfm
 msgid "Het logbestand leegmaken, bijvoorbeeld vlak voordat je een probleem nabootst"
 msgstr "Empty the log file, for example just before you reproduce a problem"
@@ -1978,6 +2050,10 @@ msgstr "Start the network and check what this node can see of your tailnet's sec
 #: RdcmX.UI.Tailnets.dfm
 msgid "Het netwerk opstarten, het adres in het tailnet tonen en weer sluiten. Zonder auth key opent de login-pagina in de browser."
 msgstr "Start the network, show the address in the tailnet and shut it down again. Without an auth key the login page opens in the browser."
+
+#: RdcmX.Laps
+msgid "het ontsleutelde LAPS-wachtwoord heeft een onbekend formaat"
+msgstr "the decrypted LAPS password has an unknown format"
 
 #: RdcmX.UI.Gateways.dfm
 msgid "Het opgeslagen gateway-wachtwoord verwijderen."
@@ -2024,6 +2100,14 @@ msgstr ""
 "The theme will be applied the next time the program starts.\r\n"
 "\r\n"
 "Switching now would disconnect the open sessions."
+
+#: RdcmX.Laps
+msgid "het versleutelde LAPS-wachtwoord heeft een onbekend formaat"
+msgstr "the encrypted LAPS password has an unknown format"
+
+#: RdcmX.Laps
+msgid "het versleutelde LAPS-wachtwoord is te kort"
+msgstr "the encrypted LAPS password is too short"
 
 #: RdcmX.UI.SshJumps
 msgid "Het wachtwoord kan alleen in de wachtwoordkluis worden bewaard. Zet \"Wachtwoorden onthouden\" aan in Opties, of laat het veld leeg (dan wordt erom gevraagd bij verbinden)."
@@ -2335,6 +2419,30 @@ msgstr "Last check: %s"
 msgid "LAN (10 Mbps of hoger)"
 msgstr "LAN (10 Mbps or higher)"
 
+#: RdcmX.Laps
+msgid "LAPS beheert deze computer, maar je account mag het wachtwoord niet lezen (leesrecht op msLAPS-Password/msLAPS-EncryptedPassword of ms-Mcs-AdmPwd nodig)."
+msgstr "LAPS manages this computer, but your account may not read the password (read rights on msLAPS-Password/msLAPS-EncryptedPassword or ms-Mcs-AdmPwd are needed)."
+
+#: RdcmX.Laps
+msgid "LAPS heeft de computernaam nodig, geen IP-adres"
+msgstr "LAPS needs the computer name, not an IP address"
+
+#: RdcmX.UI.Main
+msgid "LAPS voor %s"
+msgstr "LAPS for %s"
+
+#: RdcmX.Laps
+msgid "LAPS werkt alleen voor computers in het domein van deze pc (%s), niet voor %s. Vul bij de LAPS-instellingen een account in om een ander domein te lezen."
+msgstr "LAPS only works for computers in this PC's domain (%s), not for %s. Enter an account in the LAPS settings to read another domain."
+
+#: RdcmX.Sessions
+msgid "LAPS-wachtwoord ophalen uit Active Directory..."
+msgstr "Fetching the LAPS password from Active Directory..."
+
+#: RdcmX.Sessions
+msgid "LAPS: %s"
+msgstr "LAPS: %s"
+
 #: RdcmX.Route.Direct
 msgid "Later kiezen"
 msgstr "Choose later"
@@ -2346,6 +2454,10 @@ msgstr "empty = no preshared key"
 #: RdcmX.UI.Properties.dfm
 msgid "Leeg = geen Wake-on-LAN. Voor een ander subnet het broadcastadres van dat subnet invullen (bijv. 192.168.10.255)."
 msgstr "Empty = no Wake-on-LAN. For another subnet, enter the broadcast address of that subnet (e.g. 192.168.10.255)."
+
+#: RdcmX.UI.Properties
+msgid "Leeg = het domein uit de volledige servernaam, of anders het domein van deze pc. Een domeincontroller moet bij het domein van de server horen."
+msgstr "Empty = the domain from the full server name, or else this PC's domain. A domain controller must belong to the server's domain."
 
 #: RdcmX.UI.Gateways RdcmX.UI.SshJumps
 msgid "leeg = vragen bij verbinden"
@@ -2364,6 +2476,10 @@ msgstr ""
 #: RdcmX.Storage.Rdg
 msgid "Leeg XML-document."
 msgstr "Empty XML document."
+
+#: RdcmX.UI.Properties
+msgid "Legacy LAPS slaat geen accountnaam op: met welk lokaal account wordt aangemeld (standaard Administrator). Windows LAPS geeft de naam zelf mee."
+msgstr "Legacy LAPS stores no account name: the local account to log on with (Administrator by default). Windows LAPS supplies the name itself."
 
 #: RdcmX.UI.Main
 msgid "Let op:"
@@ -2456,6 +2572,10 @@ msgstr "Folder in which the start program begins."
 #: RdcmX.AdLdap
 msgid "Meer dan %d objecten in deze OU; kies een kleinere OU of gebruik het naamfilter."
 msgstr "More than %d objects in this OU; choose a smaller OU or use the name filter."
+
+#: RdcmX.Laps
+msgid "meer dan een computerobject in Active Directory heeft deze naam"
+msgstr "more than one computer object in Active Directory has this name"
 
 #: RdcmX.UI.Main
 msgid ""
@@ -4220,9 +4340,17 @@ msgstr "Password not remembered (vault not unlocked)."
 msgid "Wachtwoord onthouden"
 msgstr "Remember password"
 
+#: RdcmX.UI.Main
+msgid "Wachtwoord van %s om het LAPS-wachtwoord te lezen bij %s:"
+msgstr "Password of %s to read the LAPS password from %s:"
+
 #: RdcmX.Route.SshJump
 msgid "Wachtwoord van %s@%s:"
 msgstr "Password of %s@%s:"
+
+#: RdcmX.UI.Properties
+msgid "Wachtwoord van de lokale beheerder uit Active Directory halen (LAPS)"
+msgstr "Fetch the local administrator password from Active Directory (LAPS)"
 
 #: RdcmX.Terminal.Commands
 msgid "Wachtwoord voor %s op %s"
@@ -4391,6 +4519,10 @@ msgstr "Save changes."
 #: RdcmX.Crypto
 msgid "Willekeurige bytes"
 msgstr "Random bytes"
+
+#: RdcmX.Laps
+msgid "Windows meldt fout $%.8x"
+msgstr "Windows reports error $%.8x"
 
 #: RdcmX.UI.Properties
 msgid "Windows OpenSSH-agent (standaard)"

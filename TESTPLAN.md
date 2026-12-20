@@ -217,6 +217,23 @@ erachter. Eerst `Tools\build-tsbridge.cmd` en daarna de exe opnieuw bouwen.
 5. *Agent: Geen* met een sleutel in de Windows-agent: ssh gebruikt die sleutel niet meer.
 6. PuTTY-import van een sessie met een `.ppk`: de server krijgt sleutelbestand plus *Agent: Pageant*, met de melding.
 
+## 17. Windows LAPS (issue #55)
+
+Nodig: een domein met Windows LAPS (en liefst een computer met Legacy LAPS), een account met leesrecht en een zonder.
+
+1. Server, tab LAPS: aanzetten, route Direct. Verbind. Verwacht: "LAPS-wachtwoord ophalen uit Active Directory..."
+   in het tabblad, daarna aanmelding als de lokale beheerder zonder wachtwoordvraag. `debug.log` noemt het attribuut
+   en `COMPUTER\account`, nooit het wachtwoord.
+2. Versleuteld wachtwoord (`ADPasswordEncryptionEnabled`) met een account dat mag ontsleutelen: werkt. Met een account
+   dat het niet mag: melding over ontsleutelen in het tabblad.
+3. Account zonder leesrecht: melding "LAPS beheert deze computer, maar je account mag het wachtwoord niet lezen".
+4. Legacy LAPS: aanmelding als het account uit *Accountnaam bij Legacy LAPS*.
+5. *AD-account om mee te lezen* ingevuld: wachtwoordvraag met het domein erbij; Annuleren = niet verbonden.
+6. Route Tailscale/WireGuard/SSH-jumphost met LAPS aan: duidelijke weigering in het tabblad.
+7. Servernaam als IP-adres: melding dat LAPS de computernaam nodig heeft.
+8. LAPS op een groep: servers erven het; het `.rdg` blijft ongewijzigd (`rdcmxLaps` alleen in sidecar/`.rdcx`).
+9. Server met een ongeldig certificaat: de verbinding wordt geweigerd (verplichte serverauthenticatie).
+
 ## Extra controles
 - **Doel offline:** sluit Tailscale op de doel-pc en verbind. Verwacht direct de melding "<naam> is offline in het tailnet (laatst gezien: …)", geen algemene RDP-fout. Start Tailscale daar weer en kies *Opnieuw verbinden*: werkt.
 

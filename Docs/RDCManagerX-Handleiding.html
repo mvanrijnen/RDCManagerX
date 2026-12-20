@@ -245,6 +245,31 @@ betrokken servers. De melding komt pas terug als die instellingen veranderen; be
 </ul>
 <div class="note warn">Hoofdwachtwoord vergeten? Dat is niet te herstellen. De kluis kan alleen worden geleegd; daarna stel je een nieuw hoofdwachtwoord in.</div>
 
+<h3>Windows LAPS: het wachtwoord van de lokale beheerder uit Active Directory</h3>
+<p>Zet op de tab <strong>LAPS</strong> (per server of groep, erft over; alleen voor RDP) <em>Wachtwoord van de lokale beheerder uit
+Active Directory halen</em> aan. Bij elke verbinding leest RDCManagerX dan het actuele wachtwoord van die computer en meldt aan als
+de lokale beheerder:</p>
+<ol>
+  <li><code>msLAPS-EncryptedPassword</code> (Windows LAPS, versleuteld): alleen ontsleuteld als je account dat mag
+    (<em>ADPasswordEncryptionPrincipal</em>, standaard Domain Admins);</li>
+  <li><code>msLAPS-Password</code> (Windows LAPS, niet versleuteld): accountnaam en wachtwoord;</li>
+  <li><code>ms-Mcs-AdmPwd</code> (Legacy LAPS): het wachtwoord; de accountnaam komt uit <em>Accountnaam bij Legacy LAPS</em>
+    (standaard <code>Administrator</code>).</li>
+</ol>
+<ul>
+  <li>AD wordt gelezen met je eigen Windows-account (ondertekende en versleutelde LDAP), of met het account bij <em>AD-account om mee
+    te lezen</em>; het wachtwoord daarvan wordt bij elke verbinding gevraagd, met erbij waar het heen gaat, en nooit bewaard.</li>
+  <li>Het domein komt uit de volledige servernaam, of anders het domein van deze pc; <em>Domein of domeincontroller</em> gaat
+    daarvoor. Zonder account worden alleen domeinen in de domeinboom van deze pc gelezen: een bestand van iemand anders mag
+    RDCManagerX niet laten aanmelden bij een vreemde LDAP-server.</li>
+  <li>Het LAPS-wachtwoord wordt nergens opgeslagen (niet in de kluis, het bestand of de log; de log meldt alleen welk attribuut is
+    gebruikt) en gaat alleen naar de computer zelf: route Direct of RDP-gateway, met verplichte serverauthenticatie. Tunnelroutes
+    worden geweigerd.</li>
+  <li>Mag je account het wachtwoord niet lezen of niet ontsleutelen, dan meldt het tabblad dat; vraag je AD-beheerder om leesrecht op
+    de LAPS-attributen van die OU.</li>
+</ul>
+<p><strong>Nog niet getest</strong> met een echt domein met LAPS.</p>
+
 <h3>Gedeelde bestanden: lokale profielen en %USERNAME%</h3>
 <p>Een bestand dat je met collega's deelt (netwerkshare, git) hoort geen persoonlijke gebruikersnamen te bevatten. Daarvoor zijn
 twee hulpmiddelen:</p>

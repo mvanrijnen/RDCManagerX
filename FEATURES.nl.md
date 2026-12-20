@@ -66,6 +66,8 @@ Per server of groep ([details](README.nl.md#verbindingsroutes)):
 
 - Koppel een groep aan een **OU**: computers worden servers, sub-OU's worden groepen, vernieuwd op verzoek of bij
   het openen van het bestand ([details](README.nl.md#active-directory)).
+- **Windows LAPS**: haal het wachtwoord van de lokale beheerder pas bij het verbinden uit AD (Windows LAPS, ook
+  versleuteld, en Legacy LAPS); wordt nooit opgeslagen.
 
 ## Bereikbaarheid
 

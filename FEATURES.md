@@ -58,6 +58,8 @@ Per server or group ([details](README.md#connection-routes)):
 
 - Link a group to an **OU**: computers become servers, sub-OUs become groups, refreshed on demand or when the file
   opens ([details](README.md#active-directory)).
+- **Windows LAPS**: fetch the local administrator password from AD just in time (Windows LAPS, also encrypted, and
+  legacy LAPS); never stored.
 
 ## Reachability
 

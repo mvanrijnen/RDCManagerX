@@ -122,6 +122,17 @@ zolang er een sessie open is); zelf toegevoegde servers blijven staan. Optioneel
 het bestand. De koppeling zelf erft niet over. De eerste keer dat een domeincontroller + OU bevraagd wordt, vraagt de
 app per pc om bevestiging, omdat een bestand van iemand anders naar een vreemde LDAP-server kan wijzen.
 
+### Windows LAPS
+
+Op de tab **LAPS** (per server of groep, erft over) kan RDCManagerX bij het verbinden het wachtwoord van de lokale
+beheerder uit Active Directory halen: Windows LAPS (`msLAPS-EncryptedPassword`, ontsleuteld als je account dat mag,
+of `msLAPS-Password`) of Legacy LAPS (`ms-Mcs-AdmPwd`, met de accountnaam uit de instellingen, standaard
+`Administrator`). AD wordt gelezen met je eigen Windows-account of met een ander account waarvan het wachtwoord bij
+elke verbinding wordt gevraagd. Het LAPS-wachtwoord wordt nergens opgeslagen (niet in de kluis, het bestand of de log)
+en gaat alleen naar de computer zelf, via route Direct of RDP-gateway met verplichte serverauthenticatie. Mag je
+account het wachtwoord niet lezen of ontsleutelen, dan meldt het tabblad dat. ⚠️ **Nog niet getest** met een echt
+domein.
+
 ## Aanmelden
 
 Het wachtwoord wordt bij elke verbinding gevraagd, tenzij het onthouden is in de wachtwoordkluis (*Wachtwoorden

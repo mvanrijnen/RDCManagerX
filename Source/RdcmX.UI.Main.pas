@@ -561,6 +561,7 @@ type
     /// <summary>Asks once per PC whether a local shell's start command may run (it comes from the file).</summary>
     function ApproveStartCommand(AServer: TRdcServer): Boolean;
     function AskSshUser(AServer: TRdcServer; out AUserName: string): Boolean;
+    function AskLapsPassword(AServer: TRdcServer; const AUserName, ATarget: string; out APassword: string): Boolean;
     procedure RememberSshUser(AServer: TRdcServer; const AUserName: string);
     function StartCommandKeyOf(ANode: TRdcNode): string;
     /// <summary>The user set or changed the start command in the properties dialog: that counts as approval.</summary>
@@ -1057,6 +1058,7 @@ begin
   FSessions.OnCredentialRequest := CredentialRequest;
   FSessions.OnApproveStartCommand := ApproveStartCommand;
   FSessions.OnAskSshUser := AskSshUser;
+  FSessions.OnAskLapsPassword := AskLapsPassword;
   FSessions.OnPlaceHost := PlaceNewHost;
   FSessionWindows := TDictionary<TRdcServer, TfrmSessionWindow>.Create;
   FStoredPasswordUsed := TDictionary<TRdcServer, string>.Create;
@@ -3297,6 +3299,15 @@ begin
     [lProtocol.StartCommand, AServer.Caption, lFileName, RdcShellCaption(lProtocol.Shell), lFolder]), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes;
   if Result then
     FAppSettings.ApproveShellCommand(lKey);
+end;
+
+function TfrmMain.AskLapsPassword(AServer: TRdcServer; const AUserName, ATarget: string; out APassword: string): Boolean;
+var
+  lRemember: Boolean;
+begin
+  // Shows where the password goes (the domain or DC), so a foreign file cannot send it somewhere unseen.
+  Result := RdcAskSshJumpSecret(Format(_('LAPS voor %s'), [AServer.Caption]),
+    Format(_('Wachtwoord van %s om het LAPS-wachtwoord te lezen bij %s:'), [AUserName, ATarget]), False, APassword, lRemember);
 end;
 
 function TfrmMain.AskSshUser(AServer: TRdcServer; out AUserName: string): Boolean;

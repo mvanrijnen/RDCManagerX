@@ -41,6 +41,7 @@ uses
   RdcmX.WireGuard in 'Source\RdcmX.WireGuard.pas',
   RdcmX.Route.SshJump in 'Source\RdcmX.Route.SshJump.pas',
   RdcmX.SshJump in 'Source\RdcmX.SshJump.pas',
+  RdcmX.Laps in 'Source\RdcmX.Laps.pas',
   RdcmX.Redirections in 'Source\RdcmX.Redirections.pas',
   RdcmX.Sessions in 'Source\RdcmX.Sessions.pas',
   RdcmX.Shortcuts in 'Source\RdcmX.Shortcuts.pas',

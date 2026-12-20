@@ -245,6 +245,30 @@ message only comes back when those settings change; files you save yourself coun
 </ul>
 <div class="note warn">Forgot your master password? It cannot be recovered. The vault can only be emptied; after that you set a new master password.</div>
 
+<h3>Windows LAPS: the local administrator password from Active Directory</h3>
+<p>On the <strong>LAPS</strong> tab (per server or group, inherited; only for RDP) turn on <em>Fetch the local administrator password
+from Active Directory</em>. At every connection RDCManagerX then reads the current password of that computer and logs on as its
+local administrator:</p>
+<ol>
+  <li><code>msLAPS-EncryptedPassword</code> (Windows LAPS, encrypted): decrypted only when your account may decrypt it
+    (<em>ADPasswordEncryptionPrincipal</em>, Domain Admins by default);</li>
+  <li><code>msLAPS-Password</code> (Windows LAPS, not encrypted): account name and password;</li>
+  <li><code>ms-Mcs-AdmPwd</code> (legacy LAPS): the password; the account name comes from <em>Account name for legacy LAPS</em>
+    (default <code>Administrator</code>).</li>
+</ol>
+<ul>
+  <li>AD is read with your own Windows account (signed and sealed LDAP), or with the account in <em>AD account to read with</em>;
+    its password is asked at every connection, showing where it goes, and never stored.</li>
+  <li>The domain is taken from the full server name, or else this PC's domain; <em>Domain or domain controller</em> overrides
+    it. Without an account only domains in this PC's domain tree are read: a file from someone else must not make RDCManagerX log
+    on to a foreign LDAP server.</li>
+  <li>The LAPS password is never stored (not in the vault, the file or the log; the log only says which attribute was used) and only
+    goes to the computer itself: route Direct or RDP gateway, with server authentication required. Tunnel routes are refused.</li>
+  <li>When your account may not read the password, or not decrypt it, the tab says so; ask your AD administrator for read rights on
+    the LAPS attributes of that OU.</li>
+</ul>
+<p><strong>Not tested yet</strong> against a real domain with LAPS.</p>
+
 <h3>Shared files: local profiles and %USERNAME%</h3>
 <p>A file you share with colleagues (network share, git) should not hold personal user names. Two tools help:</p>
 <ul>

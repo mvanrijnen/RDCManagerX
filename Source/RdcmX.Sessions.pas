@@ -28,7 +28,7 @@ uses
   Winapi.Messages, Winapi.Windows,
   System.Classes, System.Generics.Collections, System.SysUtils, System.Types,
   Vcl.Controls, Vcl.ExtCtrls,
-  RdcmX.AdminShell, RdcmX.Credentials, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Terminal.Commands, RdcmX.Terminal.Session;
+  RdcmX.AdminShell, RdcmX.Credentials, RdcmX.Laps, RdcmX.Model, RdcmX.Rdp.Session, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Terminal.Commands, RdcmX.Terminal.Session;
 
 type
   TRdcSessionEvent = procedure(ASender: TObject; AServer: TRdcServer) of object;
@@ -39,6 +39,8 @@ type
   TRdcApproveStartCommand = function(AServer: TRdcServer): Boolean of object;
   /// <summary>User name for an SSH server that has none anywhere (like PuTTY's "login as:"); False = cancelled.</summary>
   TRdcAskSshUser = function(AServer: TRdcServer; out AUserName: string): Boolean of object;
+  /// <summary>Password of the account LAPS reads Active Directory with (issue #55), never stored; False = cancelled.</summary>
+  TRdcAskLapsPassword = function(AServer: TRdcServer; const AUserName, ATarget: string; out APassword: string): Boolean of object;
   /// <summary>Route of one session with a local endpoint (UsesLocalEndpoint): lives as long as the session (also
   /// after a disconnect: "Opnieuw verbinden" and auto-reconnect reuse the endpoint); freed when the session is
   /// released (tab closed).</summary>
@@ -68,6 +70,12 @@ type
     FOnCredentialRequest: TRdcCredentialRequest;
     FOnApproveStartCommand: TRdcApproveStartCommand;
     FOnAskSshUser: TRdcAskSshUser;
+    FOnAskLapsPassword: TRdcAskLapsPassword;
+    /// <summary>LAPS fetches in progress: server -> sequence number; a result for another number is dropped.</summary>
+    FLapsPending: TDictionary<TRdcServer, Integer>;
+    FLapsSeq: Integer;
+    /// <summary>Cleared in Destroy, so a LAPS result arriving afterwards is dropped.</summary>
+    FAlive: IInterface;
     /// <summary>The user name typed for this connect when the settings have none.</summary>
     FSshUserName: string;
     FDeferRouteCredentials: Boolean;
@@ -77,6 +85,9 @@ type
     function BuildSettings(AServer: TRdcServer; out ASettings: TRdpConnectionSettings; out AError: string): Boolean;
     procedure AddSession(AServer: TRdcServer; ASession: TRdcSession);
     function ConnectRdp(AServer: TRdcServer): Boolean;
+    /// <summary>LAPS (issue #55): fetch the password in the background, then continue with FinishLapsConnect.</summary>
+    procedure StartLapsConnect(AServer: TRdcServer; ASession: TRdpSession; const AOptions: TRdcLapsOptions);
+    procedure FinishLapsConnect(AServer: TRdcServer; ASession: TRdpSession; ASuccess: Boolean; var AResult: TRdcLapsResult; const AError: string);
     function ConnectTerminal(AServer: TRdcServer): Boolean;
     function StartAdminShell(AServer: TRdcServer; out AError: string): Boolean;
     /// <summary>Asks what a terminal connect asks first: approval of a start command or administrator shell from the
@@ -156,6 +167,7 @@ type
     /// <summary>Asked before a local shell with a start command connects (approval per PC).</summary>
     property OnApproveStartCommand: TRdcApproveStartCommand read FOnApproveStartCommand write FOnApproveStartCommand;
     property OnAskSshUser: TRdcAskSshUser read FOnAskSshUser write FOnAskSshUser;
+    property OnAskLapsPassword: TRdcAskLapsPassword read FOnAskLapsPassword write FOnAskLapsPassword;
     /// <summary>Routes with DefersCredentials (Tailscale): ask the credentials after the endpoint is ready (default
     /// True). Off during a group connect with one typed password, which has to be handed over at once.</summary>
     property DeferRouteCredentials: Boolean read FDeferRouteCredentials write FDeferRouteCredentials;
@@ -173,7 +185,40 @@ uses
   mvr.Core.Lang,
   mvr.Core.Url,
   mvr.Win.Shell,
-  RdcmX.Log, RdcmX.Tailscale;
+  RdcmX.AdLdap, RdcmX.Log, RdcmX.Tailscale;
+
+type
+  /// <summary>Lives as long as the manager; a background result checks it before touching the manager.</summary>
+  IRdcAlive = interface
+    ['{6B1D3A5E-2F47-4C8B-9E31-7A0C5D2B9F14}']
+    function IsAlive: Boolean;
+    procedure Kill;
+  end;
+
+  TRdcAlive = class(TInterfacedObject, IRdcAlive)
+  private
+    FAlive: Boolean;
+  public
+    constructor Create;
+    function IsAlive: Boolean;
+    procedure Kill;
+  end;
+
+constructor TRdcAlive.Create;
+begin
+  inherited Create;
+  FAlive := True;
+end;
+
+function TRdcAlive.IsAlive: Boolean;
+begin
+  Result := FAlive;
+end;
+
+procedure TRdcAlive.Kill;
+begin
+  FAlive := False;
+end;
 
 const
   WM_RDCX_FREE_PENDING = WM_USER + 10;
@@ -196,6 +241,8 @@ begin
   FPendingFree := TList<TRdcSession>.Create;
   FDetached := TList<TRdcServer>.Create;
   FRoutes := TObjectDictionary<TRdcSession, TRdcSessionRoute>.Create([doOwnsValues]);
+  FLapsPending := TDictionary<TRdcServer, Integer>.Create;
+  FAlive := TRdcAlive.Create;
   FLoginTimer := TTimer.Create(nil);
   FLoginTimer.Enabled := False;
   FLoginTimer.Interval := 1000;
@@ -212,6 +259,8 @@ destructor TRdcSessionManager.Destroy;
 var
   lSession: TRdcSession;
 begin
+  (FAlive as IRdcAlive).Kill;
+  FreeAndNil(FLapsPending);
   FOnStateChanged := nil;
   FOnDisplayChanged := nil;
   FreeAndNil(FLoginTimer);
@@ -826,6 +875,11 @@ var
   lSession: TRdpSession;
   lSettings: TRdpConnectionSettings;
   lUserName: string;
+  lLaps: Boolean;
+  lLapsBase: string;
+  lLapsFilter: string;
+  lLapsOptions: TRdcLapsOptions;
+  lLapsTarget: string;
 begin
   Result := False;
   lExisting := Find(AServer);
@@ -849,8 +903,32 @@ begin
   lDomain := lSettings.Domain;
   lPassword := '';
   lFromVault := False;
+  lLaps := (lRouteError = '') and AServer.EffectiveLaps.Enabled;
+  if lLaps then
+  begin
+    // The LAPS password is only for the computer itself: never through a route that resolves its target elsewhere
+    // (a tunnel route could name another device than the AD computer).
+    if lProvider.UsesLocalEndpoint then
+      lRouteError := _('Het LAPS-wachtwoord gaat alleen via route Direct of RDP-gateway naar de computer zelf; kies een van die routes of zet LAPS uit.')
+    else
+    begin
+      lLapsOptions := Default(TRdcLapsOptions);
+      lLapsOptions.Host := AServer.Name;
+      lLapsOptions.Server := AServer.EffectiveLaps.Server;
+      lLapsOptions.LegacyAccount := AServer.EffectiveLaps.LegacyAccount;
+      lLapsOptions.UserName := RdcExpandUserVariables(AServer.EffectiveLaps.UserName);
+      lLapsOptions.AllowForeign := lLapsOptions.UserName <> '';
+      if not RdcLapsSearch(lLapsOptions.Host, lLapsOptions.Server, RdcThisPcDomain, lLapsOptions.AllowForeign, lLapsBase, lLapsFilter, lLapsTarget, lError) then
+        lRouteError := Format(_('LAPS: %s'), [lError])
+      else if (lLapsOptions.UserName <> '') and (not Assigned(FOnAskLapsPassword) or not FOnAskLapsPassword(AServer, lLapsOptions.UserName, lLapsTarget, lLapsOptions.Password)) then
+      begin
+        WipeString(lSettings.GatewayPassword);
+        Exit;
+      end;
+    end;
+  end;
   lAskLater := (lRouteError = '') and lProvider.UsesLocalEndpoint and lProvider.DefersCredentials and FDeferRouteCredentials;
-  if (lRouteError = '') and not lAskLater and Assigned(FOnCredentialRequest) and not FOnCredentialRequest(AServer, CredentialContextFor(AServer), lUserName, lDomain, lPassword, lFromVault) then
+  if (lRouteError = '') and not lLaps and not lAskLater and Assigned(FOnCredentialRequest) and not FOnCredentialRequest(AServer, CredentialContextFor(AServer), lUserName, lDomain, lPassword, lFromVault) then
   begin
     WipeString(lSettings.GatewayPassword);
     Exit;
@@ -882,6 +960,12 @@ begin
     lSession.BeginPrepare('');
     lSession.PrepareFailed(lRouteError);
   end
+  else if lLaps then
+  begin
+    ReleaseEndpoint(lSession);
+    StartLapsConnect(AServer, lSession, lLapsOptions);
+    WipeString(lLapsOptions.Password);
+  end
   else if lProvider.UsesLocalEndpoint then
     ConnectViaEndpoint(AServer, lSession, lSession.Settings.Port, lProvider, lAskLater, Default(TRdcSshOptions))
   else
@@ -891,6 +975,86 @@ begin
     lSession.Connect;
   end;
   Result := True;
+end;
+
+procedure TRdcSessionManager.StartLapsConnect(AServer: TRdcServer; ASession: TRdpSession; const AOptions: TRdcLapsOptions);
+var
+  lAlive: IRdcAlive;
+  lOptions: TRdcLapsOptions;
+  lSeq: Integer;
+begin
+  Inc(FLapsSeq);
+  lSeq := FLapsSeq;
+  FLapsPending.AddOrSetValue(AServer, lSeq);
+  lOptions := AOptions;
+  lAlive := FAlive as IRdcAlive;
+  ASession.BeginPrepare(_('LAPS-wachtwoord ophalen uit Active Directory...'));
+  TRdcLog.Write(Format('%s: LAPS-wachtwoord ophalen (%s)', [AServer.Caption, IfThen(lOptions.UserName = '', 'huidig account', lOptions.UserName)]));
+  TThread.CreateAnonymousThread(
+    procedure
+    var
+      lError: string;
+      lResult: TRdcLapsResult;
+      lSuccess: Boolean;
+    begin
+      try
+        lSuccess := RdcLapsFetch(lOptions, lResult, lError);
+      except
+        on E: Exception do
+        begin
+          lSuccess := False;
+          lError := E.Message;
+        end;
+      end;
+      WipeString(lOptions.Password);
+      TThread.Queue(nil,
+        procedure
+        var
+          lCurrent: Integer;
+        begin
+          try
+            // The manager is gone, the tab was closed, or a newer connect started: drop the result.
+            if lAlive.IsAlive and FLapsPending.TryGetValue(AServer, lCurrent) and (lCurrent = lSeq) then
+            begin
+              FLapsPending.Remove(AServer);
+              if (Find(AServer) = ASession) and (ASession.State <> rssDisconnected) then
+                FinishLapsConnect(AServer, ASession, lSuccess, lResult, lError);
+            end;
+          finally
+            lResult.Wipe;
+          end;
+        end);
+    end).Start;
+end;
+
+procedure TRdcSessionManager.FinishLapsConnect(AServer: TRdcServer; ASession: TRdpSession; ASuccess: Boolean; var AResult: TRdcLapsResult; const AError: string);
+var
+  lLevel: Cardinal;
+  lSettings: TRdpConnectionSettings;
+begin
+  if not ASuccess then
+  begin
+    TRdcLog.Write(Format('%s: LAPS mislukt: %s', [AServer.Caption, AError]));
+    ASession.PrepareFailed(Format(_('LAPS: %s'), [AError]));
+    Exit;
+  end;
+  // Never the password in the log: only where it came from.
+  TRdcLog.Write(Format('%s: LAPS-wachtwoord uit %s voor %s\%s', [AServer.Caption, AResult.Source, AResult.Domain, AResult.UserName]));
+  lSettings := ASession.Settings;
+  lSettings.UserName := AResult.UserName;
+  lSettings.Domain := AResult.Domain;
+  lSettings.Password := AResult.Password;
+  AResult.Wipe;
+  // Like a vault password: only to a server that proves its identity (route Direct or Gateway, see ConnectRdp).
+  lLevel := TRdcPasswordVault.AuthenticationLevelFor(lSettings.AuthenticationLevel, True, False);
+  if lLevel <> lSettings.AuthenticationLevel then
+  begin
+    TRdcLog.Write(Format('%s: AuthenticationLevel %d -> %d (LAPS-wachtwoord)', [AServer.Caption, lSettings.AuthenticationLevel, lLevel]));
+    lSettings.AuthenticationLevel := lLevel;
+  end;
+  ASession.Settings := lSettings;
+  WipeString(lSettings.Password);
+  ASession.Connect;
 end;
 
 procedure TRdcSessionManager.Disconnect(AServer: TRdcServer);

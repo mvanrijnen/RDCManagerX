@@ -125,6 +125,7 @@
         <DCCReference Include="Source\RdcmX.WireGuard.pas"/>
         <DCCReference Include="Source\RdcmX.Route.SshJump.pas"/>
         <DCCReference Include="Source\RdcmX.SshJump.pas"/>
+        <DCCReference Include="Source\RdcmX.Laps.pas"/>
         <DCCReference Include="Source\RdcmX.Redirections.pas"/>
         <DCCReference Include="Source\RdcmX.Sessions.pas"/>
         <DCCReference Include="Source\RdcmX.Shortcuts.pas"/>

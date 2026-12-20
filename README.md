@@ -123,6 +123,16 @@ you added yourself stay. Optionally the group refreshes when the file is opened.
 The first query of a domain controller + OU asks for confirmation once per PC, because a file from someone else could
 point at a foreign LDAP server.
 
+### Windows LAPS
+
+On the **LAPS** tab (per server or group, inherited) RDCManagerX can fetch the local administrator password from
+Active Directory when you connect: Windows LAPS (`msLAPS-EncryptedPassword`, decrypted when your account is allowed,
+or `msLAPS-Password`) or legacy LAPS (`ms-Mcs-AdmPwd`, with the account name from the settings, default
+`Administrator`). It reads AD with your own Windows account or with another account whose password is asked at every
+connection. The LAPS password is never stored (not in the vault, the file or the log) and only goes to the computer
+itself, over route Direct or RDP gateway with server authentication required. When your account may not read or
+decrypt the password, the tab says so. ⚠️ **Not tested yet** against a real domain.
+
 ## Logon
 
 The password is asked at every connect, unless it is remembered in the password vault (*Remember passwords* in

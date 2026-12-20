@@ -511,6 +511,10 @@ begin
     lPage.SetHint('transport', _('HTTPS gebruikt het certificaat van de WinRM-listener op de server. HTTP werkt zonder certificaat; WinRM versleutelt de berichten dan zelf (Kerberos of NTLM).'));
     lPage.SetHint('remotePort', _('Alleen invullen als de WinRM-listener op een andere poort staat; 0 = 5986 (HTTPS) of 5985 (HTTP).'));
     lPage.SetHint('psAuthentication', _('Standaard: Windows kiest (Kerberos in een domein, anders NTLM). Kerberos: alleen Kerberos, dus geen terugval op NTLM.'));
+    lPage.SetHint('lapsEnabled', _('Haalt bij elke verbinding het wachtwoord van de lokale beheerder uit AD: eerst msLAPS-EncryptedPassword (ontsleuteld als je dat mag), dan msLAPS-Password, dan ms-Mcs-AdmPwd (Legacy LAPS). Je account heeft leesrecht op die attributen nodig.'));
+    lPage.SetHint('lapsLegacyAccount', _('Legacy LAPS slaat geen accountnaam op: met welk lokaal account wordt aangemeld (standaard Administrator). Windows LAPS geeft de naam zelf mee.'));
+    lPage.SetHint('lapsServer', _('Leeg = het domein uit de volledige servernaam, of anders het domein van deze pc. Een domeincontroller moet bij het domein van de server horen.'));
+    lPage.SetHint('lapsUser', _('Ander account om AD mee te lezen, bijv. CONTOSO\laps-lezer of laps-lezer@contoso.com. Het wachtwoord wordt bij elke verbinding gevraagd en niet bewaard. Leeg = je eigen Windows-account.'));
     lPage.SetHint('remoteUser', _('Account op de server, bijv. CONTOSO\beheerder. Leeg = je eigen Windows-account. Het wachtwoord vraagt het tabblad bij het verbinden.'));
     lPage.SetHint('configurationName', _('Sessieconfiguratie op de server (bijv. een JEA-eindpunt). Leeg = de standaard (microsoft.powershell).'));
     lPage.SetHint('client', _('Met welke PowerShell op deze pc Enter-PSSession draait. PowerShell 7 moet geïnstalleerd zijn.'));
@@ -859,6 +863,14 @@ begin
   BuildRoutePage;
   BuildSshPage;
   BuildPsRemotingPage;
+
+  // LAPS (issue #55): RDP only, so ApplyProtocolLayout hides it for the terminal types like the other RDP tabs.
+  lPage := AddPage('LAPS', TRdcxLapsSettings);
+  lPage.AddCheck('lapsEnabled', _('Wachtwoord van de lokale beheerder uit Active Directory halen (LAPS)'));
+  lPage.AddText('lapsLegacyAccount', _('Accountnaam bij Legacy LAPS'), 200);
+  lPage.AddText('lapsServer', _('Domein of domeincontroller (optioneel)'), 300);
+  lPage.AddText('lapsUser', _('AD-account om mee te lezen (optioneel)'), 200);
+  lPage.AddHint(_('Bij verbinden haalt RDCManagerX het actuele wachtwoord op (Windows LAPS of Legacy LAPS) en meldt aan als die lokale beheerder. Het wachtwoord wordt nergens opgeslagen. Alleen voor route Direct of RDP-gateway, en de server moet zich dan met een geldig certificaat bekendmaken.'));
 
   // Weergave: één tabblad en één vinkje voor drie secties (rdcmx, remoteDesktop, displaySettings), zodat er geen
   // tegenstrijdige combinaties ontstaan. Miniatuur-instellingen staan er niet op (geen miniaturen in RDCManX);

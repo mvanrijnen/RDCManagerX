@@ -498,6 +498,23 @@ type
     function Agent: string;
   end;
 
+  /// <summary>RDCManX extra (issue #55): fetch the local administrator password from Active Directory (Windows LAPS
+  /// or legacy LAPS) at connect time, for RDP. Inherits, never in the .rdg. The password itself is never stored.</summary>
+  TRdcxLapsSettings = class(TRdcSettingsGroup)
+  public
+    class function XmlName: string; override;
+    class function ElementOrder: TArray<string>; override;
+    class function ElementDefaults: TArray<string>; override;
+    class function InRdg: Boolean; override;
+    function Enabled: Boolean;
+    /// <summary>Account name for legacy LAPS (ms-Mcs-AdmPwd stores no name); Windows LAPS names its account itself.</summary>
+    function LegacyAccount: string;
+    /// <summary>Domain or domain controller to query; empty = the server's DNS domain, else this PC's domain.</summary>
+    function Server: string;
+    /// <summary>Account (DOMAIN\user or user@domain) to read AD with; empty = the current Windows account.</summary>
+    function UserName: string;
+  end;
+
   /// <summary>RDCManX extra: PowerShell remoting (WinRM, Enter-PSSession) connection details. Inherits like SSH, never
   /// in the .rdg; only used for servers with protocol PSRemoting. Validated before use (RdcmX.Terminal.Commands).</summary>
   TRdcxPsRemotingSettings = class(TRdcSettingsGroup)
@@ -540,6 +557,7 @@ type
     function GetProtocol: TRdcxProtocolSettings;
     function GetSsh: TRdcxSshSettings;
     function GetPsRemoting: TRdcxPsRemotingSettings;
+    function GetLaps: TRdcxLapsSettings;
   public
     constructor Create(AInherit: Boolean);
     destructor Destroy; override;
@@ -569,6 +587,7 @@ type
     property Protocol: TRdcxProtocolSettings read GetProtocol;
     property Ssh: TRdcxSshSettings read GetSsh;
     property PsRemoting: TRdcxPsRemotingSettings read GetPsRemoting;
+    property Laps: TRdcxLapsSettings read GetLaps;
   end;
 
   // --- Nodes -------------------------------------------------------------------------------------------------
@@ -624,6 +643,7 @@ type
     function EffectiveExperience: TRdcxExperienceSettings;
     function EffectiveSsh: TRdcxSshSettings;
     function EffectivePsRemoting: TRdcxPsRemotingSettings;
+    function EffectiveLaps: TRdcxLapsSettings;
     function EffectiveSecurity: TRdcSecuritySettings;
     /// <summary>Effectieve credentials (inclusief file-profiel) gesplitst voor de RDP-control. False bij een extern profiel of onbekend file-profiel.</summary>
     function ResolveLogon(out ADomain, AUserName: string): Boolean;
@@ -1926,6 +1946,51 @@ begin
     Result := cRdcSshAgentDefault;
 end;
 
+{ TRdcxLapsSettings }
+
+class function TRdcxLapsSettings.XmlName: string;
+begin
+  Result := 'rdcmxLaps';
+end;
+
+class function TRdcxLapsSettings.ElementOrder: TArray<string>;
+begin
+  // Own element names, so the per-element hints stay unambiguous.
+  Result := ['lapsEnabled', 'lapsLegacyAccount', 'lapsServer', 'lapsUser'];
+end;
+
+class function TRdcxLapsSettings.ElementDefaults: TArray<string>;
+begin
+  Result := [cRdcFalse, 'Administrator', '', ''];
+end;
+
+class function TRdcxLapsSettings.InRdg: Boolean;
+begin
+  Result := False;
+end;
+
+function TRdcxLapsSettings.Enabled: Boolean;
+begin
+  Result := GetBool('lapsEnabled');
+end;
+
+function TRdcxLapsSettings.LegacyAccount: string;
+begin
+  Result := Trim(GetValue('lapsLegacyAccount'));
+  if Result = '' then
+    Result := 'Administrator';
+end;
+
+function TRdcxLapsSettings.Server: string;
+begin
+  Result := Trim(GetValue('lapsServer'));
+end;
+
+function TRdcxLapsSettings.UserName: string;
+begin
+  Result := Trim(GetValue('lapsUser'));
+end;
+
 { TRdcxPsRemotingSettings }
 
 class function TRdcxPsRemotingSettings.XmlName: string;
@@ -2264,6 +2329,7 @@ begin
   FGroups.Add(TRdcxProtocolSettings.Create);
   FGroups.Add(TRdcxSshSettings.Create);
   FGroups.Add(TRdcxPsRemotingSettings.Create);
+  FGroups.Add(TRdcxLapsSettings.Create);
   for lGroup in FGroups do
     lGroup.Inherit := AInherit;
 end;
@@ -2355,6 +2421,11 @@ end;
 function TRdcNodeSettings.GetPsRemoting: TRdcxPsRemotingSettings;
 begin
   Result := TRdcxPsRemotingSettings(Find(TRdcxPsRemotingSettings));
+end;
+
+function TRdcNodeSettings.GetLaps: TRdcxLapsSettings;
+begin
+  Result := TRdcxLapsSettings(Find(TRdcxLapsSettings));
 end;
 
 function TRdcNodeSettings.GetExperience: TRdcxExperienceSettings;
@@ -2518,6 +2589,11 @@ end;
 function TRdcNode.EffectiveSsh: TRdcxSshSettings;
 begin
   Result := TRdcxSshSettings(Effective(TRdcxSshSettings));
+end;
+
+function TRdcNode.EffectiveLaps: TRdcxLapsSettings;
+begin
+  Result := TRdcxLapsSettings(Effective(TRdcxLapsSettings));
 end;
 
 function TRdcNode.EffectivePsRemoting: TRdcxPsRemotingSettings;
