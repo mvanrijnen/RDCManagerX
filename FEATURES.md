@@ -40,13 +40,13 @@ Per server or group ([details](README.md#connection-routes)):
   through the tailnet. **Check security** reports an allow-all policy, a missing tag, Tailnet Lock, shared devices,
   routes and (optionally) open ports on your targets.
 - **WireGuard** tunnel in user space: no driver, no admin rights, no WireGuard app; import a `.conf` file.
-- **SSH jump host** (bastion): RDP and SSH through an SSH tunnel to the jump host, with password, key file or the
-  OpenSSH agent; the jump host's key is checked against your known_hosts, and no other program can use the tunnel.
+- **SSH jump host** (bastion): RDP and SSH through an SSH tunnel to the jump host, with password, key file (also
+  PuTTY `.ppk`), the OpenSSH agent or Pageant; the jump host's key is checked against your known_hosts, and no other program can use the tunnel.
 
 ## Terminal tabs
 
 - **[SSH](README.md#terminal-tabs)** with the Windows OpenSSH client, also through Tailscale or WireGuard;
-  known_hosts checking stays on.
+  known_hosts checking stays on. Keys from a file, the Windows OpenSSH agent or Pageant (also PuTTY `.ppk` keys).
 - **Copy and paste** like Windows Terminal, optionally **copy on select** like PuTTY.
 - **PowerShell remoting** (Enter-PSSession over HTTPS or HTTP, Kerberos/Negotiate).
 - **Local shells** (cmd, Windows PowerShell, PowerShell 7) with a start folder and start command, optionally as

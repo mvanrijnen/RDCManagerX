@@ -289,8 +289,8 @@ optional preshared key are only in the password vault, bound to the endpoint and
 <code>.conf</code> file afterwards, because it holds the private key unencrypted. Several colleagues each use their own key
 (their own peer on the server).</p>
 <p><strong>SSH jump hosts.</strong> In <em>File &gt; SSH jump hosts</em> enter the jump host, its port (empty = 22), the user and how
-RDCManagerX logs on: a password, a key file (OpenSSH or PEM format, not <code>.ppk</code>; optionally with a passphrase) or a key in
-the OpenSSH agent (<code>ssh-add</code>). A password or passphrase is only in the password vault, bound to the jump host, port and
+RDCManagerX logs on: a password, a key file (OpenSSH, PEM or PuTTY <code>.ppk</code> format, versions 2 and 3; optionally with a
+passphrase), a key in the OpenSSH agent (<code>ssh-add</code>) or a key in Pageant (PuTTY 0.75 or newer, already running). A password or passphrase is only in the password vault, bound to the jump host, port and
 user; left empty, it is asked when connecting. The first time, the jump host's key is shown with its SHA256 fingerprint: trust
 it only when it matches what the administrator gives you; it is then added to your <code>known_hosts</code>. A changed key is always
 refused, and the password is only sent after that check. Unlike <code>ssh -L</code>, no other program on this PC can use the tunnel.
@@ -313,7 +313,8 @@ of connection; only the tabs that belong to it stay visible.</p>
   <tr><th>Kind</th><th>What happens</th></tr>
   <tr><td>Remote desktop (RDP)</td><td>The default: an RDP session to the server.</td></tr>
   <tr><td>SSH</td><td><code>ssh.exe</code> (the Windows OpenSSH client) in a terminal tab. On the <em>SSH</em> tab: port, user name,
-    key file and jump host (inherited from the group). Keys from ssh-agent and <code>~\.ssh</code> work by themselves. ssh checks
+    key file, jump host and agent (inherited from the group). Keys from ssh-agent and <code>~\.ssh</code> work by themselves;
+    choose <em>Agent: Pageant</em> to use the keys in Pageant instead. ssh checks
     host keys against your <code>known_hosts</code>; you type a password in the tab. When no user name is set anywhere, RDCManagerX
     asks for one before connecting (like PuTTY's <em>login as</em>), with the option to remember it with the server.</td></tr>
   <tr><td>PowerShell remoting (WinRM)</td><td><code>Enter-PSSession</code> in a terminal tab. On the <em>PowerShell remoting</em> tab:
@@ -354,10 +355,12 @@ the installer (in Program Files): a program you run as administrator belongs in 
 file on the <em>SSH</em> tab, a default key in <code>%USERPROFILE%\.ssh</code> or a key in ssh-agent. Otherwise the connection
 stops with <code>Permission denied (publickey)</code> and RDCManagerX adds a tip below the message.</p>
 <ol>
-  <li><strong>PuTTY key (<code>.ppk</code>):</strong> the OpenSSH client cannot read it. Open it in PuTTYgen and choose
-    <em>Conversions &gt; Export OpenSSH key (force new file format)</em> (the new format protects the passphrase better). Save it
-    as e.g. <code>%USERPROFILE%\.ssh\&lt;name&gt;</code> and choose <code>~\.ssh\&lt;name&gt;</code> as the key file.
-    RDCManagerX refuses a <code>.ppk</code> as key file with the same explanation.</li>
+  <li><strong>PuTTY key (<code>.ppk</code>):</strong> the OpenSSH client cannot read it. Easiest: load it in Pageant and choose
+    <em>Agent: Pageant</em> on the <em>SSH</em> tab (the <code>.ppk</code> may stay as key file; it is not passed to ssh). Or open it
+    in PuTTYgen and choose <em>Conversions &gt; Export OpenSSH key (force new file format)</em>, save it as e.g.
+    <code>%USERPROFILE%\.ssh\&lt;name&gt;</code> and choose <code>~\.ssh\&lt;name&gt;</code> as the key file. Without Pageant
+    RDCManagerX refuses a <code>.ppk</code> as key file with this explanation. The SSH jump host route reads <code>.ppk</code> files
+    itself.</li>
   <li><strong>Permissions:</strong> ssh refuses a key that others can read (<code>UNPROTECTED PRIVATE KEY FILE</code>). In
     <code>%USERPROFILE%\.ssh</code> the permissions are usually right already; otherwise:
     <code>icacls "&lt;key file&gt;" /inheritance:r /grant:r "%USERNAME%:F" /grant:r "SYSTEM:F" /grant:r "*S-1-5-32-544:F"</code>.
@@ -368,9 +371,9 @@ stops with <code>Permission denied (publickey)</code> and RDCManagerX adds a tip
     <code>Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent</code>, then <code>ssh-add "&lt;key file&gt;"</code>.
     ssh then no longer asks for the passphrase. Note: the agent keeps the key unlocked for your Windows account, also after a
     restart. A certificate goes next to the key as <code>&lt;key&gt;-cert.pub</code>.</li>
-  <li><strong>Pageant (alternative):</strong> Pageant 0.75+ can serve OpenSSH too
-    (<code>pageant --openssh-config &lt;file&gt;</code>, then <code>IdentityAgent</code> in <code>~\.ssh\config</code>); the
-    <code>.ppk</code> stays where it is.</li>
+  <li><strong>Pageant (alternative):</strong> choose <em>Agent: Pageant</em> on the <em>SSH</em> tab (per server or group). Pageant
+    0.75 or newer must already run with the key loaded; RDCManagerX finds its pipe and only uses it when Pageant runs under your own
+    Windows account. <em>Agent: None</em> makes ssh use no agent at all.</li>
 </ol>
 
 <h3>Importing PuTTY sessions</h3>
@@ -378,8 +381,8 @@ stops with <code>Permission denied (publickey)</code> and RDCManagerX adds a tip
 choose the sessions in a list; they go into the subgroup <strong>PuTTY</strong> of the selected group. Host name (also
 <code>user@host</code>), port, user name and an OpenSSH key file are taken over.</p>
 <ul>
-  <li>The OpenSSH client cannot read a PuTTY key (<code>.ppk</code>): export it with PuTTYgen (<em>Conversions &gt; Export OpenSSH
-    key</em>) or use ssh-agent. Proxy settings are not taken over either; the import reports both.</li>
+  <li>A PuTTY key (<code>.ppk</code>) is taken over with <em>Agent: Pageant</em>: load the key in Pageant before you connect. Proxy
+    settings are not taken over; the import reports both.</li>
   <li>Protocols other than SSH (telnet, serial) are skipped.</li>
   <li>Passwords and trusted host keys are never taken over: ssh asks to confirm an unknown host key at the first connection.</li>
   <li>Importing again only adds sessions that are not there yet (same host, port and user).</li>
@@ -497,7 +500,7 @@ password, the vault can only be emptied.</p>
   <li><em>Host key CHANGED</em>: the jump host's key differs from the line in <code>known_hosts</code>. Nothing was sent. Check with the
     administrator; if the change is expected, remove the old line from <code>%USERPROFILE%\.ssh\known_hosts</code>.</li>
   <li><em>Refused</em> at logon: check the user, the password or passphrase, or that the key is loaded in the agent (<code>ssh-add -l</code>).
-    A <code>.ppk</code> key from PuTTY must first be converted to OpenSSH format (PuTTYgen, <em>Conversions</em>).</li>
+    With Pageant, check that it runs under your own Windows account with the key loaded.</li>
   <li>The jump host is reached but the server is not: the jump host must allow TCP forwarding (<code>AllowTcpForwarding</code>) to the
     server's port, and resolve the name in <em>Address from the jump host</em> itself.</li>
 </ul>

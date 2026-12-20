@@ -46,14 +46,15 @@ Per server of groep ([details](README.nl.md#verbindingsroutes)):
   tag, Tailnet Lock, gedeelde apparaten, routes en (desgewenst) open poorten op je doel-pc's.
 - **WireGuard**-tunnel in user space: geen driver, geen beheerdersrechten, geen WireGuard-app; importeer een
   `.conf`-bestand.
-- **SSH-jumphost** (bastion): RDP en SSH via een SSH-tunnel naar de jumphost, met wachtwoord, sleutelbestand of de
-  OpenSSH-agent; de sleutel van de jumphost wordt gecontroleerd tegen je known_hosts, en geen ander programma kan de
+- **SSH-jumphost** (bastion): RDP en SSH via een SSH-tunnel naar de jumphost, met wachtwoord, sleutelbestand (ook
+  PuTTY `.ppk`), de OpenSSH-agent of Pageant; de sleutel van de jumphost wordt gecontroleerd tegen je known_hosts, en geen ander programma kan de
   tunnel gebruiken.
 
 ## Terminaltabbladen
 
 - **[SSH](README.nl.md#terminaltabbladen)** met de OpenSSH-client van Windows, ook via Tailscale of WireGuard;
-  de controle via known_hosts blijft aan.
+  de controle via known_hosts blijft aan. Sleutels uit een bestand, de OpenSSH-agent van Windows of Pageant (ook
+  PuTTY-sleutels `.ppk`).
 - **Kopiëren en plakken** zoals in Windows Terminal, optioneel **kopiëren bij selecteren** zoals in PuTTY.
 - **PowerShell remoting** (Enter-PSSession via HTTPS of HTTP, Kerberos/Negotiate).
 - **Lokale shells** (cmd, Windows PowerShell, PowerShell 7) met een startmap en startcommando, optioneel als

@@ -173,7 +173,7 @@ uses
   mvr.Core.Lang,
   mvr.Core.Url,
   mvr.Win.Shell,
-  RdcmX.Log;
+  RdcmX.Log, RdcmX.Tailscale;
 
 const
   WM_RDCX_FREE_PENDING = WM_USER + 10;
@@ -654,6 +654,11 @@ begin
     Result.UserName := FSshUserName;
   Result.IdentityFile := lSsh.IdentityFile;
   Result.JumpHost := RdcExpandUserVariables(lSsh.JumpHost);
+  Result.Agent := lSsh.Agent;
+  // Pageant's pipe name is per user and derived by Pageant itself: the bridge finds it now (and checks the process
+  // serving it runs as this user). A failure is reported by RdcSshCommandLine in the tab.
+  if Result.Agent = cRdcSshAgentPageant then
+    TRdcTsBridge.SshPageantPipe(Result.AgentPipe, Result.AgentError);
 end;
 
 function TRdcSessionManager.TerminalRouteOf(AServer: TRdcServer): TRdcRouteProvider;

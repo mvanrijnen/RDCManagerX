@@ -53,7 +53,7 @@ object frmSshJumps: TfrmSshJumps
   object lblAuthMethod: TLabel
     Hint =
       'Hoe RDCManagerX zich aanmeldt bij de jumphost: met een wachtwoord, ee' +
-      'n sleutelbestand of een sleutel in de OpenSSH-agent.'
+      'n sleutelbestand of een sleutel in de OpenSSH-agent of Pageant.'
     Left = 12
     Top = 278
     Width = 87
@@ -62,8 +62,8 @@ object frmSshJumps: TfrmSshJumps
   end
   object lblKeyFile: TLabel
     Hint =
-      'Private sleutel (OpenSSH- of PEM-formaat; geen .ppk). Alleen een lokaa' +
-      'l pad, bijv. ~\.ssh\id_ed25519.'
+      'Private sleutel (OpenSSH-, PEM- of PuTTY .ppk-formaat). Alleen een lok' +
+      'aal pad, bijv. ~\.ssh\id_ed25519.'
     Left = 12
     Top = 310
     Width = 81
@@ -189,7 +189,7 @@ object frmSshJumps: TfrmSshJumps
   object cbAuthMethod: TComboBox
     Hint =
       'Hoe RDCManagerX zich aanmeldt bij de jumphost: met een wachtwoord, ee' +
-      'n sleutelbestand of een sleutel in de OpenSSH-agent.'
+      'n sleutelbestand of een sleutel in de OpenSSH-agent of Pageant.'
     Left = 150
     Top = 274
     Width = 362
@@ -200,12 +200,13 @@ object frmSshJumps: TfrmSshJumps
     Items.Strings = (
       'Wachtwoord'
       'Sleutelbestand'
-      'OpenSSH-agent (ssh-add)')
+      'OpenSSH-agent (ssh-add)'
+      'Pageant (PuTTY)')
   end
   object edtKeyFile: TEdit
     Hint =
-      'Private sleutel (OpenSSH- of PEM-formaat; geen .ppk). Alleen een lokaa' +
-      'l pad, bijv. ~\.ssh\id_ed25519.'
+      'Private sleutel (OpenSSH-, PEM- of PuTTY .ppk-formaat). Alleen een lok' +
+      'aal pad, bijv. ~\.ssh\id_ed25519.'
     Left = 150
     Top = 306
     Width = 362

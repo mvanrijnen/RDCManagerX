@@ -35,7 +35,7 @@ const (
 	codeOffline       = -7
 )
 
-const bridgeVersion = "4" // 2: WireGuard, AllowPid; 3: security check (#47); 4: SSH jump host (#49)
+const bridgeVersion = "5" // 2: WireGuard, AllowPid; 3: security check (#47); 4: SSH jump host (#49); 5: .ppk, Pageant (#54)
 
 // bridgeNode: a Tailscale node (node.go) or a plain WireGuard tunnel (wg.go) behind the same handles.
 type bridgeNode interface {
@@ -320,6 +320,26 @@ func TsSshProbeHostKey(configJSON *C.char, buf *C.char, buflen C.int) C.int {
 		return codeInvalidArgs
 	}
 	data, _ := json.Marshal(sshProbe(C.GoString(configJSON)))
+	return writeBuf(buf, buflen, string(data))
+}
+
+// TsSshPageantPipe finds Pageant's OpenSSH agent pipe of this Windows user (served by a process of the same user)
+// and writes JSON {"pipe": "//./pipe/pageant....", "error": ""} with the path in the form ssh.exe accepts for
+// IdentityAgent, or an empty pipe and an error text.
+//
+//export TsSshPageantPipe
+func TsSshPageantPipe(buf *C.char, buflen C.int) C.int {
+	var res struct {
+		Pipe  string `json:"pipe"`
+		Error string `json:"error"`
+	}
+	pipe, err := pageantPipeForSsh()
+	if err != nil {
+		res.Error = err.Error()
+	} else {
+		res.Pipe = pipe
+	}
+	data, _ := json.Marshal(res)
 	return writeBuf(buf, buflen, string(data))
 }
 

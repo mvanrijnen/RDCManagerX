@@ -107,7 +107,9 @@ optioneel met startmap en opdracht). Kies dat op de tab **Type** van Eigenschapp
 je RDP-sessies. Een lokale shell kan **als administrator** draaien: Windows vraagt toestemming (UAC) en de shell opent in
 een apart verhoogd venster, zodat RDCManagerX zelf en je RDP-sessies gewoon zonder verhoogde rechten blijven draaien.
 **Server > PuTTY-sessies importeren** zet opgeslagen PuTTY-SSH-sessies om in servers. SSH werkt ook via de Tailscale- en
-WireGuard-route (`ssh.exe` controleert dan nog steeds de hostsleutel van de echte server). Meer in de handleiding.
+WireGuard-route (`ssh.exe` controleert dan nog steeds de hostsleutel van de echte server). Sleutels komen uit een
+sleutelbestand, de OpenSSH-agent van Windows of **Pageant** (kies de agent per server of groep op de tab SSH); een
+PuTTY-sleutel (`.ppk`) werkt via Pageant. Meer in de handleiding.
 
 ## Active Directory
 
@@ -168,7 +170,7 @@ instellingen erft de route van de bovenliggende groep.
 |---|---|
 | **Direct** (standaard) | Hetzelfde gedrag als vroeger. Ook de instellingen op de tab *Gateway* (RDCMan-compatibel) blijven gelden. |
 | **Via Tailscale-netwerk** | RDCManagerX wordt zelf, tijdelijk, een apparaat in je tailnet en stuurt alleen zijn eigen RDP-verkeer daarover. Tailscale hoeft op deze pc niet geïnstalleerd te zijn. ⚠️ **Alleen veilig met een ACL in je tailnet** (zie [Tailscale](#tailscale)). |
-| **Via SSH-jumphost** | Verbinden via een SSH-jumphost (bastion) uit **Bestand > SSH-jumphosts**. RDCManagerX zet de SSH-verbinding zelf op en tunnelt alleen deze sessie naar de server (zijn eigen poort, standaard 3389), zoals de jumphost hem bereikt; de tunnel sluit met de sessie. Wachtwoord, sleutelbestand of OpenSSH-agent; de hostsleutel van de jumphost wordt gecontroleerd tegen je `known_hosts`. ⚠️ **Nog niet getest** met een echte bastion. |
+| **Via SSH-jumphost** | Verbinden via een SSH-jumphost (bastion) uit **Bestand > SSH-jumphosts**. RDCManagerX zet de SSH-verbinding zelf op en tunnelt alleen deze sessie naar de server (zijn eigen poort, standaard 3389), zoals de jumphost hem bereikt; de tunnel sluit met de sessie. Wachtwoord, sleutelbestand (OpenSSH, PEM of PuTTY `.ppk`), de OpenSSH-agent of Pageant; de hostsleutel van de jumphost wordt gecontroleerd tegen je `known_hosts`. ⚠️ **Nog niet getest** met een echte bastion. |
 | **Via WireGuard-tunnel** | RDCManagerX bouwt zelf een WireGuard-tunnel naar een bestaande WireGuard-server, in user space: geen stuurprogramma, geen beheerdersrechten, geen WireGuard-app nodig, en de rest van deze pc gebruikt de tunnel niet. Importeer een `.conf`-bestand of maak een sleutel via **Bestand > WireGuard-tunnels**. Alleen doelen binnen de AllowedIPs van de tunnel; namen alleen via de DNS in de tunnel. |
 | **Via RDP-gateway** | Verbinden via een Microsoft RD Gateway uit de lijst van het bestand. ⚠️ **Nog niet getest.** |
 

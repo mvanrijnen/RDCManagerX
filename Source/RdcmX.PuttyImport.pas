@@ -7,8 +7,9 @@
   - Read: HostName (may be user@host), PortNumber, UserName, PublicKeyFile, ProxyMethod. Never passwords (PuTTY does not
     store them) and never the trusted host keys (SshHostKeys): which servers are trusted is not taken over silently;
     ssh asks for an unknown host key in the tab.
-  - A .ppk key cannot be used by the OpenSSH client: the server is imported without it and the result says so
-    (convert with PuTTYgen, Conversions > Export OpenSSH key). Other key paths only as a valid local path.
+  - A .ppk key cannot be read by the OpenSSH client: it is taken over with agent Pageant (issue #54), so ssh gets the
+    key from Pageant, where a PuTTY user usually has it loaded; the result says so. Other key paths only as a valid
+    local path.
   - Values are validated like everything else from outside (RdcSshIsValid*); an invalid session is skipped.
   - A proxy setting is not taken over (reported): the connection would otherwise silently go another way.
 }
@@ -26,8 +27,10 @@ type
     Host: string;
     Port: Integer;
     UserName: string;
-    /// <summary>OpenSSH key file to use; empty when none or not usable.</summary>
+    /// <summary>Key file to use; empty when none or not usable. A .ppk comes with Agent = Pageant.</summary>
     IdentityFile: string;
+    /// <summary>rdcmxSsh/sshAgent; empty = the default.</summary>
+    Agent: string;
     /// <summary>Why the session cannot be imported; empty = importable.</summary>
     SkipReason: string;
     /// <summary>What was not taken over (key, proxy); the session is still imported.</summary>
@@ -142,12 +145,16 @@ begin
   lKey := Trim(ARead('PublicKeyFile', lFound));
   if lKey <> '' then
   begin
-    if EndsText('.ppk', lKey) then
-      AddNote(Result, Format(_('Sleutel %s is een PuTTY-sleutel (.ppk) en niet overgenomen: exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\.ssh\<naam> en kies dat bestand daarna op het tabblad SSH van de server.'), [ExtractFileName(lKey)]))
-    else if RdcSshIsValidIdentityPath(lKey) then
-      Result.IdentityFile := lKey
+    if not RdcSshIsValidIdentityPath(lKey) then
+      AddNote(Result, Format(_('Sleutelpad %s is niet overgenomen (alleen een lokaal pad).'), [lKey]))
+    else if EndsText('.ppk', lKey) then
+    begin
+      Result.IdentityFile := lKey;
+      Result.Agent := cRdcSshAgentPageant;
+      AddNote(Result, Format(_('Sleutel %s is een PuTTY-sleutel (.ppk): de server gebruikt agent Pageant. Laad de sleutel in Pageant voor je verbindt.'), [ExtractFileName(lKey)]));
+    end
     else
-      AddNote(Result, Format(_('Sleutelpad %s is niet overgenomen (alleen een lokaal pad).'), [lKey]));
+      Result.IdentityFile := lKey;
   end;
   lProxy := Trim(ARead('ProxyMethod', lFound));
   if lFound and (lProxy <> '') and (lProxy <> '0') then
@@ -224,6 +231,8 @@ begin
       Result.Settings.Ssh.Values['userName'] := ASession.UserName;
     if ASession.IdentityFile <> '' then
       Result.Settings.Ssh.Values['identityFile'] := ASession.IdentityFile;
+    if ASession.Agent <> '' then
+      Result.Settings.Ssh.Values['sshAgent'] := ASession.Agent;
   except
     Result.Free;
     raise;

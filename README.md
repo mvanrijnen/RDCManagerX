@@ -109,7 +109,8 @@ start folder and command). Choose it on the **Type** tab of Properties; it opens
 sessions. A local shell can run **as administrator**: Windows asks for permission (UAC) and the shell opens in a
 separate elevated window, so RDCManagerX itself and your RDP sessions stay unelevated. **Server > Import PuTTY sessions**
 turns saved PuTTY SSH sessions into servers. SSH also works through the Tailscale and WireGuard routes (`ssh.exe`
-still checks the real server's host key). Details are in the manual.
+still checks the real server's host key). Keys come from a key file, the Windows OpenSSH agent or **Pageant** (choose
+the agent per server or group on the SSH tab); a PuTTY key (`.ppk`) works through Pageant. Details are in the manual.
 
 ## Active Directory
 
@@ -167,7 +168,7 @@ For each server or group you choose how RDCManagerX reaches the server: **Proper
 | **Direct** (default) | The usual behaviour. The settings on the *Gateway* tab (RDCMan-compatible) still apply. |
 | **Via Tailscale network** | RDCManagerX itself temporarily becomes a device in your tailnet and sends only its own RDP traffic through it. Tailscale does not need to be installed on this PC. ⚠️ **Only safe with an ACL in your tailnet** (see [Tailscale](#tailscale)). |
 | **Via WireGuard tunnel** | RDCManagerX builds a WireGuard tunnel to an existing WireGuard server itself, in user space: no driver, no administrator rights, no WireGuard app needed, and the rest of this PC does not use the tunnel. Import a `.conf` file or create a key under **File > WireGuard tunnels**. Only targets within the tunnel's AllowedIPs; names only through the tunnel's DNS. |
-| **Via SSH jump host** | Connect through an SSH jump host (bastion) from **File > SSH jump hosts**. RDCManagerX opens the SSH connection itself and tunnels only this session to the server (its own port, 3389 by default), as the jump host reaches it; the tunnel closes with the session. Password, key file or OpenSSH agent; the jump host's key is checked against your `known_hosts`. ⚠️ **Not tested yet** against a real bastion. |
+| **Via SSH jump host** | Connect through an SSH jump host (bastion) from **File > SSH jump hosts**. RDCManagerX opens the SSH connection itself and tunnels only this session to the server (its own port, 3389 by default), as the jump host reaches it; the tunnel closes with the session. Password, key file (OpenSSH, PEM or PuTTY `.ppk`), the OpenSSH agent or Pageant; the jump host's key is checked against your `known_hosts`. ⚠️ **Not tested yet** against a real bastion. |
 | **Via RDP gateway** | Connect through a Microsoft RD Gateway from the file's gateway list. ⚠️ **Not tested yet.** |
 
 <img src="Docs/images/settings-route-en.png" width="480" alt="Properties, Route tab with a Tailscale network">

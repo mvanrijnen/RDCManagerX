@@ -205,6 +205,18 @@ erachter. Eerst `Tools\build-tsbridge.cmd` en daarna de exe opnieuw bouwen.
     poort) wordt geweigerd.
 12. `debug.log`: geen wachtwoord of wachtwoordzin.
 
+## 16. PuTTY-sleutels en Pageant (issue #54)
+
+1. Jumphost met aanmelding *Sleutelbestand* en een `.ppk` (PuTTYgen, versie 3, met wachtwoordzin; en een oude v2).
+   Verwacht: wachtwoordzinvraag, daarna werkt de verbinding. Verkeerde wachtwoordzin: duidelijke melding.
+2. Jumphost met aanmelding *Pageant (PuTTY)*, Pageant gestart met de sleutel erin: werkt zonder vraag. Pageant
+   gesloten: melding "Pageant is niet gevonden".
+3. SSH-server, tab SSH: *Agent: Pageant*, sleutelbestand een `.ppk`. Verwacht: ssh logt in met de sleutel uit
+   Pageant; de `.ppk` staat niet op de opdrachtregel. Zonder Pageant: duidelijke melding in het tabblad.
+4. *Agent: Pageant* op een groep: servers in de groep erven het.
+5. *Agent: Geen* met een sleutel in de Windows-agent: ssh gebruikt die sleutel niet meer.
+6. PuTTY-import van een sessie met een `.ppk`: de server krijgt sleutelbestand plus *Agent: Pageant*, met de melding.
+
 ## Extra controles
 - **Doel offline:** sluit Tailscale op de doel-pc en verbind. Verwacht direct de melding "<naam> is offline in het tailnet (laatst gezien: …)", geen algemene RDP-fout. Start Tailscale daar weer en kies *Opnieuw verbinden*: werkt.
 

@@ -290,8 +290,9 @@ sleutel en een eventuele preshared key staan alleen in de wachtwoordkluis, gebon
 een ge&iuml;mporteerd <code>.conf</code>-bestand daarna, want daar staat de private sleutel onversleuteld in. Meerdere collega's
 gebruiken elk een eigen sleutel (een eigen peer op de server).</p>
 <p><strong>SSH-jumphosts.</strong> In <em>Bestand &gt; SSH-jumphosts</em> vul je de jumphost in, de poort (leeg = 22), de gebruiker en hoe
-RDCManagerX zich aanmeldt: met een wachtwoord, een sleutelbestand (OpenSSH- of PEM-formaat, geen <code>.ppk</code>; eventueel met een
-wachtwoordzin) of een sleutel in de OpenSSH-agent (<code>ssh-add</code>). Een wachtwoord of wachtwoordzin staat alleen in de
+RDCManagerX zich aanmeldt: met een wachtwoord, een sleutelbestand (OpenSSH-, PEM- of PuTTY <code>.ppk</code>-formaat, versie 2 en 3;
+eventueel met een wachtwoordzin), een sleutel in de OpenSSH-agent (<code>ssh-add</code>) of een sleutel in Pageant (PuTTY 0.75 of
+nieuwer, al gestart). Een wachtwoord of wachtwoordzin staat alleen in de
 wachtwoordkluis, gebonden aan jumphost, poort en gebruiker; leeg gelaten wordt erom gevraagd bij verbinden. De eerste keer wordt de
 sleutel van de jumphost getoond met zijn SHA256-vingerafdruk: vertrouw hem alleen als die klopt met wat de beheerder opgeeft; hij
 wordt dan aan je <code>known_hosts</code> toegevoegd. Een gewijzigde sleutel wordt altijd geweigerd, en het wachtwoord gaat pas na die
@@ -315,8 +316,8 @@ soort verbinding; alleen de tabs die daarbij horen blijven zichtbaar.</p>
   <tr><th>Soort</th><th>Wat er gebeurt</th></tr>
   <tr><td>Extern bureaublad (RDP)</td><td>De standaard: een RDP-sessie naar de server.</td></tr>
   <tr><td>SSH</td><td><code>ssh.exe</code> (de OpenSSH-client van Windows) in een terminaltabblad. Op de tab <em>SSH</em>: poort,
-    gebruikersnaam, sleutelbestand en jump host (erven over van de groep). Sleutels uit ssh-agent en <code>~\.ssh</code> werken
-    vanzelf. Hostsleutels controleert ssh zelf tegen je <code>known_hosts</code>; een wachtwoord typ je in het tabblad. Staat er nergens een
+    gebruikersnaam, sleutelbestand, jump host en agent (erven over van de groep). Sleutels uit ssh-agent en <code>~\.ssh</code> werken
+    vanzelf; kies <em>Agent: Pageant</em> om de sleutels uit Pageant te gebruiken. Hostsleutels controleert ssh zelf tegen je <code>known_hosts</code>; een wachtwoord typ je in het tabblad. Staat er nergens een
     gebruikersnaam, dan vraagt RDCManagerX er v&oacute;&oacute;r het verbinden om (zoals PuTTY's <em>login as</em>), met de keuze om hem
     bij de server te onthouden.</td></tr>
   <tr><td>PowerShell remoting (WinRM)</td><td><code>Enter-PSSession</code> in een terminaltabblad. Op de tab <em>PowerShell remoting</em>:
@@ -359,10 +360,12 @@ programma's niets aan kunnen veranderen.</div>
 een sleutelbestand op de tab <em>SSH</em>, een standaardsleutel in <code>%USERPROFILE%\.ssh</code> of een sleutel in de ssh-agent.
 Lukt dat niet, dan stopt de verbinding met <code>Permission denied (publickey)</code> en zet RDCManagerX een tip onder de melding.</p>
 <ol>
-  <li><strong>PuTTY-sleutel (<code>.ppk</code>):</strong> de OpenSSH-client kan die niet lezen. Open hem in PuTTYgen en kies
-    <em>Conversions &gt; Export OpenSSH key (force new file format)</em> (het nieuwe formaat beschermt de wachtwoordzin beter). Sla
-    hem op als bijv. <code>%USERPROFILE%\.ssh\&lt;naam&gt;</code> en kies <code>~\.ssh\&lt;naam&gt;</code> als sleutelbestand.
-    RDCManagerX weigert een <code>.ppk</code> als sleutelbestand met dezelfde uitleg.</li>
+  <li><strong>PuTTY-sleutel (<code>.ppk</code>):</strong> de OpenSSH-client kan die niet lezen. Het makkelijkst: laad hem in Pageant
+    en kies op de tab <em>SSH</em> <em>Agent: Pageant</em> (de <code>.ppk</code> mag als sleutelbestand blijven staan; hij gaat niet naar
+    ssh). Of open hem in PuTTYgen, kies <em>Conversions &gt; Export OpenSSH key (force new file format)</em>, sla hem op als bijv.
+    <code>%USERPROFILE%\.ssh\&lt;naam&gt;</code> en kies <code>~\.ssh\&lt;naam&gt;</code> als sleutelbestand. Zonder Pageant weigert
+    RDCManagerX een <code>.ppk</code> als sleutelbestand met deze uitleg. De route via een SSH-jumphost leest <code>.ppk</code>-bestanden
+    zelf.</li>
   <li><strong>Rechten:</strong> ssh weigert een sleutel die anderen kunnen lezen (<code>UNPROTECTED PRIVATE KEY FILE</code>). In
     <code>%USERPROFILE%\.ssh</code> staan de rechten meestal al goed; anders:
     <code>icacls "&lt;sleutelbestand&gt;" /inheritance:r /grant:r "%USERNAME%:F" /grant:r "SYSTEM:F" /grant:r "*S-1-5-32-544:F"</code>.
@@ -373,9 +376,9 @@ Lukt dat niet, dan stopt de verbinding met <code>Permission denied (publickey)</
     <code>Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent</code>, daarna <code>ssh-add "&lt;sleutelbestand&gt;"</code>.
     Dan vraagt ssh geen wachtwoordzin meer. Let op: de agent houdt de sleutel ontgrendeld voor je Windows-account, ook na een
     herstart. Een certificaat hoort naast de sleutel als <code>&lt;sleutel&gt;-cert.pub</code>.</li>
-  <li><strong>Pageant (alternatief):</strong> Pageant 0.75+ kan ook OpenSSH bedienen
-    (<code>pageant --openssh-config &lt;bestand&gt;</code>, dan <code>IdentityAgent</code> in <code>~\.ssh\config</code>); de
-    <code>.ppk</code> blijft dan waar hij is.</li>
+  <li><strong>Pageant (alternatief):</strong> kies op de tab <em>SSH</em> <em>Agent: Pageant</em> (per server of groep). Pageant 0.75
+    of nieuwer moet al draaien met de sleutel erin; RDCManagerX zoekt zijn pipe op en gebruikt die alleen als Pageant onder je eigen
+    Windows-account draait. Met <em>Agent: Geen</em> gebruikt ssh helemaal geen agent.</li>
 </ol>
 
 <h3>PuTTY-sessies importeren</h3>
@@ -383,8 +386,8 @@ Lukt dat niet, dan stopt de verbinding met <code>Permission denied (publickey)</
 SSH-servers. Je kiest in een lijst welke sessies; ze komen in de subgroep <strong>PuTTY</strong> van de gekozen groep. Overgenomen
 worden hostnaam (ook <code>gebruiker@host</code>), poort, gebruikersnaam en een OpenSSH-sleutelbestand.</p>
 <ul>
-  <li>Een PuTTY-sleutel (<code>.ppk</code>) kan de OpenSSH-client niet lezen: exporteer hem met PuTTYgen (<em>Conversions &gt; Export
-    OpenSSH key</em>) of gebruik ssh-agent. Proxy-instellingen worden ook niet overgenomen; de import meldt beide.</li>
+  <li>Een PuTTY-sleutel (<code>.ppk</code>) wordt overgenomen met <em>Agent: Pageant</em>: laad de sleutel in Pageant voor je verbindt.
+    Proxy-instellingen worden niet overgenomen; de import meldt beide.</li>
   <li>Andere protocollen dan SSH (telnet, serieel) worden overgeslagen.</li>
   <li>Wachtwoorden en vertrouwde hostsleutels worden nooit overgenomen: ssh vraagt een onbekende hostsleutel bij de eerste
     verbinding te bevestigen.</li>
@@ -504,7 +507,7 @@ geheugen, dan kan alleen de kluis worden geleegd.</p>
   <li><em>Hostsleutel GEWIJZIGD</em>: de sleutel van de jumphost wijkt af van de regel in <code>known_hosts</code>. Er is niets verstuurd.
     Vraag het de beheerder; klopt de wijziging, verwijder dan de oude regel uit <code>%USERPROFILE%\.ssh\known_hosts</code>.</li>
   <li><em>Geweigerd</em> bij aanmelden: controleer de gebruiker, het wachtwoord of de wachtwoordzin, of dat de sleutel in de agent
-    staat (<code>ssh-add -l</code>). Een <code>.ppk</code>-sleutel van PuTTY moet eerst naar OpenSSH-formaat (PuTTYgen, <em>Conversions</em>).</li>
+    staat (<code>ssh-add -l</code>). Bij Pageant: controleer of die onder je eigen Windows-account draait met de sleutel erin.</li>
   <li>De jumphost wordt bereikt maar de server niet: de jumphost moet TCP-doorsturen toestaan (<code>AllowTcpForwarding</code>) naar de
     poort van de server, en de naam bij <em>Adres vanaf de jumphost</em> zelf kunnen opzoeken.</li>
 </ul>

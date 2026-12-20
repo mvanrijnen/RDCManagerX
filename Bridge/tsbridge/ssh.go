@@ -41,7 +41,7 @@ type sshConfig struct {
 	Host            string `json:"host"`            // jump host name or address
 	Port            int    `json:"port"`            // 0 = 22
 	User            string `json:"user"`            // required
-	Auth            string `json:"auth"`            // password, key or agent
+	Auth            string `json:"auth"`            // password, key, agent (Windows OpenSSH) or pageant
 	Password        string `json:"password"`        // auth password; secret
 	KeyFile         string `json:"keyFile"`         // auth key: local absolute path
 	Passphrase      string `json:"passphrase"`      // auth key: passphrase of the key file; secret, optional
@@ -166,7 +166,7 @@ func parseSSHConfig(configJSON string) (sshConfig, error) {
 		if !validKeyFile(cfg.KeyFile) {
 			return cfg, errors.New("het sleutelbestand moet een lokaal, volledig pad zijn (geen netwerkpad)")
 		}
-	case "agent":
+	case "agent", "pageant":
 	default:
 		return cfg, fmt.Errorf("onbekende aanmeldmethode %q", cfg.Auth)
 	}
@@ -376,6 +376,16 @@ func (n *sshNode) loadSigner() (ssh.Signer, error) {
 		return nil, fmt.Errorf("het sleutelbestand kon niet worden gelezen: %v", err)
 	}
 	defer clear(data)
+	if isPPK(data) {
+		signer, err := parsePPK(data, []byte(n.cfg.Passphrase))
+		if errors.Is(err, errPPKPassphrase) {
+			return nil, errors.New("het sleutelbestand is beveiligd met een wachtwoordzin: zet bij de jumphost \"Sleutel heeft een wachtwoordzin\" aan")
+		}
+		if err != nil {
+			return nil, fmt.Errorf("de PuTTY-sleutel kon niet worden geopend: %v", err)
+		}
+		return signer, nil
+	}
 	signer, err := ssh.ParsePrivateKey(data)
 	var missing *ssh.PassphraseMissingError
 	if errors.As(err, &missing) {
@@ -387,7 +397,7 @@ func (n *sshNode) loadSigner() (ssh.Signer, error) {
 			return nil, fmt.Errorf("het sleutelbestand kon niet worden geopend (verkeerde wachtwoordzin?): %v", err)
 		}
 	} else if err != nil {
-		return nil, fmt.Errorf("het sleutelbestand is geen bruikbare private sleutel (OpenSSH- of PEM-formaat; .ppk wordt niet ondersteund): %v", err)
+		return nil, fmt.Errorf("het sleutelbestand is geen bruikbare private sleutel (OpenSSH-, PEM- of PuTTY-formaat): %v", err)
 	}
 	return signer, nil
 }
@@ -423,6 +433,13 @@ func (n *sshNode) authMethods() (methods []ssh.AuthMethod, closeFn func(), err e
 		conn, err := sshAgentDial()
 		if err != nil {
 			return nil, closeFn, fmt.Errorf("de OpenSSH-agent is niet bereikbaar (draait de service \"OpenSSH Authentication Agent\" en staat de sleutel erin? ssh-add): %v", err)
+		}
+		methods = []ssh.AuthMethod{ssh.PublicKeysCallback(agent.NewClient(conn).Signers)}
+		closeFn = func() { conn.Close() }
+	case "pageant":
+		conn, err := pageantDial()
+		if err != nil {
+			return nil, closeFn, err
 		}
 		methods = []ssh.AuthMethod{ssh.PublicKeysCallback(agent.NewClient(conn).Signers)}
 		closeFn = func() { conn.Close() }

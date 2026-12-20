@@ -100,8 +100,13 @@ begin
     ExpectFail('relative key file');
     lDef.KeyFile := '~\.ssh\id_ed25519';
     Assert.IsTrue(RdcSshJumpCheckDef(lDef, lError), lError);
+    // A PuTTY key is read by the bridge itself (#54).
+    lDef.KeyFile := 'C:\Keys\jump.ppk';
+    Assert.IsTrue(RdcSshJumpCheckDef(lDef, lError), lError);
     lDef.AuthMethod := sjaAgent;
     lDef.KeyFile := '';
+    Assert.IsTrue(RdcSshJumpCheckDef(lDef, lError), lError);
+    lDef.AuthMethod := sjaPageant;
     Assert.IsTrue(RdcSshJumpCheckDef(lDef, lError), lError);
   finally
     lDef.Free;
@@ -185,6 +190,8 @@ begin
     Assert.IsTrue(RdcSshJumpNeedsSecret(lDef), 'key with passphrase');
     lDef.AuthMethod := sjaAgent;
     Assert.IsFalse(RdcSshJumpNeedsSecret(lDef), 'agent');
+    lDef.AuthMethod := sjaPageant;
+    Assert.IsFalse(RdcSshJumpNeedsSecret(lDef), 'pageant');
   finally
     lDef.Free;
   end;
@@ -255,11 +262,16 @@ begin
     lDef.KeyPassphrase := True;
     lDef.LocalAddress := '127.0.0.3';
     lFile.SshJumps.Add(lDef);
+    lDef := NewDef;
+    lDef.Id := '{99999999-2222-3333-4444-555555555555}';
+    lDef.AuthMethod := sjaPageant;
+    lFile.SshJumps.Add(lDef);
     TRdcJsonFormat.DefinitionsToJson(lFile, lRoot);
     Assert.IsNotNull(lRoot.GetValue('sshJumps'));
     Assert.IsFalse(lRoot.ToJSON.Contains('password'), 'no secret in the file');
     TRdcJsonFormat.JsonToDefinitions(lRoot, lRead);
-    Assert.AreEqual(1, Integer(lRead.SshJumps.Count));
+    Assert.AreEqual(2, Integer(lRead.SshJumps.Count));
+    Assert.AreEqual(Ord(sjaPageant), Ord(lRead.FindSshJump('{99999999-2222-3333-4444-555555555555}').AuthMethod));
     lDef := lRead.FindSshJump('{11111111-2222-3333-4444-555555555555}');
     Assert.IsNotNull(lDef);
     Assert.AreEqual('Bastion', lDef.Name);

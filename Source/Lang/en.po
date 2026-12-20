@@ -489,6 +489,10 @@ msgstr "Size for \"Fixed size\", as width x height (e.g. 1920 x 1080)."
 msgid "Afsluiten"
 msgstr "Exit"
 
+#: RdcmX.UI.Properties
+msgid "Agent"
+msgstr "Agent"
+
 #: RdcmX.UI.Properties.dfm
 msgid "Algemeen"
 msgstr "General"
@@ -1214,6 +1218,10 @@ msgid "Debuglog openen"
 msgstr "Open debug log"
 
 #: RdcmX.Tailscale
+msgid "deze %s is te oud voor Pageant; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
+msgstr "this %s is too old for Pageant; rebuild it (Tools\\build-tsbridge.cmd)."
+
+#: RdcmX.Tailscale
 msgid "Deze %s is te oud voor SSH via een route; bouw hem opnieuw (Tools\\build-tsbridge.cmd)."
 msgstr "This %s is too old for SSH through a route; rebuild it (Tools\\build-tsbridge.cmd)."
 
@@ -1749,6 +1757,10 @@ msgstr "User name; DOMAIN\\user or user@domain is also allowed."
 msgid "Gedeelde apparaten uit andere tailnets toestaan"
 msgstr "Allow devices shared from other tailnets"
 
+#: RdcmX.UI.Properties
+msgid "Geen"
+msgstr "None"
+
 #: RdcmX.UI.WireGuards
 msgid "geen"
 msgstr "none"
@@ -2062,8 +2074,8 @@ msgid "Hoe lang na het wijzigen van de venstergrootte gewacht wordt voordat de r
 msgstr "How long to wait after the window size changes before the resolution is adjusted."
 
 #: RdcmX.UI.SshJumps.dfm
-msgid "Hoe RDCManagerX zich aanmeldt bij de jumphost: met een wachtwoord, een sleutelbestand of een sleutel in de OpenSSH-agent."
-msgstr "How RDCManagerX logs on to the jump host: with a password, a key file or a key in the OpenSSH agent."
+msgid "Hoe RDCManagerX zich aanmeldt bij de jumphost: met een wachtwoord, een sleutelbestand of een sleutel in de OpenSSH-agent of Pageant."
+msgstr "How RDCManagerX logs on to the jump host: with a password, a key file or a key in the OpenSSH agent or Pageant."
 
 #: RdcmX.UI.Options.dfm
 msgid "Hoe vaak servers met \"Bereikbaarheid tonen\" (Eigenschappen > Route) gecontroleerd worden: 5 tot 3600 seconden."
@@ -2232,7 +2244,10 @@ msgid ""
 "Jumphost \"%s\" is gewijzigd (server, poort, gebruiker of aanmeldmethode).\r\n"
 "\r\n"
 "Het opgeslagen wachtwoord hoort bij de oude instellingen en wordt gewist. Doorgaan?"
-msgstr "Jump host \"%s\" has changed (server, port, user or logon method).\r\n\r\nThe stored password belongs to the old settings and will be deleted. Continue?"
+msgstr ""
+"Jump host \"%s\" has changed (server, port, user or logon method).\r\n"
+"\r\n"
+"The stored password belongs to the old settings and will be deleted. Continue?"
 
 #: RdcmX.UI.SshJumps
 msgid "Jumphost \"%s\" wordt nog gebruikt door %d route(s) in dit bestand. Kies daar eerst een andere route."
@@ -2975,7 +2990,7 @@ msgstr "Remembered: encrypted in Windows Credential Manager, never in the file."
 msgid "Ontsleutelen"
 msgstr "Decrypting"
 
-#: RdcmX.SshJump
+#: RdcmX.SshJump RdcmX.Tailscale
 msgid "onverwacht antwoord van de bridge"
 msgstr "unexpected answer from the bridge"
 
@@ -3161,6 +3176,18 @@ msgstr "Overwrite"
 msgid "Pad \"%s\" verwijst niet naar een bestaande node; wordt ongewijzigd bewaard."
 msgstr "Path \"%s\" does not refer to an existing node; it is kept unchanged."
 
+#: RdcmX.UI.SshJumps.dfm
+msgid "Pageant (PuTTY)"
+msgstr "Pageant (PuTTY)"
+
+#: RdcmX.Terminal.Commands
+msgid "Pageant: %s"
+msgstr "Pageant: %s"
+
+#: RdcmX.Terminal.Commands
+msgid "Pageant: ongeldige pipe \"%s\"."
+msgstr "Pageant: invalid pipe \"%s\"."
+
 #: RdcmX.UI.Main
 msgid "Paneel %dx%d · Remote %dx%d · schaal %d%% · %s"
 msgstr "Pane %dx%d · Remote %dx%d · scale %d%% · %s"
@@ -3218,8 +3245,8 @@ msgid "Printers van deze pc gebruiken in de sessie."
 msgstr "Use the printers of this PC in the session."
 
 #: RdcmX.UI.SshJumps.dfm
-msgid "Private sleutel (OpenSSH- of PEM-formaat; geen .ppk). Alleen een lokaal pad, bijv. ~\\.ssh\\id_ed25519."
-msgstr "Private key (OpenSSH or PEM format; not .ppk). Only a local path, for example ~\\.ssh\\id_ed25519."
+msgid "Private sleutel (OpenSSH-, PEM- of PuTTY .ppk-formaat). Alleen een lokaal pad, bijv. ~\\.ssh\\id_ed25519."
+msgstr "Private key (OpenSSH, PEM or PuTTY .ppk format). Only a local path, for example ~\\.ssh\\id_ed25519."
 
 #: RdcmX.UI.Properties
 msgid "Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\\.ssh\\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\\.ssh. RDCManagerX leest de sleutel zelf nooit."
@@ -3446,8 +3473,8 @@ msgid "Sleutel"
 msgstr "Key"
 
 #: RdcmX.PuttyImport
-msgid "Sleutel %s is een PuTTY-sleutel (.ppk) en niet overgenomen: exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\\.ssh\\<naam> en kies dat bestand daarna op het tabblad SSH van de server."
-msgstr "Key %s is a PuTTY key (.ppk) and was not imported: export it with PuTTYgen (Conversions > Export OpenSSH key (force new file format)) to e.g. ~\\.ssh\\<name>, then choose that file on the server's SSH tab."
+msgid "Sleutel %s is een PuTTY-sleutel (.ppk): de server gebruikt agent Pageant. Laad de sleutel in Pageant voor je verbindt."
+msgstr "Key %s is a PuTTY key (.ppk): the server uses agent Pageant. Load the key into Pageant before you connect."
 
 #: RdcmX.Crypto
 msgid "Sleutel aanmaken"
@@ -3466,8 +3493,8 @@ msgid "Sleutelbestand"
 msgstr "Key file"
 
 #: RdcmX.Terminal.Commands
-msgid "Sleutelbestand %s is een PuTTY-sleutel (.ppk); de OpenSSH-client kan die niet lezen. Exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\\.ssh\\<naam> en kies dat bestand op het tabblad SSH."
-msgstr "Key file %s is a PuTTY key (.ppk); the OpenSSH client cannot read it. Export it with PuTTYgen (Conversions > Export OpenSSH key (force new file format)) to e.g. ~\\.ssh\\<name> and choose that file on the SSH tab."
+msgid "Sleutelbestand %s is een PuTTY-sleutel (.ppk); de OpenSSH-client kan die niet lezen. Laad hem in Pageant en kies op het tabblad SSH bij Agent \"Pageant\", of exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\\.ssh\\<naam> en kies dat bestand."
+msgstr "Key file %s is a PuTTY key (.ppk); the OpenSSH client cannot read it. Load it into Pageant and choose Agent \"Pageant\" on the SSH tab, or export it with PuTTYgen (Conversions > Export OpenSSH key (force new file format)) to for example ~\\.ssh\\<name> and choose that file."
 
 #: RdcmX.UI.Properties
 msgid "Sleutelbestand (optioneel)"
@@ -4033,7 +4060,9 @@ msgstr "Encrypting"
 msgid ""
 "Vertrouw hem alleen als deze vingerafdruk klopt met die van de jumphost (vraag het de beheerder, of kijk op de server zelf). Een onbekende sleutel kan betekenen dat iemand zich als de jumphost voordoet.\r\n"
 "Na \"Vertrouwen\" wordt de sleutel aan known_hosts toegevoegd en volgt deze vraag niet meer; een latere wijziging van de sleutel wordt dan geweigerd."
-msgstr "Only trust it if this fingerprint matches the jump host's (ask the administrator, or look on the server itself). An unknown key can mean that someone is pretending to be the jump host.\r\nAfter \"Trust\" the key is added to known_hosts and this question does not come again; a later change of the key is then refused."
+msgstr ""
+"Only trust it if this fingerprint matches the jump host's (ask the administrator, or look on the server itself). An unknown key can mean that someone is pretending to be the jump host.\r\n"
+"After \"Trust\" the key is added to known_hosts and this question does not come again; a later change of the key is then refused."
 
 #: RdcmX.UI.SshJumpPrompts
 msgid "Vertrouwen"
@@ -4320,6 +4349,10 @@ msgid "Welke shell start bij een lokale shell. PowerShell 7 moet geïnstalleerd 
 msgstr "Which shell a local shell starts. PowerShell 7 must be installed (standard installation, under Program Files)."
 
 #: RdcmX.UI.Properties
+msgid "Welke SSH-agent ssh gebruikt. Pageant (PuTTY 0.75 of nieuwer) moet al draaien met de sleutel erin; dan kan ook een .ppk als sleutelbestand blijven staan, want de sleutel komt uit Pageant. Geen = alleen het sleutelbestand of een wachtwoord."
+msgstr "Which SSH agent ssh uses. Pageant (PuTTY 0.75 or newer) must already run with the key loaded; a .ppk can then stay as the key file, because the key comes from Pageant. None = only the key file or a password."
+
+#: RdcmX.UI.Properties
 msgid "Werkmap van dat programma"
 msgstr "Working folder of that program"
 
@@ -4358,6 +4391,10 @@ msgstr "Save changes."
 #: RdcmX.Crypto
 msgid "Willekeurige bytes"
 msgstr "Random bytes"
+
+#: RdcmX.UI.Properties
+msgid "Windows OpenSSH-agent (standaard)"
+msgstr "Windows OpenSSH agent (default)"
 
 #: RdcmX.Sessions
 msgid "Windows Terminal is niet geïnstalleerd (wt.exe niet gevonden)."

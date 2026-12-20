@@ -78,7 +78,7 @@ implementation
 
 uses
   Winapi.Windows,
-  System.Classes, System.DateUtils, System.Hash, System.IOUtils, System.NetEncoding,
+  System.Classes, System.DateUtils, System.Hash, System.IOUtils, System.NetEncoding, System.StrUtils,
   mvr.Win.PinnedDll,
   RdcmX.AdminShell, RdcmX.ConPty, RdcmX.PuttyImport, RdcmX.Storage.Rdg, RdcmX.Storage.Sidecar, RdcmX.Terminal.Commands;
 
@@ -362,6 +362,7 @@ var
   lCommandLine: string;
   lError: string;
   lOptions: TRdcSshOptions;
+  lPipe: string;
 begin
   Assert.AreEqual('', RdcSshFailureHint('Welcome' + #13#10 + 'logout'));
   Assert.Contains(RdcSshFailureHint('admin@host: Permission denied (publickey).'), 'ssh-add');
@@ -375,6 +376,30 @@ begin
   lOptions.IdentityFile := 'C:\Keys\admin.ppk';
   Assert.IsFalse(RdcSshCommandLine('C:\ssh.exe', lOptions, lCommandLine, lError));
   Assert.Contains(lError, 'PuTTYgen');
+  Assert.Contains(lError, 'Pageant');
+  // With agent Pageant (#54) the .ppk stays: the key comes from Pageant, the file is never passed to ssh.exe.
+  lOptions.Agent := cRdcSshAgentPageant;
+  lOptions.AgentPipe := '//./pipe/pageant.jan.' + DupeString('0f', 32);
+  Assert.IsTrue(RdcSshCommandLine('C:\ssh.exe', lOptions, lCommandLine, lError), lError);
+  Assert.Contains(lCommandLine, ' -o IdentityAgent=//./pipe/pageant.jan.');
+  Assert.DoesNotContain(lCommandLine, 'admin.ppk');
+  // Pageant not found: the bridge's message, no connection.
+  lOptions.AgentPipe := '';
+  lOptions.AgentError := 'Pageant is niet gevonden';
+  Assert.IsFalse(RdcSshCommandLine('C:\ssh.exe', lOptions, lCommandLine, lError));
+  Assert.Contains(lError, 'niet gevonden');
+  // A pipe that is not Pageant's form is refused (it goes onto the command line).
+  lOptions.AgentError := '';
+  for lPipe in ['//./pipe/openssh-ssh-agent', '//./pipe/pageant.jan.xyz', '//./pipe/pageant.a b.' + DupeString('0f', 32), '//./pipe/pageant.a"x.' + DupeString('0f', 32), '\\.\pipe\pageant.jan.' + DupeString('0f', 32)] do
+  begin
+    lOptions.AgentPipe := lPipe;
+    Assert.IsFalse(RdcSshCommandLine('C:\ssh.exe', lOptions, lCommandLine, lError), lPipe);
+  end;
+  // Agent none: ssh uses no agent at all.
+  lOptions.Agent := cRdcSshAgentNone;
+  lOptions.IdentityFile := 'C:\Keys\admin';
+  Assert.IsTrue(RdcSshCommandLine('C:\ssh.exe', lOptions, lCommandLine, lError), lError);
+  Assert.Contains(lCommandLine, ' -o IdentityAgent=none');
 end;
 
 procedure TTerminalTests.SshExitCodes;
@@ -697,11 +722,12 @@ begin
   lSession := RdcPuttySessionFrom('db', PuttyReader(['HostName', 'x@db01', 'UserName', 'admin']));
   Assert.AreEqual(22, lSession.Port);
   Assert.AreEqual('admin', lSession.UserName);
-  // A .ppk key cannot be used by OpenSSH: imported without it, with a note.
+  // A .ppk key cannot be read by OpenSSH: taken over with agent Pageant (#54), with a note.
   lSession := RdcPuttySessionFrom('k', PuttyReader(['HostName', 'h1', 'PublicKeyFile', 'C:\Keys\id.ppk']));
   Assert.AreEqual('', lSession.SkipReason);
-  Assert.AreEqual('', lSession.IdentityFile);
-  Assert.Contains(lSession.Notes, 'id.ppk');
+  Assert.AreEqual('C:\Keys\id.ppk', lSession.IdentityFile);
+  Assert.AreEqual(cRdcSshAgentPageant, lSession.Agent);
+  Assert.Contains(lSession.Notes, 'Pageant');
   lSession := RdcPuttySessionFrom('k2', PuttyReader(['HostName', 'h1', 'PublicKeyFile', 'C:\Keys\id_ed25519']));
   Assert.AreEqual('C:\Keys\id_ed25519', lSession.IdentityFile);
   lSession := RdcPuttySessionFrom('k3', PuttyReader(['HostName', 'h1', 'PublicKeyFile', '\\server\share\id']));

@@ -56,6 +56,12 @@ type
     /// user's ssh_config. A LocalForward or DynamicForward opens a localhost port any process could use to reach the
     /// server through our tunnel, around the bridge's owner check on the forward (#44).</summary>
     NoForwardings: Boolean;
+    /// <summary>SSH agent (issue #54): cRdcSshAgentDefault, cRdcSshAgentPageant or cRdcSshAgentNone.</summary>
+    Agent: string;
+    /// <summary>Agent Pageant: Pageant's pipe in the form ssh.exe accepts (//./pipe/pageant....), found by the bridge
+    /// at connect time; AgentError when it was not found.</summary>
+    AgentPipe: string;
+    AgentError: string;
   end;
 
   TRdcPsRemotingOptions = record
@@ -109,6 +115,8 @@ function RdcSshIsValidUser(const AUser: string): Boolean;
 function RdcSshIsValidJumpHost(const AJump: string): Boolean;
 /// <summary>Local absolute path (drive letter), or ~\ for the profile folder; no UNC, no quotes.</summary>
 function RdcSshIsValidIdentityPath(const APath: string): Boolean;
+/// <summary>Pageant's pipe as ssh.exe takes it for IdentityAgent: //./pipe/pageant.&lt;user&gt;.&lt;64 hex&gt;, nothing else.</summary>
+function RdcSshIsValidPageantPipe(const APipe: string): Boolean;
 /// <summary>host, or [host]:port.</summary>
 function RdcSshIsValidHostKeyAlias(const AAlias: string): Boolean;
 /// <summary>The HostKeyAlias for AHost on APort (port 22: the host; other ports: [host]:port).</summary>
@@ -384,6 +392,23 @@ begin
     Result := APath;
 end;
 
+function RdcSshIsValidPageantPipe(const APipe: string): Boolean;
+const
+  cPrefix = '//./pipe/pageant.';
+var
+  lDot: Integer;
+  lHex: string;
+  lUser: string;
+begin
+  Result := False;
+  if not StartsStr(cPrefix, APipe) then
+    Exit;
+  lDot := LastDelimiter('.', APipe);
+  lUser := Copy(APipe, Length(cPrefix) + 1, lDot - Length(cPrefix) - 1);
+  lHex := Copy(APipe, lDot + 1, MaxInt);
+  Result := (lUser <> '') and OnlyChars(lUser, cAlnum + '.-_$') and (Length(lHex) = 64) and OnlyChars(lHex, '0123456789abcdef');
+end;
+
 function RdcSshIsValidIdentityPath(const APath: string): Boolean;
 var
   lPath: string;
@@ -396,6 +421,7 @@ end;
 function RdcSshCommandLine(const ASshExe: string; const AOptions: TRdcSshOptions; out ACommandLine, AError: string): Boolean;
 var
   lHost: string;
+  lPpk: Boolean;
 begin
   Result := False;
   ACommandLine := '';
@@ -430,16 +456,35 @@ begin
     AError := Format(_('Ongeldig sleutelbestand: "%s". Alleen een lokaal pad (bijv. C:\... of ~\.ssh\id_ed25519), geen netwerkpad.'), [AOptions.IdentityFile]);
     Exit;
   end;
-  if EndsText('.ppk', AOptions.IdentityFile) then
+  lPpk := EndsText('.ppk', AOptions.IdentityFile);
+  if lPpk and (AOptions.Agent <> cRdcSshAgentPageant) then
   begin
-    AError := Format(_('Sleutelbestand %s is een PuTTY-sleutel (.ppk); de OpenSSH-client kan die niet lezen. Exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\.ssh\<naam> en kies dat bestand op het tabblad SSH.'), [ExtractFileName(AOptions.IdentityFile)]);
+    AError := Format(_('Sleutelbestand %s is een PuTTY-sleutel (.ppk); de OpenSSH-client kan die niet lezen. Laad hem in Pageant en kies op het tabblad SSH bij Agent "Pageant", of exporteer hem met PuTTYgen (Conversions > Export OpenSSH key (force new file format)) naar bijv. ~\.ssh\<naam> en kies dat bestand.'), [ExtractFileName(AOptions.IdentityFile)]);
     Exit;
+  end;
+  if AOptions.Agent = cRdcSshAgentPageant then
+  begin
+    if AOptions.AgentError <> '' then
+    begin
+      AError := Format(_('Pageant: %s'), [AOptions.AgentError]);
+      Exit;
+    end;
+    if not RdcSshIsValidPageantPipe(AOptions.AgentPipe) then
+    begin
+      AError := Format(_('Pageant: ongeldige pipe "%s".'), [AOptions.AgentPipe]);
+      Exit;
+    end;
   end;
   ACommandLine := '"' + ASshExe + '" -p ' + IntToStr(AOptions.Port);
   if AOptions.UserName <> '' then
     ACommandLine := ACommandLine + ' -l ' + AOptions.UserName;
-  if AOptions.IdentityFile <> '' then
+  // A .ppk is never passed to ssh.exe (it cannot read it); with Pageant the key comes from the agent.
+  if (AOptions.IdentityFile <> '') and not lPpk then
     ACommandLine := ACommandLine + ' -i "' + RdcSshExpandPath(AOptions.IdentityFile) + '"';
+  if AOptions.Agent = cRdcSshAgentPageant then
+    ACommandLine := ACommandLine + ' -o IdentityAgent=' + AOptions.AgentPipe
+  else if AOptions.Agent = cRdcSshAgentNone then
+    ACommandLine := ACommandLine + ' -o IdentityAgent=none';
   if AOptions.JumpHost <> '' then
     ACommandLine := ACommandLine + ' -J ' + AOptions.JumpHost;
   if AOptions.HostKeyAlias <> '' then

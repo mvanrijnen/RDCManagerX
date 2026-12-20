@@ -505,6 +505,7 @@ begin
     lPage.SetHint('startCommand', _('Opdracht die de shell meteen uitvoert, bijv. claude om Claude Code in die map te starten. Daarna blijft de shell open. Een opdracht uit een bestand van iemand anders wordt de eerste keer eerst aan je voorgelegd.'));
     lPage.SetHint('userName', _('Gebruiker op de SSH-server (ssh -l). Leeg = de gebruiker uit je ssh-config of je Windows-gebruikersnaam.'));
     lPage.SetHint('identityFile', _('Privésleutel voor deze server (ssh -i), als lokaal pad, bijv. ~\.ssh\id_ed25519. Leeg = ssh-agent en de standaardsleutels in ~\.ssh. RDCManagerX leest de sleutel zelf nooit.'));
+    lPage.SetHint('sshAgent', _('Welke SSH-agent ssh gebruikt. Pageant (PuTTY 0.75 of nieuwer) moet al draaien met de sleutel erin; dan kan ook een .ppk als sleutelbestand blijven staan, want de sleutel komt uit Pageant. Geen = alleen het sleutelbestand of een wachtwoord.'));
     lPage.SetHint('jumpHost', _('Via een tussenserver verbinden (ssh -J), als [gebruiker@]host[:poort]. Leeg = rechtstreeks.'));
     lPage.SetHint('protocol', _('Extern bureaublad: een RDP-sessie naar de server. SSH: een terminal op de server via de OpenSSH-client van Windows. PowerShell remoting: een PowerShell-sessie op de server via WinRM (Enter-PSSession). Lokale shell: cmd of PowerShell op deze pc (het hostnaamveld wordt dan niet gebruikt).'));
     lPage.SetHint('transport', _('HTTPS gebruikt het certificaat van de WinRM-listener op de server. HTTP werkt zonder certificaat; WinRM versleutelt de berichten dan zelf (Kerberos of NTLM).'));
@@ -595,6 +596,7 @@ begin
   FSshPage.AddText('userName', _('Gebruikersnaam'), 200);
   FSshPage.AddText('identityFile', _('Sleutelbestand (optioneel)'), 300);
   FSshPage.AddText('jumpHost', _('Jump host (optioneel)'), 300);
+  FSshPage.AddChoice('sshAgent', _('Agent'), [cRdcSshAgentDefault, cRdcSshAgentPageant, cRdcSshAgentNone], [_('Windows OpenSSH-agent (standaard)'), 'Pageant (PuTTY)', _('Geen')]);
   FSshPage.AddHint(_('Sleutels uit ssh-agent en ~\.ssh werken vanzelf. Een wachtwoord typ je in het tabblad; het wordt nergens bewaard. Een onbekende hostsleutel vraagt ssh in het tabblad te bevestigen; een gewijzigde sleutel weigert ssh.'));
 end;
 

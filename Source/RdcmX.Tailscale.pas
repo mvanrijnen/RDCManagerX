@@ -134,6 +134,11 @@ type
     /// <summary>Connects to the jump host in AConfig (host, port, user) just far enough to see its host key; JSON
     /// {status known|unknown|changed|error, fingerprint, keyType, error}. Blocks up to 30 s: background thread only.</summary>
     class function SshProbeHostKey(const AConfig: TRdcTailnetConfig): string; static;
+    /// <summary>The bridge reads .ppk keys and finds Pageant (version 5 or newer, issue #54).</summary>
+    class function HasPageant: Boolean; static;
+    /// <summary>Pageant's OpenSSH pipe of this Windows user (served by a process of this user), in the form ssh.exe
+    /// takes for IdentityAgent; False with AError when Pageant is not found or the bridge is too old.</summary>
+    class function SshPageantPipe(out APipe, AError: string): Boolean; static;
     /// <summary>A new WireGuard private key (base64); raises ETsBridge when the bridge is not available.</summary>
     class function WgGenerateKey: string; static;
     /// <summary>The public key (base64) of a private key; '' for an invalid key.</summary>
@@ -440,6 +445,7 @@ type
   TTsNetSecurityCheck = function(AHandle: Integer; ARequest: PAnsiChar): Integer; cdecl;
   TTsNetSecurityResult = function(AHandle: Integer; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
   TTsSshProbeHostKey = function(AConfig: PAnsiChar; ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
+  TTsSshPageantPipe = function(ABuf: PAnsiChar; ABufLen: Integer): Integer; cdecl;
 
 var
   GTsBridgeVersion: TTsBridgeVersion;
@@ -458,6 +464,7 @@ var
   GTsNetSecurityCheck: TTsNetSecurityCheck;
   GTsNetSecurityResult: TTsNetSecurityResult;
   GTsSshProbeHostKey: TTsSshProbeHostKey;
+  GTsSshPageantPipe: TTsSshPageantPipe;
 
 type
   TTsTextFunc = reference to function(ABuf: PAnsiChar; ABufLen: Integer): Integer;
@@ -690,6 +697,8 @@ begin
       @GTsNetSecurityResult := GetProcAddress(lModule, 'TsNetSecurityResult');
       // Bridge version 4 (SSH jump host): optional as well.
       @GTsSshProbeHostKey := GetProcAddress(lModule, 'TsSshProbeHostKey');
+      // Bridge version 5 (.ppk, Pageant): optional as well.
+      @GTsSshPageantPipe := GetProcAddress(lModule, 'TsSshPageantPipe');
       FAvailable := True;
       TRdcLog.Write('tsbridge.dll geladen: ' + lPath + ', versie ' + Version);
     except
@@ -758,6 +767,44 @@ begin
     begin
       Result := GTsSshProbeHostKey(PAnsiChar(lUtf8), ABuf, ABufLen);
     end);
+end;
+
+class function TRdcTsBridge.HasPageant: Boolean;
+begin
+  Result := HasSshJump and Assigned(GTsSshPageantPipe);
+end;
+
+class function TRdcTsBridge.SshPageantPipe(out APipe, AError: string): Boolean;
+var
+  lJson: TJSONValue;
+begin
+  APipe := '';
+  AError := '';
+  if not HasPageant then
+  begin
+    if not Available then
+      AError := LoadError
+    else
+      AError := Format(_('deze %s is te oud voor Pageant; bouw hem opnieuw (Tools\build-tsbridge.cmd).'), [cTsBridgeDll]);
+    Exit(False);
+  end;
+  lJson := TJSONObject.ParseJSONValue(ReadText(
+    function(ABuf: PAnsiChar; ABufLen: Integer): Integer
+    begin
+      Result := GTsSshPageantPipe(ABuf, ABufLen);
+    end));
+  try
+    if not (lJson is TJSONObject) then
+      AError := _('onverwacht antwoord van de bridge')
+    else
+    begin
+      APipe := TJSONObject(lJson).GetValue<string>('pipe', '');
+      AError := TJSONObject(lJson).GetValue<string>('error', '');
+    end;
+  finally
+    lJson.Free;
+  end;
+  Result := (APipe <> '') and (AError = '');
 end;
 
 class function TRdcTsBridge.HasWireGuard: Boolean;

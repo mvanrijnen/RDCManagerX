@@ -48,7 +48,7 @@ type
   TRdcProfileScope = (psLocal, psFile);
   TRdcDisplayMode = (dmDynamic, dmClientArea, dmFixed, dmFullScreen);     // RDCManX-extra
   /// <summary>How RDCManagerX logs on to an SSH jump host (issue #49).</summary>
-  TRdcSshJumpAuth = (sjaPassword, sjaKey, sjaAgent);
+  TRdcSshJumpAuth = (sjaPassword, sjaKey, sjaAgent, sjaPageant);
   /// <summary>Verbindingsroute (RDCManX-extra). Direct = het bestaande gedrag, inclusief gatewaySettings uit de .rdg.</summary>
   /// <summary>Connection speed as in mstsc (Experience tab); order = NetworkConnectionType 1..6, csAuto = 7.</summary>
   TRdcConnectionSpeed = (csAuto, csModem, csLowBroadband, csSatellite, csHighBroadband, csWan, csLan);
@@ -71,7 +71,7 @@ const
   cRdcEncryptionMethodNames: array[TRdcEncryptionMethod] of string = ('LogonCredentials', 'Certificate');
   cRdcProfileScopeNames: array[TRdcProfileScope] of string = ('Local', 'File');
   cRdcDisplayModeNames: array[TRdcDisplayMode] of string = ('Dynamic', 'ClientArea', 'Fixed', 'FullScreen');
-  cRdcSshJumpAuthNames: array[TRdcSshJumpAuth] of string = ('password', 'key', 'agent');
+  cRdcSshJumpAuthNames: array[TRdcSshJumpAuth] of string = ('password', 'key', 'agent', 'pageant');
   // Ids of the built-in routes (rdcmxRoute/route). A route provider (RdcmX.Routes) is registered under its id.
   cRdcRouteDirect = 'Direct';
   cRdcRouteTailscale = 'Tailscale';
@@ -85,6 +85,10 @@ const
   cRdcProtocolPsRemoting = 'PSRemoting';
   cRdcPsTransportHttps = 'https';
   cRdcPsTransportHttp = 'http';
+  // rdcmxSsh/sshAgent (issue #54): which SSH agent ssh.exe uses.
+  cRdcSshAgentDefault = 'default';
+  cRdcSshAgentPageant = 'pageant';
+  cRdcSshAgentNone = 'none';
   cRdcPsAuthDefault = 'default';
   cRdcPsAuthKerberos = 'kerberos';
   cRdcPsAuthNegotiate = 'negotiate';
@@ -489,6 +493,9 @@ type
     function IdentityFile: string;
     /// <summary>ProxyJump: [user@]host[:port], empty = none.</summary>
     function JumpHost: string;
+    /// <summary>SSH agent for ssh.exe: cRdcSshAgentDefault (Windows OpenSSH agent), cRdcSshAgentPageant or
+    /// cRdcSshAgentNone.</summary>
+    function Agent: string;
   end;
 
   /// <summary>RDCManX extra: PowerShell remoting (WinRM, Enter-PSSession) connection details. Inherits like SSH, never
@@ -1879,12 +1886,12 @@ end;
 
 class function TRdcxSshSettings.ElementOrder: TArray<string>;
 begin
-  Result := ['port', 'userName', 'identityFile', 'jumpHost'];
+  Result := ['port', 'userName', 'identityFile', 'jumpHost', 'sshAgent'];
 end;
 
 class function TRdcxSshSettings.ElementDefaults: TArray<string>;
 begin
-  Result := ['22', '', '', ''];
+  Result := ['22', '', '', '', cRdcSshAgentDefault];
 end;
 
 class function TRdcxSshSettings.InRdg: Boolean;
@@ -1910,6 +1917,13 @@ end;
 function TRdcxSshSettings.JumpHost: string;
 begin
   Result := Trim(GetValue('jumpHost'));
+end;
+
+function TRdcxSshSettings.Agent: string;
+begin
+  Result := LowerCase(Trim(GetValue('sshAgent')));
+  if (Result <> cRdcSshAgentPageant) and (Result <> cRdcSshAgentNone) then
+    Result := cRdcSshAgentDefault;
 end;
 
 { TRdcxPsRemotingSettings }

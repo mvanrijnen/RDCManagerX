@@ -191,6 +191,7 @@ begin
   case AAuth of
     sjaPassword: Result := _('Wachtwoord');
     sjaKey: Result := _('Sleutelbestand');
+    sjaPageant: Result := 'Pageant';
   else
     Result := _('OpenSSH-agent');
   end;
