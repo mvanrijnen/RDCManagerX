@@ -7,7 +7,7 @@
 # Tools: Inno Setup 6 (winget install JRSoftware.InnoSetup) and WiX 5 (dotnet tool install --global wix --version 5.0.2,
 # then wix extension add -g WixToolset.UI.wixext/5.0.2). WiX 6+ needs a separate license (OSMF EULA): stay on 5.
 # Prints the SHA-256 of both for the release notes.
-# With a configured certificate (Tools\sign.ps1) the exe, the setup.exe with its uninstaller and the msi are signed.
+# With a configured certificate (mvrCommon's tools\sign-certumcloud.ps1) the exe, the setup.exe with its uninstaller and the msi are signed.
 # tsbridge.dll stays unsigned on purpose: the exe pins it by SHA-256 and the tsbridge workflow checks a reproducible
 # build; WebView2Loader.dll is signed by Microsoft.
 # Version check, MSI version, tool lookup and the license RTF come from mvrCommon's tools\Release.psm1.
@@ -35,9 +35,10 @@ function Get-PinnedHash([string]$file, [string]$constant) {
   return $Matches[1]
 }
 
-$sign = Join-Path $PSScriptRoot 'sign.ps1'
+$sign = Join-Path $Root '3thParty\mvrCommon\tools\sign-certumcloud.ps1'
+$signArgs = @('-Description', 'RDCManagerX', '-Url', 'https://github.com/mvanrijnen/RDCManagerX')
 $signing = (& $sign -IsConfigured) -eq 'yes'
-if ($signing -and (Get-AuthenticodeSignature $exe).Status -ne 'Valid') { & $sign $exe }
+if ($signing -and (Get-AuthenticodeSignature $exe).Status -ne 'Valid') { & $sign @signArgs $exe }
 
 # Stage the files, each checked against the hash the exe expects.
 $stage = Join-Path ([IO.Path]::GetTempPath()) "rdcmx-installer-$version"
@@ -69,7 +70,7 @@ Remove-Item $setup, $msi -Force -ErrorAction SilentlyContinue
 $isccArgs = @('/Q', "/DAppVersion=$version", "/DStageDir=$stage", "/DOutputDir=$release", "/DIconFile=$icon")
 if ($signing) {
   # Inno Setup signs the uninstaller and the setup.exe through this tool ($q = quote, $f = quoted file name).
-  $isccArgs += @('/DSignToolName=rdcmx', ('/Srdcmx=powershell.exe -NoProfile -ExecutionPolicy Bypass -File $q' + $sign + '$q $f'))
+  $isccArgs += @('/DSignToolName=rdcmx', ('/Srdcmx=powershell.exe -NoProfile -ExecutionPolicy Bypass -File $q' + $sign + '$q ' + ($signArgs -join ' ') + ' $f'))
 }
 & $iscc @isccArgs (Join-Path $Root 'Installer\RDCManagerX.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
@@ -77,7 +78,7 @@ if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
 & $wix build -arch x64 -ext WixToolset.UI.wixext -d "ProductVersion=$msiVersion" -d "FullVersion=$version" -d "StageDir=$stage" -d "IconFile=$icon" -d "LicenseRtf=$rtf" -o $msi (Join-Path $Root 'Installer\RDCManagerX.wxs')
 if ($LASTEXITCODE -ne 0) { throw "wix build failed ($LASTEXITCODE)" }
 Remove-Item ([IO.Path]::ChangeExtension($msi, '.wixpdb')) -Force -ErrorAction SilentlyContinue
-if ($signing) { & $sign $msi }
+if ($signing) { & $sign @signArgs $msi }
 Remove-Item $stage -Recurse -Force
 
 Write-Output "Setup:   $setup"

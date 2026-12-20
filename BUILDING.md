@@ -193,17 +193,18 @@ whose SHA-256 differs from the hashes the exe was built with, and prints the SHA
 
 ### Code signing
 
-Both scripts sign through `Tools\sign.ps1` when a certificate is configured, and do nothing extra otherwise:
+Both scripts sign through mvrCommon's `3thParty\mvrCommon\tools\sign-certumcloud.ps1` when a certificate is configured, and do nothing extra otherwise:
 `make-release-zip.ps1` signs the exe before zipping it, `make-installers.ps1` signs the exe (if not signed yet), the
 setup.exe with its uninstaller (Inno Setup `SignTool`) and the MSI. Each file gets a SHA-256 signature with an RFC 3161
 timestamp and is verified afterwards; both scripts print whether the files are signed.
 
 - The certificate is a Certum "Open Source Code Signing in the Cloud" (SimplySign). Start SimplySign Desktop and log
   in with a code from the phone app before building; the certificate then appears in the Windows certificate store.
-- Configure its SHA-1 thumbprint in the environment variable `RDCMX_SIGN_THUMBPRINT` or in `Tools\signing.local.json`
-  (git-ignored): `{"thumbprint": "<40 hex characters>", "timestampUrl": "http://time.certum.pl"}`. Nothing about the
-  certificate goes into git.
-- `signtool.exe` comes from the Windows SDK (newest `Windows Kitsin\<version>d`).
+- Configure its SHA-1 thumbprint once per PC, for every project that uses mvrCommon: in
+  `%APPDATA%\mvrCommon\signing.json` (`{"thumbprint": "<40 hex characters>", "timestampUrl": "http://time.certum.pl"}`,
+  timestampUrl optional) or in the environment variable `MVR_SIGN_THUMBPRINT`. Nothing about the certificate goes into
+  git.
+- `signtool.exe` comes from the Windows SDK (newest `Windows Kits\10\bin\<version>\x64`).
 - `tsbridge.dll` stays unsigned on purpose: the exe pins it by SHA-256 and the tsbridge workflow checks a reproducible
   build, which a signature would break. `WebView2Loader.dll` is already signed by Microsoft.
 

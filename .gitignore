@@ -26,7 +26,7 @@ Bridge/bin/**/*.h
 # IDE desktop state
 *.dsk
 
-# Local code-signing settings (certificate thumbprint; Tools\sign.ps1)
+# Old local code-signing settings (now %APPDATA%\mvrCommon\signing.json); kept ignored
 Tools/signing.local.json
 
 # Python bytecode (Tools)

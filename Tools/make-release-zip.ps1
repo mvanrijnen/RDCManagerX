@@ -4,7 +4,8 @@
 # Also writes Win64\Release\version.json, the small asset the update check downloads first (GitHub counts its
 # downloads: that is the number of update checks). Upload it with the zip.
 # Prints the SHA-256 of the zip and of the exe for the release notes.
-# The exe is signed first when a certificate is configured (Tools\sign.ps1); the hashes are of the signed files.
+# The exe is signed first when a certificate is configured (mvrCommon's tools\sign-certumcloud.ps1); the hashes are of
+# the signed files.
 # Version check and version.json come from mvrCommon's tools\Release.psm1.
 param([string]$Root = (Join-Path $PSScriptRoot '..'))
 
@@ -16,8 +17,9 @@ if (-not (Test-Path $exe)) { throw "No Release build found: $exe" }
 
 $version = Get-ExeVersion -Path $exe -Pattern '^\d{4}\.\d{2}\.\d{2}\.\d{3}$'
 # Sign before packing (no-op without a configured certificate); an exe that already has a valid signature is kept.
-if ((& (Join-Path $PSScriptRoot 'sign.ps1') -IsConfigured) -eq 'yes' -and (Get-AuthenticodeSignature $exe).Status -ne 'Valid') {
-  & (Join-Path $PSScriptRoot 'sign.ps1') $exe
+$sign = Join-Path $Root '3thParty\mvrCommon\tools\sign-certumcloud.ps1'
+if ((& $sign -IsConfigured) -eq 'yes' -and (Get-AuthenticodeSignature $exe).Status -ne 'Valid') {
+  & $sign -Description 'RDCManagerX' -Url 'https://github.com/mvanrijnen/RDCManagerX' $exe
 }
 $signed = (Get-AuthenticodeSignature $exe).Status -eq 'Valid'
 $zip = Join-Path $Root "Win64\Release\RDCManagerX-$version-win64.zip"
