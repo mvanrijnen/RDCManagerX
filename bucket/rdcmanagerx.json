@@ -1,13 +1,13 @@
 {
-  "version": "2026.12.19.007",
+  "version": "2026.12.21.004",
   "description": "RDP connection manager in the style of RDCMan, with dynamic resolution, split view, SSH and Tailscale/WireGuard routes.",
   "homepage": "https://github.com/mvanrijnen/RDCManagerX",
   "license": "MIT",
   "notes": "Settings are stored in %APPDATA%\\RDCManagerX; the embedded helper DLLs are extracted to %LOCALAPPDATA%\\RDCManagerX\\bin.",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/mvanrijnen/RDCManagerX/releases/download/v2026.12.19.007/RDCManagerX-2026.12.19.007-win64.zip",
-      "hash": "3022873ddcc0e11d25688a45e96a7aa943083593b21ee00bc265b52e178579db"
+      "url": "https://github.com/mvanrijnen/RDCManagerX/releases/download/v2026.12.21.004/RDCManagerX-2026.12.21.004-win64.zip",
+      "hash": "258ec6e83d3936b29cb1c33b20fb57867b41eeac35e1905fe266f19b8676a6a3"
     }
   },
   "bin": "RDCManagerX.exe",
