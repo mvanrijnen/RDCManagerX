@@ -596,6 +596,7 @@ type
     procedure WMSettingChange(var AMessage: TWMSettingChange); message WM_SETTINGCHANGE;
     procedure SessionsDisplayChanged(ASender: TObject; AServer: TRdcServer);
     procedure SessionsStateChanged(ASender: TObject; AServer: TRdcServer);
+    procedure SessionsPendingFreed(ASender: TObject);
     procedure ShowActiveSession;
     function TabImageFor(AServer: TRdcServer): Integer;
     function TabMenuServer: TRdcServer;
@@ -1058,6 +1059,7 @@ begin
   FSessions := TRdcSessionManager.Create(pnlSession);
   FSessions.OnStateChanged := SessionsStateChanged;
   FSessions.OnDisplayChanged := SessionsDisplayChanged;
+  FSessions.OnPendingFreed := SessionsPendingFreed;
   FSessions.OnCredentialRequest := CredentialRequest;
   FSessions.OnApproveStartCommand := ApproveStartCommand;
   FSessions.OnAskSshUser := AskSshUser;
@@ -4805,6 +4807,12 @@ begin
     // Niet sluiten vanuit een RDP-event; via de message queue.
     TThread.ForceQueue(nil, Close);
   end;
+end;
+
+procedure TfrmMain.SessionsPendingFreed(ASender: TObject);
+begin
+  // A closed tab's session finished disconnecting: the active connection count changed (issue #59).
+  UpdateStatusBar;
 end;
 
 procedure TfrmMain.SessionsDisplayChanged(ASender: TObject; AServer: TRdcServer);

@@ -82,6 +82,7 @@ type
     FOnPlaceHost: TRdcPlaceHostEvent;
     FOnDisplayChanged: TRdcSessionEvent;
     FOnStateChanged: TRdcSessionEvent;
+    FOnPendingFreed: TNotifyEvent;
     function BuildSettings(AServer: TRdcServer; out ASettings: TRdpConnectionSettings; out AError: string): Boolean;
     procedure AddSession(AServer: TRdcServer; ASession: TRdcSession);
     function ConnectRdp(AServer: TRdcServer): Boolean;
@@ -173,6 +174,10 @@ type
     property DeferRouteCredentials: Boolean read FDeferRouteCredentials write FDeferRouteCredentials;
     property OnDisplayChanged: TRdcSessionEvent read FOnDisplayChanged write FOnDisplayChanged;
     property OnStateChanged: TRdcSessionEvent read FOnStateChanged write FOnStateChanged;
+    /// <summary>Released sessions (tab closed) were disconnected and freed. Release keeps a session that still has to
+    /// disconnect in the pending list, where ActiveCount still counts it; listeners refresh what depends on that count
+    /// (issue #59). Fired from a posted message, never inside an RDP event.</summary>
+    property OnPendingFreed: TNotifyEvent read FOnPendingFreed write FOnPendingFreed;
     /// <summary>Vault for the routes' secrets (auth key / state key of a tailnet, password of a gateway).</summary>
     property Secrets: IRdcSecretAccess read FSecrets write FSecrets;
   end;
@@ -263,6 +268,7 @@ begin
   FreeAndNil(FLapsPending);
   FOnStateChanged := nil;
   FOnDisplayChanged := nil;
+  FOnPendingFreed := nil;
   FreeAndNil(FLoginTimer);
   FreeAndNil(FKeepAliveTimer);
   for lSession in FRoutes.Keys.ToArray do
@@ -1312,9 +1318,11 @@ end;
 
 procedure TRdcSessionManager.FreePendingSessions;
 var
+  lFreed: Boolean;
   lIndex: Integer;
   lSession: TRdcSession;
 begin
+  lFreed := False;
   for lIndex := FPendingFree.Count - 1 downto 0 do
   begin
     lSession := FPendingFree[lIndex];
@@ -1323,8 +1331,11 @@ begin
       FPendingFree.Delete(lIndex);
       lSession.OnStateChanged := nil;
       lSession.Free;
+      lFreed := True;
     end;
   end;
+  if lFreed and Assigned(FOnPendingFreed) then
+    FOnPendingFreed(Self);
 end;
 
 procedure TRdcSessionManager.MsgWndProc(var AMessage: TMessage);
