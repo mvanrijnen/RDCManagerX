@@ -7,6 +7,7 @@
 #      Needs the secret WINGET_TOKEN: a classic PAT of the maintainer with scope public_repo (wingetcreate forks
 #      winget-pkgs to that account and opens the pull request from the fork).
 #   3. Chocolatey: choco pack + choco push to community.chocolatey.org. Needs the secret CHOCOLATEY_API_KEY.
+# A manual run can publish to one of them only (input targets), e.g. to retry Chocolatey without a second winget PR.
 # A step without its secret is skipped with a notice, so nothing is published until the secrets are set.
 # The generated files and the .nupkg are kept as a workflow artifact. Committing Packaging\ and bucket\ (Scoop)
 # stays a local step after the release (github skill).
@@ -24,6 +25,11 @@ on:
         description: "Submit to winget and push to Chocolatey (off = only generate and validate)"
         type: boolean
         default: false
+      targets:
+        description: "Which package managers to publish to (to retry one after the other succeeded, without a duplicate submission)"
+        type: choice
+        options: [ all, winget, chocolatey ]
+        default: all
 
 permissions:
   contents: read
@@ -40,6 +46,7 @@ jobs:
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
       PUBLISH: ${{ github.event_name == 'release' || inputs.publish }}
+      TARGETS: ${{ inputs.targets || 'all' }}
       GH_TOKEN: ${{ github.token }}
       # wingetcreate 1.28.1.0 (SHA-256 = the GitHub asset digest).
       WINGETCREATE_URL: https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe
@@ -98,6 +105,7 @@ jobs:
           WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
           if ($env:PUBLISH -ne 'true') { Write-Host 'Not publishing (publish = false).'; exit 0 }
+          if ($env:TARGETS -notin 'all', 'winget') { Write-Host "Not publishing to winget (targets = $env:TARGETS)."; exit 0 }
           if (-not $env:WINGET_CREATE_GITHUB_TOKEN) { Write-Host '::notice::WINGET_TOKEN is not set: winget submission skipped.'; exit 0 }
           & $env:WINGETCREATE submit --prtitle "New version: mvanrijnen.RDCManagerX version $env:VERSION" Packaging\winget
           if ($LASTEXITCODE -ne 0) { throw 'wingetcreate submit failed' }
@@ -108,6 +116,7 @@ jobs:
           CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
         run: |
           if ($env:PUBLISH -ne 'true') { Write-Host 'Not publishing (publish = false).'; exit 0 }
+          if ($env:TARGETS -notin 'all', 'chocolatey') { Write-Host "Not publishing to Chocolatey (targets = $env:TARGETS)."; exit 0 }
           if (-not $env:CHOCOLATEY_API_KEY) { Write-Host '::notice::CHOCOLATEY_API_KEY is not set: Chocolatey push skipped.'; exit 0 }
           $nupkg = Get-ChildItem out\*.nupkg | Select-Object -First 1
           choco push $nupkg.FullName --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
