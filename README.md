@@ -531,6 +531,8 @@ Every release has three downloads (Windows 10/11, 64-bit):
 | `RDCManagerX-<version>-win64.msi` | The same for deployment (Intune, GPO, SCCM): per machine, `msiexec /i RDCManagerX-<version>-win64.msi /qn`. |
 | `RDCManagerX-<version>-win64.zip` | Portable: one exe, no installation. |
 
+The exe (also the one in the zip), the setup.exe with its uninstaller and the MSI are code-signed with a Certum open-source code-signing certificate (publisher "Open Source Developer"; right-click > Properties > Digital Signatures), from version 2026.12.21 on. Windows SmartScreen may still warn during the first weeks, until the certificate has built up reputation. `tsbridge.dll` is unsigned on purpose: the exe checks it by SHA-256 (see [BUILDING.md](BUILDING.md#code-signing)).
+
 The installed versions put `tsbridge.dll` and `WebView2Loader.dll` next to the exe; the app uses them only when their SHA-256 matches its own build. The portable exe carries them inside and extracts them to `%LOCALAPPDATA%\RDCManagerX\bin` at first use. Settings and the password vault are the same for both, and uninstalling leaves them alone.
 
 Install either the setup.exe or the MSI, not both: they use the same Program Files folder, so each refuses to install while the other is there. In Windows Settings > Apps the MSI shows the version as `26.12.8002` instead of `2026.12.08.002`, because Windows Installer does not allow a four-digit year; it is the same build.
