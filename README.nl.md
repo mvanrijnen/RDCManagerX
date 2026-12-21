@@ -591,8 +591,10 @@ reproduceerbare build en hashcontrole), de vertaling, de handleiding en het rele
 ## Gemaakt met Delphi
 
 RDCManagerX is geschreven in [Delphi](https://www.embarcadero.com/products/delphi) 13 Florence van Embarcadero (Object
-Pascal, VCL): één native Win64-exe, zonder runtime en zonder installatie. Alleen de optionele Tailscale-bridge is een
-kleine Go-bibliotheek, ingebed in de exe. Zie [BUILDING.nl.md](BUILDING.nl.md) om het zelf te bouwen.
+Pascal, VCL): één native Win64-exe zonder aparte runtime, die portable draait of wordt geïnstalleerd met de setup.exe of
+MSI. De routes via Tailscale, WireGuard en SSH-jumphost gebruiken een kleine Go-bibliotheek die in de exe is ingebed;
+terminaltabbladen gebruiken de WebView2-runtime van Microsoft, die in Windows 11 zit. Zie [BUILDING.nl.md](BUILDING.nl.md)
+om het zelf te bouwen.
 
 ---
 

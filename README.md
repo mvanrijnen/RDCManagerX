@@ -571,8 +571,9 @@ reproducible build and hash check), the translation, the manual and the release 
 ## Built with Delphi
 
 RDCManagerX is written in [Delphi](https://www.embarcadero.com/products/delphi) 13 Florence by Embarcadero (Object
-Pascal, VCL): one native Win64 exe, no runtime and no installer. Only the optional Tailscale bridge is a small Go
-library, embedded in the exe. See [BUILDING.md](BUILDING.md) to build it yourself.
+Pascal, VCL): one native Win64 exe without a separate runtime, which runs portable or is installed with the setup.exe or
+MSI. The Tailscale, WireGuard and SSH jump host routes use a small Go library that is embedded in the exe; terminal tabs
+use Microsoft's WebView2 runtime, which is part of Windows 11. See [BUILDING.md](BUILDING.md) to build it yourself.
 
 ---
 
