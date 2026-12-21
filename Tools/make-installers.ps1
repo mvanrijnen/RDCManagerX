@@ -36,7 +36,8 @@ function Get-PinnedHash([string]$file, [string]$constant) {
 }
 
 $sign = Join-Path $Root '3thParty\mvrCommon\tools\sign-certumcloud.ps1'
-$signArgs = @('-Description', 'RDCManagerX', '-Url', 'https://github.com/mvanrijnen/RDCManagerX')
+# Hashtable splatting: an array would pass '-Description' as a plain value, not as the parameter name.
+$signArgs = @{ Description = 'RDCManagerX'; Url = 'https://github.com/mvanrijnen/RDCManagerX' }
 $signing = (& $sign -IsConfigured) -eq 'yes'
 if ($signing -and (Get-AuthenticodeSignature $exe).Status -ne 'Valid') { & $sign @signArgs $exe }
 
@@ -70,7 +71,7 @@ Remove-Item $setup, $msi -Force -ErrorAction SilentlyContinue
 $isccArgs = @('/Q', "/DAppVersion=$version", "/DStageDir=$stage", "/DOutputDir=$release", "/DIconFile=$icon")
 if ($signing) {
   # Inno Setup signs the uninstaller and the setup.exe through this tool ($q = quote, $f = quoted file name).
-  $isccArgs += @('/DSignToolName=rdcmx', ('/Srdcmx=powershell.exe -NoProfile -ExecutionPolicy Bypass -File $q' + $sign + '$q ' + ($signArgs -join ' ') + ' $f'))
+  $isccArgs += @('/DSignToolName=rdcmx', ('/Srdcmx=powershell.exe -NoProfile -ExecutionPolicy Bypass -File $q' + $sign + '$q -Description ' + $signArgs.Description + ' -Url ' + $signArgs.Url + ' $f'))
 }
 & $iscc @isccArgs (Join-Path $Root 'Installer\RDCManagerX.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
