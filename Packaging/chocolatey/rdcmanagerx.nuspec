@@ -12,7 +12,7 @@
     <projectSourceUrl>https://github.com/mvanrijnen/RDCManagerX</projectSourceUrl>
     <docsUrl>https://mvanrijnen.github.io/RDCManagerX/</docsUrl>
     <bugTrackerUrl>https://github.com/mvanrijnen/RDCManagerX/issues</bugTrackerUrl>
-    <iconUrl>https://raw.githubusercontent.com/mvanrijnen/RDCManagerX/main/Docs/images/RDCManagerX.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/mvanrijnen/RDCManagerX@v2026.12.21.004/Docs/images/RDCManagerX.png</iconUrl>
     <licenseUrl>https://github.com/mvanrijnen/RDCManagerX/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>rdp remote-desktop rdcman rdp-client rdp-manager tailscale wireguard ssh active-directory rd-gateway terminal</tags>

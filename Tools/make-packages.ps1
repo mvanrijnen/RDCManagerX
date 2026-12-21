@@ -232,7 +232,7 @@ Write-Text (Join-Path $choco 'rdcmanagerx.nuspec') @"
     <projectSourceUrl>https://github.com/$repo</projectSourceUrl>
     <docsUrl>https://mvanrijnen.github.io/RDCManagerX/</docsUrl>
     <bugTrackerUrl>https://github.com/$repo/issues</bugTrackerUrl>
-    <iconUrl>https://raw.githubusercontent.com/$repo/main/Docs/images/RDCManagerX.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/$repo@$Tag/Docs/images/RDCManagerX.png</iconUrl>
     <licenseUrl>https://github.com/$repo/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>$($tags -join ' ')</tags>
