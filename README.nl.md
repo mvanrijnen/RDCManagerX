@@ -575,6 +575,14 @@ naar de release-bestanden (URL en SHA-256); de installers zelf bevatten ze niet.
 de workflow `.github/workflows/packages.yml` ze opnieuw, opent de pull request bij `microsoft/winget-pkgs` en pusht het
 Chocolatey-pakket (instellen voor de beheerder: [BUILDING.nl.md](BUILDING.nl.md)).
 
+### Op de hoogte blijven
+
+- De app kijkt bij het starten eens per dag of er een nieuwe versie is en meldt die één keer (Help > Controleren op
+  updates... kijkt meteen; in Opties kun je de controle uitzetten). Hij opent alleen de releasepagina: er wordt niets
+  gedownload of geïnstalleerd.
+- Feedlezer: abonneer je op de feed met releases, [releases.atom](https://github.com/mvanrijnen/RDCManagerX/releases.atom).
+- GitHub-account: **Watch > Custom > Releases** bovenaan deze pagina geeft een melding bij elke nieuwe release.
+
 ## Bouwen
 
 Met Delphi 13 (Win64):

@@ -555,6 +555,13 @@ release assets (URL and SHA-256); the installers themselves contain none of them
 workflow `.github/workflows/packages.yml` generates them again, opens the pull request at `microsoft/winget-pkgs` and
 pushes the Chocolatey package (maintainer setup: [BUILDING.md](BUILDING.md#package-managers-winget-chocolatey-scoop)).
 
+### Staying up to date
+
+- The app checks for a new version once a day at startup and announces it once (Help > Check for updates... checks
+  right away; Options can turn the check off). It only opens the release page: nothing is downloaded or installed.
+- Feed reader: subscribe to the releases feed, [releases.atom](https://github.com/mvanrijnen/RDCManagerX/releases.atom).
+- GitHub account: **Watch > Custom > Releases** at the top of this page notifies you of every new release.
+
 ## Building
 
 With Delphi 13 (Win64):
