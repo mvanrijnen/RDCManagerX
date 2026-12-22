@@ -4,7 +4,7 @@ object frmCredentialPrompt: TfrmCredentialPrompt
   Top = 0
   BorderStyle = bsDialog
   Caption = 'Aanmelden'
-  ClientHeight = 264
+  ClientHeight = 268
   ClientWidth = 380
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -77,22 +77,24 @@ object frmCredentialPrompt: TfrmCredentialPrompt
       'Het wachtwoord versleuteld in de wachtwoordkluis bewaren, zodat het d' +
       'e volgende keer niet gevraagd wordt.'
     Left = 120
-    Top = 184
+    Top = 188
     Width = 244
     Height = 19
     Caption = 'Wachtwoord onthouden'
     TabOrder = 4
   end
-  object chkRememberUser: TCheckBox
+  object cbRememberUser: TComboBox
     Hint =
-      'Gebruikersnaam en domein opslaan bij deze server in het bestand (zoals' +
-      ' op het tabblad Aanmelden), zodat ze de volgende keer ingevuld zijn. H' +
-      'et wachtwoord valt hier niet onder.'
+      'Gebruikersnaam en domein bewaren, zodat ze de volgende keer ingevuld z' +
+      'ijn. Op deze pc: alleen voor jou, het bestand verandert niet en jouw w' +
+      'aarde gaat voor wat het bestand zegt. In het bestand: bij deze server ' +
+      '(of groep) op het tabblad Aanmelden, zichtbaar voor iedereen met het b' +
+      'estand. Het wachtwoord valt hier niet onder.'
     Left = 120
-    Top = 160
+    Top = 158
     Width = 244
-    Height = 19
-    Caption = 'Gebruikersnaam en domein onthouden'
+    Height = 23
+    Style = csDropDownList
     TabOrder = 3
   end
   object edtUser: TEdit
@@ -126,7 +128,7 @@ object frmCredentialPrompt: TfrmCredentialPrompt
   end
   object pnlButtons: TPanel
     Left = 0
-    Top = 218
+    Top = 222
     Width = 380
     Height = 46
     Align = alBottom

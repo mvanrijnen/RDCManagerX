@@ -47,6 +47,7 @@ uses
   RdcmX.Redirections in 'Source\RdcmX.Redirections.pas',
   RdcmX.Sessions in 'Source\RdcmX.Sessions.pas',
   RdcmX.Shortcuts in 'Source\RdcmX.Shortcuts.pas',
+  RdcmX.LocalLogons in 'Source\RdcmX.LocalLogons.pas',
   RdcmX.Storage in 'Source\RdcmX.Storage.pas',
   RdcmX.Storage.Json in 'Source\RdcmX.Storage.Json.pas',
   RdcmX.Storage.Rdg in 'Source\RdcmX.Storage.Rdg.pas',

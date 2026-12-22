@@ -231,8 +231,9 @@ betrokken servers. De melding komt pas terug als die instellingen veranderen; be
   <li>Bij het aanzetten stel je een <strong>hoofdwachtwoord</strong> in (minimaal 16 tekens, geen voor de hand liggend patroon zoals herhalingen, toetsenbordreeksen of "Wachtwoord2026!"; een zin van een paar woorden is sterk en makkelijk te onthouden). Onthouden wachtwoorden worden daarmee versleuteld
     (AES-256, sleutel afgeleid met PBKDF2) en daarbovenop door Windows beschermd.</li>
   <li>Het vinkje <em>Wachtwoord onthouden</em> in de aanmeldvraag staat nooit vanzelf aan.</li>
-  <li>Los daarvan zet <em>Gebruikersnaam en domein onthouden</em> de ingevulde naam bij de server in het bestand (bij een groep
-    verbinden: bij de groep), zoals op het tabblad Aanmelden; het wachtwoord valt daar niet onder.</li>
+  <li>Los daarvan kan de aanmeldvraag de gebruikersnaam en het domein onthouden (nooit het wachtwoord): <em>op deze pc</em>
+    (alleen voor jou; het bestand verandert niet, zie hieronder) of <em>in het bestand</em>, zoals op het tabblad Aanmelden. Bij
+    een groep verbinden komt het bij de groep.</li>
   <li>Een onthouden wachtwoord hoort bij de <strong>hosts</strong> waarvoor je het gebruikt hebt. Wijst een server (bijvoorbeeld uit een
     bestand van iemand anders) hetzelfde account naar een andere host, of laat hij de verbinding via een (andere) gateway lopen, dan vraagt
     RDCManagerX eerst of het wachtwoord daar gebruikt mag worden (standaard <em>Nee</em>; dan typ je het zelf in). Bij een groep komt er
@@ -273,10 +274,16 @@ de lokale beheerder:</p>
 </ul>
 <p><strong>Nog niet getest</strong> met een echt domein met LAPS.</p>
 
-<h3>Gedeelde bestanden: lokale profielen en %USERNAME%</h3>
+<h3>Gedeelde bestanden: alleen op deze pc, lokale profielen en %USERNAME%</h3>
 <p>Een bestand dat je met collega's deelt (netwerkshare, git) hoort geen persoonlijke gebruikersnamen te bevatten. Daarvoor zijn
-twee hulpmiddelen:</p>
+drie hulpmiddelen:</p>
 <ul>
+  <li><strong>Alleen op deze pc</strong> (op de tab <em>Aanmelden</em> van een server of groep, of <em>Gebruikersnaam en domein
+    onthouden op deze pc</em> in de aanmeldvraag): je gebruikersnaam en domein staan in <code>settings.json</code> op deze pc, en
+    het bestand verandert helemaal niet. Jouw waarde gaat voor alles wat het bestand zegt (eigen gebruikersnaam, profiel,
+    overerving); de dichtstbijzijnde wint, dus een waarde op een server gaat voor die op zijn groep. De tooltip in de boom laat het
+    zien. Hernoemen en verplaatsen in RDCManagerX gaan mee; hernoemt iemand anders de server of groep in het gedeelde bestand, of
+    staat het bestand ineens in een andere map, vul het dan opnieuw in.</li>
   <li><strong>Lokaal profiel</strong> (op de tab <em>Aanmelden</em>: <em>Nieuw lokaal profiel...</em> of een bestaand
     <em>Lokaal profiel</em>). Het bestand bewaart alleen de profielnaam (zoals RDCMan met <code>scope="Local"</code>); gebruikersnaam
     en domein staan per gebruiker in <code>settings.json</code> op deze pc. Opent een collega het bestand zonder dat

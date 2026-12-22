@@ -265,6 +265,70 @@ object frmProperties: TfrmProperties
         Height = 23
         TabOrder = 3
       end
+      object gbLocalLogon: TGroupBox
+        Left = 12
+        Top = 224
+        Width = 498
+        Height = 158
+        Caption = 'Alleen op deze pc'
+        TabOrder = 4
+        object lblLocalUser: TLabel
+          Hint = 'Gebruikersnaam alleen op deze pc; mag ook als DOMEIN\gebruiker of gebruiker@domein.'
+          Left = 12
+          Top = 56
+          Width = 87
+          Height = 15
+          Caption = 'Gebruikersnaam'
+        end
+        object lblLocalDomain: TLabel
+          Hint = 'Domein alleen op deze pc. Leeg bij een lokaal account op de server, of als het domein al in de gebruikersnaam staat.'
+          Left = 12
+          Top = 88
+          Width = 42
+          Height = 15
+          Caption = 'Domein'
+        end
+        object lblLocalHint: TLabel
+          Left = 12
+          Top = 114
+          Width = 474
+          Height = 38
+          AutoSize = False
+          Font.Charset = DEFAULT_CHARSET
+          Font.Color = clGrayText
+          Font.Height = -12
+          Font.Name = 'Segoe UI'
+          Font.Style = []
+          ParentFont = False
+          WordWrap = True
+        end
+        object chkLocalLogon: TCheckBox
+          Hint = 'Aan: deze gebruikersnaam en dit domein gelden alleen voor jou op deze pc, voor deze server of alle servers in deze groep. Ze gaan voor wat het bestand zegt, en het bestand verandert niet.'
+          Left = 12
+          Top = 24
+          Width = 474
+          Height = 17
+          Caption = 'Eigen gebruikersnaam en domein op deze pc gebruiken'
+          TabOrder = 0
+          OnClick = chkLocalLogonClick
+        end
+        object edtLocalUser: TEdit
+          Hint = 'Gebruikersnaam alleen op deze pc; mag ook als DOMEIN\gebruiker of gebruiker@domein.'
+          Left = 138
+          Top = 52
+          Width = 348
+          Height = 23
+          TabOrder = 1
+        end
+        object edtLocalDomain: TEdit
+          Hint = 'Domein alleen op deze pc. Leeg bij een lokaal account op de server, of als het domein al in de gebruikersnaam staat.'
+          Left = 138
+          Top = 84
+          Width = 348
+          Height = 23
+          TabOrder = 2
+        end
+      end
     end
   end
   object pnlButtons: TPanel

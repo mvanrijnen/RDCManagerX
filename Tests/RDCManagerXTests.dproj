@@ -86,6 +86,7 @@
         <DCCReference Include="RdcmX.Tests.Gateway.pas"/>
         <DCCReference Include="..\Source\RdcmX.Crypto.pas"/>
         <DCCReference Include="..\Source\RdcmX.Shortcuts.pas"/>
+        <DCCReference Include="..\Source\RdcmX.LocalLogons.pas"/>
         <DCCReference Include="..\Source\RdcmX.Storage.pas"/>
         <DCCReference Include="..\Source\RdcmX.Storage.Json.pas"/>
         <DCCReference Include="..\Source\RdcmX.Storage.Rdg.pas"/>
@@ -106,6 +107,7 @@
         <DCCReference Include="..\Source\RdcmX.Terminal.Commands.pas"/>
         <DCCReference Include="RdcmX.Tests.Terminal.pas"/>
         <DCCReference Include="RdcmX.Tests.LocalProfiles.pas"/>
+        <DCCReference Include="RdcmX.Tests.LocalLogons.pas"/>
         <DCCReference Include="RdcmX.Tests.WireGuard.pas"/>
         <DCCReference Include="RdcmX.Tests.SshJump.pas"/>
         <DCCReference Include="RdcmX.Tests.Laps.pas"/>

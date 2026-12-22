@@ -405,6 +405,10 @@ msgstr "Add to favorites"
 msgid "Aan: de aanmeldgegevens van de bovenliggende groep gebruiken. Uit: eigen aanmeldgegevens voor deze server of groep."
 msgstr "On: use the credentials of the parent group. Off: own credentials for this server or group."
 
+#: RdcmX.UI.Properties.dfm
+msgid "Aan: deze gebruikersnaam en dit domein gelden alleen voor jou op deze pc, voor deze server of alle servers in deze groep. Ze gaan voor wat het bestand zegt, en het bestand verandert niet."
+msgstr "On: this user name and domain apply only to you on this PC, for this server or every server in this group. They take precedence over what the file says, and the file does not change."
+
 #: RdcmX.UI.SectionPage
 msgid "Aan: deze instellingen komen van de bovenliggende groep (of de standaard). Uit: eigen instellingen voor deze server of groep."
 msgstr "On: these settings come from the parent group (or the defaults). Off: own settings for this server or group."
@@ -436,6 +440,14 @@ msgstr "Login as (user name on %s):"
 #: RdcmX.Laps
 msgid "aanmelden met %s lukte niet: %s"
 msgstr "logging on as %s failed: %s"
+
+#: RdcmX.UI.Main
+msgid "Aanmelden: %s (alleen op deze pc)"
+msgstr "Logon: %s (only on this PC)"
+
+#: RdcmX.UI.Main
+msgid "Aanmelden: %s (alleen op deze pc, van \"%s\")"
+msgstr "Logon: %s (only on this PC, from \"%s\")"
 
 #: RdcmX.UI.Gateways.dfm
 msgid "Aanmeldgegevens"
@@ -576,6 +588,10 @@ msgstr "Only the tabs that belong to the chosen type are visible. SSH uses the W
 #: RdcmX.UI.Properties
 msgid "Alleen invullen als de WinRM-listener op een andere poort staat; 0 = 5986 (HTTPS) of 5985 (HTTP)."
 msgstr "Only fill in when the WinRM listener uses another port; 0 = 5986 (HTTPS) or 5985 (HTTP)."
+
+#: RdcmX.UI.Properties.dfm
+msgid "Alleen op deze pc"
+msgstr "Only on this PC"
 
 #: RdcmX.UI.Main.dfm
 msgid "Alles opslaan"
@@ -1435,6 +1451,10 @@ msgstr "DNS server(s) in the tunnel, from [Interface] DNS. Names are only looked
 msgid "Domein"
 msgstr "Domain"
 
+#: RdcmX.UI.Properties.dfm
+msgid "Domein alleen op deze pc. Leeg bij een lokaal account op de server, of als het domein al in de gebruikersnaam staat."
+msgstr "Domain only on this PC. Empty for a local account on the server, or when the user name already contains the domain."
+
 #: RdcmX.Route.Direct
 msgid "Domein gateway"
 msgstr "Gateway domain"
@@ -1586,6 +1606,10 @@ msgstr "Own address(es) in the tunnel, from [Interface] Address (e.g. 10.8.0.2/3
 #: RdcmX.UI.Tailnets.dfm
 msgid "Eigen control server (bijv. Headscale), alleen via https. Leeg = Tailscale zelf."
 msgstr "Own control server (e.g. Headscale), https only. Empty = Tailscale itself."
+
+#: RdcmX.UI.Properties.dfm
+msgid "Eigen gebruikersnaam en domein op deze pc gebruiken"
+msgstr "Use my own user name and domain on this PC"
 
 #: RdcmX.UI.WireGuards.dfm
 msgid "Eigen publieke sleutel"
@@ -1797,17 +1821,29 @@ msgstr "User name"
 msgid "Gebruikersnaam (optioneel)"
 msgstr "User name (optional)"
 
+#: RdcmX.UI.Properties.dfm
+msgid "Gebruikersnaam alleen op deze pc; mag ook als DOMEIN\\gebruiker of gebruiker@domein."
+msgstr "User name only on this PC; DOMAIN\\user or user@domain also works."
+
+#: RdcmX.UI.CredentialPrompt.dfm
+msgid "Gebruikersnaam en domein bewaren, zodat ze de volgende keer ingevuld zijn. Op deze pc: alleen voor jou, het bestand verandert niet en jouw waarde gaat voor wat het bestand zegt. In het bestand: bij deze server (of groep) op het tabblad Aanmelden, zichtbaar voor iedereen met het bestand. Het wachtwoord valt hier niet onder."
+msgstr "Keep the user name and domain so they are filled in next time. On this PC: only for you, the file does not change and your value takes precedence over what the file says. In the file: on the Logon tab of this server (or group), visible to everyone with the file. The password is not included."
+
 #: RdcmX.UI.Properties
 msgid "Gebruikersnaam en domein komen uit het profiel (beheer: Bestand > Credential-profielen)."
 msgstr "User name and domain come from the profile (manage: File > Credential profiles)."
 
-#: RdcmX.UI.CredentialPrompt.dfm
-msgid "Gebruikersnaam en domein onthouden"
-msgstr "Remember user name and domain"
+#: RdcmX.UI.CredentialPrompt
+msgid "Gebruikersnaam en domein niet onthouden"
+msgstr "Do not remember user name and domain"
 
-#: RdcmX.UI.CredentialPrompt.dfm
-msgid "Gebruikersnaam en domein opslaan bij deze server in het bestand (zoals op het tabblad Aanmelden), zodat ze de volgende keer ingevuld zijn. Het wachtwoord valt hier niet onder."
-msgstr "Store the user name and domain with this server in the file (as on the Logon tab), so they are filled in next time. This does not include the password."
+#: RdcmX.UI.CredentialPrompt
+msgid "Gebruikersnaam en domein onthouden in het bestand"
+msgstr "Remember user name and domain in the file"
+
+#: RdcmX.UI.CredentialPrompt
+msgid "Gebruikersnaam en domein onthouden op deze pc"
+msgstr "Remember user name and domain on this PC"
 
 #: RdcmX.Route.Direct
 msgid "Gebruikersnaam gateway"
@@ -1898,6 +1934,14 @@ msgstr "No warnings found for what this node can see."
 #: RdcmX.UI.TailnetAudit
 msgid "Geen waarschuwingen, maar niet alles kon worden gecontroleerd."
 msgstr "No warnings, but not everything could be checked."
+
+#: RdcmX.UI.Properties
+msgid "Geldt alleen voor jou en gaat voor wat het bestand zegt. Het bestand verandert niet."
+msgstr "Applies only to you and takes precedence over what the file says. The file does not change."
+
+#: RdcmX.UI.Properties
+msgid "Geldt alleen voor jou, voor alle servers in deze groep (tenzij een server zelf een waarde op deze pc heeft), en gaat voor wat het bestand zegt. Het bestand verandert niet."
+msgstr "Applies only to you, for every server in this group (unless a server has its own value on this PC), and takes precedence over what the file says. The file does not change."
 
 #: RdcmX.UI.Main.dfm
 msgid "Gelijk verdelen"
@@ -2908,6 +2952,10 @@ msgstr "Not saved yet"
 #: RdcmX.UI.MasterPassword.dfm
 msgid "Nogmaals invoeren"
 msgstr "Enter again"
+
+#: RdcmX.UI.Properties
+msgid "Nu geldt de waarde op deze pc van \"%s\": %s."
+msgstr "Currently the value on this PC from \"%s\" applies: %s."
 
 #: RdcmX.TailnetAudit
 msgid "Of Tailnet Lock aanstaat kon niet worden vastgesteld."
@@ -4000,6 +4048,10 @@ msgstr "Remove from favorites\tDel"
 msgid "Uit recent verwijderen\tDel"
 msgstr "Remove from recent\tDel"
 
+#: RdcmX.UI.Properties
+msgid "Uit: de gebruikersnaam hierboven, uit het bestand, wordt gebruikt."
+msgstr "Off: the user name above, from the file, is used."
+
 #: RdcmX.UI.Options.dfm
 msgid "Uiterlijk: volgt Windows, licht of donker. Zijn er sessies open, dan geldt een wijziging bij de volgende start."
 msgstr "Appearance: follows Windows, light or dark. If sessions are open, a change applies at the next start."
@@ -4331,6 +4383,10 @@ msgstr "Enter the user name for the gateway."
 #: RdcmX.SshJump
 msgid "Vul de gebruikersnaam voor de jumphost in."
 msgstr "Enter the user name for the jump host."
+
+#: RdcmX.UI.Properties
+msgid "Vul de gebruikersnaam voor deze pc in, of zet het vinkje \"Eigen gebruikersnaam en domein op deze pc gebruiken\" uit."
+msgstr "Enter the user name for this PC, or clear \"Use my own user name and domain on this PC\"."
 
 #: RdcmX.SshJump
 msgid "Vul de jumphost in."

@@ -131,6 +131,7 @@
         <DCCReference Include="Source\RdcmX.Redirections.pas"/>
         <DCCReference Include="Source\RdcmX.Sessions.pas"/>
         <DCCReference Include="Source\RdcmX.Shortcuts.pas"/>
+        <DCCReference Include="Source\RdcmX.LocalLogons.pas"/>
         <DCCReference Include="Source\RdcmX.Storage.pas"/>
         <DCCReference Include="Source\RdcmX.Storage.Json.pas"/>
         <DCCReference Include="Source\RdcmX.Storage.Rdg.pas"/>

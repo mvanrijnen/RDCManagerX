@@ -138,9 +138,10 @@ decrypt the password, the tab says so. ⚠️ **Not tested yet** against a real 
 ## Logon
 
 The password is asked at every connect, unless it is remembered in the password vault (*Remember passwords* in
-Options, off by default; the check box in the prompt is never ticked by itself). **Remember user name and domain** is
-separate from that: it stores the name with the server in the file (with the group when connecting a group), as on
-the *Logon* tab, never the password.
+Options, off by default; the check box in the prompt is never ticked by itself). Remembering the **user name and domain** is
+separate from that, never the password: **on this PC** (only for you, the file does not change and your value takes
+precedence over what the file says) or **in the file** (as on the *Logon* tab). When connecting a group it applies to
+the group. On the *Logon* tab, *Only on this PC* sets or clears it per server or group.
 
 <img src="Docs/images/logon-en.png" width="400" alt="Logon prompt">
 

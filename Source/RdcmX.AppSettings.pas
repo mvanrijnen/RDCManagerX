@@ -42,9 +42,18 @@ type
     Path: string;
   end;
 
+  /// <summary>User name and domain stored only on this PC for a server, group or file (issue #66): file + path as
+  /// in &lt;favorites&gt; (TRdcNode.Path(True)) and the logon (user, DOMAIN\user or UPN).</summary>
+  TRdcStoredLocalLogon = record
+    FileName: string;
+    Path: string;
+    Logon: string;
+  end;
+
   TRdcAppSettings = class
   private
     FFavorites: TArray<TRdcStoredShortcut>;
+    FLocalLogons: TArray<TRdcStoredLocalLogon>;
     FRecentServers: TArray<TRdcStoredShortcut>;
     FRecentServerCount: Integer;
     FAutoSave: Boolean;
@@ -105,6 +114,9 @@ type
     property Language: string read FLanguage write FLanguage;
     /// <summary>Favoriete servers (van alle bestanden; per bestand te herkennen aan FileName).</summary>
     property Favorites: TArray<TRdcStoredShortcut> read FFavorites write FFavorites;
+    /// <summary>User name and domain only on this PC per server, group or file (issue #66). Saved as the array
+    /// "localLogons".</summary>
+    property LocalLogons: TArray<TRdcStoredLocalLogon> read FLocalLogons write FLocalLogons;
     /// <summary>Laatst verbonden servers, nieuwste eerst.</summary>
     property RecentServers: TArray<TRdcStoredShortcut> read FRecentServers write FRecentServers;
     /// <summary>Hoeveel recent verbonden servers bovenaan de boom staan (Opties).</summary>
@@ -282,6 +294,42 @@ begin
   end;
 end;
 
+function ReadLocalLogons(ARoot: TJSONObject): TArray<TRdcStoredLocalLogon>;
+var
+  lItem: TJSONValue;
+  lLogon: TRdcStoredLocalLogon;
+  lValue: TJSONValue;
+begin
+  Result := [];
+  lValue := ARoot.GetValue('localLogons');
+  if lValue is TJSONArray then
+    for lItem in TJSONArray(lValue) do
+      if lItem is TJSONObject then
+      begin
+        lLogon.FileName := TJSONObject(lItem).GetValue<string>('file', '');
+        lLogon.Path := TJSONObject(lItem).GetValue<string>('path', '');
+        lLogon.Logon := Trim(TJSONObject(lItem).GetValue<string>('logon', ''));
+        if (lLogon.FileName <> '') and (lLogon.Path <> '') and (lLogon.Logon <> '') then
+          Result := Result + [lLogon];
+      end;
+end;
+
+function WriteLocalLogons(const ALogons: TArray<TRdcStoredLocalLogon>): TJSONArray;
+var
+  lItem: TJSONObject;
+  lLogon: TRdcStoredLocalLogon;
+begin
+  Result := TJSONArray.Create;
+  for lLogon in ALogons do
+  begin
+    lItem := TJSONObject.Create;
+    lItem.AddPair('file', lLogon.FileName);
+    lItem.AddPair('path', lLogon.Path);
+    lItem.AddPair('logon', lLogon.Logon);
+    Result.AddElement(lItem);
+  end;
+end;
+
 function WriteList(AList: TStringList): TJSONArray;
 var
   lItem: string;
@@ -338,6 +386,7 @@ begin
         FLanguage := TJSONObject(lRoot).GetValue<string>('language', FLanguage);
         FFavorites := ReadShortcuts(TJSONObject(lRoot), 'favorites');
         FRecentServers := ReadShortcuts(TJSONObject(lRoot), 'recentServers');
+        FLocalLogons := ReadLocalLogons(TJSONObject(lRoot));
         FRecentServerCount := TJSONObject(lRoot).GetValue<Integer>('recentServerCount', FRecentServerCount);
         FAutoSave := TJSONObject(lRoot).GetValue<Boolean>('autoSave', FAutoSave);
         FRememberPasswords := TJSONObject(lRoot).GetValue<Boolean>('rememberPasswords', FRememberPasswords);
@@ -510,6 +559,7 @@ begin
     lRoot.AddPair('language', FLanguage);
     lRoot.AddPair('favorites', WriteShortcuts(FFavorites));
     lRoot.AddPair('recentServers', WriteShortcuts(FRecentServers));
+    lRoot.AddPair('localLogons', WriteLocalLogons(FLocalLogons));
     lRoot.AddPair('recentServerCount', TJSONNumber.Create(FRecentServerCount));
     lRoot.AddPair('autoSave', TJSONBool.Create(FAutoSave));
     lRoot.AddPair('rememberPasswords', TJSONBool.Create(FRememberPasswords));

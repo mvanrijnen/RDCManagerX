@@ -4,8 +4,9 @@
   Vraagt het wachtwoord (en eventueel gebruikersnaam/domein voor deze verbinding).
   Met "Wachtwoorden onthouden" in Opties staat er een vinkje "Wachtwoord onthouden"; het opslaan zelf gebeurt
   door de aanroeper in Windows Referentiebeheer (RdcmX.Credentials). Het veld wordt na gebruik overschreven.
-  "Gebruikersnaam en domein onthouden" (user request) is separate from the password: the caller stores user name and
-  domain in the file (logon settings of the server or group); never checked by default.
+  Remembering user name and domain (user request) is separate from the password; never on by default. The caller
+  stores them only on this PC (settings.json, issue #66; the first choice) or in the file (logon settings of the
+  server or group).
 }
 
 interface
@@ -16,6 +17,9 @@ uses
   Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.StdCtrls;
 
 type
+  /// <summary>Where the prompt's user name and domain are remembered (issue #66).</summary>
+  TRdcRememberUser = (ruNone, ruThisPc, ruFile);
+
   TfrmCredentialPrompt = class(TForm)
     lblInfo: TLabel;
     lblUser: TLabel;
@@ -26,7 +30,7 @@ type
     edtPassword: TEdit;
     lblHint: TLabel;
     chkRemember: TCheckBox;
-    chkRememberUser: TCheckBox;
+    cbRememberUser: TComboBox;
     pnlButtons: TPanel;
     btnOk: TButton;
     btnCancel: TButton;
@@ -37,8 +41,8 @@ type
     procedure DoCreate; override;
   public
     /// <summary>AShowRemember: vinkje "Wachtwoord onthouden" tonen (Opties); ARemember: begin- en eindstand daarvan.
-    /// ARememberUser: "Gebruikersnaam en domein onthouden" (start and end state).</summary>
-    class function Execute(const AServerCaption: string; var AUserName, ADomain: string; out APassword: string; AShowRemember: Boolean; var ARemember, ARememberUser: Boolean): Boolean; static;
+    /// ARememberUser: whether and where to remember user name and domain (start and end state).</summary>
+    class function Execute(const AServerCaption: string; var AUserName, ADomain: string; out APassword: string; AShowRemember: Boolean; var ARemember: Boolean; var ARememberUser: TRdcRememberUser): Boolean; static;
   end;
 
 implementation
@@ -55,7 +59,7 @@ begin
   inherited;
 end;
 
-class function TfrmCredentialPrompt.Execute(const AServerCaption: string; var AUserName, ADomain: string; out APassword: string; AShowRemember: Boolean; var ARemember, ARememberUser: Boolean): Boolean;
+class function TfrmCredentialPrompt.Execute(const AServerCaption: string; var AUserName, ADomain: string; out APassword: string; AShowRemember: Boolean; var ARemember: Boolean; var ARememberUser: TRdcRememberUser): Boolean;
 var
   lForm: TfrmCredentialPrompt;
 begin
@@ -67,9 +71,12 @@ begin
     lForm.edtDomain.Text := ADomain;
     lForm.chkRemember.Visible := AShowRemember;
     lForm.chkRemember.Checked := ARemember;
-    lForm.chkRememberUser.Checked := ARememberUser;
+    lForm.cbRememberUser.Items.Add(_('Gebruikersnaam en domein niet onthouden'));
+    lForm.cbRememberUser.Items.Add(_('Gebruikersnaam en domein onthouden op deze pc'));
+    lForm.cbRememberUser.Items.Add(_('Gebruikersnaam en domein onthouden in het bestand'));
+    lForm.cbRememberUser.ItemIndex := Ord(ARememberUser);
     if not AShowRemember then
-      lForm.ClientHeight := lForm.ClientHeight - (lForm.chkRemember.Top - lForm.chkRememberUser.Top);
+      lForm.ClientHeight := lForm.ClientHeight - (lForm.chkRemember.Top - lForm.cbRememberUser.Top);
     if AShowRemember then
       lForm.lblHint.Caption := _('Onthouden: versleuteld in Windows Referentiebeheer, nooit in het bestand.')
     else
@@ -81,7 +88,10 @@ begin
       ADomain := Trim(lForm.edtDomain.Text);
       APassword := lForm.edtPassword.Text;
       ARemember := AShowRemember and lForm.chkRemember.Checked;
-      ARememberUser := lForm.chkRememberUser.Checked;
+      if lForm.cbRememberUser.ItemIndex > 0 then
+        ARememberUser := TRdcRememberUser(lForm.cbRememberUser.ItemIndex)
+      else
+        ARememberUser := ruNone;
     end;
     lForm.edtPassword.Text := '';
   finally

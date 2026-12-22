@@ -649,8 +649,12 @@ type
     function EffectivePsRemoting: TRdcxPsRemotingSettings;
     function EffectiveLaps: TRdcxLapsSettings;
     function EffectiveSecurity: TRdcSecuritySettings;
-    /// <summary>Effectieve credentials (inclusief file-profiel) gesplitst voor de RDP-control. False bij een extern profiel of onbekend file-profiel.</summary>
+    /// <summary>Effectieve credentials (inclusief file-profiel) gesplitst voor de RDP-control. False bij een extern profiel of onbekend file-profiel.
+    /// A logon stored only on this PC (RdcLocalLogons, issue #66) on this node or a group above it wins over the file.</summary>
     function ResolveLogon(out ADomain, AUserName: string): Boolean;
+    /// <summary>The nearest node (this one, then its groups up to the file) with a logon stored only on this PC
+    /// (issue #66): ASource and the raw logon (user, DOMAIN\user or UPN). False without one.</summary>
+    function LocalLogonSource(out ASource: TRdcNode; out ALogon: string): Boolean;
     function IsDescendantOf(AGroup: TRdcGroup): Boolean;
     /// <summary>Pad zoals in &lt;favorites&gt;: rootnaam\groep\...\caption. Met ADuplicateSuffix: #2, #3 ... bij dubbele captions op hetzelfde niveau.</summary>
     function Path(ADuplicateSuffix: Boolean = False): string;
@@ -922,9 +926,22 @@ type
     function Names: TArray<string>;
   end;
 
+  /// <summary>User name and domain stored only on this PC per server, group or file (issue #66), outside the file
+  /// and without a reference in it. The nearest node with a value wins over everything the file says
+  /// (TRdcNode.ResolveLogon).</summary>
+  IRdcLocalLogons = interface
+    ['{B4F1D2E8-7C3A-4E59-A1D6-3F8E2C9B5A70}']
+    /// <summary>The logon (user, DOMAIN\user or UPN) stored on this PC for exactly ANode; False when there is none.</summary>
+    function Find(ANode: TRdcNode; out ALogon: string): Boolean;
+    /// <summary>Stores (or replaces) the logon of ANode, a node of an open file; empty removes it.</summary>
+    procedure Store(ANode: TRdcNode; const ALogon: string);
+  end;
+
 var
   /// <summary>Set by the main form (settings.json); nil in the tests and before startup.</summary>
   RdcLocalProfiles: IRdcLocalProfiles;
+  /// <summary>Set by the main form (settings.json, issue #66); nil in the tests and before startup.</summary>
+  RdcLocalLogons: IRdcLocalLogons;
 
 function RdcBoolText(AValue: Boolean): string;
 function RdcTextToBool(const AText: string; ADefault: Boolean): Boolean;
@@ -2644,15 +2661,36 @@ begin
   Result := TRdcSecuritySettings(Effective(TRdcSecuritySettings));
 end;
 
+function TRdcNode.LocalLogonSource(out ASource: TRdcNode; out ALogon: string): Boolean;
+begin
+  ASource := Self;
+  while (ASource <> nil) and (RdcLocalLogons <> nil) do
+  begin
+    if RdcLocalLogons.Find(ASource, ALogon) and (Trim(ALogon) <> '') then
+      Exit(True);
+    ASource := ASource.Parent;
+  end;
+  ASource := nil;
+  ALogon := '';
+  Result := False;
+end;
+
 function TRdcNode.ResolveLogon(out ADomain, AUserName: string): Boolean;
 var
   lFile: TRdcFile;
   lLogon: TRdcLogonCredentials;
   lProfile: TRdcCredentialProfile;
   lRaw: string;
+  lSource: TRdcNode;
 begin
   ADomain := '';
   AUserName := '';
+  // Only on this PC (issue #66): the nearest local value wins over the file's own section, profiles and inheritance.
+  if LocalLogonSource(lSource, lRaw) then
+  begin
+    TRdcCredentialsSettings.SplitLogon(RdcExpandUserVariables(lRaw), '', ADomain, AUserName);
+    Exit(True);
+  end;
   lLogon := EffectiveLogon;
   if lLogon.IsFileProfile then
   begin

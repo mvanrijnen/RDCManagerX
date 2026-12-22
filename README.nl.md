@@ -138,9 +138,10 @@ domein.
 ## Aanmelden
 
 Het wachtwoord wordt bij elke verbinding gevraagd, tenzij het onthouden is in de wachtwoordkluis (*Wachtwoorden
-onthouden* in Opties, standaard uit; het vinkje in de aanmeldvraag staat nooit vanzelf aan). **Gebruikersnaam en domein
-onthouden** staat daar los van: het zet de naam bij de server in het bestand (bij een groep verbinden: bij de groep),
-zoals op het tabblad *Aanmelden*, nooit het wachtwoord.
+onthouden* in Opties, standaard uit; het vinkje in de aanmeldvraag staat nooit vanzelf aan). **Gebruikersnaam en domein**
+onthouden staat daar los van, nooit het wachtwoord: **op deze pc** (alleen voor jou, het bestand verandert niet en jouw
+waarde gaat voor wat het bestand zegt) of **in het bestand** (zoals op het tabblad *Aanmelden*). Bij een groep verbinden
+geldt het voor de groep. Op het tabblad *Aanmelden* zet of wis je het per server of groep onder *Alleen op deze pc*.
 
 <img src="Docs/images/logon-nl.png" width="400" alt="Aanmeldvraag">
 

@@ -29,7 +29,7 @@ uses
   System.Actions, System.Classes, System.DateUtils, System.Generics.Collections, System.ImageList, System.Math, System.StrUtils, System.SysUtils, System.Types, System.UITypes,
   Vcl.ActnList, Vcl.ComCtrls, Vcl.Controls, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.ImgList, Vcl.Menus, Vcl.StdCtrls, Vcl.WinXCtrls,
   mvr.Core.CallbackGuard, mvr.Core.Lang, mvr.Core.UpdateCheck, mvr.UI.Theme,
-  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.TreeView;
+  RdcmX.AdLdap, RdcmX.AdSync, RdcmX.AppSettings, RdcmX.Credentials, RdcmX.LocalLogons, RdcmX.Model, RdcmX.Ping, RdcmX.Rdp.Session, RdcmX.Redirections, RdcmX.Routes, RdcmX.SessionBase, RdcmX.Sessions, RdcmX.Shortcuts, RdcmX.Storage, RdcmX.Tailscale, RdcmX.UI.CredentialPrompt, RdcmX.UI.SearchBox, RdcmX.UI.SessionPanes, RdcmX.UI.SessionWindow, RdcmX.UI.TreeView;
 
 type
   TRdcTreeShortcutKind = (tskFavoritesHeader, tskRecentHeader, tskFavorite, tskRecent, tskConnectedHeader, tskConnected);
@@ -44,7 +44,7 @@ type
     Order: Integer;
   end;
 
-  TfrmMain = class(TForm, IRdcSecretAccess, IRdcLocalProfiles)
+  TfrmMain = class(TForm, IRdcSecretAccess, IRdcLocalProfiles, IRdcLocalLogons)
     mmMain: TMainMenu;
     miFile: TMenuItem;
     miNewFile: TMenuItem;
@@ -336,6 +336,8 @@ type
     FHintTreeNode: TTreeNode;
     FVaultTimer: TTimer;
     FShortcuts: TRdcClientShortcuts;
+    /// <summary>User name and domain only on this PC per server, group or file (issue #66).</summary>
+    FLocalLogons: TRdcLocalLogons;
     FShortcutData: TObjectList<TRdcTreeShortcut>;
     FFavoritesHeader: TTreeNode;
     FRecentHeader: TTreeNode;
@@ -466,6 +468,10 @@ type
     function LocalProfileFind(const AName: string; out ALogon: string): Boolean;
     procedure LocalProfileStore(const AName, ALogon: string);
     function LocalProfileNames: TArray<string>;
+    // IRdcLocalLogons (user name and domain only on this PC per server or group, issue #66)
+    function IRdcLocalLogons.Find = LocalLogonFind;
+    procedure IRdcLocalLogons.Store = StoreLocalLogon;
+    function LocalLogonFind(ANode: TRdcNode; out ALogon: string): Boolean;
     procedure WakeSelectedServer;
     procedure OpenSelectedInWindowsTerminal;
     procedure StartRenameSelected;
@@ -525,7 +531,9 @@ type
     function LoadRememberedPassword(AServer: TRdcServer; const AContext: TRdcCredentialContext; const AUserName, ADomain: string; out APassword: string): TRdcLoadResult;
     procedure RememberPassword(AServer: TRdcServer; const AContext: TRdcCredentialContext; const AUserName, ADomain, APassword: string);
     function ConfirmHostApproval(const AAccount: string; const AMissing: TArray<TRdcHostRef>): Boolean;
-    procedure RememberUserName(ANode: TRdcNode; const AUserName, ADomain: string);
+    procedure RememberUserName(ANode: TRdcNode; const AUserName, ADomain: string; AWhere: TRdcRememberUser);
+    /// <summary>Stores (empty: removes) the logon of ANode only on this PC (issue #66) and saves settings.json.</summary>
+    procedure StoreLocalLogon(ANode: TRdcNode; const ALogon: string);
     function ApproveGroupHosts(const AServers: TArray<TRdcServer>; const AUserName, ADomain: string): Boolean;
     function HasRememberedPassword(AServer: TRdcServer; const AUserName, ADomain: string): Boolean;
     function AccountText(const AUserName, ADomain: string): string;
@@ -619,7 +627,7 @@ implementation
 uses
   System.Generics.Defaults, System.IOUtils,
   mvr.Core.Version, mvr.Win.Shell, mvr.Win.UpdateCheck,
-  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.SshJump, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.Terminal.Session, RdcmX.UI.CredentialPrompt, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshJumpPrompts, RdcmX.UI.SshJumps, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
+  RdcmX.Log, RdcmX.PuttyImport, RdcmX.Route.SshJump, RdcmX.Route.Tailscale, RdcmX.Route.WireGuard, RdcmX.Terminal.Commands, RdcmX.Terminal.Session, RdcmX.UI.Gateways, RdcmX.UI.HostApproval, RdcmX.UI.Icons, RdcmX.UI.MasterPassword, RdcmX.UI.Options, RdcmX.UI.Profiles, RdcmX.UI.Properties, RdcmX.UI.PuttyImport, RdcmX.UI.SshJumpPrompts, RdcmX.UI.SshJumps, RdcmX.UI.SshUserPrompt, RdcmX.UI.Tailnets, RdcmX.UI.WireGuards, RdcmX.WakeOnLan;
 
 const
   cMinTreeWidth96 = 120;
@@ -1052,6 +1060,8 @@ begin
   FShortcuts.MaxRecent := FAppSettings.RecentServerCount;
   TRdcTerminalSession.SetCopyOnSelect(FAppSettings.TerminalCopyOnSelect);
   FShortcuts.LoadFrom(FAppSettings.Favorites, FAppSettings.RecentServers);
+  FLocalLogons := TRdcLocalLogons.Create;
+  FLocalLogons.LoadFrom(FAppSettings.LocalLogons);
 
   tvServers.OnNodesRecreating := TreeNodesRecreating;
   tvServers.OnNodesRecreated := TreeNodesRecreated;
@@ -1087,6 +1097,7 @@ begin
   RdcSshJumpRoute.OnAskSecret := RdcAskSshJumpSecret;
   RdcTailscaleRoute.OnOptions := TailnetOptions;
   RdcLocalProfiles := Self;
+  RdcLocalLogons := Self;
   FSessions.Secrets := Self;
   FVaultTimer := TTimer.Create(Self);
   FVaultTimer.Interval := 30000;
@@ -1167,6 +1178,8 @@ begin
   RdcSshJumpRoute.OnAskSecret := nil;
   RdcTailscaleRoute.OnOptions := nil;
   RdcLocalProfiles := nil;
+  RdcLocalLogons := nil;
+  FreeAndNil(FLocalLogons);
   FreeAndNil(FTailnetManager); // na de sessies: sluit alle Tailscale-netwerken (ephemeral nodes melden zich af)
   FreeAndNil(FTreeNodes);
   FreeAndNil(FFiles);
@@ -1477,6 +1490,8 @@ var
   lChecked: TDateTime;
   lKey: string;
   lLines: TStringList;
+  lLocalLogon: string;
+  lLocalSource: TRdcNode;
   lResult: TRdcPingResult;
   lSeen: TDateTime;
   lSince: TDateTime;
@@ -1486,6 +1501,14 @@ begin
     lLines.Add(AServer.Caption);
     if not SameText(AServer.Caption, AServer.Name) then
       lLines.Add(Format(_('Server: %s'), [AServer.Name]));
+    // Issue #66: a user name only on this PC wins over the file, so say where it comes from.
+    if AServer.LocalLogonSource(lLocalSource, lLocalLogon) then
+    begin
+      if lLocalSource = AServer then
+        lLines.Add(Format(_('Aanmelden: %s (alleen op deze pc)'), [lLocalLogon]))
+      else
+        lLines.Add(Format(_('Aanmelden: %s (alleen op deze pc, van "%s")'), [lLocalLogon, lLocalSource.Caption]));
+    end;
     // Sessie
     if FSessions.StateOf(AServer) <> rssDisconnected then
       lLines.Add(Format(_('Sessie: %s'), [SessionText(FSessions.StateOf(AServer))]))
@@ -2226,6 +2249,9 @@ begin
   FShortcuts.SaveTo(lFavorites, lRecent);
   FAppSettings.Favorites := lFavorites;
   FAppSettings.RecentServers := lRecent;
+  // Local logons (issue #66) are bound to file + path like the shortcuts: refreshed at the same moments.
+  if FLocalLogons <> nil then
+    FAppSettings.LocalLogons := FLocalLogons.SaveTo;
 end;
 
 procedure TfrmMain.ToggleFavoriteSelected;
@@ -2715,6 +2741,7 @@ begin
     lServers.Free;
   end;
   FShortcuts.NodeRemoved(lNode);
+  FLocalLogons.NodeRemoved(lNode);
   lTreeNode := FTreeNodes[lNode];
   RemoveTreeMapping(lNode);
   lTreeNode.Delete;
@@ -3134,6 +3161,7 @@ procedure TfrmMain.AddFile(AFile: TRdcFile);
 begin
   FFiles.Add(AFile);
   FShortcuts.FileOpened(AFile);
+  FLocalLogons.FileOpened(AFile);
   AddTreeNode(nil, AFile);
   RebuildShortcutNodes;
   SelectNode(AFile);
@@ -3450,6 +3478,7 @@ begin
     procedure(ANode: TRdcNode)
     begin
       FShortcuts.NodeRemoved(ANode);
+      FLocalLogons.NodeRemoved(ANode);
       if ANode is TRdcServer then
         FStoredPasswordUsed.Remove(TRdcServer(ANode));
     end);
@@ -3739,6 +3768,7 @@ begin
     lServers.Free;
   end;
   FShortcuts.FileClosing(AFile);
+  FLocalLogons.FileClosing(AFile);
   StoreShortcuts;
   if FTreeNodes.TryGetValue(AFile, lTreeNode) then
   begin
@@ -4092,7 +4122,7 @@ end;
 function TfrmMain.CredentialRequest(AServer: TRdcServer; const AContext: TRdcCredentialContext; var AUserName, ADomain: string; out APassword: string; out AFromVault: Boolean): Boolean;
 var
   lRemember: Boolean;
-  lRememberUser: Boolean;
+  lRememberUser: TRdcRememberUser;
 begin
   AFromVault := False;
   if FBatchActive then
@@ -4114,26 +4144,36 @@ begin
   end;
   // "Wachtwoord onthouden" staat nooit standaard aan: alleen onthouden als de gebruiker het zelf aanvinkt.
   lRemember := False;
-  lRememberUser := False;
+  lRememberUser := ruNone;
   Result := TfrmCredentialPrompt.Execute(Format('%s (%s)', [AServer.Caption, AContext.HostText]), AUserName, ADomain, APassword, FAppSettings.RememberPasswords, lRemember, lRememberUser);
   if Result and lRemember then
     RememberPassword(AServer, AContext, AUserName, ADomain, APassword);
-  if Result and lRememberUser then
-    RememberUserName(AServer, AUserName, ADomain);
+  if Result and (lRememberUser <> ruNone) then
+    RememberUserName(AServer, AUserName, ADomain, lRememberUser);
 end;
 
-procedure TfrmMain.RememberUserName(ANode: TRdcNode; const AUserName, ADomain: string);
+procedure TfrmMain.RememberUserName(ANode: TRdcNode; const AUserName, ADomain: string; AWhere: TRdcRememberUser);
 var
   lDomain: string;
   lLogon: TRdcLogonCredentials;
   lOldDomain: string;
+  lOldLocal: string;
   lOldUser: string;
   lUser: string;
 begin
-  // User name and domain only (never the password) into the node's own logon settings, as on the Logon tab.
+  // User name and domain only (never the password): only on this PC (issue #66), or into the node's own logon
+  // settings in the file, as on the Logon tab.
   TRdcCredentialsSettings.SplitLogon(AUserName, ADomain, lDomain, lUser);
   if lUser = '' then
     Exit;
+  if AWhere = ruThisPc then
+  begin
+    StoreLocalLogon(ANode, RdcJoinLogon(lUser, lDomain));
+    Exit;
+  end;
+  // In the file: a value only on this PC for this node would hide it.
+  if FLocalLogons.Find(ANode, lOldLocal) then
+    StoreLocalLogon(ANode, '');
   if ANode.ResolveLogon(lOldDomain, lOldUser) and SameText(lOldUser, lUser) and SameText(lOldDomain, lDomain) then
     Exit; // already what the node uses
   // The node uses a local profile (scope="Local", e.g. from a shared file): fill in that profile on this PC and
@@ -4160,6 +4200,31 @@ begin
   lLogon.Domain := lDomain;
   MarkModified(ANode);
   TRdcLog.Write(Format('%s: gebruikersnaam onthouden (%s)', [ANode.Caption, AccountText(lUser, lDomain)]));
+end;
+
+function TfrmMain.LocalLogonFind(ANode: TRdcNode; out ALogon: string): Boolean;
+begin
+  ALogon := '';
+  Result := (FLocalLogons <> nil) and FLocalLogons.Find(ANode, ALogon);
+end;
+
+procedure TfrmMain.StoreLocalLogon(ANode: TRdcNode; const ALogon: string);
+var
+  lOld: string;
+begin
+  if (FLocalLogons = nil) or (ANode = nil) or (ANode.RdcFile = nil) then
+    Exit;
+  if not FLocalLogons.Find(ANode, lOld) then
+    lOld := '';
+  if lOld = Trim(ALogon) then
+    Exit;
+  FLocalLogons.Store(ANode, ALogon);
+  StoreShortcuts;
+  FAppSettings.Save;
+  if Trim(ALogon) = '' then
+    TRdcLog.Write(Format('%s: gebruikersnaam op deze pc verwijderd', [ANode.Caption]))
+  else
+    TRdcLog.Write(Format('%s: gebruikersnaam alleen op deze pc onthouden (%s)', [ANode.Caption, Trim(ALogon)]));
 end;
 
 procedure TfrmMain.TailnetOptions(ADef: TRdcTailnetDef; out AMatchHostName, AAllowShared: Boolean);
@@ -4561,7 +4626,7 @@ var
   lGroup: TRdcNode;
   lIndex: Integer;
   lPane: Integer;
-  lRememberUser: Boolean;
+  lRememberUser: TRdcRememberUser;
   lServers: TArray<TRdcServer>;
   lUserName: string;
 begin
@@ -4577,7 +4642,7 @@ begin
   FBatchUserName := lUserName;
   FBatchDomain := lDomain;
   FBatchRemember := False; // nooit standaard onthouden
-  lRememberUser := False;
+  lRememberUser := ruNone;
   // Declined hosts: the normal group prompt below (one typed password for all).
   if HasRememberedPassword(lServers[0], lUserName, lDomain) and ApproveGroupHosts(lServers, lUserName, lDomain) then
   begin
@@ -4594,8 +4659,8 @@ begin
   if not TfrmCredentialPrompt.Execute(Format(_('%d servers in "%s"'), [Length(lServers), lGroup.Caption]), FBatchUserName, FBatchDomain, FBatchPassword, FAppSettings.RememberPasswords, FBatchRemember, lRememberUser) then
     Exit;
   // For the group: its servers inherit it unless they have their own logon settings.
-  if lRememberUser then
-    RememberUserName(lGroup, FBatchUserName, FBatchDomain);
+  if lRememberUser <> ruNone then
+    RememberUserName(lGroup, FBatchUserName, FBatchDomain, lRememberUser);
   FBatchActive := True;
   // The typed group password is only kept during this loop: Tailscale servers must take it now, not when their
   // tunnel is ready.

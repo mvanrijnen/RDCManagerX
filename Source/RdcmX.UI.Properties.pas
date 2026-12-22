@@ -57,6 +57,13 @@ type
     lblDomain: TLabel;
     edtDomain: TEdit;
     lblLogonHint: TLabel;
+    gbLocalLogon: TGroupBox;
+    chkLocalLogon: TCheckBox;
+    lblLocalUser: TLabel;
+    edtLocalUser: TEdit;
+    lblLocalDomain: TLabel;
+    edtLocalDomain: TEdit;
+    lblLocalHint: TLabel;
     pnlButtons: TPanel;
     btnOk: TButton;
     btnCancel: TButton;
@@ -68,6 +75,7 @@ type
     procedure edtServerChange(Sender: TObject);
     procedure chkLogonInheritClick(Sender: TObject);
     procedure cbProfileChange(Sender: TObject);
+    procedure chkLocalLogonClick(Sender: TObject);
   private
     FNode: TRdcNode;
     FContext: TRdcGroup;
@@ -136,6 +144,11 @@ type
     procedure LogonChoiceChanged;
     procedure SaveLogon(ASettings: TRdcLogonCredentials);
     procedure SaveLogonSection;
+    /// <summary>"Only on this PC" (issue #66): the node's own logon from RdcLocalLogons, and who applies now.</summary>
+    procedure LoadLocalLogon;
+    procedure LocalLogonChanged;
+    function ValidateLocalLogon: Boolean;
+    procedure SaveLocalLogon;
     procedure LoadFromNode;
     procedure SaveToNode;
   protected
@@ -320,6 +333,11 @@ end;
 procedure TfrmProperties.chkLogonInheritClick(Sender: TObject);
 begin
   LogonInheritChanged;
+end;
+
+procedure TfrmProperties.chkLocalLogonClick(Sender: TObject);
+begin
+  LocalLogonChanged;
 end;
 
 procedure TfrmProperties.cbProfileChange(Sender: TObject);
@@ -1244,7 +1262,77 @@ begin
     FLoading := False;
   end;
   ShowLogon;
+  LoadLocalLogon;
   BuildSectionPages;
+end;
+
+procedure TfrmProperties.LoadLocalLogon;
+var
+  lDomain: string;
+  lRaw: string;
+  lUser: string;
+begin
+  // Only for a node in an open file (not a new or duplicated one until it is added), and only with the main form.
+  gbLocalLogon.Visible := (RdcLocalLogons <> nil) and (FNode.RdcFile <> nil);
+  if not gbLocalLogon.Visible then
+    Exit;
+  if not RdcLocalLogons.Find(FNode, lRaw) then
+    lRaw := '';
+  TRdcCredentialsSettings.SplitLogon(lRaw, '', lDomain, lUser);
+  FLoading := True;
+  try
+    chkLocalLogon.Checked := lRaw <> '';
+    edtLocalUser.Text := lUser;
+    edtLocalDomain.Text := lDomain;
+  finally
+    FLoading := False;
+  end;
+  LocalLogonChanged;
+end;
+
+procedure TfrmProperties.LocalLogonChanged;
+var
+  lRaw: string;
+  lSource: TRdcNode;
+begin
+  edtLocalUser.Enabled := chkLocalLogon.Checked;
+  edtLocalDomain.Enabled := chkLocalLogon.Checked;
+  lblLocalUser.Enabled := chkLocalLogon.Checked;
+  lblLocalDomain.Enabled := chkLocalLogon.Checked;
+  if chkLocalLogon.Checked then
+  begin
+    if FNode is TRdcServer then
+      lblLocalHint.Caption := _('Geldt alleen voor jou en gaat voor wat het bestand zegt. Het bestand verandert niet.')
+    else
+      lblLocalHint.Caption := _('Geldt alleen voor jou, voor alle servers in deze groep (tenzij een server zelf een waarde op deze pc heeft), en gaat voor wat het bestand zegt. Het bestand verandert niet.');
+  end
+  else if (FNode.Parent <> nil) and FNode.Parent.LocalLogonSource(lSource, lRaw) then
+    lblLocalHint.Caption := Format(_('Nu geldt de waarde op deze pc van "%s": %s.'), [lSource.Caption, lRaw])
+  else
+    lblLocalHint.Caption := _('Uit: de gebruikersnaam hierboven, uit het bestand, wordt gebruikt.');
+  if not FLoading and chkLocalLogon.Checked and (Trim(edtLocalUser.Text) = '') and edtLocalUser.CanFocus then
+    edtLocalUser.SetFocus;
+end;
+
+function TfrmProperties.ValidateLocalLogon: Boolean;
+begin
+  Result := True;
+  if gbLocalLogon.Visible and chkLocalLogon.Checked and (Trim(edtLocalUser.Text) = '') then
+  begin
+    ShowInvalid(tsLogon, edtLocalUser, _('Vul de gebruikersnaam voor deze pc in, of zet het vinkje "Eigen gebruikersnaam en domein op deze pc gebruiken" uit.'));
+    Result := False;
+  end;
+end;
+
+procedure TfrmProperties.SaveLocalLogon;
+begin
+  // Straight to settings.json through the main form, never into the file (issue #66).
+  if not gbLocalLogon.Visible then
+    Exit;
+  if chkLocalLogon.Checked then
+    RdcLocalLogons.Store(FNode, RdcJoinLogon(Trim(edtLocalUser.Text), Trim(edtLocalDomain.Text)))
+  else
+    RdcLocalLogons.Store(FNode, '');
 end;
 
 procedure TfrmProperties.SaveToNode;
@@ -1269,6 +1357,7 @@ begin
     FWork.Protocol.Clear;
   end;
   FNode.Settings.Assign(FWork);
+  SaveLocalLogon;
 end;
 
 procedure TfrmProperties.ShowInvalid(APage: TTabSheet; AControl: TWinControl; const AMessage: string);
@@ -1359,7 +1448,7 @@ end;
 
 function TfrmProperties.ValidateInput: Boolean;
 begin
-  Result := ValidateGeneral and ValidatePages;
+  Result := ValidateGeneral and ValidateLocalLogon and ValidatePages;
 end;
 
 end.
