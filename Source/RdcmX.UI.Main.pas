@@ -319,6 +319,7 @@ type
     // Onthouden wachtwoorden (Windows Referentiebeheer): welk opgeslagen wachtwoord een verbinding gebruikte, zodat
     // een door de server geweigerd wachtwoord automatisch vergeten wordt.
     FStoredPasswordUsed: TDictionary<TRdcServer, string>;
+    FReconnectServers: TList<TRdcServer>; // "Reconnect" on an open session: connect again once it has disconnected
     FAdGuard: ICallbackGuard;
     /// <summary>Hosts left unchecked in the group connect list: no second question, the normal prompt.</summary>
     FBatchDeclinedKeys: TStringList;
@@ -589,6 +590,7 @@ type
     procedure PanesLayoutChanged(ASender: TObject);
     procedure PlaceNewHost(AServer: TRdcServer; AHost: TControl);
     procedure ReconnectTabServer;
+    procedure ReconnectAfterDisconnect(AServer: TRdcServer);
     procedure RestoreGrid;
     procedure StoreGrid;
     procedure ApplyGridPreset(APresetTag: Integer);
@@ -1077,6 +1079,7 @@ begin
   FSessions.OnPlaceHost := PlaceNewHost;
   FSessionWindows := TDictionary<TRdcServer, TfrmSessionWindow>.Create;
   FStoredPasswordUsed := TDictionary<TRdcServer, string>.Create;
+  FReconnectServers := TList<TRdcServer>.Create;
   FAdRefreshing := TDictionary<string, Boolean>.Create;
   FBatchDeclinedKeys := TStringList.Create;
   FBatchDeclinedKeys.CaseSensitive := False;
@@ -1161,6 +1164,7 @@ begin
   FreeAndNil(FPingChecked);
   FreeAndNil(FSessionWindows);
   FreeAndNil(FStoredPasswordUsed);
+  FreeAndNil(FReconnectServers);
   FreeAndNil(FAdRefreshing);
   FreeAndNil(FBatchDeclinedKeys);
   if FVaultTimer <> nil then
@@ -3842,6 +3846,7 @@ procedure TfrmMain.CloseServerTab(AServer: TRdcServer);
 begin
   DockServer(AServer);
   // Release verbreekt (indien nodig) en geeft de sessie daarna uitgesteld vrij.
+  FReconnectServers.Remove(AServer);
   FSessions.Release(AServer);
   FPanes.Remove(AServer);
   UpdateNodeImage(AServer);
@@ -4029,9 +4034,31 @@ begin
 end;
 
 procedure TfrmMain.ReconnectTabServer;
+var
+  lServer: TRdcServer;
 begin
-  if TabMenuServer <> nil then
-    ConnectServer(TabMenuServer);
+  lServer := TabMenuServer;
+  if lServer = nil then
+    Exit;
+  if FSessions.StateOf(lServer) = rssDisconnected then
+  begin
+    ConnectServer(lServer);
+    Exit;
+  end;
+  // Still open: disconnect first. SessionsStateChanged connects again once the session has really ended. Registered
+  // before Disconnect, because a terminal session ends synchronously.
+  if not FReconnectServers.Contains(lServer) then
+    FReconnectServers.Add(lServer);
+  FSessions.Disconnect(lServer);
+end;
+
+procedure TfrmMain.ReconnectAfterDisconnect(AServer: TRdcServer);
+begin
+  // Not in the list any more: the tab was closed in the meantime (AServer may be gone, so check this first).
+  if FClosing or (FReconnectServers.Remove(AServer) < 0) then
+    Exit;
+  if FPanes.Contains(AServer) then
+    ConnectServer(AServer);
 end;
 
 procedure TfrmMain.DisconnectTabServer;
@@ -4860,7 +4887,17 @@ begin
     TThread.ForceQueue(nil, UpdateConnectedSection);
   // Normaal verbroken (gebruiker, afgemeld, server): tab sluiten. Bij een fout blijft de tab staan met de melding.
   // Niet vanuit het RDP-event zelf sluiten (de sessie wordt dan vrijgegeven); via de message queue.
-  if not FClosing and FSessions.EndedNormally(AServer) and FPanes.Contains(AServer) then
+  if not FClosing and FReconnectServers.Contains(AServer) then
+  begin
+    // "Reconnect" on an open session: keep the tab and connect again, also through the queue.
+    if FSessions.StateOf(AServer) = rssDisconnected then
+      TThread.ForceQueue(nil,
+        procedure
+        begin
+          ReconnectAfterDisconnect(AServer);
+        end);
+  end
+  else if not FClosing and FSessions.EndedNormally(AServer) and FPanes.Contains(AServer) then
     TThread.ForceQueue(nil,
       procedure
       begin
@@ -4949,7 +4986,7 @@ begin
 
   lTabServer := TabMenuServer;
   lTabState := FSessions.StateOf(lTabServer);
-  actTabReconnect.Enabled := (lTabServer <> nil) and (lTabState = rssDisconnected);
+  actTabReconnect.Enabled := (lTabServer <> nil) and (lTabState <> rssDisconnecting);
   actTabDisconnect.Enabled := (lTabServer <> nil) and (lTabState in [rssConnecting, rssConnected, rssLoggedIn]);
   actTabClose.Enabled := lTabServer <> nil;
   actTabMoveToOtherPane.Enabled := (lTabServer <> nil) and FPanes.IsSplit;
