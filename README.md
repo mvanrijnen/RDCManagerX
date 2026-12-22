@@ -8,6 +8,7 @@
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge"></a>
   <a href="https://mvanrijnen.github.io/RDCManagerX/"><img alt="Manual EN | NL" src="https://img.shields.io/badge/manual-EN_%7C_NL-2f7fd8?style=for-the-badge"></a>
   <a href="#package-managers"><img alt="Scoop" src="https://img.shields.io/scoop/v/rdcmanagerx?bucket=https%3A%2F%2Fgithub.com%2Fmvanrijnen%2FRDCManagerX&style=for-the-badge&logo=windows-terminal&logoColor=white&label=scoop"></a>
+  <a href="https://community.chocolatey.org/packages/rdcmanagerx"><img alt="Chocolatey" src="https://img.shields.io/chocolatey/v/rdcmanagerx?style=for-the-badge&logo=chocolatey&logoColor=white&label=chocolatey"></a>
   <a href="https://alternativeto.net/software/rdcmanagerx/about/?utm_source=badge&utm_medium=referral"><img alt="RDCManagerX | AlternativeTo" src="https://alternativeto.net/static/badges/badge-compact-color.svg" height="28"></a>
 </p>
 
