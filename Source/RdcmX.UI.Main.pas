@@ -509,6 +509,8 @@ type
     procedure OpenRecentFile(AIndex: Integer);
     procedure RecentFileClick(Sender: TObject);
     procedure ReloadFile(AFile: TRdcFile);
+    procedure ShowLoadedFile(AFile: TRdcFile);
+    function SessionCountOf(AFile: TRdcFile): Integer;
     procedure SaveAllFiles;
     function SaveFile(AFile: TRdcFile; ASaveAs: Boolean): Boolean;
     procedure SaveSelectedFile(ASaveAs: Boolean);
@@ -3298,13 +3300,18 @@ begin
       Exit(nil);
     end;
   end;
+  ShowLoadedFile(Result);
+end;
+
+procedure TfrmMain.ShowLoadedFile(AFile: TRdcFile);
+begin
   CloseUntouchedNewFiles;
-  AddFile(Result);
-  FAppSettings.AddRecent(AFileName);
+  AddFile(AFile);
+  FAppSettings.AddRecent(AFile.FileName);
   UpdateRecentMenu;
-  ShowLoadWarnings(Result);
-  WarnAboutRedirections(Result);
-  RefreshAdGroupsOnOpen(Result);
+  ShowLoadWarnings(AFile);
+  WarnAboutRedirections(AFile);
+  RefreshAdGroupsOnOpen(AFile);
 end;
 
 { Active Directory }
@@ -3721,12 +3728,16 @@ const
 var
   lButton: TTaskDialogBaseButtonItem;
   lDialog: TTaskDialog;
+  lSessions: Integer;
 begin
+  lSessions := SessionCountOf(AFile);
   lDialog := TTaskDialog.Create(nil);
   try
     lDialog.Caption := _('Bestand gewijzigd');
     lDialog.Title := _('Het bestand is buiten RDCManX gewijzigd');
     lDialog.Text := Format(_('"%s" is gewijzigd sinds het werd geopend (bijvoorbeeld in RDCMan).'), [AFile.FileName]);
+    if lSessions > 0 then
+      lDialog.Text := lDialog.Text + #13#10#13#10 + Format(_('Bij herladen worden de open tabs van dit bestand gesloten (%d).'), [lSessions]);
     lDialog.MainIcon := tdiWarning;
     lDialog.CommonButtons := [];
     lDialog.Flags := [tfAllowDialogCancellation];
@@ -3885,11 +3896,30 @@ end;
 
 procedure TfrmMain.ReloadFile(AFile: TRdcFile);
 var
-  lFileName: string;
+  lNew: TRdcFile;
 begin
-  lFileName := AFile.FileName;
-  if CloseFile(AFile, False) then
-    OpenFile(lFileName);
+  // Read the new version first: when that fails, the copy in memory may be the only one left (#80).
+  try
+    lNew := TRdcStorage.Load(AFile.FileName);
+  except
+    on E: Exception do
+    begin
+      MessageDlg(Format(_('Kan "%s" niet herladen; de geopende versie blijft open:'#13#10#13#10'%s'), [AFile.FileName, E.Message]), mtError, [mbOK], 0);
+      Exit;
+    end;
+  end;
+  CloseFile(AFile, False);
+  ShowLoadedFile(lNew);
+end;
+
+function TfrmMain.SessionCountOf(AFile: TRdcFile): Integer;
+var
+  lServer: TRdcServer;
+begin
+  Result := 0;
+  for lServer in FSessions.ActiveServers do
+    if lServer.RdcFile = AFile then
+      Inc(Result);
 end;
 
 procedure TfrmMain.UpdateRecentMenu;
