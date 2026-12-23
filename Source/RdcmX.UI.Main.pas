@@ -305,6 +305,9 @@ type
     // Groep verbinden: één keer aanmeldgegevens vragen voor alle servers (wachtwoord alleen tijdens het verbinden).
     FSessionWindows: TDictionary<TRdcServer, TfrmSessionWindow>;
     FAutoSaveTimer: TTimer;
+    /// <summary>Work that may free servers or files, held back until no dialog is open (RunWithoutDialog).</summary>
+    FDeferred: TList<TProc>;
+    FDeferredTimer: TTimer;
     FBatchActive: Boolean;
     /// <summary>Started with files on the command line (e.g. a shortcut per environment): only those files open, and
     /// the list of files reopened at a normal start is left alone at exit.</summary>
@@ -493,6 +496,10 @@ type
     procedure AutoSaveTimerFired(Sender: TObject);
     procedure AutoSaveModifiedFiles;
     procedure ScheduleAutoSave;
+    function DialogOpen: Boolean;
+    procedure RunWithoutDialog(const AProc: TProc);
+    procedure DeferredTimerFired(Sender: TObject);
+    procedure RunDeferred;
     procedure NewFile;
     procedure CloseUntouchedNewFiles;
     function OpenFile(const AFileName: string; AQuiet: Boolean = False): TRdcFile;
@@ -1106,6 +1113,11 @@ begin
   FVaultTimer.Interval := 30000;
   FVaultTimer.OnTimer := VaultTimerFired;
   DropLegacyPasswords;
+  FDeferred := TList<TProc>.Create;
+  FDeferredTimer := TTimer.Create(Self);
+  FDeferredTimer.Enabled := False;
+  FDeferredTimer.Interval := 250;
+  FDeferredTimer.OnTimer := DeferredTimerFired;
   FAutoSaveTimer := TTimer.Create(Self);
   FAutoSaveTimer.Enabled := False;
   FAutoSaveTimer.Interval := 2000;
@@ -1166,6 +1178,9 @@ begin
   FreeAndNil(FStoredPasswordUsed);
   FreeAndNil(FReconnectServers);
   FreeAndNil(FAdRefreshing);
+  if FDeferredTimer <> nil then
+    FDeferredTimer.Enabled := False;
+  FreeAndNil(FDeferred);
   FreeAndNil(FBatchDeclinedKeys);
   if FVaultTimer <> nil then
     FVaultTimer.Enabled := False;
@@ -3137,20 +3152,62 @@ begin
   FAutoSaveTimer.Enabled := True;
 end;
 
+function TfrmMain.DialogOpen: Boolean;
+begin
+  // ModalLevel covers forms and MessageDlg; a task dialog or a file dialog only disables this window.
+  Result := (Application.ModalLevel > 0) or (HandleAllocated and not IsWindowEnabled(Handle));
+end;
+
+procedure TfrmMain.RunWithoutDialog(const AProc: TProc);
+begin
+  // A dialog works on servers and files of the model (e.g. Properties): nothing may free those behind it.
+  if not DialogOpen and (FDeferred.Count = 0) then
+  begin
+    AProc();
+    Exit;
+  end;
+  FDeferred.Add(AProc);
+  FDeferredTimer.Enabled := True;
+end;
+
+procedure TfrmMain.DeferredTimerFired(Sender: TObject);
+begin
+  RunDeferred;
+end;
+
+procedure TfrmMain.RunDeferred;
+var
+  lProc: TProc;
+begin
+  // One per tick: the work itself may show a dialog, and then the rest waits for that one.
+  if FClosing or DialogOpen then
+    Exit;
+  if FDeferred.Count > 0 then
+  begin
+    lProc := FDeferred[0];
+    FDeferred.Delete(0);
+    lProc();
+  end;
+  if (FDeferred <> nil) and (FDeferred.Count = 0) then
+    FDeferredTimer.Enabled := False;
+end;
+
 procedure TfrmMain.AutoSaveModifiedFiles;
 var
   lFile: TRdcFile;
 begin
   FAutoSaveTimer.Enabled := False;
-  // Niet tijdens het hernoemen in de boom (de wijziging is dan nog niet compleet); straks opnieuw.
-  if tvServers.IsEditing then
+  // Niet tijdens het hernoemen in de boom (de wijziging is dan nog niet compleet); straks opnieuw. Nor behind an open
+  // dialog: an external change can lead to Reload, which frees the server the dialog is editing.
+  if tvServers.IsEditing or DialogOpen then
   begin
     ScheduleAutoSave;
     Exit;
   end;
   // Alleen bestanden met een naam: een nieuw bestand krijgt pas bij "Opslaan als" (of bij sluiten) een naam.
+  // Reloading one file can close another one (an untouched new file), so check that it is still there.
   for lFile in FFiles.ToArray do
-    if lFile.Modified and (lFile.FileName <> '') then
+    if FFiles.Contains(lFile) and lFile.Modified and (lFile.FileName <> '') then
       SaveFile(lFile, False);
 end;
 
@@ -3447,8 +3504,14 @@ begin
       TThread.Queue(nil,
         procedure
         begin
+          // The refresh removes servers that are gone from AD: not behind an open dialog.
           if lGuard.IsValid then
-            AdQueryFinished(lFile, lPath, lKey, lOk, lEntries, lError, AInteractive);
+            RunWithoutDialog(
+              procedure
+              begin
+                if lGuard.IsValid then
+                  AdQueryFinished(lFile, lPath, lKey, lOk, lEntries, lError, AInteractive);
+              end);
         end);
     end).Start;
 end;
