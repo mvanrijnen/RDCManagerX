@@ -3,13 +3,13 @@
 **English** | [Nederlands](README.nl.md)
 
 <p>
-  <a href="https://www.embarcadero.com/products/delphi"><img alt="Made with Delphi" src="https://img.shields.io/badge/Made_with-Delphi-EE1F35?style=flat&logo=delphi&logoColor=white"></a>
+  <a href="https://www.embarcadero.com/products/delphi"><img alt="Made with Delphi" src="https://img.shields.io/badge/Delphi-EE1F35?style=flat&logo=delphi&logoColor=white"></a>
   <img alt="Windows 10 | 11 x64" src="https://img.shields.io/badge/Windows-10_%7C_11_x64-0078D4?style=flat&logo=windows&logoColor=white">
   <a href="LICENSE"><img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green?style=flat"></a>
   <a href="https://mvanrijnen.github.io/RDCManagerX/"><img alt="Manual EN | NL" src="https://img.shields.io/badge/manual-EN_%7C_NL-2f7fd8?style=flat"></a>
   <a href="#package-managers"><img alt="Scoop" src="https://img.shields.io/scoop/v/rdcmanagerx?bucket=https%3A%2F%2Fgithub.com%2Fmvanrijnen%2FRDCManagerX&style=flat&logo=windows-terminal&logoColor=white&label=scoop"></a>
   <a href="https://community.chocolatey.org/packages/rdcmanagerx"><img alt="Chocolatey" src="https://img.shields.io/chocolatey/v/rdcmanagerx?style=flat&logo=chocolatey&logoColor=white&label=chocolatey"></a>
-  <a href="https://alternativeto.net/software/rdcmanagerx/about/?utm_source=badge&utm_medium=referral"><img alt="RDCManagerX | AlternativeTo" src="https://alternativeto.net/static/badges/badge-compact-color.svg" height="20"></a>
+  <a href="https://alternativeto.net/software/rdcmanagerx/about/?utm_source=badge&utm_medium=referral"><img alt="RDCManagerX | AlternativeTo" src="https://img.shields.io/badge/AlternativeTo-0C9EF0?style=flat"></a>
 </p>
 
 ✨ **All features at a glance: [FEATURES.md](FEATURES.md)**
