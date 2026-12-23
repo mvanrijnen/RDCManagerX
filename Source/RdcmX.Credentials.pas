@@ -25,8 +25,10 @@
     Account passwords are bound to approved hosts: the encrypted payload holds the password plus the list of host keys
     (DirectHostKey/TailnetHostKey/ViaGatewayHostKey) it may be sent to, so the list is confidential and bound to the
     target name (AAD). A file pointing the same account at another host does not get the password without asking
-    (LoadApproved). Payload: #0 #2, then length-prefixed UTF-8 password, count, length-prefixed host keys. Items from
-    before this (plain UTF-8 password) have an empty list: their first use per host asks too.
+    (LoadApproved). Payload: #0 #3, then length-prefixed UTF-8 password, count, 12 bytes per host (start of the SHA-256
+    of its key): Credential Manager takes at most 2560 bytes per item, which is room for about 200 hosts; beyond that
+    the oldest approvals are dropped (asked again). Payload #0 #2 (length-prefixed full host keys) is still read.
+    Items from before this (plain UTF-8 password) have an empty list: their first use per host asks too.
   - 'RDCManagerX:tailnet:<id>:authkey' / ':statekey' en 'RDCManagerX:gateway:<id>': zelfde formaat, voor de auth key
     en state-sleutel van een Tailscale-netwerk en het wachtwoord van een gateway. Vallen onder hetzelfde
     hoofdwachtwoord (opnieuw versleutelen, kluis legen).
@@ -123,8 +125,8 @@ type
     function SealBytes(const AKey: TBytes; const ATarget: string; const APlain: TBytes): TBytes;
     function OpenBytes(const AKey: TBytes; const ATarget: string; const AData: TBytes; out APlain: TBytes): Boolean;
     function OpenPassword(const AKey: TBytes; const ATarget: string; const AData: TBytes; out APassword: string): Boolean;
-    function OpenAccount(const ATarget: string; out APassword: string; out AHostKeys: TArray<string>): Boolean;
-    function SealAccount(const ATarget, AAccount, APassword: string; const AHostKeys: TArray<string>): Boolean;
+    function OpenAccount(const ATarget: string; out APassword: string; out AHostHashes: TArray<string>): Boolean;
+    function SealAccount(const ATarget, AAccount, APassword: string; const AHostHashes: TArray<string>): Boolean;
     function StagedTargets(out ATargets: TArray<string>): Boolean;
     function CommitStaged: Boolean;
     procedure DeleteStaged;
@@ -319,7 +321,18 @@ end;
 
 const
   cAccountPayloadMarker = 0;
-  cAccountPayloadVersion = 2;
+  cAccountPayloadVersion = 3;
+  cAccountPayloadFullKeys = 2; // older items: the host keys in full
+  cHostHashSize = 12;
+  cMaxBlobSize = 5 * 512;      // CRED_MAX_CREDENTIAL_BLOB_SIZE
+  cSealOverhead = 1 + cRdcNonceSize + cRdcTagSize;
+
+/// <summary>What the approval list holds for a host key: the first cHostHashSize bytes of its SHA-256, as hex (96 bits:
+/// nobody finds another host name with the same value).</summary>
+function HostHash(const AKey: string): string;
+begin
+  Result := Copy(THashSHA2.GetHashString(LowerCase(AKey), THashSHA2.TSHA2Version.SHA256), 1, 2 * cHostHashSize);
+end;
 
 procedure AppendBytes(var ABuffer: TBytes; const AData: TBytes);
 var
@@ -352,11 +365,15 @@ begin
   end;
 end;
 
-function EncodeAccountPayload(const APassword: string; const AHostKeys: TArray<string>): TBytes;
+function EncodeAccountPayload(const APassword: string; const AHostHashes: TArray<string>): TBytes;
 var
+  lByte: Integer;
   lCount: Cardinal;
-  lKey: string;
+  lFirst: Integer;
+  lIndex: Integer;
+  lOffset: Integer;
   lPassword: TBytes;
+  lRoom: Integer;
 begin
   Result := TBytes.Create(cAccountPayloadMarker, cAccountPayloadVersion);
   lPassword := TEncoding.UTF8.GetBytes(APassword);
@@ -365,22 +382,37 @@ begin
   finally
     WipeBytes(lPassword);
   end;
-  lCount := Length(AHostKeys);
-  SetLength(Result, Length(Result) + SizeOf(Cardinal));
-  Move(lCount, Result[Length(Result) - SizeOf(Cardinal)], SizeOf(Cardinal));
-  for lKey in AHostKeys do
-    AppendBytes(Result, TEncoding.UTF8.GetBytes(lKey));
+  // Newest approvals last: when the item is full the oldest ones are dropped.
+  lRoom := (cMaxBlobSize - cSealOverhead - Length(Result) - SizeOf(Cardinal)) div cHostHashSize;
+  lFirst := 0;
+  if Length(AHostHashes) > lRoom then
+    lFirst := Length(AHostHashes) - lRoom;
+  if lFirst > Length(AHostHashes) then
+    lFirst := Length(AHostHashes);
+  lCount := Length(AHostHashes) - lFirst;
+  lOffset := Length(Result);
+  SetLength(Result, lOffset + SizeOf(Cardinal) + Integer(lCount) * cHostHashSize);
+  Move(lCount, Result[lOffset], SizeOf(Cardinal));
+  Inc(lOffset, SizeOf(Cardinal));
+  for lIndex := lFirst to High(AHostHashes) do
+    for lByte := 0 to cHostHashSize - 1 do
+    begin
+      Result[lOffset] := StrToInt('$' + Copy(AHostHashes[lIndex], 1 + 2 * lByte, 2));
+      Inc(lOffset);
+    end;
 end;
 
-function DecodeAccountPayload(const APlain: TBytes; out APassword: string; out AHostKeys: TArray<string>): Boolean;
+function DecodeAccountPayload(const APlain: TBytes; out APassword: string; out AHostHashes: TArray<string>): Boolean;
 var
+  lByte: Integer;
   lCount: Cardinal;
   lData: TBytes;
+  lHash: string;
   lIndex: Cardinal;
   lOffset: Integer;
 begin
   APassword := '';
-  AHostKeys := [];
+  AHostHashes := [];
   Result := False;
   try
     if (Length(APlain) < 2) or (APlain[0] <> cAccountPayloadMarker) then
@@ -389,7 +421,7 @@ begin
       APassword := TEncoding.UTF8.GetString(APlain);
       Exit(APassword <> '');
     end;
-    if APlain[1] <> cAccountPayloadVersion then
+    if not (APlain[1] in [cAccountPayloadVersion, cAccountPayloadFullKeys]) then
       Exit;
     lOffset := 2;
     if not ReadBytes(APlain, lOffset, lData) then
@@ -402,29 +434,42 @@ begin
     Inc(lOffset, SizeOf(Cardinal));
     if lCount > 10000 then
       Exit;
+    if (APlain[1] = cAccountPayloadVersion) and (lOffset + Integer(lCount) * cHostHashSize > Length(APlain)) then
+      Exit;
     for lIndex := 1 to lCount do
-    begin
-      if not ReadBytes(APlain, lOffset, lData) then
-        Exit;
-      AHostKeys := AHostKeys + [TEncoding.UTF8.GetString(lData)];
-    end;
+      if APlain[1] = cAccountPayloadFullKeys then
+      begin
+        if not ReadBytes(APlain, lOffset, lData) then
+          Exit;
+        AHostHashes := AHostHashes + [HostHash(TEncoding.UTF8.GetString(lData))];
+      end
+      else
+      begin
+        lHash := '';
+        for lByte := 0 to cHostHashSize - 1 do
+          lHash := lHash + IntToHex(APlain[lOffset + lByte], 2);
+        Inc(lOffset, cHostHashSize);
+        AHostHashes := AHostHashes + [LowerCase(lHash)];
+      end;
     Result := APassword <> '';
   finally
     // A payload that breaks off halfway must not leave the password behind.
     if not Result then
     begin
       WipeString(APassword);
-      AHostKeys := [];
+      AHostHashes := [];
     end;
   end;
 end;
 
-function ContainsKey(const AKeys: TArray<string>; const AKey: string): Boolean;
+function IsApproved(const AHashes: TArray<string>; const AKey: string): Boolean;
 var
-  lKey: string;
+  lApproved: string;
+  lHash: string;
 begin
-  for lKey in AKeys do
-    if SameText(lKey, AKey) then
+  lHash := HostHash(AKey);
+  for lApproved in AHashes do
+    if lApproved = lHash then
       Exit(True);
   Result := False;
 end;
@@ -1182,26 +1227,26 @@ begin
   end;
 end;
 
-function TRdcPasswordVault.OpenAccount(const ATarget: string; out APassword: string; out AHostKeys: TArray<string>): Boolean;
+function TRdcPasswordVault.OpenAccount(const ATarget: string; out APassword: string; out AHostHashes: TArray<string>): Boolean;
 var
   lData: TBytes;
   lKey: TBytes;
   lPlain: TBytes;
 begin
   APassword := '';
-  AHostKeys := [];
+  AHostHashes := [];
   if not IsUnlocked or (FStore.Read(ATarget, lData) <> rsrFound) then
     Exit(False);
   lKey := UseKey;
   try
-    Result := OpenBytes(lKey, ATarget, lData, lPlain) and DecodeAccountPayload(lPlain, APassword, AHostKeys);
+    Result := OpenBytes(lKey, ATarget, lData, lPlain) and DecodeAccountPayload(lPlain, APassword, AHostHashes);
   finally
     WipeBytes(lPlain);
     ReleaseKey(lKey);
   end;
 end;
 
-function TRdcPasswordVault.SealAccount(const ATarget, AAccount, APassword: string; const AHostKeys: TArray<string>): Boolean;
+function TRdcPasswordVault.SealAccount(const ATarget, AAccount, APassword: string; const AHostHashes: TArray<string>): Boolean;
 var
   lKey: TBytes;
   lPlain: TBytes;
@@ -1209,7 +1254,7 @@ begin
   if not IsUnlocked or (APassword = '') then
     Exit(False);
   lKey := UseKey;
-  lPlain := EncodeAccountPayload(APassword, AHostKeys);
+  lPlain := EncodeAccountPayload(APassword, AHostHashes);
   try
     Result := WriteItem(lKey, ATarget, AAccount, SealBytes(lKey, ATarget, lPlain));
   finally
@@ -1232,8 +1277,8 @@ begin
     lKeys := [];
   WipeString(lOldPassword);
   for lHost in AHosts do
-    if not ContainsKey(lKeys, lHost.Key) then
-      lKeys := lKeys + [LowerCase(lHost.Key)];
+    if not IsApproved(lKeys, lHost.Key) then
+      lKeys := lKeys + [HostHash(lHost.Key)];
   Result := SealAccount(ATarget, AAccount, APassword, lKeys);
 end;
 
@@ -1248,7 +1293,7 @@ begin
     Exit;
   WipeString(lPassword);
   for lHost in AHosts do
-    if not ContainsKey(lKeys, lHost.Key) then
+    if not IsApproved(lKeys, lHost.Key) then
       Result := Result + [lHost];
 end;
 
@@ -1262,8 +1307,8 @@ begin
     Exit(False);
   try
     for lHost in AHosts do
-      if not ContainsKey(lKeys, lHost.Key) then
-        lKeys := lKeys + [LowerCase(lHost.Key)];
+      if not IsApproved(lKeys, lHost.Key) then
+        lKeys := lKeys + [HostHash(lHost.Key)];
     Result := SealAccount(ATarget, AAccount, lPassword, lKeys);
   finally
     WipeString(lPassword);
@@ -1286,7 +1331,7 @@ begin
   end;
   lMissing := [];
   for lHost in AHosts do
-    if not ContainsKey(lKeys, lHost.Key) then
+    if not IsApproved(lKeys, lHost.Key) then
       lMissing := lMissing + [lHost];
   if Length(lMissing) = 0 then
     Exit(rlrLoaded);
@@ -1297,7 +1342,7 @@ begin
     Exit(rlrDeclined);
   end;
   for lHost in lMissing do
-    lKeys := lKeys + [LowerCase(lHost.Key)];
+    lKeys := lKeys + [HostHash(lHost.Key)];
   SealAccount(ATarget, AAccount, APassword, lKeys);
   Result := rlrLoaded;
 end;

@@ -548,6 +548,7 @@ type
     // Wachtwoordkluis (hoofdwachtwoord)
     function CreateVault: Boolean;
     procedure ReportVaultUnreadable;
+    procedure ReportVaultSaveFailed(const AWhat: string);
     function EnsureVaultUnlocked(const AReason: string): Boolean;
     procedure ResetVaultAfterForgotten;
     procedure LockVault;
@@ -2919,9 +2920,13 @@ end;
 
 function TfrmMain.SaveSecret(const ATarget, AAccount, ASecret, AReason: string): Boolean;
 begin
-  Result := CanStoreSecrets and EnsureVaultUnlocked(AReason) and FVault.Save(ATarget, AAccount, ASecret);
+  if not CanStoreSecrets or not EnsureVaultUnlocked(AReason) then
+    Exit(False);
+  Result := FVault.Save(ATarget, AAccount, ASecret);
   if Result then
-    TRdcLog.Write('Geheim opgeslagen in de kluis: ' + ATarget);
+    TRdcLog.Write('Geheim opgeslagen in de kluis: ' + ATarget)
+  else
+    ReportVaultSaveFailed(AAccount);
 end;
 
 procedure TfrmMain.DeleteSecret(const ATarget: string);
@@ -4395,6 +4400,8 @@ begin
     TRdcLog.Write(Format('%s: onthouden wachtwoord niet gebruikt, host niet goedgekeurd (%s)', [AServer.Caption, lTarget]));
   if Result = rlrLoaded then
   begin
+    if Length(FVault.MissingHosts(lTarget, AContext.Hosts)) > 0 then
+      ReportVaultSaveFailed(lAccount); // the approval was not stored: it will be asked again
     FStoredPasswordUsed.AddOrSetValue(AServer, lTarget);
     TRdcLog.Write(Format('%s: onthouden wachtwoord gebruikt (%s)', [AServer.Caption, lTarget])); // doelnaam, nooit het wachtwoord
   end;
@@ -4417,7 +4424,9 @@ begin
   begin
     FStoredPasswordUsed.AddOrSetValue(AServer, lTarget);
     TRdcLog.Write(Format('%s: wachtwoord onthouden (%s)', [AServer.Caption, lTarget]));
-  end;
+  end
+  else
+    ReportVaultSaveFailed(AccountText(AUserName, ADomain));
 end;
 
 function TfrmMain.ConfirmHostApproval(const AAccount: string; const AMissing: TArray<TRdcHostRef>): Boolean;
@@ -4487,7 +4496,10 @@ begin
   if not RdcSelectApprovedHosts(lAccount, lMissing, lFromAd, lApproved) then
     Exit;
   if (Length(lApproved) > 0) and not FVault.ApproveHosts(lTarget, lAccount, lApproved) then
+  begin
+    ReportVaultSaveFailed(lAccount);
     Exit;
+  end;
   for lHost in lMissing do
     if not Listed2(lHost.Key) then
       FBatchDeclinedKeys.Add(lHost.Key);
@@ -4568,6 +4580,13 @@ begin
     ReportVaultUnreadable;
     Result := False;
   end;
+end;
+
+procedure TfrmMain.ReportVaultSaveFailed(const AWhat: string);
+begin
+  // No dialog: this can happen while a session connects.
+  sbStatus.Panels[0].Text := Format(_('%s: opslaan in de wachtwoordkluis is mislukt.'), [AWhat]);
+  TRdcLog.Write('Opslaan in de kluis mislukt: ' + AWhat);
 end;
 
 procedure TfrmMain.ReportVaultUnreadable;

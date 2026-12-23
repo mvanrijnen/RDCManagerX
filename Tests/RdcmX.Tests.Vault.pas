@@ -82,6 +82,10 @@ type
     [Test]
     procedure OldItemAsksPerHost;
     [Test]
+    procedure ManyHostsFitAndOldestAreDropped;
+    [Test]
+    procedure FullHostKeysOfOlderVersionAreRead;
+    [Test]
     procedure OnlyMissingHostsAreAsked;
     [Test]
     procedure HostKeysAreBoundToRouteAndTailnet;
@@ -172,6 +176,8 @@ begin
   for var lFail in FailAlso do
     if lFail = FWriteCount then
       Exit(False);
+  if Length(AData) > 2560 then
+    Exit(False); // like Credential Manager
   FItems.AddOrSetValue(LowerCase(ATarget), Copy(AData));
   Result := True;
 end;
@@ -548,6 +554,70 @@ begin
   Assert.IsTrue(FVault.TryLoad(cTargetA, lPassword), 'TryLoad reads the new format too');
   Assert.AreEqual('S3cret!', lPassword);
   Assert.IsFalse(FStore.Contains('S3cret!'));
+end;
+
+procedure TVaultTests.ManyHostsFitAndOldestAreDropped;
+var
+  lHosts: TArray<TRdcHostRef>;
+  lIndex: Integer;
+  lName: string;
+  lPassword: string;
+begin
+  FVault.Initialize(cMaster);
+  for lIndex := 1 to 180 do
+  begin
+    lName := Format('server-%.3d.afdeling.corp.example', [lIndex]);
+    lHosts := lHosts + [TRdcHostRef.Create(TRdcPasswordVault.DirectHostKey(lName), lName)];
+  end;
+  Assert.IsTrue(FVault.SaveAccount(cTargetA, 'corp\beheer', 'S3cret!', lHosts));
+  Assert.AreEqual(Integer(0), Integer(Length(FVault.MissingHosts(cTargetA, lHosts))), '180 hosts fit');
+  Assert.AreEqual(Integer(1), Integer(Length(FVault.MissingHosts(cTargetA, [HostB]))), 'another host is still unknown');
+  // Far too many: saving keeps working, the newest stay.
+  for lIndex := 181 to 400 do
+  begin
+    lName := Format('server-%.3d.afdeling.corp.example', [lIndex]);
+    lHosts := lHosts + [TRdcHostRef.Create(TRdcPasswordVault.DirectHostKey(lName), lName)];
+  end;
+  Assert.IsTrue(FVault.ApproveHosts(cTargetA, 'corp\beheer', lHosts));
+  Assert.AreEqual(Integer(0), Integer(Length(FVault.MissingHosts(cTargetA, Copy(lHosts, 220, 180)))), 'newest kept');
+  Assert.AreEqual(Integer(1), Integer(Length(FVault.MissingHosts(cTargetA, Copy(lHosts, 0, 1)))), 'oldest dropped');
+  Assert.AreEqual(Ord(rlrLoaded), Ord(FVault.LoadApproved(cTargetA, 'corp\beheer', Copy(lHosts, 399, 1), nil, lPassword)));
+  Assert.AreEqual('S3cret!', lPassword);
+end;
+
+procedure TVaultTests.FullHostKeysOfOlderVersionAreRead;
+var
+  lAad: TBytes;
+  lKey: TBytes;
+  lPassword: string;
+  lPayload: TBytes;
+  lSealed: TBytes;
+  lVaultItem: TBytes;
+
+  procedure Add(const AText: string);
+  var
+    lText: TBytes;
+  begin
+    lText := TEncoding.UTF8.GetBytes(AText);
+    lPayload := lPayload + TBytes.Create(Length(lText), 0, 0, 0) + lText;
+  end;
+
+begin
+  // Payload version 2, as written before #82: #0 #2, password, count, full host keys.
+  FVault.Initialize(cMaster);
+  FStore.Read(cRdcVaultTarget, lVaultItem);
+  lKey := TRdcCrypto.DeriveKey(cMaster, Copy(lVaultItem, 5, cRdcSaltSize), cIterations);
+  lPayload := TBytes.Create(0, 2);
+  Add('S3cret!');
+  lPayload := lPayload + TBytes.Create(1, 0, 0, 0);
+  Add(HostA.Key);
+  lAad := TEncoding.UTF8.GetBytes(LowerCase(cTargetA));
+  lSealed := TBytes.Create(1) + TRdcCrypto.Encrypt(lKey, lPayload, lAad);
+  FStore.Write(cTargetA, 'corp\beheer', lSealed);
+  Assert.AreEqual(Ord(rlrLoaded), Ord(FVault.LoadApproved(cTargetA, 'corp\beheer', [HostA], nil, lPassword)), 'approved before');
+  Assert.AreEqual('S3cret!', lPassword);
+  Assert.IsTrue(FVault.ApproveHosts(cTargetA, 'corp\beheer', [HostB]), 'rewritten in the new form');
+  Assert.AreEqual(Integer(0), Integer(Length(FVault.MissingHosts(cTargetA, [HostA, HostB]))));
 end;
 
 procedure TVaultTests.OnlyMissingHostsAreAsked;
