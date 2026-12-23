@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/rsa"
@@ -495,5 +496,24 @@ func TestSSHCloseRefusesFurtherUse(t *testing.T) {
 	}
 	if _, err := n.addForward("127.0.0.2:0", "-oProxyCommand=calc:3389"); err == nil {
 		t.Fatal("invalid target accepted")
+	}
+}
+
+func TestSSHWaitingForReconnectCanBeCancelled(t *testing.T) {
+	n, err := newSSHNode(sshConfigJSON(t, map[string]any{"host": "127.0.0.1", "port": 1, "user": "gina", "auth": "password", "password": "pw-gina"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer n.close()
+	n.running = true
+	n.dialSem <- struct{}{} // another connection is reconnecting to a jump host that does not answer
+	ctx, cancel := context.WithTimeout(t.Context(), 50*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	if _, err := n.currentClient(ctx); err == nil {
+		t.Fatal("no error")
+	}
+	if d := time.Since(start); d > 2*time.Second {
+		t.Fatalf("waited %v", d)
 	}
 }

@@ -33,7 +33,9 @@ type Forwarder struct {
 	dialTimeout time.Duration
 	logf        func(format string, args ...any)
 	checkOwner  ownerCheck
-	pending     chan struct{} // semaphore: owner checks in progress (maxPendingChecks)
+	pending     chan struct{}   // semaphore: owner checks in progress (maxPendingChecks)
+	ctx         context.Context // cancelled by Close: a dial in progress stops at once
+	cancel      context.CancelFunc
 
 	mu        sync.Mutex
 	conns     map[net.Conn]struct{}
@@ -109,7 +111,10 @@ func startForwarder(localAddr, target string, allowedPid uint32, dial DialFunc, 
 	if err != nil {
 		return nil, err
 	}
+	ctx, cancel := context.WithCancel(context.Background())
 	f := &Forwarder{
+		ctx:         ctx,
+		cancel:      cancel,
 		Target:      target,
 		allowedPid:  allowedPid,
 		dial:        dial,
@@ -173,7 +178,7 @@ func (f *Forwarder) handle(local net.Conn) {
 		}
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), f.dialTimeout)
+	ctx, cancel := context.WithTimeout(f.ctx, f.dialTimeout)
 	remote, err := f.dial(ctx, "tcp", f.Target)
 	cancel()
 	if err != nil {
@@ -234,6 +239,8 @@ func (f *Forwarder) Close() error {
 		return nil
 	}
 	f.closed = true
+	// Without this Close would wait for the dial timeout, and closing a tab calls it on the main thread (#79).
+	f.cancel()
 	err := f.listener.Close()
 	for c := range f.conns {
 		c.Close()

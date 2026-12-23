@@ -145,6 +145,30 @@ func TestCloseDropsOpenConnections(t *testing.T) {
 	}
 }
 
+func TestCloseCancelsDialInProgress(t *testing.T) {
+	dialing := make(chan struct{})
+	hang := func(ctx context.Context, network, address string) (net.Conn, error) {
+		close(dialing)
+		<-ctx.Done() // a target that never answers
+		return nil, ctx.Err()
+	}
+	f, err := StartForwarder("127.0.0.1:0", "10.0.0.1:3389", 0, hang, t.Logf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := net.Dial("tcp", net.JoinHostPort("127.0.0.1", itoa(f.Port())))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	<-dialing
+	start := time.Now()
+	f.Close()
+	if d := time.Since(start); d > 2*time.Second {
+		t.Fatalf("Close took %v", d)
+	}
+}
+
 func TestDialFailureClosesLocalConnection(t *testing.T) {
 	failDial := func(ctx context.Context, network, address string) (net.Conn, error) {
 		return nil, errors.New("doel onbereikbaar")

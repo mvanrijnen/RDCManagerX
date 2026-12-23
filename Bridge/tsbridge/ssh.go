@@ -89,7 +89,7 @@ type sshNode struct {
 	closed   bool
 	resolved map[string]resolvedTarget
 	forwards map[int]*Forwarder
-	dialMu   sync.Mutex // one (re)connect at a time
+	dialSem  chan struct{} // one (re)connect at a time; a channel, so that waiting for it can be cancelled
 }
 
 // sshHostKeyInfo: what TsSshProbeHostKey reports.
@@ -190,7 +190,8 @@ func newSSHNode(configJSON string) (*sshNode, error) {
 	logf, closer := makeLogger(cfg.LogFile, newRedactor(cfg.Password, cfg.Passphrase))
 	ctx, cancel := context.WithCancel(context.Background())
 	return &sshNode{cfg: cfg, addr: net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port)), logf: logf, closer: closer,
-		ctx: ctx, cancel: cancel, forwards: map[int]*Forwarder{}}, nil
+		ctx: ctx, cancel: cancel, forwards: map[int]*Forwarder{},
+		dialSem: make(chan struct{}, 1)}, nil
 }
 
 // --- Host keys -----------------------------------------------------------------------------------------------------
@@ -638,8 +639,14 @@ func (n *sshNode) currentClient(ctx context.Context) (*ssh.Client, error) {
 	if !running {
 		return nil, errOffline{msg: "niet aangemeld bij de jumphost"}
 	}
-	n.dialMu.Lock()
-	defer n.dialMu.Unlock()
+	select {
+	case n.dialSem <- struct{}{}:
+		defer func() { <-n.dialSem }()
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-n.ctx.Done():
+		return nil, errClosed
+	}
 	n.mu.Lock()
 	c = n.client
 	n.mu.Unlock()
