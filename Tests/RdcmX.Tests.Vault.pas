@@ -27,12 +27,15 @@ type
     FailAlso: TArray<Integer>;
     /// <summary>Reads of this target fail (lower case).</summary>
     FailReadTarget: string;
+    /// <summary>Listing the targets fails.</summary>
+    FailTargets: Boolean;
     constructor Create;
     destructor Destroy; override;
-    function Read(const ATarget: string; out AData: TBytes): Boolean;
+    function Read(const ATarget: string; out AData: TBytes): TRdcStoreRead;
     function Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
     procedure Delete(const ATarget: string);
-    function Targets(const APrefix: string): TArray<string>;
+    function Targets(const APrefix: string; out ATargets: TArray<string>): Boolean; overload;
+    function Targets(const APrefix: string): TArray<string>; overload;
     function Contains(const AText: string): Boolean;
   end;
 
@@ -42,6 +45,7 @@ type
     FStore: TMemoryBlobStore;
     FStoreRef: IRdcBlobStore;
     FVault: TRdcPasswordVault;
+    procedure InterruptChange;
   public
     [Setup]
     procedure Setup;
@@ -94,6 +98,14 @@ type
     [Test]
     procedure FailedRollbackLocksVault;
     [Test]
+    procedure ChangeAfterInterruptedChangeKeepsPasswords;
+    [Test]
+    procedure SaveAfterInterruptedChangeIsNotOverwritten;
+    [Test]
+    procedure ReadErrorIsNotAnEmptyVault;
+    [Test]
+    procedure ReadErrorDuringRecoveryKeepsStaging;
+    [Test]
     procedure RecoveryWaitsForRunningChange;
     [Test]
     procedure SameHostViaUnknownGatewayAsks;
@@ -135,16 +147,17 @@ begin
   inherited;
 end;
 
-function TMemoryBlobStore.Read(const ATarget: string; out AData: TBytes): Boolean;
+function TMemoryBlobStore.Read(const ATarget: string; out AData: TBytes): TRdcStoreRead;
 begin
   if (FailReadTarget <> '') and SameText(ATarget, FailReadTarget) then
   begin
     AData := nil;
-    Exit(False);
+    Exit(rsrError);
   end;
-  Result := FItems.TryGetValue(LowerCase(ATarget), AData);
-  if Result then
-    AData := Copy(AData);
+  if not FItems.TryGetValue(LowerCase(ATarget), AData) then
+    Exit(rsrMissing);
+  Result := rsrFound;
+  AData := Copy(AData);
 end;
 
 function TMemoryBlobStore.Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
@@ -166,6 +179,14 @@ end;
 procedure TMemoryBlobStore.Delete(const ATarget: string);
 begin
   FItems.Remove(LowerCase(ATarget));
+end;
+
+function TMemoryBlobStore.Targets(const APrefix: string; out ATargets: TArray<string>): Boolean;
+begin
+  ATargets := nil;
+  Result := not FailTargets;
+  if Result then
+    ATargets := Targets(APrefix);
 end;
 
 function TMemoryBlobStore.Targets(const APrefix: string): TArray<string>;
@@ -646,6 +667,106 @@ begin
   FStore.FailAlso := [];
   // The next start finishes the change: one master password opens everything.
   Assert.AreEqual('Nieuw-Hoofdwachtwoord', MasterThatOpensAll(FStoreRef));
+end;
+
+procedure TVaultTests.InterruptChange;
+begin
+  // As in FailedRollbackLocksVault: the new vault item is in place, the items still have the old key.
+  FVault.Initialize(cMaster);
+  FVault.Save(cTargetA, 'corp\beheer', 'S3cret!');
+  FVault.Save(cTargetB, 'admin', 'Ander!');
+  FStore.FWriteCount := 0;
+  FStore.FailAt := 5;
+  FStore.FailAlso := [6, 7, 8, 9];
+  Assert.IsFalse(FVault.ChangeMasterPassword(cMaster, 'Nieuw-Hoofdwachtwoord'));
+  Assert.AreEqual(Ord(crInconsistent), Ord(FVault.LastChangeResult));
+  FStore.FailAt := 0;
+  FStore.FailAlso := [];
+end;
+
+procedure TVaultTests.ChangeAfterInterruptedChangeKeepsPasswords;
+var
+  lPassword: string;
+begin
+  InterruptChange;
+  // Without a restart, so without the recovery of the constructor (#84).
+  Assert.IsTrue(FVault.ChangeMasterPassword('Nieuw-Hoofdwachtwoord', 'Derde-Hoofdwachtwoord'));
+  Assert.IsTrue(FVault.TryLoad(cTargetA, lPassword), 'A');
+  Assert.AreEqual('S3cret!', lPassword);
+  Assert.IsTrue(FVault.TryLoad(cTargetB, lPassword), 'B');
+  Assert.AreEqual('Ander!', lPassword);
+end;
+
+procedure TVaultTests.SaveAfterInterruptedChangeIsNotOverwritten;
+var
+  lPassword: string;
+  lVault: TRdcPasswordVault;
+begin
+  InterruptChange;
+  Assert.IsTrue(FVault.Unlock('Nieuw-Hoofdwachtwoord'));
+  Assert.IsTrue(FVault.TryLoad(cTargetA, lPassword), 'finished by Unlock');
+  Assert.IsTrue(FVault.Save(cTargetA, 'corp\beheer', 'Nieuwer!'));
+  lVault := TRdcPasswordVault.Create(FStoreRef, cIterations); // the next start
+  try
+    Assert.IsTrue(lVault.Unlock('Nieuw-Hoofdwachtwoord'));
+    Assert.IsTrue(lVault.TryLoad(cTargetA, lPassword));
+    Assert.AreEqual('Nieuwer!', lPassword);
+  finally
+    lVault.Free;
+  end;
+end;
+
+procedure TVaultTests.ReadErrorIsNotAnEmptyVault;
+var
+  lKeyBefore: TBytes;
+begin
+  FVault.Initialize(cMaster);
+  FVault.SaveAccount(cTargetA, 'corp\beheer', 'S3cret!', [HostA]);
+  Assert.AreEqual(Ord(rvsPresent), Ord(FVault.State));
+  FStore.Read(cTargetA, lKeyBefore);
+  // The vault item cannot be read.
+  FStore.FailReadTarget := LowerCase(cRdcVaultTarget);
+  Assert.AreEqual(Ord(rvsUnknown), Ord(FVault.State));
+  Assert.IsFalse(FVault.Initialize('Ander-Hoofdwachtwoord'), 'no new vault over an unreadable one');
+  Assert.IsFalse(FVault.ChangeMasterPassword(cMaster, 'Nieuw-Hoofdwachtwoord'));
+  Assert.AreEqual(Ord(crStoreError), Ord(FVault.LastChangeResult), 'not "wrong password"');
+  // The item itself cannot be read: not absent, and not replaced (its approved hosts would be lost).
+  FStore.FailReadTarget := LowerCase(cTargetA);
+  Assert.IsTrue(FVault.HasPassword(cTargetA));
+  Assert.IsFalse(FVault.HasPassword(cTargetB), 'really absent');
+  Assert.IsFalse(FVault.SaveAccount(cTargetA, 'corp\beheer', 'Nieuw!', [HostB]));
+  FStore.FailReadTarget := '';
+  // The list cannot be read.
+  FStore.FailTargets := True;
+  Assert.AreEqual(Integer(-1), FVault.Reset);
+  Assert.IsFalse(FVault.Initialize('Ander-Hoofdwachtwoord'));
+  Assert.IsFalse(FVault.ChangeMasterPassword(cMaster, 'Nieuw-Hoofdwachtwoord'));
+  FStore.FailTargets := False;
+  Assert.IsTrue(FVault.Unlock(cMaster));
+  Assert.AreEqual(Integer(0), Integer(Length(FVault.MissingHosts(cTargetA, [HostA]))), 'approval kept');
+end;
+
+procedure TVaultTests.ReadErrorDuringRecoveryKeepsStaging;
+var
+  lPassword: string;
+  lTarget: string;
+begin
+  InterruptChange;
+  // Every way the recovery can fail to read: nothing is deleted, and the next try succeeds.
+  for lTarget in ['rdcmanagerx:~staging:vault', LowerCase(cRdcVaultTarget), 'rdcmanagerx:~staging:' + LowerCase(cTargetA)] do
+  begin
+    FStore.FailReadTarget := lTarget;
+    TRdcPasswordVault.Create(FStoreRef, cIterations).Free;
+    Assert.AreEqual(Integer(3), Integer(Length(FStore.Targets('RDCManagerX:~'))), lTarget);
+  end;
+  FStore.FailReadTarget := '';
+  FStore.FailTargets := True;
+  TRdcPasswordVault.Create(FStoreRef, cIterations).Free;
+  FStore.FailTargets := False;
+  Assert.AreEqual(Integer(3), Integer(Length(FStore.Targets('RDCManagerX:~'))), 'list');
+  Assert.IsTrue(FVault.Unlock('Nieuw-Hoofdwachtwoord'));
+  Assert.IsTrue(FVault.TryLoad(cTargetA, lPassword));
+  Assert.AreEqual('S3cret!', lPassword);
 end;
 
 procedure TVaultTests.RecoveryWaitsForRunningChange;

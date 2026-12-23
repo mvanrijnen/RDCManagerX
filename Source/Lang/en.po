@@ -289,6 +289,10 @@ msgstr "%s: getting computers from Active Directory failed."
 msgid "%s: ophalen uit Active Directory..."
 msgstr "%s: getting computers from Active Directory..."
 
+#: RdcmX.UI.Main
+msgid "%s: opslaan in de wachtwoordkluis is mislukt."
+msgstr "%s: saving in the password vault failed."
+
 #: RdcmX.UI.Main.dfm
 msgid "&Beeld"
 msgstr "&View"
@@ -781,6 +785,10 @@ msgstr "With \"Detect automatically\" the server adapts the display to the conne
 msgid "Bij GitHub navragen of er een nieuwe versie is (er wordt niets gedownload)"
 msgstr "Ask GitHub whether there is a new version (nothing is downloaded)"
 
+#: RdcmX.UI.Main
+msgid "Bij herladen worden de open tabs van dit bestand gesloten (%d)."
+msgstr "Reloading closes the open tabs of this file (%d)."
+
 #: RdcmX.UI.Properties
 msgid "Bij het openen van het bestand automatisch verversen (alleen als deze OU op deze pc al eens is goedgekeurd)."
 msgstr "Refresh automatically when the file is opened (only if this OU was approved on this PC before)."
@@ -1034,6 +1042,10 @@ msgstr "The host key of SSH jump host \"%s\" was not approved; not connected."
 #: RdcmX.UI.Properties
 msgid "De inhoud van een venster tonen terwijl u het versleept, in plaats van alleen de rand."
 msgstr "Show the contents of a window while you drag it, instead of only its outline."
+
+#: RdcmX.UI.Main
+msgid "De instellingen konden niet worden gelezen (%s). RDCManagerX gebruikt nu de standaardinstellingen; wijzigingen in de instellingen worden pas na opnieuw starten weer bewaard."
+msgstr "The settings could not be read (%s). RDCManagerX now uses the default settings; changes to the settings are saved again only after a restart."
 
 #: RdcmX.UI.SshJumps.dfm
 msgid "De jumphost-instellingen horen bij dit bestand; het wachtwoord staat alleen in de wachtwoordkluis van deze pc. De hostsleutel van de jumphost wordt gecontroleerd tegen je known_hosts (%USERPROFILE%\\.ssh\\known_hosts); een onbekende sleutel moet je eerst goedkeuren. Kies per server of groep de route \"Via SSH-jumphost\" in Eigenschappen > Route."
@@ -2011,6 +2023,10 @@ msgstr "The file was changed outside RDCManX"
 msgid "Het bestand kon niet worden gelezen: %s"
 msgstr "The file could not be read: %s"
 
+#: RdcmX.UI.Main
+msgid "Het bestand met instellingen is beschadigd (%s). RDCManagerX begint met de standaardinstellingen; het beschadigde bestand blijft bewaard als \"settings.json.damaged\"."
+msgstr "The settings file is damaged (%s). RDCManagerX starts with the default settings; the damaged file is kept as \"settings.json.damaged\"."
+
 #: RdcmX.RdpErrors
 msgid "Het certificaat van de gateway wordt niet vertrouwd, is verlopen of past niet bij de gatewaynaam. Gebruik de naam die in het certificaat staat, of laat de beheerder het certificaat vervangen."
 msgstr "The gateway's certificate is not trusted, has expired or does not match the gateway name. Use the name in the certificate, or have the administrator replace the certificate."
@@ -2428,6 +2444,16 @@ msgstr "Jump host \"%s\": %s"
 #: RdcmX.UI.SshJumps
 msgid "jumphost of gebruiker gewijzigd: opgeslagen wachtwoord wordt gewist"
 msgstr "jump host or user changed: the stored password will be deleted"
+
+#: RdcmX.UI.Main
+msgid ""
+"Kan \"%s\" niet herladen; de geopende versie blijft open:\r\n"
+"\r\n"
+"%s"
+msgstr ""
+"Cannot reload \"%s\"; the opened version stays open:\r\n"
+"\r\n"
+"%s"
 
 #: RdcmX.UI.Main
 msgid ""
@@ -4635,6 +4661,10 @@ msgstr "Windows reports error $%.8x"
 #: RdcmX.UI.Properties
 msgid "Windows OpenSSH-agent (standaard)"
 msgstr "Windows OpenSSH agent (default)"
+
+#: RdcmX.UI.Main
+msgid "Windows Referentiebeheer kon niet worden gelezen. Er is niets gewijzigd of gewist; probeer het later opnieuw."
+msgstr "Windows Credential Manager could not be read. Nothing was changed or deleted; try again later."
 
 #: RdcmX.Sessions
 msgid "Windows Terminal is niet geïnstalleerd (wt.exe niet gevonden)."

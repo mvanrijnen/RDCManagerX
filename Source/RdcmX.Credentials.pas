@@ -63,14 +63,21 @@ type
   /// <summary>rlrNone: nothing stored, vault locked or unreadable; rlrDeclined: the user did not approve a host.</summary>
   TRdcLoadResult = (rlrNone, rlrDeclined, rlrLoaded);
 
+  /// <summary>Outcome of reading one item. rsrError (the store itself failed) is never the same as "nothing stored":
+  /// nothing may be deleted or replaced because of it (#83).</summary>
+  TRdcStoreRead = (rsrFound, rsrMissing, rsrError);
+
+  /// <summary>Is there a vault? rvsUnknown: the store could not be read.</summary>
+  TRdcVaultState = (rvsNone, rvsPresent, rvsUnknown);
+
   /// <summary>Opslag van binaire items op doelnaam (Windows Referentiebeheer, of in het geheugen voor tests).</summary>
   IRdcBlobStore = interface
     ['{6B8E0F55-3A3B-4C51-9C55-2E2C2E7E1A01}']
-    function Read(const ATarget: string; out AData: TBytes): Boolean;
+    function Read(const ATarget: string; out AData: TBytes): TRdcStoreRead;
     function Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
     procedure Delete(const ATarget: string);
-    /// <summary>Alle doelnamen die met APrefix beginnen.</summary>
-    function Targets(const APrefix: string): TArray<string>;
+    /// <summary>Alle doelnamen die met APrefix beginnen. False: the store could not be read.</summary>
+    function Targets(const APrefix: string; out ATargets: TArray<string>): Boolean;
   end;
 
   /// <summary>Toegang tot de kluis voor andere schermen (beheer van Tailscale-netwerken en gateways); het
@@ -79,6 +86,8 @@ type
     ['{0E7E6C3A-5B7D-4F44-9D3C-7A1E2B9C4D10}']
     /// <summary>True als geheimen bewaard kunnen worden ("Wachtwoorden onthouden" aan en een kluis aanwezig).</summary>
     function CanStoreSecrets: Boolean;
+    /// <summary>False only when there certainly is no such secret. When the store cannot be read this is True and
+    /// LoadSecret fails, so a caller never replaces a secret because of a read error.</summary>
     function HasSecret(const ATarget: string): Boolean;
     /// <summary>Ontgrendelt zo nodig (AReason in de vraag om het hoofdwachtwoord). False als er niets is of bij annuleren.</summary>
     function LoadSecret(const ATarget, AReason: string; out ASecret: string): Boolean;
@@ -90,10 +99,10 @@ type
 
   TRdcWindowsBlobStore = class(TInterfacedObject, IRdcBlobStore)
   public
-    function Read(const ATarget: string; out AData: TBytes): Boolean;
+    function Read(const ATarget: string; out AData: TBytes): TRdcStoreRead;
     function Write(const ATarget, AUserName: string; const AData: TBytes): Boolean;
     procedure Delete(const ATarget: string);
-    function Targets(const APrefix: string): TArray<string>;
+    function Targets(const APrefix: string; out ATargets: TArray<string>): Boolean;
   end;
 
   TRdcPasswordVault = class
@@ -116,13 +125,13 @@ type
     function OpenPassword(const AKey: TBytes; const ATarget: string; const AData: TBytes; out APassword: string): Boolean;
     function OpenAccount(const ATarget: string; out APassword: string; out AHostKeys: TArray<string>): Boolean;
     function SealAccount(const ATarget, AAccount, APassword: string; const AHostKeys: TArray<string>): Boolean;
-    function StagedTargets: TArray<string>;
+    function StagedTargets(out ATargets: TArray<string>): Boolean;
     function CommitStaged: Boolean;
     procedure DeleteStaged;
     procedure RecoverInterruptedChange;
-    procedure RecoverStaging;
+    function RecoverStaging: Boolean;
     function DoChangeMasterPassword(const AOldMasterPassword, ANewMasterPassword: string): TRdcChangeResult;
-    function PasswordTargets: TArray<string>;
+    function PasswordTargets(out ATargets: TArray<string>): Boolean;
     function UseKey: TBytes;
     procedure ReleaseKey(var AKey: TBytes);
     procedure SetKey(var AKey: TBytes);
@@ -184,14 +193,18 @@ type
     /// word with only digits and punctuation around it. No composition rules (they make passwords predictable, not
     /// stronger). AReason: why not (UI text).</summary>
     class function CheckMasterPassword(const AMasterPassword: string; out AReason: string): Boolean; static;
+    function State: TRdcVaultState;
+    /// <summary>State = rvsPresent. Not True is no reason to wipe anything: check State = rvsNone for that.</summary>
     function IsInitialized: Boolean;
     function IsUnlocked: Boolean;
-    /// <summary>Nieuwe kluis met dit hoofdwachtwoord; bestaande items (ook van een oude kluis) worden gewist. Ontgrendelt.</summary>
+    /// <summary>Nieuwe kluis met dit hoofdwachtwoord; bestaande items (ook van een oude kluis) worden gewist. Ontgrendelt.
+    /// False, with nothing changed, when the store cannot be read.</summary>
     function Initialize(const AMasterPassword: string): Boolean;
     /// <summary>False bij een verkeerd hoofdwachtwoord.</summary>
     function Unlock(const AMasterPassword: string): Boolean;
     procedure Lock;
-    /// <summary>Is er een wachtwoord voor deze doelnaam (zonder te ontsleutelen)?</summary>
+    /// <summary>Is er een wachtwoord voor deze doelnaam (zonder te ontsleutelen)? Also True when the store cannot be
+    /// read (see IRdcSecretAccess.HasSecret).</summary>
     function HasPassword(const ATarget: string): Boolean;
     /// <summary>Vereist een ontgrendelde kluis. False als er niets is of het item niet te ontsleutelen is.</summary>
     function TryLoad(const ATarget: string; out APassword: string): Boolean;
@@ -213,7 +226,8 @@ type
     procedure DeleteByPrefix(const APrefix: string);
     /// <summary>Aantal onthouden wachtwoorden.</summary>
     function Count: Integer;
-    /// <summary>Kluis en alle wachtwoorden verwijderen; vergrendelt. Geeft het aantal verwijderde wachtwoorden.</summary>
+    /// <summary>Kluis en alle wachtwoorden verwijderen; vergrendelt. Geeft het aantal verwijderde wachtwoorden;
+    /// -1 (nothing removed) when the store cannot be read.</summary>
     function Reset: Integer;
     /// <summary>Alle wachtwoorden opnieuw versleutelen met een nieuw hoofdwachtwoord. False bij een verkeerd oud
     /// hoofdwachtwoord, or when the store refuses a write: then nothing has changed.
@@ -243,6 +257,7 @@ uses
 const
   CRED_TYPE_GENERIC = 1;
   CRED_PERSIST_LOCAL_MACHINE = 2;
+  ERROR_NOT_FOUND = 1168; // winerror.h; not in Winapi.Windows
   cTargetPrefix = 'RDCManagerX:';
   cComment = 'RDCManagerX (versleuteld met hoofdwachtwoord)';
   cFormatVersion = 1;
@@ -431,14 +446,23 @@ end;
 
 { TRdcWindowsBlobStore }
 
-function TRdcWindowsBlobStore.Read(const ATarget: string; out AData: TBytes): Boolean;
+function StoreReadError: TRdcStoreRead;
+begin
+  // Any other error (no logon session, a damaged credential file, access denied) says nothing about what is stored.
+  if GetLastError = ERROR_NOT_FOUND then
+    Result := rsrMissing
+  else
+    Result := rsrError;
+end;
+
+function TRdcWindowsBlobStore.Read(const ATarget: string; out AData: TBytes): TRdcStoreRead;
 var
   lCredential: PCredentialW;
 begin
   AData := nil;
-  Result := CredReadW(PWideChar(ATarget), CRED_TYPE_GENERIC, 0, lCredential);
-  if not Result then
-    Exit;
+  if not CredReadW(PWideChar(ATarget), CRED_TYPE_GENERIC, 0, lCredential) then
+    Exit(StoreReadError);
+  Result := rsrFound;
   try
     SetLength(AData, lCredential.CredentialBlobSize);
     if lCredential.CredentialBlobSize > 0 then
@@ -472,18 +496,19 @@ begin
   CredDeleteW(PWideChar(ATarget), CRED_TYPE_GENERIC, 0);
 end;
 
-function TRdcWindowsBlobStore.Targets(const APrefix: string): TArray<string>;
+function TRdcWindowsBlobStore.Targets(const APrefix: string; out ATargets: TArray<string>): Boolean;
 var
   lCount: DWORD;
   lCredentials: PCredentialArray;
   lIndex: Integer;
 begin
-  Result := [];
+  ATargets := [];
   if not CredEnumerateW(PWideChar(APrefix + '*'), 0, lCount, lCredentials) then
-    Exit;
+    Exit(StoreReadError = rsrMissing);
+  Result := True;
   try
     for lIndex := 0 to Integer(lCount) - 1 do
-      Result := Result + [string(lCredentials[lIndex].TargetName)];
+      ATargets := ATargets + [string(lCredentials[lIndex].TargetName)];
   finally
     CredFree(lCredentials);
   end;
@@ -792,11 +817,23 @@ begin
   Result := AReason = '';
 end;
 
-function TRdcPasswordVault.IsInitialized: Boolean;
+function TRdcPasswordVault.State: TRdcVaultState;
 var
   lData: TBytes;
 begin
-  Result := FStore.Read(cRdcVaultTarget, lData) and (Length(lData) > 5) and (lData[0] = cFormatVersion);
+  Result := rvsNone;
+  case FStore.Read(cRdcVaultTarget, lData) of
+    rsrFound:
+      if (Length(lData) > 5) and (lData[0] = cFormatVersion) then
+        Result := rvsPresent;
+    rsrError:
+      Result := rvsUnknown;
+  end;
+end;
+
+function TRdcPasswordVault.IsInitialized: Boolean;
+begin
+  Result := State = rvsPresent;
 end;
 
 function TRdcPasswordVault.IsUnlocked: Boolean;
@@ -854,7 +891,7 @@ var
   lData: TBytes;
 begin
   // Cheap check (no PBKDF2): does the vault item in the store still belong to this key?
-  Result := FStore.Read(cRdcVaultTarget, lData) and (Length(lData) >= 1 + SizeOf(Cardinal) + cRdcSaltSize + cRdcNonceSize + cRdcTagSize) and (lData[0] = cFormatVersion)
+  Result := (FStore.Read(cRdcVaultTarget, lData) = rsrFound) and (Length(lData) >= 1 + SizeOf(Cardinal) + cRdcSaltSize + cRdcNonceSize + cRdcTagSize) and (lData[0] = cFormatVersion)
     and TRdcCrypto.TryDecrypt(AKey, Copy(lData, 1 + SizeOf(Cardinal) + cRdcSaltSize, MaxInt), Utf8(cRdcVaultTarget), lCheck)
     and (TEncoding.UTF8.GetString(lCheck) = cVaultCheckText);
 end;
@@ -869,7 +906,7 @@ var
 begin
   AKey := nil;
   Result := False;
-  if not FStore.Read(cRdcVaultTarget, lData) or (Length(lData) < 1 + SizeOf(Cardinal) + cRdcSaltSize + cRdcNonceSize + cRdcTagSize) or (lData[0] <> cFormatVersion) then
+  if (FStore.Read(cRdcVaultTarget, lData) <> rsrFound) or (Length(lData) < 1 + SizeOf(Cardinal) + cRdcSaltSize + cRdcNonceSize + cRdcTagSize) or (lData[0] <> cFormatVersion) then
     Exit;
   Move(lData[1], lIterations, SizeOf(Cardinal));
   lSalt := Copy(lData, 1 + SizeOf(Cardinal), cRdcSaltSize);
@@ -922,31 +959,38 @@ begin
   end;
 end;
 
-function TRdcPasswordVault.PasswordTargets: TArray<string>;
+function TRdcPasswordVault.PasswordTargets(out ATargets: TArray<string>): Boolean;
 var
+  lAll: TArray<string>;
   lTarget: string;
 begin
-  Result := [];
-  for lTarget in FStore.Targets(cTargetPrefix) do
+  ATargets := [];
+  Result := FStore.Targets(cTargetPrefix, lAll);
+  for lTarget in lAll do
     if not SameText(lTarget, cRdcVaultTarget) and not lTarget.StartsWith(cStagingPrefix, True) then
-      Result := Result + [lTarget];
+      ATargets := ATargets + [lTarget];
 end;
 
-function TRdcPasswordVault.StagedTargets: TArray<string>;
+function TRdcPasswordVault.StagedTargets(out ATargets: TArray<string>): Boolean;
 var
+  lAll: TArray<string>;
   lTarget: string;
 begin
-  Result := [];
-  for lTarget in FStore.Targets(cStagingPrefix) do
+  ATargets := [];
+  Result := FStore.Targets(cStagingPrefix, lAll);
+  for lTarget in lAll do
     if lTarget.StartsWith(cStagingPrefix, True) and not SameText(lTarget, cStagedVaultTarget) then
-      Result := Result + [lTarget];
+      ATargets := ATargets + [lTarget];
 end;
 
 procedure TRdcPasswordVault.DeleteStaged;
 var
   lTarget: string;
+  lTargets: TArray<string>;
 begin
-  for lTarget in StagedTargets do
+  // The staged vault item last: items without it count as leftovers of an aborted first phase.
+  StagedTargets(lTargets);
+  for lTarget in lTargets do
     FStore.Delete(lTarget);
   FStore.Delete(cStagedVaultTarget);
 end;
@@ -955,12 +999,13 @@ function TRdcPasswordVault.CommitStaged: Boolean;
 var
   lData: TBytes;
   lTarget: string;
+  lTargets: TArray<string>;
 begin
   // Copy every staged item over its real target (staging name = cStagingPrefix + real target). The staging area is
   // only removed when all copies succeeded, so a failed copy is retried at the next start.
-  Result := True;
-  for lTarget in StagedTargets do
-    if FStore.Read(lTarget, lData) then
+  Result := StagedTargets(lTargets);
+  for lTarget in lTargets do
+    if FStore.Read(lTarget, lData) = rsrFound then
       Result := FStore.Write(Copy(lTarget, Length(cStagingPrefix) + 1, MaxInt), 'RDCManagerX', lData) and Result
     else
       Result := False;
@@ -991,6 +1036,9 @@ begin
     if not (lWait in [WAIT_OBJECT_0, WAIT_ABANDONED]) then
       Exit;
     try
+      // An interrupted change first: its staged items would later be copied over what is written here.
+      if not RecoverStaging then
+        Exit;
       if KeyMatchesStore(AKey) then
         Result := FStore.Write(ATarget, AAccount, AData)
       else
@@ -1027,23 +1075,33 @@ begin
   end;
 end;
 
-procedure TRdcPasswordVault.RecoverStaging;
+function TRdcPasswordVault.RecoverStaging: Boolean;
 var
   lCurrent: TBytes;
   lStaged: TBytes;
+  lTargets: TArray<string>;
 begin
-  if not FStore.Read(cStagedVaultTarget, lStaged) then
-  begin
-    // Leftovers without a staged vault item: an aborted first phase.
-    if Length(StagedTargets) > 0 then
-      DeleteStaged;
-    Exit;
+  // True: the staging area is empty now. Under the change mutex. After a read error nothing is touched: the staging
+  // area may hold the only copies that still can be decrypted.
+  case FStore.Read(cStagedVaultTarget, lStaged) of
+    rsrError:
+      Exit(False);
+    rsrMissing:
+      begin
+        // Leftovers without a staged vault item: an aborted first phase.
+        Result := StagedTargets(lTargets);
+        if Length(lTargets) > 0 then
+          DeleteStaged;
+        Exit;
+      end;
   end;
+  if FStore.Read(cRdcVaultTarget, lCurrent) = rsrError then
+    Exit(False);
   // Committed (the vault item already is the new one): finish copying. Not committed: the old items are intact.
-  if FStore.Read(cRdcVaultTarget, lCurrent) and (Length(lCurrent) = Length(lStaged)) and (Length(lStaged) > 0) and CompareMem(@lCurrent[0], @lStaged[0], Length(lStaged)) then
-    CommitStaged
-  else
-    DeleteStaged;
+  if (Length(lCurrent) = Length(lStaged)) and (Length(lStaged) > 0) and CompareMem(@lCurrent[0], @lStaged[0], Length(lStaged)) then
+    Exit(CommitStaged);
+  DeleteStaged;
+  Result := True;
 end;
 
 function TRdcPasswordVault.Initialize(const AMasterPassword: string): Boolean;
@@ -1054,7 +1112,8 @@ begin
   if not IsStrongEnough(AMasterPassword) then
     Exit(False);
   // Oude items (ook van een eerdere kluis) zijn met de nieuwe sleutel toch niet te openen.
-  Reset;
+  if (State = rvsUnknown) or (Reset < 0) then
+    Exit(False);
   lSalt := TRdcCrypto.RandomBytes(cRdcSaltSize);
   lKey := TRdcCrypto.DeriveKey(AMasterPassword, lSalt, FIterations);
   try
@@ -1070,6 +1129,8 @@ function TRdcPasswordVault.Unlock(const AMasterPassword: string): Boolean;
 var
   lKey: TBytes;
 begin
+  // A change interrupted in this run (crInconsistent): finish it now, not at the next start.
+  RecoverInterruptedChange;
   Result := DeriveAndCheck(AMasterPassword, lKey);
   if Result then
     SetKey(lKey);
@@ -1079,7 +1140,14 @@ function TRdcPasswordVault.HasPassword(const ATarget: string): Boolean;
 var
   lData: TBytes;
 begin
-  Result := FStore.Read(ATarget, lData) and (Length(lData) > 1) and (lData[0] = cFormatVersion);
+  case FStore.Read(ATarget, lData) of
+    rsrFound:
+      Result := (Length(lData) > 1) and (lData[0] = cFormatVersion);
+    rsrError:
+      Result := True;
+  else
+    Result := False;
+  end;
   WipeBytes(lData);
 end;
 
@@ -1089,7 +1157,7 @@ var
   lKey: TBytes;
 begin
   APassword := '';
-  if not IsUnlocked or not FStore.Read(ATarget, lData) then
+  if not IsUnlocked or (FStore.Read(ATarget, lData) <> rsrFound) then
     Exit(False);
   lKey := UseKey;
   try
@@ -1122,7 +1190,7 @@ var
 begin
   APassword := '';
   AHostKeys := [];
-  if not IsUnlocked or not FStore.Read(ATarget, lData) then
+  if not IsUnlocked or (FStore.Read(ATarget, lData) <> rsrFound) then
     Exit(False);
   lKey := UseKey;
   try
@@ -1152,11 +1220,13 @@ end;
 
 function TRdcPasswordVault.SaveAccount(const ATarget, AAccount, APassword: string; const AHosts: TArray<TRdcHostRef>): Boolean;
 var
+  lData: TBytes;
   lHost: TRdcHostRef;
   lKeys: TArray<string>;
   lOldPassword: string;
 begin
-  if not IsUnlocked or (APassword = '') then
+  // Not over an item that exists but cannot be read now: its approved hosts would be gone.
+  if not IsUnlocked or (APassword = '') or (FStore.Read(ATarget, lData) = rsrError) then
     Exit(False);
   if not OpenAccount(ATarget, lOldPassword, lKeys) then
     lKeys := [];
@@ -1240,27 +1310,35 @@ end;
 procedure TRdcPasswordVault.DeleteByPrefix(const APrefix: string);
 var
   lTarget: string;
+  lTargets: TArray<string>;
 begin
   // Alleen eigen items, en nooit de kluis zelf.
   if not APrefix.StartsWith(cTargetPrefix, True) or (Length(APrefix) <= Length(cTargetPrefix)) then
     Exit;
-  for lTarget in FStore.Targets(APrefix) do
+  FStore.Targets(APrefix, lTargets);
+  for lTarget in lTargets do
     if lTarget.StartsWith(APrefix, True) and not SameText(lTarget, cRdcVaultTarget) then
       FStore.Delete(lTarget);
 end;
 
 function TRdcPasswordVault.Count: Integer;
+var
+  lTargets: TArray<string>;
 begin
-  Result := Length(PasswordTargets);
+  PasswordTargets(lTargets);
+  Result := Length(lTargets);
 end;
 
 function TRdcPasswordVault.Reset: Integer;
 var
   lTarget: string;
+  lTargets: TArray<string>;
 begin
+  if not PasswordTargets(lTargets) then
+    Exit(-1);
   Lock;
   Result := 0;
-  for lTarget in PasswordTargets do
+  for lTarget in lTargets do
   begin
     FStore.Delete(lTarget);
     Inc(Result);
@@ -1311,7 +1389,13 @@ var
   lSalt: TBytes;
   lTargets: TArray<string>;
 begin
-  if not IsStrongEnough(ANewMasterPassword) or not DeriveAndCheck(AOldMasterPassword, lOldKey) then
+  if not IsStrongEnough(ANewMasterPassword) then
+    Exit(crWrongPassword);
+  // First finish an earlier change that was interrupted after its commit point: the staging area then holds the only
+  // items that match the vault key (#84).
+  if (State = rvsUnknown) or not RecoverStaging then
+    Exit(crStoreError);
+  if not DeriveAndCheck(AOldMasterPassword, lOldKey) then
     Exit(crWrongPassword);
   Result := crStoreError;
   lCommitted := False;
@@ -1319,15 +1403,15 @@ begin
     // Nothing is changed until everything is read and decrypted. An item that cannot be READ aborts (a store error
     // is not a reason to throw a password away); an item that cannot be DECRYPTED under the old key is worthless
     // and dropped after the commit.
-    DeleteStaged;
-    if not FStore.Read(cRdcVaultTarget, lOldVault) then
+    if FStore.Read(cRdcVaultTarget, lOldVault) <> rsrFound then
       Exit;
-    lTargets := PasswordTargets;
+    if not PasswordTargets(lTargets) then
+      Exit;
     SetLength(lPlain, Length(lTargets));
     SetLength(lOldData, Length(lTargets));
     for lIndex := 0 to High(lTargets) do
     begin
-      if not FStore.Read(lTargets[lIndex], lData) then
+      if FStore.Read(lTargets[lIndex], lData) <> rsrFound then
         Exit;
       lOldData[lIndex] := lData;
       if not OpenBytes(lOldKey, lTargets[lIndex], lData, lPlain[lIndex]) then

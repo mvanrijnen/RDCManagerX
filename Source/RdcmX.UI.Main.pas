@@ -547,6 +547,7 @@ type
     function AccountText(const AUserName, ADomain: string): string;
     // Wachtwoordkluis (hoofdwachtwoord)
     function CreateVault: Boolean;
+    procedure ReportVaultUnreadable;
     function EnsureVaultUnlocked(const AReason: string): Boolean;
     procedure ResetVaultAfterForgotten;
     procedure LockVault;
@@ -2373,6 +2374,11 @@ begin
   if FAppSettings.RememberPasswords and not AWanted then
     Exit(not ConfirmForgetAllPasswords);
   // Aanzetten zonder kluis: eerst een hoofdwachtwoord instellen; annuleren laat de optie uit.
+  if AWanted and (FVault.State = rvsUnknown) then
+  begin
+    ReportVaultUnreadable;
+    Exit(FAppSettings.RememberPasswords);
+  end;
   if AWanted and not FVault.IsInitialized then
   begin
     Result := CreateVault;
@@ -4548,12 +4554,25 @@ var
   lCount: Integer;
 begin
   // Uitzetten = kluis en alle onthouden wachtwoorden wissen (na bevestiging); annuleren laat de optie aan.
+  if FVault.State = rvsUnknown then
+  begin
+    ReportVaultUnreadable;
+    Exit(False);
+  end;
   lCount := FVault.Count;
   if (lCount = 0) and not FVault.IsInitialized then
     Exit(True);
   Result := MessageDlg(Format(_('Onthouden van wachtwoorden uitzetten?'#13#10#13#10'De wachtwoordkluis en %d onthouden wachtwoord(en) worden verwijderd.'), [lCount]), mtConfirmation, [mbYes, mbNo], 0) = mrYes;
-  if Result then
-    FVault.Reset;
+  if Result and (FVault.Reset < 0) then
+  begin
+    ReportVaultUnreadable;
+    Result := False;
+  end;
+end;
+
+procedure TfrmMain.ReportVaultUnreadable;
+begin
+  MessageDlg(_('Windows Referentiebeheer kon niet worden gelezen. Er is niets gewijzigd of gewist; probeer het later opnieuw.'), mtWarning, [mbOK], 0);
 end;
 
 function TfrmMain.CreateVault: Boolean;
@@ -4563,7 +4582,11 @@ var
 begin
   Result := False;
   if TfrmMasterPassword.Execute(mpmCreate, _('Stel een hoofdwachtwoord in voor de wachtwoordkluis. Onthouden wachtwoorden worden daarmee versleuteld.'), lPassword, lOld) = mprOk then
+  begin
     Result := FVault.Initialize(lPassword);
+    if not Result then
+      ReportVaultUnreadable;
+  end;
   WipeString(lPassword);
   WipeString(lOld);
 end;
@@ -4608,7 +4631,11 @@ begin
   // Het hoofdwachtwoord is niet te herstellen: alleen leegmaken en opnieuw beginnen.
   if MessageDlg(Format(_('Hoofdwachtwoord vergeten?'#13#10#13#10'De kluis kan niet geopend worden zonder het hoofdwachtwoord. De %d onthouden wachtwoord(en) worden verwijderd; daarna stelt u een nieuw hoofdwachtwoord in.'), [FVault.Count]), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
     Exit;
-  FVault.Reset;
+  if FVault.Reset < 0 then
+  begin
+    ReportVaultUnreadable;
+    Exit;
+  end;
   if not CreateVault then
   begin
     // Geen nieuwe kluis: onthouden uitzetten, anders staat de optie aan zonder kluis.
@@ -4671,9 +4698,13 @@ procedure TfrmMain.DropLegacyPasswords;
 begin
   // Optie aan maar nog geen kluis (onthouden van voor de hoofdwachtwoord-kluis): die items wissen en de optie
   // uitzetten; de gebruiker zet hem bewust weer aan en stelt dan een hoofdwachtwoord in.
-  if FAppSettings.RememberPasswords and not FVault.IsInitialized then
+  // Only when there certainly is no vault: after a read error nothing is wiped (#83).
+  if FAppSettings.RememberPasswords and (FVault.State = rvsUnknown) then
+    TRdcLog.Write('Windows Referentiebeheer niet leesbaar bij het starten; kluis ongemoeid gelaten')
+  else if FAppSettings.RememberPasswords and not FVault.IsInitialized then
   begin
-    FVault.Reset;
+    if FVault.Reset < 0 then
+      Exit;
     FAppSettings.RememberPasswords := False;
     FAppSettings.Save;
     TRdcLog.Write('Onthouden wachtwoorden zonder kluis gewist; optie uitgezet');
