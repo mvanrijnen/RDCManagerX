@@ -9,5 +9,8 @@ Source/Terminal/*.js -text
 Source/Terminal/*.css -text
 Source/Terminal/*.dll binary
 
+# Test data: the round-trip tests compare byte for byte (BOM, CRLF, no newline at the end).
+Tests/Data/*.rdg -text
+
 # Delphi include files: GitHub Linguist would count them as C++.
 *.inc linguist-language=Pascal

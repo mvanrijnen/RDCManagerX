@@ -41,6 +41,8 @@ type
     [Test]
     procedure RoundTripIsByteIdentical;
     [Test]
+    procedure RealRdcmanFileRoundTripIsByteIdentical;
+    [Test]
     procedure RoundTripIsCanonicallyEqual;
     [Test]
     procedure RenameUpdatesFavoritesAndNothingElse;
@@ -112,16 +114,16 @@ type
 
 implementation
 
-function FindSample(const AName: string): string;
+/// <summary>Searches upwards from the exe for AFolder\AName; '' when it is not there.</summary>
+function FindUpwards(const AFolder, AName: string): string;
 var
   lDir: string;
   lIndex: Integer;
 begin
-  // Vanaf de exe omhoog zoeken naar Samples\<naam>.
   lDir := ExtractFilePath(ParamStr(0));
   for lIndex := 0 to 6 do
   begin
-    Result := TPath.Combine(TPath.Combine(lDir, 'Samples'), AName);
+    Result := TPath.Combine(TPath.Combine(lDir, AFolder), AName);
     if TFile.Exists(Result) then
       Exit;
     lDir := ExtractFilePath(ExcludeTrailingPathDelimiter(lDir));
@@ -129,12 +131,19 @@ begin
   Result := '';
 end;
 
+/// <summary>A local file that is not in the repository (Samples is git-ignored); '' when it is absent.</summary>
+function FindSample(const AName: string): string;
+begin
+  Result := FindUpwards('Samples', AName);
+end;
+
 { TStorageTests }
 
 procedure TStorageTests.Setup;
 begin
-  FSampleFileName := FindSample('Voorbeeld.rdg');
-  Assert.IsNotEmpty(FSampleFileName, 'Samples\Voorbeeld.rdg niet gevonden');
+  // Made-up file in the repository, so the tests run on every clone.
+  FSampleFileName := FindUpwards('Tests\Data', 'Voorbeeld.rdg');
+  Assert.IsNotEmpty(FSampleFileName, 'Tests\Data\Voorbeeld.rdg niet gevonden');
   FBytes := TFile.ReadAllBytes(FSampleFileName);
   FFile := TRdcRdgFormat.Read(FBytes, FSampleFileName);
   FTempDir := TPath.Combine(TPath.GetTempPath, 'RdcmXTests_' + TGUID.NewGuid.ToString);
@@ -345,6 +354,29 @@ begin
   Assert.IsTrue((Length(lOutput) = Length(FBytes)) and CompareMem(@lOutput[0], @FBytes[0], Length(FBytes)), 'bytes');
 end;
 
+procedure TStorageTests.RealRdcmanFileRoundTripIsByteIdentical;
+var
+  lBytes: TBytes;
+  lFile: TRdcFile;
+  lFileName: string;
+begin
+  // The file in the repository is made up; only a file written by RDCMan itself proves that our output equals
+  // RDCMan's. Runs where such a file is present.
+  lFileName := FindSample('Voorbeeld.rdg');
+  if lFileName = '' then
+  begin
+    Assert.Pass('Samples\Voorbeeld.rdg ontbreekt; test overgeslagen.');
+    Exit;
+  end;
+  lBytes := TFile.ReadAllBytes(lFileName);
+  lFile := TRdcRdgFormat.Read(lBytes, lFileName);
+  try
+    Assert.AreEqual(TextOf(lBytes), TextOf(TRdcRdgFormat.Write(lFile)));
+  finally
+    lFile.Free;
+  end;
+end;
+
 procedure TStorageTests.RoundTripIsCanonicallyEqual;
 var
   lFormat: TRdcXmlFormat;
@@ -538,6 +570,7 @@ begin
     Assert.IsTrue(TFile.Exists(lFileName + '.bak'), '.bak gemaakt');
     Assert.IsTrue(TFile.ReadAllText(lFileName + '.bak', TEncoding.UTF8).Contains('710 - dc02 (RDCMan)'), '.bak = versie vóór overschrijven');
     Assert.AreEqual(OriginalText, TextOf(TFile.ReadAllBytes(lFileName)));
+    Assert.IsFalse(TFile.Exists(lFileName + '.part'), 'geen .part achtergebleven');
     Assert.IsFalse(TFile.Exists(lFileName + '.tmp'), 'geen .tmp achtergebleven');
     Assert.IsFalse(TRdcStorage.HasExternalChange(lLoaded), 'na opslaan weer in sync');
   finally

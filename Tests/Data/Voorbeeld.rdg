@@ -1,0 +1,513 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RDCMan programVersion="2.90" schemaVersion="3">
+  <file>
+    <credentialsProfiles>
+      <credentialsProfile inherit="None">
+        <profileName scope="Local">vm-win11-dev\Developer</profileName>
+        <userName>Developer</userName>
+        <password />
+        <domain>vm-win11-dev</domain>
+      </credentialsProfile>
+      <credentialsProfile inherit="None">
+        <profileName scope="Local">VM-DEV-04\Developer</profileName>
+        <userName>Developer</userName>
+        <password />
+        <domain>VM-DEV-04</domain>
+      </credentialsProfile>
+    </credentialsProfiles>
+    <properties>
+      <expanded>True</expanded>
+      <name>CONTOSO</name>
+    </properties>
+    <remoteDesktop inherit="None">
+      <size>1920 x 1080</size>
+      <sameSizeAsClientArea>False</sameSizeAsClientArea>
+      <fullScreen>False</fullScreen>
+      <colorDepth>24</colorDepth>
+    </remoteDesktop>
+    <localResources inherit="None">
+      <audioRedirection>NoSound</audioRedirection>
+      <audioRedirectionQuality>Dynamic</audioRedirectionQuality>
+      <audioCaptureRedirection>DoNotRecord</audioCaptureRedirection>
+      <keyboardHook>FullScreenClient</keyboardHook>
+      <redirectClipboard>True</redirectClipboard>
+      <redirectDrives>False</redirectDrives>
+      <redirectDrivesList />
+      <redirectPrinters>False</redirectPrinters>
+      <redirectPorts>False</redirectPorts>
+      <redirectSmartCards>False</redirectSmartCards>
+      <redirectPnpDevices>False</redirectPnpDevices>
+    </localResources>
+    <displaySettings inherit="None">
+      <liveThumbnailUpdates>True</liveThumbnailUpdates>
+      <allowThumbnailSessionInteraction>False</allowThumbnailSessionInteraction>
+      <showDisconnectedThumbnails>True</showDisconnectedThumbnails>
+      <thumbnailScale>1</thumbnailScale>
+      <smartSizeDockedWindows>Scale</smartSizeDockedWindows>
+      <smartSizeUndockedWindows>None</smartSizeUndockedWindows>
+    </displaySettings>
+    <group>
+      <properties>
+        <expanded>True</expanded>
+        <name>100 - Servers</name>
+      </properties>
+      <logonCredentials inherit="None">
+        <profileName scope="Local">Custom</profileName>
+        <userName>contosoict</userName>
+        <password />
+        <domain>CONTOSO</domain>
+      </logonCredentials>
+      <server>
+        <properties>
+          <displayName>100 - testserver01</displayName>
+          <name>testserver01</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>200 - appserver01 (Administrator)</displayName>
+          <name>appserver01</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>210 - appserver01 (appserver)</displayName>
+          <name>appserver01</name>
+        </properties>
+        <logonCredentials inherit="None">
+          <profileName scope="Local">Custom</profileName>
+          <userName>appserver</userName>
+          <password />
+          <domain>CONTOSO</domain>
+        </logonCredentials>
+      </server>
+      <server>
+        <properties>
+          <displayName>300 - sql01</displayName>
+          <name>sql01</name>
+          <comment>Productie &amp; acceptatie; geheugen &lt; 64 GB, patchen op zondag</comment>
+        </properties>
+        <connectionSettings inherit="None">
+          <connectToConsole>True</connectToConsole>
+          <startProgram />
+          <workingDir />
+          <port>3390</port>
+          <loadBalanceInfo />
+        </connectionSettings>
+      </server>
+      <server>
+        <properties>
+          <displayName>310 - sql02</displayName>
+          <name>sql02</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>400 - file01</displayName>
+          <name>file01</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>410 - print01</displayName>
+          <name>print01</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>500 - web01</displayName>
+          <name>web01</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>510 - web02</displayName>
+          <name>web02.contoso.local</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>600 - mail01</displayName>
+          <name>mail01</name>
+          <comment>Beheer: zie “Handleiding één”</comment>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>610 - backup01</displayName>
+          <name>backup01</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>700 - dc01</displayName>
+          <name>dc01</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>710 - dc02</displayName>
+          <name>dc02</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>800 - firewall</displayName>
+          <name>192.0.2.20</name>
+        </properties>
+      </server>
+      <server>
+        <properties>
+          <displayName>900 - monitor01</displayName>
+          <name>monitor01</name>
+        </properties>
+      </server>
+    </group>
+    <group>
+      <properties>
+        <expanded>True</expanded>
+        <name>200 - Werkstations</name>
+      </properties>
+      <logonCredentials inherit="None">
+        <profileName scope="Local">Custom</profileName>
+        <userName>contosoict</userName>
+        <password />
+        <domain>CONTOSO</domain>
+      </logonCredentials>
+      <group>
+        <properties>
+          <expanded>False</expanded>
+          <name>200 - Tijdelijke Computers</name>
+        </properties>
+      </group>
+      <group>
+        <properties>
+          <expanded>True</expanded>
+          <name>210 - Persoonlijke Computers</name>
+        </properties>
+        <server>
+          <properties>
+            <name>lt-admin01</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-service01</name>
+          </properties>
+          <logonCredentials inherit="None">
+            <profileName scope="Local">Custom</profileName>
+            <userName>CONTOSO\Planning</userName>
+            <password />
+            <domain>CONTOSO</domain>
+          </logonCredentials>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user01</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user02</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user03</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user04</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user05</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user06</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user07</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user08</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user09</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user10</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user11</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user12</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user13</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user14</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user15</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user16</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user17</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user18</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user19</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user20</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user21</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user22</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user23</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user24</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>lt-user25</name>
+          </properties>
+        </server>
+      </group>
+      <group>
+        <properties>
+          <expanded>True</expanded>
+          <name>220 - Ontwikkel Machines</name>
+        </properties>
+        <server>
+          <properties>
+            <name>vm-dev-01w11</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>vm-dev-02w11</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>vm-dev-03</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>vm-dev-04</name>
+          </properties>
+          <logonCredentials inherit="None">
+            <profileName scope="Local">Custom</profileName>
+            <userName>VM-DEV-04\Developer</userName>
+            <password />
+            <domain>VM-DEV-04</domain>
+          </logonCredentials>
+          <remoteDesktop inherit="None">
+            <sameSizeAsClientArea>True</sameSizeAsClientArea>
+            <fullScreen>False</fullScreen>
+            <colorDepth>32</colorDepth>
+          </remoteDesktop>
+        </server>
+        <server>
+          <properties>
+            <name>vm-dev-build01</name>
+          </properties>
+          <logonCredentials inherit="None">
+            <profileName scope="Local">Custom</profileName>
+            <userName>.\Developer</userName>
+            <password />
+            <domain />
+          </logonCredentials>
+        </server>
+        <server>
+          <properties>
+            <name>vm-powerbi01</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>vm-w1125h2</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>vm-win11-dev</name>
+          </properties>
+          <logonCredentials inherit="None">
+            <profileName scope="File">vm-win11-dev\Developer</profileName>
+            <userName>Developer</userName>
+            <password />
+            <domain>vm-win11-dev</domain>
+          </logonCredentials>
+        </server>
+      </group>
+      <group>
+        <properties>
+          <expanded>False</expanded>
+          <name>290 - Algemene werkstations</name>
+        </properties>
+        <server>
+          <properties>
+            <name>pc-batch</name>
+          </properties>
+          <logonCredentials inherit="None">
+            <profileName scope="Local">Custom</profileName>
+            <userName>contoso\contosobatch</userName>
+            <password />
+            <domain>contoso</domain>
+          </logonCredentials>
+        </server>
+        <server>
+          <properties>
+            <name>ws-internal01</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared01</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared02</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared03</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared04</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared05</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared06</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared07</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared08</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared09</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared10</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared11</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared12</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared13</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared14</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared15</name>
+          </properties>
+        </server>
+        <server>
+          <properties>
+            <name>pc-shared16</name>
+          </properties>
+        </server>
+      </group>
+    </group>
+  </file>
+  <connected />
+  <favorites>
+    <server>CONTOSO\100 - Servers\100 - testserver01</server>
+    <server>CONTOSO\100 - Servers\200 - appserver01 (Administrator)</server>
+    <server>CONTOSO\100 - Servers\710 - dc02</server>
+    <server>CONTOSO\200 - Werkstations\220 - Ontwikkel Machines\vm-dev-build01</server>
+    <server>CONTOSO\200 - Werkstations\220 - Ontwikkel Machines\vm-powerbi01</server>
+    <server>CONTOSO\200 - Werkstations\220 - Ontwikkel Machines\vm-w1125h2</server>
+  </favorites>
+  <recentlyUsed />
+</RDCMan>

@@ -13,9 +13,9 @@
     anders gelden de RDCMan-defaults (TRdcNode.AppDefaults: een lege sectie, dus alle getters geven de default).
   - Een eigen sectie (Inherit = False) waarin een kind-element ontbreekt: dat element krijgt de RDCMan-default
     en erft NIET van de ouder.
-    TE VERIFIËREN in RDCMan: bij pcv-dev-04 ontbreekt <size> in <remoteDesktop>. Vermoeden: RDCMan
+    TE VERIFIËREN in RDCMan: bij vm-dev-04 ontbreekt <size> in <remoteDesktop>. Vermoeden: RDCMan
     schrijft <size> alleen bij een vaste afmeting (sameSizeAsClientArea = True maakt hem overbodig).
-    Controle: RDCMan > eigenschappen van pcv-dev-04 > Remote Desktop Settings: staat er een custom size
+    Controle: RDCMan > eigenschappen van vm-dev-04 > Remote Desktop Settings: staat er een custom size
     en welke? Zet hem op een vaste afmeting, sla op en kijk of <size> in het bestand verschijnt.
   - De root (file) erft in RDCMan van de "default settings" uit RDCMan's eigen opties (per gebruiker, buiten
     het bestand). Die kennen we niet; we gebruiken de hardcoded RDCMan-defaults hieronder.
@@ -23,7 +23,7 @@
   Wachtwoorden worden NOOIT opgeslagen (eis van de gebruiker): bij inlezen wordt de inhoud van <password>
   verwijderd (en gemeld), bij schrijven is <password /> altijd leeg.
 
-  RDCMan-defaults en enum-waarden: wat in Voorbeeld.rdg voorkomt is zeker; de rest is gebaseerd op kennis van
+  RDCMan-defaults en enum-waarden: wat in een echt RDCMan-bestand is gezien is zeker; de rest is gebaseerd op kennis van
   RDCMan 2.7/2.90 en gemarkeerd met "ONZEKER". Omdat waarden als tekst bewaard worden, gaat een onbekende
   waarde nooit verloren; de getypeerde getter geeft dan de default terug.
 }

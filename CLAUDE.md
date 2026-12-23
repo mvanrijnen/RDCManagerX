@@ -76,9 +76,9 @@ Tests\Win64\Debug\RDCManagerXTests.exe --exitbehavior:Continue
   - The status bar shows the version far right (`AppVersionText`/`LayoutStatusBar`).
 - App icon: `RDCManagerX.ico` (`Icon_MainIcon`). It is generated with System.Drawing: 16-128 px as DIB, 256 px as PNG, and simpler shapes at 24 px and below. `RDCManagerX.res` is regenerated on every build.
 - Tests are DUnitX (console). Run a single test with `--run:RdcmX.Tests.Storage.TStorageTests.RoundTripIsByteIdentical`.
-- Test data: `Samples\Voorbeeld.rdg` is a real RDCMan 2.90, schema 3 file, anonymised (root group CONTOSO, generic host and user names; keep it free of real names). The tests find it by walking up from the exe.
+- Test data: `Tests\Data\Voorbeeld.rdg` is a made-up file in RDCMan 2.90, schema 3 format (issue #71; root group CONTOSO, fictitious names only, in git, `-text` in `.gitattributes`). The storage tests check its contents (counts, names, inherited logons). The tests find it by walking up from the exe.
   - Its round-trip must stay **byte-identical**.
-  - Optional: `Samples\password-test.rdg`.
+  - Optional, local only (`Samples/` is git-ignored): `Samples\Voorbeeld.rdg`, a file written by RDCMan itself (the only proof that our output equals RDCMan's), and `Samples\password-test.rdg`. Without them those tests pass as skipped.
 - RDP behaviour has no automated tests; the user tests it against real servers. Turn on Help > Debuglog (or start with `/debuglog`) to write `%LOCALAPPDATA%\RDCManagerX\debug.log`.
 
 ## Language, GitHub and documentation
