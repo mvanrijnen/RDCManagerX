@@ -859,6 +859,7 @@ type
     FSshJumps: TObjectList<TRdcSshJumpDef>;
     FWarnings: TStringList;
     FLoadedHash: string;
+    FLoadedSidecarHash: string;
     FLoadedTimestamp: TDateTime;
     FBackupMade: Boolean;
     FSidecarIgnored: Boolean;
@@ -911,6 +912,8 @@ type
     /// <summary>Meldingen bij laden (bijv. verwijderde wachtwoorden, onherleidbare paden).</summary>
     property Warnings: TStringList read FWarnings;
     property LoadedHash: string read FLoadedHash write FLoadedHash;
+    /// <summary>Hash of the sidecar at the last load or save; '' = there was none.</summary>
+    property LoadedSidecarHash: string read FLoadedSidecarHash write FLoadedSidecarHash;
     property LoadedTimestamp: TDateTime read FLoadedTimestamp write FLoadedTimestamp;
     property BackupMade: Boolean read FBackupMade write FBackupMade;
     /// <summary>The sidecar on disk could not be used (invalid JSON or a newer format): saving must not lose it.</summary>

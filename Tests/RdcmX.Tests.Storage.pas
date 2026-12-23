@@ -114,6 +114,8 @@ type
     [TestCase('Damaged', '{"formatVersion": 1, "nodes": {')]
     [TestCase('Newer version', '{"formatVersion": 99}')]
     procedure UnreadableSidecarIsKept(const AText: string);
+    [Test]
+    procedure SidecarChangeByAnotherPcIsDetected;
   end;
 
 implementation
@@ -958,6 +960,47 @@ begin
     Assert.IsFalse(TFile.Exists(lSidecar + '.unread3'));
   finally
     lLoaded.Free;
+  end;
+end;
+
+procedure TStorageTests.SidecarChangeByAnotherPcIsDetected;
+var
+  lFileName: string;
+  lMine: TRdcFile;
+  lOther: TRdcFile;
+  lSidecar: string;
+begin
+  lFileName := TPath.Combine(FTempDir, 'shared.rdg');
+  lSidecar := TRdcSidecar.FileNameFor(lFileName);
+  TFile.WriteAllBytes(lFileName, FBytes);
+  lMine := TRdcStorage.Load(lFileName);
+  try
+    lOther := TRdcStorage.Load(lFileName);
+    try
+      // The other PC adds a sidecar; the .rdg stays the same.
+      lOther.FindByPath('CONTOSO\100 - Servers').Settings.Route.Inherit := False;
+      Assert.AreEqual(srSaved, TRdcStorage.Save(lOther));
+      Assert.IsFalse(TRdcStorage.HasExternalChange(lOther), 'own save');
+      Assert.AreEqual(OriginalText, TextOf(TFile.ReadAllBytes(lFileName)));
+      Assert.IsTrue(TRdcStorage.HasExternalChange(lMine), 'added');
+      Assert.AreEqual(srCancelled, TRdcStorage.Save(lMine));
+      Assert.IsTrue(TFile.Exists(lSidecar), 'not deleted');
+    finally
+      lOther.Free;
+    end;
+  finally
+    lMine.Free;
+  end;
+  // Changed, and removed.
+  lMine := TRdcStorage.Load(lFileName);
+  try
+    Assert.IsFalse(TRdcStorage.HasExternalChange(lMine));
+    TFile.WriteAllText(lSidecar, TFile.ReadAllText(lSidecar) + ' ');
+    Assert.IsTrue(TRdcStorage.HasExternalChange(lMine), 'changed');
+    TFile.Delete(lSidecar);
+    Assert.IsTrue(TRdcStorage.HasExternalChange(lMine), 'removed');
+  finally
+    lMine.Free;
   end;
 end;
 

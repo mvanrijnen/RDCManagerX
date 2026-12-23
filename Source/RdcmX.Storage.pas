@@ -5,7 +5,7 @@
 
   - IRdcFileStorage (Load/Save) per formaat, gekozen op extensie: .rdg (RDCMan, + sidecar) en .rdcx (JSON).
   - Externe wijziging: bij laden worden SHA-256 en tijdstempel onthouden. Bij opslaan naar hetzelfde bestand
-    wordt gecontroleerd of het intussen door iets anders (bijv. RDCMan) is gewijzigd; zo ja, dan beslist de
+    wordt gecontroleerd of het (of de sidecar) intussen door iets anders (bijv. RDCMan) is gewijzigd; zo ja, dan beslist de
     callback: herladen / overschrijven / annuleren. Zonder callback wordt niet overschreven.
   - Atomic save through TAtomicFile (mvrCommon mvr.Core.Files): <file>.tmp first, then replaced with MoveFileEx
     (REPLACE_EXISTING | WRITE_THROUGH). The first time a loaded file is overwritten, a <file>.bak is made.
@@ -41,6 +41,8 @@ type
     class function Save(AFile: TRdcFile; const AFileName: string = ''; const AOnExternalChange: TRdcExternalChangeEvent = nil): TRdcSaveResult; static;
     class function HasExternalChange(AFile: TRdcFile): Boolean; static;
     class function FileHash(const AFileName: string): string; static;
+    /// <summary>Hash of the sidecar that belongs to an .rdg; '' when there is none (or for another file type).</summary>
+    class function SidecarHash(const AFileName: string): string; static;
   end;
 
 implementation
@@ -153,17 +155,41 @@ begin
   Result := THashSHA2.GetHashStringFromFile(AFileName, THashSHA2.TSHA2Version.SHA256);
 end;
 
-class function TRdcStorage.Load(const AFileName: string): TRdcFile;
+class function TRdcStorage.SidecarHash(const AFileName: string): string;
+var
+  lSidecar: string;
 begin
-  Result := ForFileName(AFileName).Load(AFileName);
+  Result := '';
+  if not SameText(ExtractFileExt(AFileName), '.rdg') then
+    Exit;
+  lSidecar := TRdcSidecar.FileNameFor(AFileName);
+  if TFile.Exists(lSidecar) then
+    Result := FileHash(lSidecar);
+end;
+
+class function TRdcStorage.Load(const AFileName: string): TRdcFile;
+var
+  lHash: string;
+  lSidecarHash: string;
+  lStorage: IRdcFileStorage;
+  lTimestamp: TDateTime;
+begin
+  lStorage := ForFileName(AFileName);
+  // Before reading: a change by someone else while we read then counts as an external change, instead of being
+  // taken for what we loaded.
+  lTimestamp := TFile.GetLastWriteTimeUtc(AFileName);
+  lHash := FileHash(AFileName);
+  lSidecarHash := SidecarHash(AFileName);
+  Result := lStorage.Load(AFileName);
   try
     Result.FileName := AFileName;
     if SameText(ExtractFileExt(AFileName), '.rdcx') then
       Result.Format := ffRdcx
     else
       Result.Format := ffRdg;
-    Result.LoadedHash := FileHash(AFileName);
-    Result.LoadedTimestamp := TFile.GetLastWriteTimeUtc(AFileName);
+    Result.LoadedHash := lHash;
+    Result.LoadedSidecarHash := lSidecarHash;
+    Result.LoadedTimestamp := lTimestamp;
     Result.BackupMade := False;
     Result.Modified := False;
   except
@@ -180,9 +206,10 @@ begin
   if not TFile.Exists(AFile.FileName) then
     Exit(True);
   // Tijdstempel als snelle check; de hash beslist (een touch zonder inhoudswijziging telt niet).
-  if TFile.GetLastWriteTimeUtc(AFile.FileName) = AFile.LoadedTimestamp then
-    Exit;
-  Result := FileHash(AFile.FileName) <> AFile.LoadedHash;
+  if (TFile.GetLastWriteTimeUtc(AFile.FileName) <> AFile.LoadedTimestamp) and (FileHash(AFile.FileName) <> AFile.LoadedHash) then
+    Exit(True);
+  // Another PC that only changed RDCManagerX settings (route, SSH, ...) touches only the sidecar.
+  Result := SidecarHash(AFile.FileName) <> AFile.LoadedSidecarHash;
 end;
 
 class function TRdcStorage.Save(AFile: TRdcFile; const AFileName: string; const AOnExternalChange: TRdcExternalChangeEvent): TRdcSaveResult;
@@ -229,6 +256,7 @@ begin
   else
     AFile.Format := ffRdg;
   AFile.LoadedHash := FileHash(lTarget);
+  AFile.LoadedSidecarHash := SidecarHash(lTarget);
   AFile.LoadedTimestamp := TFile.GetLastWriteTimeUtc(lTarget);
   AFile.Modified := False;
   Result := srSaved;
