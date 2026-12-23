@@ -105,6 +105,7 @@ type
     procedure KeepAliveTimerFired(ASender: TObject);
     procedure PulseIdleSessions;
     procedure ReleaseEndpoint(ASession: TRdcSession);
+    procedure ReleaseUnopenedEndpoint(ASession: TRdcSession);
     procedure LoginTimerFired(ASender: TObject);
     procedure OpenPendingLogins;
     procedure FreePendingSessions;
@@ -559,6 +560,12 @@ var
 begin
   if not FRoutes.TryGetValue(ASession, lRoute) then
     Exit;
+  // Disconnected while the route was opening: nothing to connect any more.
+  if ASession.State <> rssConnecting then
+  begin
+    ReleaseEndpoint(ASession);
+    Exit;
+  end;
   if not ASuccess then
   begin
     // AError may live in the endpoint: show it before the endpoint is freed.
@@ -573,6 +580,16 @@ procedure TRdcSessionManager.ReleaseEndpoint(ASession: TRdcSession);
 begin
   // Frees the endpoint: it removes its forward and releases what the route started.
   FRoutes.Remove(ASession);
+end;
+
+procedure TRdcSessionManager.ReleaseUnopenedEndpoint(ASession: TRdcSession);
+var
+  lRoute: TRdcSessionRoute;
+begin
+  // Disconnect while the route is still opening: without this it would connect later with the old options, for
+  // example behind the user name question of a reconnect (#77). An open forward stays, for the next connect.
+  if FRoutes.TryGetValue(ASession, lRoute) and (lRoute.Endpoint.Port = 0) then
+    ReleaseEndpoint(ASession);
 end;
 
 procedure TRdcSessionManager.LoginTimerFired(ASender: TObject);
@@ -1073,7 +1090,10 @@ begin
   FLapsPending.Remove(AServer);
   lSession := Find(AServer);
   if lSession <> nil then
+  begin
+    ReleaseUnopenedEndpoint(lSession);
     lSession.Disconnect;
+  end;
 end;
 
 procedure TRdcSessionManager.DisconnectAll;
@@ -1082,7 +1102,10 @@ var
 begin
   FLapsPending.Clear;
   for lSession in FSessions.Values do
+  begin
+    ReleaseUnopenedEndpoint(lSession);
     lSession.Disconnect;
+  end;
 end;
 
 function TRdcSessionManager.Find(AServer: TRdcServer): TRdcSession;
