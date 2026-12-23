@@ -116,6 +116,8 @@ type
     procedure UnreadableSidecarIsKept(const AText: string);
     [Test]
     procedure SidecarChangeByAnotherPcIsDetected;
+    [Test]
+    procedure MoveToAnotherFileLeavesNoFavoriteBehind;
   end;
 
 implementation
@@ -1002,6 +1004,33 @@ begin
   finally
     lMine.Free;
   end;
+end;
+
+procedure TStorageTests.MoveToAnotherFileLeavesNoFavoriteBehind;
+var
+  lGroup: TRdcGroup;
+  lOther: TRdcFile;
+  lServer: TRdcServer;
+  lText: string;
+begin
+  lServer := FindServerByHost('dc02');
+  Assert.IsTrue(FFile.Favorites.Contains(lServer));
+  // Within the file: still a favorite.
+  lGroup := TRdcGroup(FindNode('290 - Algemene werkstations'));
+  lGroup.MoveHere(lServer);
+  Assert.IsTrue(FFile.Favorites.Contains(lServer), 'same file');
+  // A group with favorites and a single server to another file, which is then closed.
+  lOther := TRdcFile.Create('Other');
+  try
+    lOther.MoveHere(lServer);
+    lOther.MoveHere(FindNode('220 - Ontwikkel Machines'));
+    Assert.AreEqual(2, FFile.Favorites.Count, 'only the two of 100 - Servers are left');
+  finally
+    lOther.Free;
+  end;
+  lText := TextOf(TRdcRdgFormat.Write(FFile));
+  Assert.DoesNotContain(lText, 'dc02');
+  Assert.DoesNotContain(lText, 'vm-powerbi01');
 end;
 
 procedure TStorageTests.MagicPacket(const AMac: string);

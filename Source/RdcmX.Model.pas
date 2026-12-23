@@ -2854,9 +2854,15 @@ begin
 end;
 
 procedure TRdcGroup.MoveHere(ANode: TRdcNode; AIndex: Integer);
+var
+  lSource: TRdcFile;
 begin
   if (ANode = Self) or ((ANode is TRdcGroup) and IsDescendantOf(TRdcGroup(ANode))) then
     raise EInvalidOpException.Create(_('Een groep kan niet in zichzelf of een eigen subgroep worden geplaatst.'));
+  // To another file: the favorites and other lists of the source file must not keep pointing to the node.
+  lSource := ANode.RdcFile;
+  if (lSource <> nil) and (lSource <> RdcFile) then
+    lSource.NodeRemoved(ANode);
   if ANode.FParent <> nil then
     ANode.FParent.Extract(ANode);
   if (AIndex < 0) or (AIndex > FChildren.Count) then

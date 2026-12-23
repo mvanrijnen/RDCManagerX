@@ -3059,6 +3059,7 @@ var
   lDragged: TRdcNode;
   lDraggedTree: TTreeNode;
   lGroup: TRdcGroup;
+  lIndex: Integer;
   lTargetTree: TTreeNode;
 begin
   lDragged := SelectedNode;
@@ -3067,17 +3068,19 @@ begin
   lDraggedTree := FTreeNodes[lDragged];
   MarkModified(lDragged); // bronbestand
 
-  // Model: eerst uit de oude groep halen, dan de index in de doelgroep bepalen.
-  lDragged.Parent.Extract(lDragged);
   if lBefore <> nil then
   begin
-    lGroup.Insert(lGroup.IndexOf(lBefore), lDragged);
+    // The index once the node has left its old place: one less when it came before the target in the same group.
+    lIndex := lGroup.IndexOf(lBefore);
+    if (lDragged.Parent = lGroup) and (lGroup.IndexOf(lDragged) < lIndex) then
+      Dec(lIndex);
+    lGroup.MoveHere(lDragged, lIndex);
     lTargetTree := FTreeNodes[lBefore];
     lDraggedTree.MoveTo(lTargetTree, naInsert);
   end
   else
   begin
-    lGroup.Add(lDragged);
+    lGroup.MoveHere(lDragged);
     lTargetTree := FTreeNodes[lGroup];
     lDraggedTree.MoveTo(lTargetTree, naAddChild);
     lTargetTree.Expand(False);
