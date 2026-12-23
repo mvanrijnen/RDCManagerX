@@ -219,7 +219,7 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
   - `RdcmX.Storage.Rdg`: bytes ↔ model, read through MSXML (`Xml.XMLDoc`) and written through `TRdcXmlWriter`. Unknown elements are kept with an anchor (the preceding known element).
   - `RdcmX.Storage.Sidecar`: `<file>.rdg.rdcx.json` with the RDCManX extras.
   - `RdcmX.Storage.Json`: `.rdcx` with `formatVersion` 1.
-  - `RdcmX.Storage`: `IRdcFileStorage`/`TRdcStorage` handles the choice by extension, atomic save (`TAtomicFile` from mvrCommon: `.tmp` + `MoveFileEx`; `settings.json` is saved the same way), a one-time `.bak`, and detection of external changes by timestamp plus SHA-256, with a callback.
+  - `RdcmX.Storage`: `IRdcFileStorage`/`TRdcStorage` handles the choice by extension, atomic save (`TAtomicFile` from mvrCommon: `.tmp` + `MoveFileEx`; `settings.json` is saved the same way), a one-time `.bak`, and detection of external changes by timestamp plus SHA-256, with a callback. The sidecar counts too (#73). A sidecar that could not be read (`SidecarIgnored`) is never lost: left alone, or copied to `.unread` first (#72).
 
 ### UI
 
@@ -325,6 +325,7 @@ User docs: `README.md`. Manual test plan: `TESTPLAN.md`. Design and next steps: 
   - A new file without a name is still asked about when closing.
   - Saving is postponed while the tree is in rename mode.
   - With the setting off, unsaved changes are asked about when closing, as before.
+- **Nothing may free servers or files behind an open dialog** (#74): a modal dialog keeps its `TRdcNode`. Work from a timer or `TThread.Queue` that can remove nodes or reload a file goes through `TfrmMain.RunWithoutDialog` or checks `DialogOpen` (`Application.ModalLevel` alone misses `TTaskDialog` and file dialogs). Move nodes with `TRdcGroup.MoveHere`, which cleans up the lists of the source file (#75).
 - **Never keep a `TTreeNode` reference across a message loop without the remap.** The VCL recreates the tree's window on every `WM_SYSCOLORCHANGE` (`TCustomTreeView.CMSysColorChange`; e.g. when the PC is taken over through mstsc, so the console session becomes an RDP session) and then frees every `TTreeNode` and builds new ones with the same `Data`. `RdcmX.UI.TreeView` (interposer, listed after `Vcl.ComCtrls`) fires `OnNodesRecreating`/`OnNodesRecreated`; `TfrmMain.TreeNodesRecreated` rebuilds `FTreeNodes` and the section headers from `Data` and sets the row height again. Without it the next state change wrote into freed nodes (access violations at "Verbinden", reproduced 2026-12-10 by sending `WM_SYSCOLORCHANGE`). A new `TTreeNode` field must be cleared and remapped there too.
 - **Do not use `RightClickSelect` on the tree.** The VCL only marks the node temporarily, and the popup action then runs on the previous selection. `tvServersContextPopup` → `SelectNodeForContextMenu` really selects the clicked node.
 - **Line endings must be CRLF.** RAD Studio warns about LF-only files. When patching files with scripts, write `\r\n`.
