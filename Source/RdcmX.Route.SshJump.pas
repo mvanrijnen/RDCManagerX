@@ -86,7 +86,8 @@ type
     FAcquired: Boolean;
     FSecretFromVault: Boolean;
     procedure HostKeyProbed(const AJson, AProbeError: string; AFollower: Boolean; const ADone: TRdcEndpointDone);
-    procedure ContinueAfterKey(const AFingerprint: string; const ADone: TRdcEndpointDone);
+    /// <summary>False: not started, ADone was called and this endpoint is gone.</summary>
+    function ContinueAfterKey(const AFingerprint: string; const ADone: TRdcEndpointDone): Boolean;
     procedure TargetChecked(ASuccess: Boolean; const AError: string; const AResolved: TRdcResolvedTarget; const ADone: TRdcEndpointDone);
     function ObtainSecret(out AError: string): Boolean;
     procedure ConnectionReady(ASuccess: Boolean; const AStartError: string; const ADone: TRdcEndpointDone);
@@ -167,7 +168,9 @@ const
 var
   lGuard: ICallbackGuard;
   lInfo: TRdcSshHostKeyInfo;
+  lNetId: string;
   lOutcome: string;
+  lProvider: TRdcSshJumpRouteProvider;
   lSelf: TRdcSshJumpEndpoint;
 begin
   if AProbeError <> '' then
@@ -191,7 +194,10 @@ begin
   // Another endpoint of this connection is asking: wait for it, then follow its answer.
   lGuard := FGuard;
   lSelf := Self;
-  if not FProvider.GateEnter(FNetId,
+  // ADone(False) frees this endpoint: from here on only locals after a call that may lead to it (#78).
+  lNetId := FNetId;
+  lProvider := FProvider;
+  if not lProvider.GateEnter(lNetId,
     procedure
     begin
       if lGuard.IsValid then
@@ -200,8 +206,8 @@ begin
     Exit;
   try
     if not AFollower then
-      FProvider.FGateOutcome.Remove(FNetId);
-    if not FProvider.FGateOutcome.TryGetValue(FNetId, lOutcome) then
+      lProvider.FGateOutcome.Remove(lNetId);
+    if not lProvider.FGateOutcome.TryGetValue(lNetId, lOutcome) then
       lOutcome := '';
     if lOutcome = cCancelled then
     begin
@@ -218,27 +224,26 @@ begin
       end;
       if lOutcome <> '+' + lInfo.Fingerprint then
       begin
-        if not Assigned(FProvider.OnApproveHostKey) or not FProvider.OnApproveHostKey(FDef.Name, FDef.Address, lInfo.KeyType, lInfo.Fingerprint) then
+        if not Assigned(lProvider.OnApproveHostKey) or not lProvider.OnApproveHostKey(FDef.Name, FDef.Address, lInfo.KeyType, lInfo.Fingerprint) then
         begin
-          FProvider.FGateOutcome.AddOrSetValue(FNetId, '-' + lInfo.Fingerprint);
+          lProvider.FGateOutcome.AddOrSetValue(lNetId, '-' + lInfo.Fingerprint);
           ADone(False, Format(_('De hostsleutel van SSH-jumphost "%s" is niet goedgekeurd; er is niet verbonden.'), [FDef.Name]));
           Exit;
         end;
         TRdcLog.Write(Format('SSH-jumphost "%s": hostsleutel %s goedgekeurd door de gebruiker', [FDef.Name, lInfo.Fingerprint]));
-        FProvider.FGateOutcome.AddOrSetValue(FNetId, '+' + lInfo.Fingerprint);
+        lProvider.FGateOutcome.AddOrSetValue(lNetId, '+' + lInfo.Fingerprint);
       end;
       FConfig.SshApprovedHostKey := lInfo.Fingerprint;
     end;
-    ContinueAfterKey(lInfo.Fingerprint, ADone);
     // No connection started: the secret was cancelled (or not available). The waiting endpoints do not ask again.
-    if not FAcquired then
-      FProvider.FGateOutcome.AddOrSetValue(FNetId, cCancelled);
+    if not ContinueAfterKey(lInfo.Fingerprint, ADone) then
+      lProvider.FGateOutcome.AddOrSetValue(lNetId, cCancelled);
   finally
-    FProvider.GateLeave(FNetId);
+    lProvider.GateLeave(lNetId);
   end;
 end;
 
-procedure TRdcSshJumpEndpoint.ContinueAfterKey(const AFingerprint: string; const ADone: TRdcEndpointDone);
+function TRdcSshJumpEndpoint.ContinueAfterKey(const AFingerprint: string; const ADone: TRdcEndpointDone): Boolean;
 var
   lError: string;
   lGuard: ICallbackGuard;
@@ -249,8 +254,9 @@ begin
   if not FManager.IsStartingOrRunning(FNetId) and not ObtainSecret(lError) then
   begin
     ADone(False, lError);
-    Exit;
+    Exit(False);
   end;
+  Result := True;
   lGuard := FGuard;
   lSelf := Self;
   FAcquired := True;
