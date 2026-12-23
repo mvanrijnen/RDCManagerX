@@ -8,7 +8,7 @@
 interface
 
 uses
-  System.IOUtils, System.SysUtils,
+  System.Classes, System.IOUtils, System.SysUtils,
   DUnitX.TestFramework,
   RdcmX.AppSettings;
 
@@ -34,6 +34,12 @@ type
     procedure UnknownKeysArePreserved;
     [Test]
     procedure LayoutsMergePerMonitorConfig;
+    [Test]
+    procedure DamagedAfterLoadKeepsEverything;
+    [Test]
+    procedure DamagedAtLoadKeepsACopy;
+    [Test]
+    procedure UnreadableFileIsNotOverwritten;
   end;
 
 implementation
@@ -169,6 +175,87 @@ begin
     Assert.AreEqual(1024, lCheck.GetLayout('monitor-B').Width);
   finally
     lCheck.Free;
+    lB.Free;
+    lA.Free;
+  end;
+end;
+
+procedure TAppSettingsTests.DamagedAfterLoadKeepsEverything;
+var
+  lA: TRdcAppSettings;
+  lCheck: TRdcAppSettings;
+begin
+  TFile.WriteAllText(FFile, '{"theme": "dark", "recentFiles": ["C:\\\\x.rdg"], "autoSave": true}');
+  lA := NewSession;
+  lCheck := nil;
+  try
+    TFile.WriteAllText(FFile, '{"theme": "da');
+    lA.RecentServerCount := 9;
+    lA.Save;
+    lCheck := NewSession;
+    Assert.AreEqual(Ord(slsLoaded), Ord(lCheck.LoadState));
+    Assert.AreEqual('dark', lCheck.Theme);
+    Assert.IsTrue(lCheck.AutoSave);
+    Assert.AreEqual(1, lCheck.RecentFiles.Count);
+    Assert.AreEqual(9, lCheck.RecentServerCount);
+    Assert.AreEqual('{"theme": "da', TFile.ReadAllText(FFile + '.damaged'));
+  finally
+    lCheck.Free;
+    lA.Free;
+  end;
+end;
+
+procedure TAppSettingsTests.DamagedAtLoadKeepsACopy;
+var
+  lA: TRdcAppSettings;
+  lBytes: TBytes;
+begin
+  lBytes := TBytes.Create(Ord('{'), $FF, $FE, 0, 0); // neither JSON nor UTF-8
+  TFile.WriteAllBytes(FFile, lBytes);
+  lA := NewSession;
+  try
+    Assert.AreEqual(Ord(slsDamaged), Ord(lA.LoadState));
+    lA.Save;
+    Assert.IsFalse(TFile.Exists(FFile + '.damaged'), 'nothing changed: nothing written');
+    lA.AutoSave := True;
+    lA.Save;
+    lA.AutoSave := False;
+    lA.Save;
+    Assert.AreEqual(5, Integer(Length(TFile.ReadAllBytes(FFile + '.damaged'))));
+    Assert.IsFalse(TFile.Exists(FFile + '.damaged2'), 'one copy');
+  finally
+    lA.Free;
+  end;
+end;
+
+procedure TAppSettingsTests.UnreadableFileIsNotOverwritten;
+const
+  cText = '{"theme": "dark"}';
+var
+  lA: TRdcAppSettings;
+  lB: TRdcAppSettings;
+  lLock: TFileStream;
+begin
+  TFile.WriteAllText(FFile, cText);
+  lA := NewSession;
+  lB := nil;
+  try
+    lLock := TFileStream.Create(FFile, fmOpenRead or fmShareExclusive);
+    try
+      lB := NewSession;
+      Assert.AreEqual(Ord(slsUnreadable), Ord(lB.LoadState), 'locked at startup');
+      lA.AutoSave := True;
+      lA.Save; // locked now
+    finally
+      lLock.Free;
+    end;
+    lB.RecentFiles.Add('C:\y.rdg');
+    lB.Save;
+    Assert.AreEqual(cText, TFile.ReadAllText(FFile), 'never loaded: never written');
+    lA.Save;
+    Assert.Contains(TFile.ReadAllText(FFile), '"dark"');
+    Assert.Contains(TFile.ReadAllText(FFile), '"autoSave": true');
+  finally
     lB.Free;
     lA.Free;
   end;

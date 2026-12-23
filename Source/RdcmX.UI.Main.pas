@@ -298,6 +298,7 @@ type
     procedure DoCreate; override;
   private
     FAppSettings: TRdcAppSettings;
+    FSettingsLoadState: TRdcSettingsLoadState; // at startup, for WarnIfSettingsNotLoaded
     FClosing: Boolean;
     FFiles: TObjectList<TRdcFile>;
     FFilesConfirmed: Boolean;
@@ -383,6 +384,7 @@ type
     procedure CheckForUpdates(AInteractive: Boolean);
     procedure UpdateCheckFinished(AOk: Boolean; const ARelease: TReleaseInfo; const AError: string; AInteractive: Boolean);
     procedure WarnIfStartedFromDownloads;
+    procedure WarnIfSettingsNotLoaded;
     procedure UpdatePingTargets;
     procedure PingResultsArrived(const AResults: TArray<TRdcPingResult>);
     function PingKeyOf(AServer: TRdcServer; out AKey: string): Boolean;
@@ -1065,6 +1067,7 @@ begin
   FTreeNodes := TDictionary<TRdcNode, TTreeNode>.Create;
   FAppSettings := TRdcAppSettings.Create;
   FAppSettings.Load;
+  FSettingsLoadState := FAppSettings.LoadState;
   FShortcutData := TObjectList<TRdcTreeShortcut>.Create(True);
   FCollapsedFiles := TList<TRdcFile>.Create;
   FShortcuts := TRdcClientShortcuts.Create;
@@ -1217,6 +1220,7 @@ begin
     FShown := True;
     RestoreTreeWidth;
     TThread.ForceQueue(nil, WarnIfStartedFromDownloads);
+    TThread.ForceQueue(nil, WarnIfSettingsNotLoaded);
     TThread.ForceQueue(nil, StartAutomaticUpdateCheck);
   end;
 end;
@@ -1228,6 +1232,16 @@ begin
   // its own.
   if TShellHelper.IsRunningFromDownloads then
     MessageDlg(_('RDCManagerX draait vanuit de map Downloads. Zet de exe liever in een eigen map (bijv. %LOCALAPPDATA%\Programs\RDCManagerX): in Downloads kunnen andere gedownloade bestanden, zoals een kwaadaardige DLL, worden meegeladen.'), mtWarning, [mbOK], 0);
+end;
+
+procedure TfrmMain.WarnIfSettingsNotLoaded;
+begin
+  case FSettingsLoadState of
+    slsUnreadable:
+      MessageDlg(Format(_('De instellingen konden niet worden gelezen (%s). RDCManagerX gebruikt nu de standaardinstellingen; wijzigingen in de instellingen worden pas na opnieuw starten weer bewaard.'), [FAppSettings.FileName]), mtWarning, [mbOK], 0);
+    slsDamaged:
+      MessageDlg(Format(_('Het bestand met instellingen is beschadigd (%s). RDCManagerX begint met de standaardinstellingen; het beschadigde bestand blijft bewaard als "settings.json.damaged".'), [FAppSettings.FileName]), mtWarning, [mbOK], 0);
+  end;
 end;
 
 procedure TfrmMain.ApplyTitleSuffix;

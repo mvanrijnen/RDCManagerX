@@ -24,6 +24,10 @@ uses
   System.Classes, System.Generics.Collections, System.JSON, System.SysUtils;
 
 type
+  /// <summary>slsUnreadable: the file exists but could not be read (locked, no access); slsDamaged: it is no valid
+  /// JSON.</summary>
+  TRdcSettingsLoadState = (slsMissing, slsLoaded, slsUnreadable, slsDamaged);
+
   TRdcWindowLayout = record
     Valid: Boolean;
     /// <summary>Normale (niet-gemaximaliseerde) positie in fysieke pixels (werkgebied-coördinaten, zoals WINDOWPLACEMENT).</summary>
@@ -83,16 +87,20 @@ type
     FAdApprovals: TStringList;
     FShellCommandApprovals: TStringList;
     FLocalProfiles: TStringList;
+    FLoadState: TRdcSettingsLoadState;
     FSnapshot: TDictionary<string, string>; // sleutel -> JSON zoals bij laden/laatste opslaan
     procedure MigrateSplitMode(const ASplitMode: string; ASplitRatio: Double);
     function BuildJson: TJSONObject;
     procedure TakeSnapshot;
+    function ReadDisk(out ARoot: TJSONObject): TRdcSettingsLoadState;
+    procedure KeepDamagedFile;
   public
     constructor Create;
     destructor Destroy; override;
     procedure Load;
     /// <summary>Schrijft alleen de instellingen die sinds Load (of de vorige Save) in deze sessie veranderd zijn,
-    /// in het bestand zoals het nu op schijf staat. Niets veranderd: niets schrijven.</summary>
+    /// in het bestand zoals het nu op schijf staat. Niets veranderd: niets schrijven.
+    /// A file that could not be read is never overwritten; a damaged one is first copied to .damaged (#81).</summary>
     procedure Save;
     procedure AddRecent(const AFileName: string);
     /// <summary>Layout voor deze monitorconfiguratie, anders de laatst gebruikte (Valid = False als er niets is).</summary>
@@ -100,6 +108,8 @@ type
     procedure SetLayout(const AMonitorKey: string; const ALayout: TRdcWindowLayout);
     /// <summary>Pad van settings.json (instelbaar voor tests).</summary>
     property FileName: string read FFileName write FFileName;
+    /// <summary>Outcome of Load.</summary>
+    property LoadState: TRdcSettingsLoadState read FLoadState;
     property OpenFiles: TStringList read FOpenFiles;
     property RecentFiles: TStringList read FRecentFiles;
     /// <summary>Raster van sessievakken: kolommen x rijen.</summary>
@@ -175,7 +185,8 @@ implementation
 
 uses
   System.IOUtils, System.Math,
-  mvr.Core.Files;
+  mvr.Core.Files,
+  RdcmX.Log;
 
 const
   cLayoutsKey = 'layouts';
@@ -339,66 +350,129 @@ begin
     Result.Add(lItem);
 end;
 
+function TRdcAppSettings.ReadDisk(out ARoot: TJSONObject): TRdcSettingsLoadState;
+const
+  cAttempts = 5;
+  cPauseMs = 100;
+var
+  lAttempt: Integer;
+  lBytes: TBytes;
+  lOffset: Integer;
+  lValue: TJSONValue;
+begin
+  ARoot := nil;
+  if not TFile.Exists(FFileName) then
+    Exit(slsMissing);
+  // Another instance, a backup or a virus scanner can hold the file for a moment.
+  lAttempt := 1;
+  while True do
+    try
+      lBytes := TFile.ReadAllBytes(FFileName);
+      Break;
+    except
+      on E: Exception do
+      begin
+        if lAttempt >= cAttempts then
+        begin
+          TRdcLog.WriteException(E, 'settings.json lezen');
+          Exit(slsUnreadable);
+        end;
+        Inc(lAttempt);
+        Sleep(cPauseMs);
+      end;
+    end;
+  lValue := nil;
+  try
+    lOffset := 0;
+    if (Length(lBytes) >= 3) and (lBytes[0] = $EF) and (lBytes[1] = $BB) and (lBytes[2] = $BF) then
+      lOffset := 3;
+    lValue := TJSONObject.ParseJSONValue(TEncoding.UTF8.GetString(lBytes, lOffset, Length(lBytes) - lOffset));
+  except
+    on E: Exception do
+      TRdcLog.WriteException(E, 'settings.json ontleden'); // no valid UTF-8
+  end;
+  if lValue is TJSONObject then
+  begin
+    ARoot := TJSONObject(lValue);
+    Exit(slsLoaded);
+  end;
+  lValue.Free;
+  TRdcLog.Write('settings.json is beschadigd');
+  Result := slsDamaged;
+end;
+
+procedure TRdcAppSettings.KeepDamagedFile;
+var
+  lNumber: Integer;
+  lTarget: string;
+begin
+  lTarget := FFileName + '.damaged';
+  lNumber := 1;
+  while TFile.Exists(lTarget) do
+  begin
+    Inc(lNumber);
+    lTarget := FFileName + '.damaged' + IntToStr(lNumber);
+  end;
+  TFile.Copy(FFileName, lTarget, False);
+end;
+
 procedure TRdcAppSettings.Load;
 var
-  lFileName: string;
   lLayout: TRdcWindowLayout;
   lLayoutObject: TJSONObject;
   lPair: TJSONPair;
-  lRoot: TJSONValue;
+  lRoot: TJSONObject;
   lValue: TJSONValue;
 begin
-  lFileName := FFileName;
-  if not TFile.Exists(lFileName) then
+  FLoadState := ReadDisk(lRoot);
+  if FLoadState <> slsLoaded then
   begin
     TakeSnapshot;
     Exit;
   end;
   try
-    lRoot := TJSONObject.ParseJSONValue(TFile.ReadAllText(lFileName, TEncoding.UTF8));
     try
-      if lRoot is TJSONObject then
       begin
-        ReadList(TJSONObject(lRoot), 'recentFiles', FRecentFiles);
-        ReadList(TJSONObject(lRoot), 'openFiles', FOpenFiles);
-        ReadList(TJSONObject(lRoot), 'tailnetHostNameMatch', FTailnetHostNameMatch);
-        ReadList(TJSONObject(lRoot), 'tailnetAllowShared', FTailnetAllowShared);
-        ReadList(TJSONObject(lRoot), 'acceptedRedirections', FAcceptedRedirections);
-        ReadList(TJSONObject(lRoot), 'adApprovals', FAdApprovals);
-        ReadList(TJSONObject(lRoot), 'shellCommandApprovals', FShellCommandApprovals);
+        ReadList(lRoot, 'recentFiles', FRecentFiles);
+        ReadList(lRoot, 'openFiles', FOpenFiles);
+        ReadList(lRoot, 'tailnetHostNameMatch', FTailnetHostNameMatch);
+        ReadList(lRoot, 'tailnetAllowShared', FTailnetAllowShared);
+        ReadList(lRoot, 'acceptedRedirections', FAcceptedRedirections);
+        ReadList(lRoot, 'adApprovals', FAdApprovals);
+        ReadList(lRoot, 'shellCommandApprovals', FShellCommandApprovals);
         FLocalProfiles.Clear;
-        lValue := TJSONObject(lRoot).GetValue('localProfiles');
+        lValue := lRoot.GetValue('localProfiles');
         if lValue is TJSONObject then
           for lPair in TJSONObject(lValue) do
             if (lPair.JsonValue is TJSONString) and (lPair.JsonString.Value <> '') and (Pos('=', lPair.JsonString.Value) = 0) then
               FLocalProfiles.Values[lPair.JsonString.Value] := lPair.JsonValue.Value;
-        FLastLayoutKey := TJSONObject(lRoot).GetValue<string>('lastLayout', '');
-        if TJSONObject(lRoot).GetValue('gridColumns') <> nil then
+        FLastLayoutKey := lRoot.GetValue<string>('lastLayout', '');
+        if lRoot.GetValue('gridColumns') <> nil then
         begin
-          FGridColumns := TJSONObject(lRoot).GetValue<Integer>('gridColumns', 1);
-          FGridRows := TJSONObject(lRoot).GetValue<Integer>('gridRows', 1);
-          FColumnRatios := ReadRatios(TJSONObject(lRoot), 'columnRatios');
-          FRowRatios := ReadRatios(TJSONObject(lRoot), 'rowRatios');
+          FGridColumns := lRoot.GetValue<Integer>('gridColumns', 1);
+          FGridRows := lRoot.GetValue<Integer>('gridRows', 1);
+          FColumnRatios := ReadRatios(lRoot, 'columnRatios');
+          FRowRatios := ReadRatios(lRoot, 'rowRatios');
         end
         else
-          MigrateSplitMode(TJSONObject(lRoot).GetValue<string>('splitMode', 'none'), TJSONObject(lRoot).GetValue<Double>('splitRatio', 0.5));
-        FTheme := TJSONObject(lRoot).GetValue<string>('theme', FTheme);
-        FLanguage := TJSONObject(lRoot).GetValue<string>('language', FLanguage);
-        FFavorites := ReadShortcuts(TJSONObject(lRoot), 'favorites');
-        FRecentServers := ReadShortcuts(TJSONObject(lRoot), 'recentServers');
-        FLocalLogons := ReadLocalLogons(TJSONObject(lRoot));
-        FRecentServerCount := TJSONObject(lRoot).GetValue<Integer>('recentServerCount', FRecentServerCount);
-        FAutoSave := TJSONObject(lRoot).GetValue<Boolean>('autoSave', FAutoSave);
-        FRememberPasswords := TJSONObject(lRoot).GetValue<Boolean>('rememberPasswords', FRememberPasswords);
-        FAutoLockMinutes := EnsureRange(TJSONObject(lRoot).GetValue<Integer>('autoLockMinutes', FAutoLockMinutes), 0, 1440);
-        FPingIntervalSec := EnsureRange(TJSONObject(lRoot).GetValue<Integer>('pingIntervalSec', FPingIntervalSec), 5, 3600);
-        FCheckForUpdates := TJSONObject(lRoot).GetValue<Boolean>('checkForUpdates', FCheckForUpdates);
-        FSearchShowsShortcuts := TJSONObject(lRoot).GetValue<Boolean>('searchShowsShortcuts', FSearchShowsShortcuts);
-        FTerminalCopyOnSelect := TJSONObject(lRoot).GetValue<Boolean>('terminalCopyOnSelect', FTerminalCopyOnSelect);
-        FLastUpdateCheck := TJSONObject(lRoot).GetValue<string>('lastUpdateCheck', FLastUpdateCheck);
-        FAnnouncedVersion := TJSONObject(lRoot).GetValue<string>('announcedVersion', FAnnouncedVersion);
-        FDebugLog := TJSONObject(lRoot).GetValue<Boolean>('debugLog', FDebugLog);
-        lValue := TJSONObject(lRoot).GetValue('layouts');
+          MigrateSplitMode(lRoot.GetValue<string>('splitMode', 'none'), lRoot.GetValue<Double>('splitRatio', 0.5));
+        FTheme := lRoot.GetValue<string>('theme', FTheme);
+        FLanguage := lRoot.GetValue<string>('language', FLanguage);
+        FFavorites := ReadShortcuts(lRoot, 'favorites');
+        FRecentServers := ReadShortcuts(lRoot, 'recentServers');
+        FLocalLogons := ReadLocalLogons(lRoot);
+        FRecentServerCount := lRoot.GetValue<Integer>('recentServerCount', FRecentServerCount);
+        FAutoSave := lRoot.GetValue<Boolean>('autoSave', FAutoSave);
+        FRememberPasswords := lRoot.GetValue<Boolean>('rememberPasswords', FRememberPasswords);
+        FAutoLockMinutes := EnsureRange(lRoot.GetValue<Integer>('autoLockMinutes', FAutoLockMinutes), 0, 1440);
+        FPingIntervalSec := EnsureRange(lRoot.GetValue<Integer>('pingIntervalSec', FPingIntervalSec), 5, 3600);
+        FCheckForUpdates := lRoot.GetValue<Boolean>('checkForUpdates', FCheckForUpdates);
+        FSearchShowsShortcuts := lRoot.GetValue<Boolean>('searchShowsShortcuts', FSearchShowsShortcuts);
+        FTerminalCopyOnSelect := lRoot.GetValue<Boolean>('terminalCopyOnSelect', FTerminalCopyOnSelect);
+        FLastUpdateCheck := lRoot.GetValue<string>('lastUpdateCheck', FLastUpdateCheck);
+        FAnnouncedVersion := lRoot.GetValue<string>('announcedVersion', FAnnouncedVersion);
+        FDebugLog := lRoot.GetValue<Boolean>('debugLog', FDebugLog);
+        lValue := lRoot.GetValue('layouts');
         if lValue is TJSONObject then
           for lPair in TJSONObject(lValue) do
             if lPair.JsonValue is TJSONObject then
@@ -418,7 +492,9 @@ begin
       lRoot.Free;
     end;
   except
-    // Kapotte instellingen: met lege instellingen verder.
+    // Een onverwachte waarde: met de standaardwaarden voor de rest verder.
+    on E: Exception do
+      TRdcLog.WriteException(E, 'settings.json laden');
   end;
   TakeSnapshot;
 end;
@@ -456,6 +532,7 @@ procedure TRdcAppSettings.Save;
 
 var
   lAnyChange: Boolean;
+  lDiskState: TRdcSettingsLoadState;
   lCurrent: TJSONObject;
   lDisk: TJSONObject;
   lDiskLayouts: TJSONObject;
@@ -467,18 +544,16 @@ begin
   lDisk := nil;
   try
     // Wat staat er nu op schijf (een andere sessie kan intussen hebben opgeslagen)?
-    try
-      if TFile.Exists(FFileName) then
-      begin
-        lDiskValue := TJSONObject.ParseJSONValue(TFile.ReadAllText(FFileName, TEncoding.UTF8));
-        if lDiskValue is TJSONObject then
-          lDisk := TJSONObject(lDiskValue)
-        else
-          lDiskValue.Free;
-      end;
-    except
-      lDisk := nil;
-    end;
+    // Not read at startup: this session runs on default values and must not write lists that miss everything. Not
+    // readable now: the changes stay pending for the next Save.
+    if FLoadState = slsUnreadable then
+      Exit;
+    lDiskState := ReadDisk(lDisk);
+    if lDiskState = slsUnreadable then
+      Exit;
+    // Gone or damaged since it was loaded: what this session knows is all there is, so write everything.
+    if (lDiskState <> slsLoaded) and (FLoadState = slsLoaded) then
+      FSnapshot.Clear;
     if lDisk = nil then
       lDisk := TJSONObject.Create;
 
@@ -517,10 +592,15 @@ begin
 
     try
       // Atomic: a temp file first, then replaced (creates the folder when needed).
+      if lDiskState = slsDamaged then
+        KeepDamagedFile;
       TAtomicFile.WriteText(FFileName, lDisk.Format(2));
       TakeSnapshot;
+      FLoadState := slsLoaded;
     except
       // Instellingen niet kunnen schrijven is geen reden om de app te laten falen.
+      on E: Exception do
+        TRdcLog.WriteException(E, 'settings.json schrijven');
     end;
   finally
     lDisk.Free;
