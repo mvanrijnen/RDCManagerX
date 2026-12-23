@@ -109,7 +109,7 @@ func parsePrefixes(values []string, what string) ([]netip.Prefix, error) {
 		if err != nil {
 			return nil, fmt.Errorf("ongeldig %s %q", what, v)
 		}
-		result = append(result, p.Masked())
+		result = append(result, p)
 	}
 	return result, nil
 }
@@ -160,6 +160,10 @@ func newWgNode(configJSON string) (*wgNode, error) {
 	}
 	if len(allowed) == 0 {
 		return nil, errors.New("geen AllowedIPs opgegeven")
+	}
+	// Only the ranges: masking an own address like 10.8.0.2/24 would turn it into 10.8.0.0 (#76).
+	for i := range allowed {
+		allowed[i] = allowed[i].Masked()
 	}
 	var dns []netip.Addr
 	for _, d := range cfg.DNS {

@@ -93,6 +93,23 @@ func TestWgConfigValidation(t *testing.T) {
 	}
 }
 
+func TestWgOwnAddressKeepsHostPart(t *testing.T) {
+	priv, pub := wgKeys(t)
+	data, _ := jsonMarshal(wgConfig{Kind: "wireguard", PrivateKey: priv, PeerPublicKey: pub, Endpoint: "127.0.0.1:1",
+		Addresses: []string{"10.8.0.2/24", "fd00::2/64", "10.8.0.3"}, AllowedIPs: []string{"10.8.0.7/24"}})
+	n, err := newWgNode(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer n.close()
+	if got := fmt.Sprint(n.addresses); got != "[10.8.0.2 fd00::2 10.8.0.3]" {
+		t.Errorf("own addresses %s", got)
+	}
+	if got := fmt.Sprint(n.allowed); got != "[10.8.0.0/24]" {
+		t.Errorf("AllowedIPs %s", got)
+	}
+}
+
 func TestWgTargetMustBeInAllowedIPs(t *testing.T) {
 	priv, pub := wgKeys(t)
 	data, _ := jsonMarshal(wgConfig{Kind: "wireguard", PrivateKey: priv, PeerPublicKey: pub, Endpoint: "127.0.0.1:1",
@@ -157,7 +174,7 @@ func TestWgTunnelEndToEnd(t *testing.T) {
 	}()
 
 	data, _ := jsonMarshal(wgConfig{Kind: "wireguard", PrivateKey: clientPriv, PeerPublicKey: serverPub,
-		Endpoint: fmt.Sprintf("127.0.0.1:%d", port), Addresses: []string{"10.9.0.2/32"}, AllowedIPs: []string{"10.9.0.0/24"}, ListenPort: clientPort})
+		Endpoint: fmt.Sprintf("127.0.0.1:%d", port), Addresses: []string{"10.9.0.2/24"}, AllowedIPs: []string{"10.9.0.0/24"}, ListenPort: clientPort})
 	n, err := newWgNode(data)
 	if err != nil {
 		t.Fatal(err)
