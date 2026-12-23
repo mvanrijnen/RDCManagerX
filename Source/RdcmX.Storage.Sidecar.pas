@@ -112,12 +112,14 @@ begin
   try
     if not (lRoot is TJSONObject) then
     begin
-      AFile.Warnings.Add(_('Sidecar-bestand is geen geldige JSON en is genegeerd.'));
+      AFile.SidecarIgnored := True;
+      AFile.Warnings.Add(_('Sidecar-bestand is geen geldige JSON en is genegeerd. Bij opslaan blijft het bewaard: het blijft staan, of er wordt eerst een kopie van gemaakt (.unread).'));
       Exit;
     end;
     if TJSONObject(lRoot).GetValue<Integer>('formatVersion', 0) > cSidecarFormatVersion then
     begin
-      AFile.Warnings.Add(_('Sidecar-bestand heeft een nieuwere formatVersion en is genegeerd.'));
+      AFile.SidecarIgnored := True;
+      AFile.Warnings.Add(_('Sidecar-bestand heeft een nieuwere formatVersion en is genegeerd. Bij opslaan blijft het bewaard: het blijft staan, of er wordt eerst een kopie van gemaakt (.unread).'));
       Exit;
     end;
     TRdcJsonFormat.JsonToDefinitions(TJSONObject(lRoot), AFile);

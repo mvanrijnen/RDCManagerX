@@ -861,6 +861,7 @@ type
     FLoadedHash: string;
     FLoadedTimestamp: TDateTime;
     FBackupMade: Boolean;
+    FSidecarIgnored: Boolean;
   public
     constructor Create(const AName: string); override;
     destructor Destroy; override;
@@ -912,6 +913,8 @@ type
     property LoadedHash: string read FLoadedHash write FLoadedHash;
     property LoadedTimestamp: TDateTime read FLoadedTimestamp write FLoadedTimestamp;
     property BackupMade: Boolean read FBackupMade write FBackupMade;
+    /// <summary>The sidecar on disk could not be used (invalid JSON or a newer format): saving must not lose it.</summary>
+    property SidecarIgnored: Boolean read FSidecarIgnored write FSidecarIgnored;
   end;
 
 type

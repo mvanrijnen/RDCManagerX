@@ -110,6 +110,10 @@ type
     procedure DefinitionsSurviveRdcxAndConversionBack;
     [Test]
     procedure SecretTargetsPerId;
+    [Test]
+    [TestCase('Damaged', '{"formatVersion": 1, "nodes": {')]
+    [TestCase('Newer version', '{"formatVersion": 99}')]
+    procedure UnreadableSidecarIsKept(const AText: string);
   end;
 
 implementation
@@ -921,6 +925,40 @@ begin
   Assert.AreNotEqual(TRdcPasswordVault.GatewayTarget('{AA}', 'rdg.example.com'), TRdcPasswordVault.GatewayTarget('{AA}', 'evil.example.com'));
   Assert.AreNotEqual(TRdcPasswordVault.GatewayTarget('{AA}', 'rdg.example.com'), TRdcPasswordVault.GatewayTarget('{AA}', 'rdg.example.com:4443'));
   Assert.StartsWith(TRdcPasswordVault.GatewayTargetPrefix('{AA}'), TRdcPasswordVault.GatewayTarget('{AA}', 'x'));
+end;
+
+procedure TStorageTests.UnreadableSidecarIsKept(const AText: string);
+var
+  lFileName: string;
+  lLoaded: TRdcFile;
+  lSidecar: string;
+begin
+  lFileName := TPath.Combine(FTempDir, 'unread.rdg');
+  lSidecar := TRdcSidecar.FileNameFor(lFileName);
+  TFile.WriteAllBytes(lFileName, FBytes);
+  TFile.WriteAllText(lSidecar, AText);
+  lLoaded := TRdcStorage.Load(lFileName);
+  try
+    Assert.AreEqual(1, lLoaded.Warnings.Count, 'warning');
+    // Nothing to write to the sidecar: it stays as it is, also after a second save.
+    TRdcServer(lLoaded.FindByPath('CONTOSO\100 - Servers\700 - dc01')).DisplayName := '701 - dc01';
+    Assert.AreEqual(srSaved, TRdcStorage.Save(lLoaded));
+    Assert.AreEqual(srSaved, TRdcStorage.Save(lLoaded));
+    Assert.AreEqual(AText, TFile.ReadAllText(lSidecar), 'left alone');
+    Assert.IsFalse(TFile.Exists(lSidecar + '.unread'), 'no copy needed yet');
+    // Own settings: a copy first (never over an older copy), then the new sidecar.
+    TFile.WriteAllText(lSidecar + '.unread', 'older copy');
+    lLoaded.FindByPath('CONTOSO\100 - Servers').Settings.Route.Inherit := False;
+    Assert.AreEqual(srSaved, TRdcStorage.Save(lLoaded));
+    Assert.AreEqual('older copy', TFile.ReadAllText(lSidecar + '.unread'));
+    Assert.AreEqual(AText, TFile.ReadAllText(lSidecar + '.unread2'), 'copy');
+    Assert.Contains(TFile.ReadAllText(lSidecar), 'rdcmxRoute');
+    // From now on it is our own sidecar: no more copies.
+    Assert.AreEqual(srSaved, TRdcStorage.Save(lLoaded));
+    Assert.IsFalse(TFile.Exists(lSidecar + '.unread3'));
+  finally
+    lLoaded.Free;
+  end;
 end;
 
 procedure TStorageTests.MagicPacket(const AMac: string);

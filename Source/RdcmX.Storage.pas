@@ -66,6 +66,23 @@ type
 
 { TRdgStorage }
 
+/// <summary>Copies a sidecar this version could not read to a free name (.unread, .unread2, ...), so that writing the
+/// new sidecar loses nothing.</summary>
+procedure KeepUnreadSidecar(const ASidecar: string);
+var
+  lNumber: Integer;
+  lTarget: string;
+begin
+  lTarget := ASidecar + '.unread';
+  lNumber := 1;
+  while TFile.Exists(lTarget) do
+  begin
+    Inc(lNumber);
+    lTarget := ASidecar + '.unread' + IntToStr(lNumber);
+  end;
+  TFile.Copy(ASidecar, lTarget, False);
+end;
+
 function TRdgStorage.Load(const AFileName: string): TRdcFile;
 var
   lSidecar: string;
@@ -85,10 +102,19 @@ procedure TRdgStorage.Save(AFile: TRdcFile; const AFileName: string);
 var
   lSidecar: string;
   lSidecarText: string;
+  lUnread: Boolean;
 begin
-  TAtomicFile.WriteBytes(AFileName, TRdcRdgFormat.Write(AFile));
   lSidecar := TRdcSidecar.FileNameFor(AFileName);
   lSidecarText := TRdcSidecar.Build(AFile);
+  // A sidecar that could not be read holds settings we do not know: leave it alone as long as there is nothing to
+  // write, otherwise copy it first. Before the .rdg is written, so a failed copy changes nothing.
+  lUnread := AFile.SidecarIgnored and SameFileName(ExpandFileName(AFileName), ExpandFileName(AFile.FileName)) and TFile.Exists(lSidecar);
+  if lUnread and (lSidecarText <> '') then
+    KeepUnreadSidecar(lSidecar);
+  TAtomicFile.WriteBytes(AFileName, TRdcRdgFormat.Write(AFile));
+  if lUnread and (lSidecarText = '') then
+    Exit;
+  AFile.SidecarIgnored := False;
   if lSidecarText <> '' then
     TAtomicFile.WriteBytes(lSidecar, TEncoding.UTF8.GetBytes(lSidecarText))
   else if TFile.Exists(lSidecar) then

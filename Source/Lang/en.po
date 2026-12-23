@@ -3665,12 +3665,12 @@ msgid "Shell"
 msgstr "Shell"
 
 #: RdcmX.Storage.Sidecar
-msgid "Sidecar-bestand heeft een nieuwere formatVersion en is genegeerd."
-msgstr "Sidecar file has a newer formatVersion and has been ignored."
+msgid "Sidecar-bestand heeft een nieuwere formatVersion en is genegeerd. Bij opslaan blijft het bewaard: het blijft staan, of er wordt eerst een kopie van gemaakt (.unread)."
+msgstr "Sidecar file has a newer formatVersion and has been ignored. Saving keeps it: it stays in place, or a copy is made first (.unread)."
 
 #: RdcmX.Storage.Sidecar
-msgid "Sidecar-bestand is geen geldige JSON en is genegeerd."
-msgstr "Sidecar file is not valid JSON and has been ignored."
+msgid "Sidecar-bestand is geen geldige JSON en is genegeerd. Bij opslaan blijft het bewaard: het blijft staan, of er wordt eerst een kopie van gemaakt (.unread)."
+msgstr "Sidecar file is not valid JSON and has been ignored. Saving keeps it: it stays in place, or a copy is made first (.unread)."
 
 #: RdcmX.Storage.Sidecar
 msgid "Sidecar-entry \"%s\" hoort bij geen bestaande node; wordt bewaard."
